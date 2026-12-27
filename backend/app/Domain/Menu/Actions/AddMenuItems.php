@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Domain\Menu\Actions;
 
 use App\Domain\Accounts\Models\User;
+use App\Domain\Menu\Enums\MenuCategory;
 use App\Domain\Menu\Exceptions\MenuItemIdTaken;
 use App\Domain\Menu\Models\MenuItem;
 use App\Domain\Places\Actions\FindPlace;
@@ -22,7 +23,7 @@ final class AddMenuItems
     /**
      * Tout ou rien. Un identifiant déjà connu est rendu tel quel.
      *
-     * @param  list<array{id: string, name: string, category: string, price: ?int, ingredients: ?string}>  $items
+     * @param  list<array<string, mixed>&array{id: string, name: string, category: string}>  $items
      * @return Collection<int, MenuItem>
      */
     public function handle(User $author, string $placeId, array $items): Collection
@@ -37,7 +38,7 @@ final class AddMenuItems
         });
     }
 
-    /** @param array{id: string, name: string, category: string, price: ?int, ingredients: ?string} $item */
+    /** @param array<string, mixed>&array{id: string, name: string, category: string} $item */
     private function add(User $author, string $placeId, array $item): MenuItem
     {
         $existing = MenuItem::find($item['id']);
@@ -48,6 +49,12 @@ final class AddMenuItems
 
         $this->checkDishName->handle($placeId, $item['name']);
 
-        return MenuItem::create([...$item, 'place_id' => $placeId, 'author_id' => $author->id]);
+        return MenuItem::create([
+            ...$item,
+            'place_id' => $placeId,
+            'author_id' => $author->id,
+            'position' => MenuItem::nextPosition($placeId),
+            'is_counted' => MenuCategory::from($item['category'])->isCountedByDefault(),
+        ]);
     }
 }

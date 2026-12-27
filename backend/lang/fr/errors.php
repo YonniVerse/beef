@@ -28,6 +28,7 @@ return [
     'menu_item_not_found' => 'Ce plat est introuvable.',
     'menu_item_already_exists' => 'Ce plat est déjà à la carte.',
     'menu_item_id_taken' => 'Impossible d\'ajouter ce plat. Recommence.',
+    'duplicate_dish' => 'Le plat « :name » apparaît deux fois sur cette carte.',
     'invalid_dishes' => 'Choisis au moins un plat de la carte pour chaque personne.',
     'place_out_of_city' => 'Ce lieu est trop loin de la ville.',
     'photo_not_found' => 'Cette photo est introuvable.',

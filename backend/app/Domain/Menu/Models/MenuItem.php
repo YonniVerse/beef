@@ -21,11 +21,19 @@ use Illuminate\Database\Eloquent\Model;
  * @property string|null $author_id
  * @property string $name
  * @property MenuCategory $category
- * @property int|null $price
+ * @property list<array{label: ?string, price: ?int}> $sizes jamais vide ; nom nul s'il n'y a qu'une taille
  * @property string|null $ingredients
+ * @property string|null $section titre imprimé sur la carte
+ * @property int $position rang du plat sur la carte ; une section se place au rang de son premier plat
+ * @property list<string> $tags valeurs de DietTag
+ * @property string|null $note
+ * @property bool $is_counted compte dans la progression
  * @property bool $is_retired
  */
-#[Fillable(['id', 'place_id', 'author_id', 'name', 'category', 'price', 'ingredients', 'is_retired'])]
+#[Fillable([
+    'id', 'place_id', 'author_id', 'name', 'category', 'sizes', 'ingredients', 'section', 'position', 'tags', 'note', 'is_counted',
+    'is_retired',
+])]
 #[Hidden(['author_id'])]
 #[UseFactory(MenuItemFactory::class)]
 final class MenuItem extends Model
@@ -33,7 +41,26 @@ final class MenuItem extends Model
     /** @use HasFactory<MenuItemFactory> */
     use HasFactory, HasUuids;
 
-    protected $attributes = ['price' => null, 'ingredients' => null, 'is_retired' => false];
+    protected $attributes = [
+        'sizes' => '[{"label":null,"price":null}]', 'ingredients' => null, 'section' => null, 'position' => 0, 'tags' => '[]',
+        'note' => null, 'is_counted' => true, 'is_retired' => false,
+    ];
+
+    /** Rang d'un plat ajouté au bout de la carte. */
+    public static function nextPosition(string $placeId): int
+    {
+        return 1 + (int) (self::where('place_id', $placeId)->max('position') ?? -1);
+    }
+
+    /** @return array{label: ?string, price: ?int}|null rien si la taille est inconnue ou reste à préciser */
+    public function findSize(?string $label): ?array
+    {
+        if ($label === null) {
+            return count($this->sizes) === 1 ? $this->sizes[0] : null;
+        }
+
+        return array_find($this->sizes, fn (array $size): bool => $size['label'] === $label);
+    }
 
     /** @return Attribute<string, string> */
     protected function name(): Attribute
@@ -44,6 +71,9 @@ final class MenuItem extends Model
     /** @return array<string, string> */
     protected function casts(): array
     {
-        return ['category' => MenuCategory::class, 'price' => 'integer', 'is_retired' => 'boolean'];
+        return [
+            'category' => MenuCategory::class, 'sizes' => 'array', 'position' => 'integer', 'tags' => 'array',
+            'is_counted' => 'boolean', 'is_retired' => 'boolean',
+        ];
     }
 }

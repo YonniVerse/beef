@@ -18,10 +18,10 @@ it('pages through every place without exposing authors', function (): void {
     $second = $this->getJson('/api/v1/places?cursor='.$first->json('nextCursor'))
         ->assertJsonCount(50, 'data');
     $third = $this->getJson('/api/v1/places?cursor='.$second->json('nextCursor'))
-        ->assertJsonCount(12, 'data')->assertJsonPath('nextCursor', null);
+        ->assertJsonCount(13, 'data')->assertJsonPath('nextCursor', null);
 
     assertMatchesContract($first, 'get', '/places');
-    expect(array_unique([...$first->json('data.*.id'), ...$second->json('data.*.id'), ...$third->json('data.*.id')]))->toHaveCount(112)
+    expect(array_unique([...$first->json('data.*.id'), ...$second->json('data.*.id'), ...$third->json('data.*.id')]))->toHaveCount(113)
         ->and($first->getContent())->not->toContain('author');
 });
 

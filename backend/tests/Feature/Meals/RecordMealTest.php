@@ -14,7 +14,7 @@ beforeEach(function (): void {
     [$this->user, $this->mate, $this->stranger] = User::factory()->count(3)->create()->all();
     $this->crew = crewOf($this->user, $this->mate);
     Sanctum::actingAs($this->user);
-    $this->item = MenuItem::factory()->create(['price' => 12000]);
+    $this->item = MenuItem::factory()->create(['sizes' => [['label' => null, 'price' => 12000]]]);
     $this->meal = [
         'id' => (string) Str::uuid7(), 'placeId' => $this->item->place_id, 'eatenAt' => now()->subHour()->toIso8601String(),
         'mode' => 'on_site', 'proofType' => 'position', 'participantIds' => [$this->user->id, $this->mate->id],
@@ -99,7 +99,7 @@ it('waits for a second crew member', function (): void {
 
 it('copies the price so that the card can change later', function (): void {
     $this->postJson('/api/v1/meals', $this->meal)->assertCreated();
-    $this->item->update(['price' => 15000]);
+    $this->item->update(['sizes' => [['label' => null, 'price' => 15000]]]);
 
     $this->getJson("/api/v1/meals/{$this->meal['id']}")->assertJsonPath('data.dishes.0.price', 12000);
 });
@@ -123,4 +123,18 @@ it('refuses dishes that do not add up', function (Closure $dishes): void {
     'a participant ate nothing' => [fn (): array => [['menuItemId' => $this->item->id, 'eaterIds' => [$this->user->id]]]],
     'eater not at the meal' => [fn (): array => [['menuItemId' => $this->item->id, 'eaterIds' => [$this->user->id, $this->mate->id, $this->stranger->id]]]],
     'card of another place' => [fn (string $id): array => [['menuItemId' => $id, 'eaterIds' => [$this->user->id, $this->mate->id]]]],
+]);
+
+it('keeps the chosen size and the price paid', function (array $sent, ?string $label, ?int $price): void {
+    $this->item->update(['sizes' => [['label' => 'PM', 'price' => 5000], ['label' => 'GM', 'price' => 8000]]]);
+    $this->meal['dishes'][0] = [...$this->meal['dishes'][0], ...$sent];
+
+    $response = $this->postJson('/api/v1/meals', $this->meal)->assertCreated()
+        ->assertJsonPath('data.dishes.0.sizeLabel', $label)->assertJsonPath('data.dishes.0.price', $price);
+    assertMatchesContract($response, 'post', '/meals');
+})->with([
+    'price of the size' => [['sizeLabel' => 'GM'], 'GM', 8000],
+    'price paid' => [['sizeLabel' => 'GM', 'price' => 7000], 'GM', 7000],
+    'size not told' => [[], null, null],
+    'size gone since' => [['sizeLabel' => '1 L'], '1 L', null],
 ]);

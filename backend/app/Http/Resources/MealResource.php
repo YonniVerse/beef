@@ -40,6 +40,7 @@ final class MealResource extends JsonResource
             ])->all(),
             'dishes' => $this->dishes->map(fn (MealDish $dish): array => [
                 'menuItemId' => $dish->menu_item_id,
+                'sizeLabel' => $dish->size_label,
                 'price' => $dish->price,
                 'eaterIds' => $this->eatings->where('menu_item_id', $dish->menu_item_id)->pluck('user_id')->values()->all(),
             ])->all(),

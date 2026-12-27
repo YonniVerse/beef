@@ -1,0 +1,914 @@
+{
+  "place": {
+    "osmId": null,
+    "name": "K-Bar Grill",
+    "address": "1 rue Colbert",
+    "latitude": -12.269302,
+    "longitude": 49.293445
+  },
+  "currency": "MGA",
+  "readAt": "2026-12-28",
+  "sections": [
+    {
+      "name": "Entrées",
+      "category": "starter",
+      "isCounted": true,
+      "items": [
+        {
+          "name": "Salade crudités",
+          "prices": [
+            {
+              "label": null,
+              "price": 5000
+            }
+          ]
+        },
+        {
+          "name": "Œuf mimosa",
+          "prices": [
+            {
+              "label": null,
+              "price": 8000
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Snacks",
+      "category": "starter",
+      "isCounted": true,
+      "items": [
+        {
+          "name": "Manioc frit",
+          "prices": [
+            {
+              "label": null,
+              "price": 500
+            }
+          ]
+        },
+        {
+          "name": "Banane frite",
+          "prices": [
+            {
+              "label": null,
+              "price": 500
+            }
+          ]
+        },
+        {
+          "name": "Sambos viande",
+          "prices": [
+            {
+              "label": null,
+              "price": 1000
+            }
+          ]
+        },
+        {
+          "name": "Sambos poulet",
+          "prices": [
+            {
+              "label": null,
+              "price": 1000
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Brochettes",
+      "category": "main",
+      "isCounted": true,
+      "items": [
+        {
+          "name": "Brochette de zébu",
+          "prices": [
+            {
+              "label": null,
+              "price": 800
+            }
+          ]
+        },
+        {
+          "name": "Brochette de cœur de zébu",
+          "prices": [
+            {
+              "label": null,
+              "price": 2500
+            }
+          ]
+        },
+        {
+          "name": "Brochette de poulet",
+          "prices": [
+            {
+              "label": null,
+              "price": 2500
+            }
+          ]
+        },
+        {
+          "name": "Brochette de poisson",
+          "prices": [
+            {
+              "label": null,
+              "price": 2500
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Grillades",
+      "category": "main",
+      "isCounted": true,
+      "items": [
+        {
+          "name": "Filet de zébu",
+          "prices": [
+            {
+              "label": null,
+              "price": 18000
+            }
+          ]
+        },
+        {
+          "name": "Entrecôte de zébu",
+          "prices": [
+            {
+              "label": null,
+              "price": 15000
+            }
+          ]
+        },
+        {
+          "name": "Filet de poisson",
+          "prices": [
+            {
+              "label": null,
+              "price": 15000
+            }
+          ]
+        },
+        {
+          "name": "Cuisse de poulet",
+          "prices": [
+            {
+              "label": null,
+              "price": 15000
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Poulet KBG",
+      "category": "main",
+      "isCounted": true,
+      "items": [
+        {
+          "name": "Chicken wings",
+          "prices": [
+            {
+              "label": null,
+              "price": 15000
+            }
+          ]
+        },
+        {
+          "name": "Tender",
+          "prices": [
+            {
+              "label": null,
+              "price": 15000
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Soupes",
+      "category": "starter",
+      "isCounted": true,
+      "items": [
+        {
+          "name": "Soupe fruits de mer",
+          "prices": [
+            {
+              "label": null,
+              "price": 10000
+            }
+          ]
+        },
+        {
+          "name": "Soupe spéciale",
+          "prices": [
+            {
+              "label": null,
+              "price": 8000
+            }
+          ]
+        },
+        {
+          "name": "Soupe simple",
+          "prices": [
+            {
+              "label": null,
+              "price": 5000
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Plats de pâtes",
+      "category": "main",
+      "isCounted": true,
+      "items": [
+        {
+          "name": "Min-sao fruits de mer",
+          "prices": [
+            {
+              "label": null,
+              "price": 12000
+            }
+          ]
+        },
+        {
+          "name": "Min-sao spécial",
+          "prices": [
+            {
+              "label": null,
+              "price": 10000
+            }
+          ]
+        },
+        {
+          "name": "Min-sao simple",
+          "prices": [
+            {
+              "label": null,
+              "price": 6000
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Pizzas",
+      "category": "pizza",
+      "isCounted": true,
+      "items": [
+        {
+          "name": "Pizza Marguerita",
+          "prices": [
+            {
+              "label": "Moyenne",
+              "price": 10000
+            },
+            {
+              "label": "GM",
+              "price": 13000
+            }
+          ]
+        },
+        {
+          "name": "Pizza bolognaise",
+          "prices": [
+            {
+              "label": "Moyenne",
+              "price": 13000
+            },
+            {
+              "label": "GM",
+              "price": 16000
+            }
+          ]
+        },
+        {
+          "name": "Pizza poulet",
+          "prices": [
+            {
+              "label": "Moyenne",
+              "price": 15000
+            },
+            {
+              "label": "GM",
+              "price": 18000
+            }
+          ]
+        },
+        {
+          "name": "Pizza fruits de mer",
+          "prices": [
+            {
+              "label": "Moyenne",
+              "price": 17000
+            },
+            {
+              "label": "GM",
+              "price": 20000
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Kebab, tacos et burgers",
+      "category": "main",
+      "isCounted": true,
+      "items": [
+        {
+          "name": "Kebab",
+          "prices": [
+            {
+              "label": null,
+              "price": 12000
+            }
+          ]
+        },
+        {
+          "name": "Tacos poulet ou zébu",
+          "prices": [
+            {
+              "label": null,
+              "price": 12000
+            }
+          ]
+        },
+        {
+          "name": "Tacos mixte",
+          "prices": [
+            {
+              "label": null,
+              "price": 15000
+            }
+          ]
+        },
+        {
+          "name": "Cheeseburger poulet ou zébu",
+          "prices": [
+            {
+              "label": null,
+              "price": 12000
+            }
+          ]
+        },
+        {
+          "name": "Cheeseburger mixte",
+          "prices": [
+            {
+              "label": null,
+              "price": 15000
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Desserts",
+      "category": "dessert",
+      "isCounted": true,
+      "items": [
+        {
+          "name": "Mousse au chocolat",
+          "prices": [
+            {
+              "label": null,
+              "price": 5000
+            }
+          ]
+        },
+        {
+          "name": "Yaourt fait maison",
+          "prices": [
+            {
+              "label": "GM",
+              "price": 3000
+            }
+          ]
+        },
+        {
+          "name": "Banane flambée",
+          "prices": [
+            {
+              "label": null,
+              "price": 6000
+            }
+          ]
+        },
+        {
+          "name": "Salade de fruits",
+          "prices": [
+            {
+              "label": null,
+              "price": 5000
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Sauces et accompagnements",
+      "category": "other",
+      "isCounted": false,
+      "items": [
+        {
+          "name": "Sauce tomate",
+          "prices": [
+            {
+              "label": null,
+              "price": 3000
+            }
+          ]
+        },
+        {
+          "name": "Sauce poivre vert",
+          "prices": [
+            {
+              "label": null,
+              "price": 3000
+            }
+          ]
+        },
+        {
+          "name": "Frites",
+          "prices": [
+            {
+              "label": null,
+              "price": 4000
+            }
+          ]
+        },
+        {
+          "name": "Légumes sautés",
+          "prices": [
+            {
+              "label": null,
+              "price": 4000
+            }
+          ]
+        },
+        {
+          "name": "Riz",
+          "prices": [
+            {
+              "label": null,
+              "price": 4000
+            }
+          ]
+        },
+        {
+          "name": "Pâtes",
+          "prices": [
+            {
+              "label": null,
+              "price": 4000
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Apéritifs",
+      "category": "drink",
+      "isCounted": false,
+      "items": [
+        {
+          "name": "Red Label",
+          "prices": [
+            {
+              "label": "4 cl",
+              "price": 12000
+            }
+          ]
+        },
+        {
+          "name": "Black Label",
+          "prices": [
+            {
+              "label": "4 cl",
+              "price": 16000
+            }
+          ]
+        },
+        {
+          "name": "Martini rouge",
+          "prices": [
+            {
+              "label": "4 cl",
+              "price": 10000
+            }
+          ]
+        },
+        {
+          "name": "Martini blanc",
+          "prices": [
+            {
+              "label": "6 cl",
+              "price": 10000
+            }
+          ]
+        },
+        {
+          "name": "Rhum blanc",
+          "prices": [
+            {
+              "label": null,
+              "price": 4000
+            }
+          ]
+        },
+        {
+          "name": "Mangoustan",
+          "prices": [
+            {
+              "label": null,
+              "price": 5000
+            }
+          ]
+        },
+        {
+          "name": "Pastis",
+          "prices": [
+            {
+              "label": null,
+              "price": 6000
+            }
+          ]
+        },
+        {
+          "name": "Rhum arrangé",
+          "prices": [
+            {
+              "label": null,
+              "price": 5000
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Vins et cocktails",
+      "category": "drink",
+      "isCounted": false,
+      "items": [
+        {
+          "name": "Caïpirinha rhum blanc",
+          "prices": [
+            {
+              "label": null,
+              "price": 5000
+            }
+          ]
+        },
+        {
+          "name": "Caïpirinha mangoustan",
+          "prices": [
+            {
+              "label": null,
+              "price": 6000
+            }
+          ]
+        },
+        {
+          "name": "Mojito",
+          "prices": [
+            {
+              "label": null,
+              "price": 9000
+            }
+          ]
+        },
+        {
+          "name": "Mojito vierge",
+          "prices": [
+            {
+              "label": null,
+              "price": 7000
+            }
+          ]
+        },
+        {
+          "name": "Monaco",
+          "prices": [
+            {
+              "label": null,
+              "price": 8000
+            }
+          ]
+        },
+        {
+          "name": "Planteur",
+          "prices": [
+            {
+              "label": null,
+              "price": 8000
+            }
+          ]
+        },
+        {
+          "name": "Vodka pomme",
+          "prices": [
+            {
+              "label": null,
+              "price": 5000
+            }
+          ]
+        },
+        {
+          "name": "Gin tonic",
+          "prices": [
+            {
+              "label": null,
+              "price": 8000
+            }
+          ]
+        },
+        {
+          "name": "Gin",
+          "prices": [
+            {
+              "label": "4 cl",
+              "price": 5000
+            }
+          ]
+        },
+        {
+          "name": "Tequila",
+          "prices": [
+            {
+              "label": "4 cl",
+              "price": 5000
+            }
+          ]
+        },
+        {
+          "name": "Vin rouge",
+          "prices": [
+            {
+              "label": "1/4 L",
+              "price": 12000
+            },
+            {
+              "label": "1/2 L",
+              "price": 24000
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Boissons chaudes",
+      "category": "drink",
+      "isCounted": false,
+      "items": [
+        {
+          "name": "Café Taf",
+          "prices": [
+            {
+              "label": null,
+              "price": 4000
+            }
+          ]
+        },
+        {
+          "name": "Thé",
+          "prices": [
+            {
+              "label": null,
+              "price": 3000
+            }
+          ]
+        },
+        {
+          "name": "Expresso",
+          "prices": [
+            {
+              "label": null,
+              "price": 6000
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Boissons",
+      "category": "drink",
+      "isCounted": false,
+      "items": [
+        {
+          "name": "Beaufort",
+          "prices": [
+            {
+              "label": null,
+              "price": 7000
+            }
+          ]
+        },
+        {
+          "name": "Booster",
+          "prices": [
+            {
+              "label": null,
+              "price": 7000
+            }
+          ]
+        },
+        {
+          "name": "Gold",
+          "prices": [
+            {
+              "label": null,
+              "price": 8000
+            }
+          ]
+        },
+        {
+          "name": "THB",
+          "prices": [
+            {
+              "label": "PM",
+              "price": 5000
+            },
+            {
+              "label": "GM",
+              "price": 7000
+            }
+          ]
+        },
+        {
+          "name": "Gold canette",
+          "prices": [
+            {
+              "label": null,
+              "price": 9000
+            }
+          ]
+        },
+        {
+          "name": "Gold 8",
+          "prices": [
+            {
+              "label": null,
+              "price": 8000
+            }
+          ]
+        },
+        {
+          "name": "Dinamic",
+          "prices": [
+            {
+              "label": null,
+              "price": 7000
+            }
+          ]
+        },
+        {
+          "name": "XXL",
+          "prices": [
+            {
+              "label": null,
+              "price": 4000
+            }
+          ]
+        },
+        {
+          "name": "Gold blanche canette",
+          "prices": [
+            {
+              "label": null,
+              "price": 9000
+            }
+          ]
+        },
+        {
+          "name": "THB canette",
+          "prices": [
+            {
+              "label": "GM",
+              "price": 9000
+            }
+          ]
+        },
+        {
+          "name": "Beaufort canette",
+          "prices": [
+            {
+              "label": null,
+              "price": 10000
+            }
+          ]
+        },
+        {
+          "name": "Coca-Cola canette",
+          "prices": [
+            {
+              "label": null,
+              "price": 5000
+            }
+          ]
+        },
+        {
+          "name": "Fresh",
+          "prices": [
+            {
+              "label": null,
+              "price": 7000
+            }
+          ]
+        },
+        {
+          "name": "Coca-Cola",
+          "prices": [
+            {
+              "label": "PM",
+              "price": 3000
+            },
+            {
+              "label": "GM",
+              "price": 8000
+            }
+          ]
+        },
+        {
+          "name": "Fanta",
+          "prices": [
+            {
+              "label": "PM",
+              "price": 3000
+            },
+            {
+              "label": "GM",
+              "price": 8000
+            }
+          ]
+        },
+        {
+          "name": "Boissons Star",
+          "prices": [
+            {
+              "label": "PM",
+              "price": 3000
+            },
+            {
+              "label": "GM",
+              "price": 7000
+            }
+          ]
+        },
+        {
+          "name": "Cristalline",
+          "prices": [
+            {
+              "label": null,
+              "price": 5000
+            }
+          ]
+        },
+        {
+          "name": "Cristal",
+          "prices": [
+            {
+              "label": "GM",
+              "price": 7000
+            }
+          ]
+        },
+        {
+          "name": "Eau Vive",
+          "prices": [
+            {
+              "label": "PM",
+              "price": 3000
+            }
+          ]
+        },
+        {
+          "name": "Rano Visy",
+          "prices": [
+            {
+              "label": null,
+              "price": 5000
+            }
+          ]
+        },
+        {
+          "name": "Jus naturel",
+          "prices": [
+            {
+              "label": "PM",
+              "price": 5000
+            },
+            {
+              "label": "GM",
+              "price": 10000
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

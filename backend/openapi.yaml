@@ -324,8 +324,11 @@ paths:
                       id: {type: string, format: uuid}
                       name: {type: string, minLength: 1, maxLength: 80}
                       category: {type: string, enum: [pizza, main, starter, dessert, drink, other]}
-                      price: {type: integer, minimum: 0, maximum: 100000000, nullable: true}
+                      sizes: {type: array, minItems: 1, maxItems: 10, items: {$ref: '#/components/schemas/MenuSizeInput'}, description: 'Remplace toutes les tailles'}
                       ingredients: {type: string, maxLength: 500, nullable: true}
+                      section: {type: string, maxLength: 80, nullable: true, description: 'Titre imprimé sur la carte. Le plat se place au bout de sa section'}
+                      tags: {type: array, maxItems: 10, items: {type: string, enum: [no_pork, vegetarian]}}
+                      note: {type: string, maxLength: 160, nullable: true, description: 'Remarque courte'}
       responses:
         '200': {description: 'Plats déjà ajoutés', content: {application/json: {schema: {$ref: '#/components/schemas/MenuItemList'}}}}
         '201': {description: 'Plats ajoutés', content: {application/json: {schema: {$ref: '#/components/schemas/MenuItemList'}}}}
@@ -347,8 +350,11 @@ paths:
               properties:
                 name: {type: string, minLength: 1, maxLength: 80}
                 category: {type: string, enum: [pizza, main, starter, dessert, drink, other]}
-                price: {type: integer, minimum: 0, maximum: 100000000, nullable: true}
+                sizes: {type: array, minItems: 1, maxItems: 10, items: {$ref: '#/components/schemas/MenuSizeInput'}, description: 'Remplace toutes les tailles'}
                 ingredients: {type: string, maxLength: 500, nullable: true}
+                section: {type: string, maxLength: 80, nullable: true, description: 'Titre imprimé sur la carte. Le plat se place au bout de sa section'}
+                tags: {type: array, maxItems: 10, items: {type: string, enum: [no_pork, vegetarian]}}
+                note: {type: string, maxLength: 160, nullable: true, description: 'Remarque courte'}
                 isRetired: {type: boolean}
       responses:
         '200': {description: 'Plat corrigé', content: {application/json: {schema: {type: object, additionalProperties: false, required: [data], properties: {data: {$ref: '#/components/schemas/MenuItem'}}}}}}
@@ -392,7 +398,7 @@ paths:
                   description: 'Chaque participant a mangé au moins un plat de la carte du lieu. Sans price, le prix de la carte est copié.'
                   minItems: 1
                   maxItems: 100
-                  items: {type: object, additionalProperties: false, required: [menuItemId, eaterIds], properties: {menuItemId: {type: string, format: uuid}, price: {type: integer, minimum: 0, maximum: 100000000, nullable: true}, eaterIds: {type: array, minItems: 1, maxItems: 50, items: {type: string, format: uuid}}}}
+                  items: {type: object, additionalProperties: false, required: [menuItemId, eaterIds], properties: {menuItemId: {type: string, format: uuid}, sizeLabel: {type: string, maxLength: 40, nullable: true}, price: {type: integer, minimum: 0, maximum: 100000000, nullable: true}, eaterIds: {type: array, minItems: 1, maxItems: 50, items: {type: string, format: uuid}}}}
       responses:
         '200': {description: 'Repas déjà enregistré', content: {application/json: {schema: {$ref: '#/components/schemas/MealEnvelope'}}}}
         '201': {description: 'Repas enregistré', content: {application/json: {schema: {$ref: '#/components/schemas/MealEnvelope'}}}}
@@ -832,7 +838,7 @@ components:
         deliveryFee: {type: integer, minimum: 0, maximum: 100000000, nullable: true, description: 'Ariary, en livraison seulement'}
         eatenAtPlaceId: {type: string, format: uuid, nullable: true, description: 'Où on a mangé, hors place seulement'}
         participants: {type: array, items: {type: object, additionalProperties: false, required: [id, name, avatarUrl], properties: {id: {type: string, format: uuid}, name: {type: string}, avatarUrl: {type: string, nullable: true}}}}
-        dishes: {type: array, items: {type: object, additionalProperties: false, required: [menuItemId, price, eaterIds], properties: {menuItemId: {type: string, format: uuid}, price: {type: integer, minimum: 0, maximum: 100000000, nullable: true}, eaterIds: {type: array, items: {type: string, format: uuid}}}}}
+        dishes: {type: array, items: {type: object, additionalProperties: false, required: [menuItemId, sizeLabel, price, eaterIds], properties: {menuItemId: {type: string, format: uuid}, sizeLabel: {type: string, maxLength: 40, nullable: true}, price: {type: integer, minimum: 0, maximum: 100000000, nullable: true}, eaterIds: {type: array, items: {type: string, format: uuid}}}}}
         isRevealed: {type: boolean}
         revealsAt: {type: string, format: date-time}
         ratedUserIds: {type: array, items: {type: string, format: uuid}}
@@ -853,15 +859,33 @@ components:
     MenuItem:
       type: object
       additionalProperties: false
-      required: [id, placeId, name, category, price, ingredients, isRetired]
+      required: [id, placeId, name, category, sizes, ingredients, section, position, tags, note, isCounted, isRetired]
       properties:
         id: {type: string, format: uuid}
         placeId: {type: string, format: uuid}
         name: {type: string}
         category: {type: string, enum: [pizza, main, starter, dessert, drink, other]}
-        price: {type: integer, minimum: 0, nullable: true}
+        sizes: {type: array, minItems: 1, items: {$ref: '#/components/schemas/MenuSize'}}
         ingredients: {type: string, nullable: true}
+        section: {type: string, nullable: true, description: 'Titre imprimé sur la carte'}
+        position: {type: integer, minimum: 0, description: "Rang sur la carte. Une section se place au rang de son premier plat"}
+        tags: {type: array, items: {type: string, enum: [no_pork, vegetarian]}}
+        note: {type: string, nullable: true, description: 'Remarque courte'}
+        isCounted: {type: boolean, description: 'Compte dans la progression. Décidé par le serveur'}
         isRetired: {type: boolean}
+    MenuSize:
+      type: object
+      additionalProperties: false
+      required: [label, price]
+      properties:
+        label: {type: string, nullable: true, description: 'Nul seulement pour une taille unique'}
+        price: {type: integer, minimum: 0, nullable: true, description: 'Nul si inconnu'}
+    MenuSizeInput:
+      type: object
+      required: [price]
+      properties:
+        label: {type: string, maxLength: 40, nullable: true, description: 'Obligatoire et unique dès deux tailles'}
+        price: {type: integer, minimum: 0, maximum: 100000000, nullable: true}
     MenuItemList:
       type: object
       additionalProperties: false
@@ -887,12 +911,12 @@ components:
                 required: [placeId, tastedCount, totalCount, visit, dishes]
                 properties:
                   placeId: {type: string, format: uuid}
-                  tastedCount: {type: integer, minimum: 0}
-                  totalCount: {type: integer, minimum: 0}
+                  tastedCount: {type: integer, minimum: 0, description: 'Plats goûtés, parmi ceux qui comptent'}
+                  totalCount: {type: integer, minimum: 0, description: 'Plats qui comptent'}
                   visit: {type: string, enum: [on_site, off_site], nullable: true}
                   dishes:
                     type: array
-                    items: {type: object, additionalProperties: false, required: [menuItemId, isTasted, tasterIds, average], properties: {menuItemId: {type: string, format: uuid}, isTasted: {type: boolean}, tasterIds: {type: array, items: {type: string, format: uuid}}, average: {type: number, minimum: 1, maximum: 5, nullable: true}}}
+                    items: {type: object, additionalProperties: false, required: [menuItemId, isCounted, isTasted, tasterIds, average], properties: {menuItemId: {type: string, format: uuid}, isCounted: {type: boolean}, isTasted: {type: boolean}, tasterIds: {type: array, items: {type: string, format: uuid}}, average: {type: number, minimum: 1, maximum: 5, nullable: true}}}
     Photo:
       type: object
       additionalProperties: false

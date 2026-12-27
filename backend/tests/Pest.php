@@ -17,9 +17,15 @@ use Nyholm\Psr7\Factory\Psr17Factory;
 use Symfony\Bridge\PsrHttpMessage\Factory\PsrHttpFactory;
 use Tests\TestCase;
 
-pest()->extend(TestCase::class)->use(RefreshDatabase::class)->in('Feature');
+pest()->extend(TestCase::class)->use(RefreshDatabase::class)->beforeEach(fn () => emptyMenus())->in('Feature');
 // La synchronisation compare des transactions : ces tests doivent vraiment valider les leurs.
-pest()->extend(TestCase::class)->use(DatabaseMigrations::class)->in('Sync');
+pest()->extend(TestCase::class)->use(DatabaseMigrations::class)->beforeEach(fn () => emptyMenus())->in('Sync');
+
+/** Les migrations chargent une vraie carte : chaque test part de cartes vides et crée ses plats. */
+function emptyMenus(): void
+{
+    MenuItem::query()->delete();
+}
 
 /** Échoue si la réponse s'écarte de ce que openapi.yaml promet pour cette opération. */
 function assertMatchesContract(TestResponse $response, string $method, string $path): void
@@ -59,7 +65,7 @@ function mealOf(Crew $crew, array $participants, array $attributes = []): Meal
 function eat(Meal $meal, array $eaters, ?MenuItem $item = null, ?int $taste = null): MenuItem
 {
     $item ??= MenuItem::factory()->create(['place_id' => $meal->place_id]);
-    $meal->dishes()->firstOrCreate(['menu_item_id' => $item->id], ['price' => $item->price]);
+    $meal->dishes()->firstOrCreate(['menu_item_id' => $item->id], ['price' => $item->sizes[0]['price']]);
     $meal->eatings()->createMany(array_map(
         fn (User $user): array => ['menu_item_id' => $item->id, 'user_id' => $user->id, 'taste' => $taste],
         $eaters,

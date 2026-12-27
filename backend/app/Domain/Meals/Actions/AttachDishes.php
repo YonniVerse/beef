@@ -18,7 +18,13 @@ final class AttachDishes
 
         foreach ($input->dishes as $dish) {
             $item = $card->find($dish['menuItemId']) ?? throw new InvalidDishes;
-            $meal->dishes()->create(['menu_item_id' => $item->id, 'price' => $dish['price'] ?? $item->price]);
+            // Une taille inconnue reste acceptée : la carte a pu changer depuis la saisie hors ligne.
+            $size = $item->findSize($dish['sizeLabel']);
+            $meal->dishes()->create([
+                'menu_item_id' => $item->id,
+                'size_label' => $dish['sizeLabel'] ?? $size['label'] ?? null,
+                'price' => $dish['price'] ?? $size['price'] ?? null,
+            ]);
             $meal->eatings()->createMany(array_map(
                 fn (string $userId): array => ['menu_item_id' => $item->id, 'user_id' => $userId],
                 $dish['eaterIds'],

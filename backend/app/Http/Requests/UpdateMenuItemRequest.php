@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Http\Requests;
 
+use App\Domain\Menu\Data\DishFields;
+use App\Domain\Menu\Enums\DietTag;
 use App\Domain\Menu\Enums\MenuCategory;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Support\Str;
@@ -15,10 +17,11 @@ final class UpdateMenuItemRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'name' => ['sometimes', 'required', 'string', 'max:80'],
+            'name' => ['sometimes', ...DishFields::NAME],
             'category' => ['sometimes', 'required', Rule::enum(MenuCategory::class)],
-            'price' => ['sometimes', 'nullable', 'integer:strict', 'between:0,100000000'],
-            'ingredients' => ['sometimes', 'nullable', 'string', 'max:500'],
+            'section' => ['nullable', 'string', 'max:80'],
+            ...DishFields::rules(),
+            'tags.*' => [Rule::enum(DietTag::class)],
             'isRetired' => ['sometimes', 'required', 'boolean:strict'],
         ];
     }
@@ -32,15 +35,25 @@ final class UpdateMenuItemRequest extends FormRequest
             $changes['is_retired'] = $this->boolean('isRetired');
         }
 
+        if (isset($changes['sizes'])) {
+            $changes['sizes'] = DishFields::sizes($changes['sizes']);
+        }
+
+        if (isset($changes['tags'])) {
+            $changes['tags'] = array_values(array_unique($changes['tags']));
+        }
+
         return $changes;
     }
 
     protected function prepareForValidation(): void
     {
-        $name = $this->input('name');
+        foreach (['name', 'section', 'note'] as $field) {
+            $text = $this->input($field);
 
-        if (is_string($name)) {
-            $this->merge(['name' => Str::squish($name)]);
+            if (is_string($text)) {
+                $this->merge([$field => Str::squish($text)]);
+            }
         }
     }
 }

@@ -39,6 +39,17 @@ it('counts tasted dishes over the card of each place', function (): void {
         ->toMatchArray(['isTasted' => false, 'tasterIds' => [], 'average' => null]);
 });
 
+it('leaves uncounted dishes out of the totals but still shows their taste', function (): void {
+    $drink = MenuItem::factory()->create(['place_id' => $this->meal->place_id, 'category' => 'drink', 'is_counted' => false]);
+    eat($this->meal, [$this->mate], $drink, 3);
+    Sanctum::actingAs($this->mate);
+
+    [$place] = progress();
+
+    expect($place)->toMatchArray(['tastedCount' => 1, 'totalCount' => 1])
+        ->and(collect($place['dishes'])->firstWhere('menuItemId', $drink->id))->toMatchArray(['isCounted' => false, 'isTasted' => true]);
+});
+
 it('keeps a retired dish that was tasted', function (): void {
     $this->item->update(['is_retired' => true]);
 

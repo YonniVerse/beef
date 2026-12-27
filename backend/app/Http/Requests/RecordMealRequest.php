@@ -7,6 +7,7 @@ namespace App\Http\Requests;
 use App\Domain\Meals\Data\NewMeal;
 use App\Domain\Meals\Enums\MealMode;
 use App\Domain\Meals\Enums\ProofType;
+use App\Domain\Menu\Data\DishFields;
 use Carbon\CarbonImmutable;
 use Illuminate\Validation\Rule;
 
@@ -28,6 +29,7 @@ final class RecordMealRequest extends MealExtrasRequest
             'participantIds.*' => ['required', 'uuid', 'distinct:ignore_case'],
             'dishes' => ['required', 'array', 'max:100'],
             'dishes.*.menuItemId' => ['required', 'uuid', 'distinct:ignore_case'],
+            'dishes.*.sizeLabel' => DishFields::SIZE_LABEL,
             'dishes.*.price' => ['nullable', 'integer:strict', 'between:0,100000000'],
             'dishes.*.eaterIds' => ['required', 'array', 'max:50'],
             'dishes.*.eaterIds.*' => ['required', 'uuid'],
@@ -39,7 +41,7 @@ final class RecordMealRequest extends MealExtrasRequest
     {
         /** @var list<string> $participantIds */
         $participantIds = $this->validated('participantIds');
-        /** @var list<array{menuItemId: string, price?: ?int, eaterIds: list<string>}> $dishes */
+        /** @var list<array{menuItemId: string, sizeLabel?: ?string, price?: ?int, eaterIds: list<string>}> $dishes */
         $dishes = $this->validated('dishes');
 
         return new NewMeal(
@@ -51,6 +53,7 @@ final class RecordMealRequest extends MealExtrasRequest
             participantIds: array_map(strtolower(...), $participantIds),
             dishes: array_map(fn (array $dish): array => [
                 'menuItemId' => strtolower($dish['menuItemId']),
+                'sizeLabel' => DishFields::text($dish['sizeLabel'] ?? null),
                 'price' => $dish['price'] ?? null,
                 'eaterIds' => array_values(array_unique(array_map(strtolower(...), $dish['eaterIds']))),
             ], $dishes),

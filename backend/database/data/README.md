@@ -36,3 +36,13 @@ le 27 décembre 2026. Données © les contributeurs d'OpenStreetMap, sous licenc
   terrains de sport, petits commerces et lieux déjà présents dans `diego-places.json`.
 - Les éléments qui décrivent le même endroit sont réunis en un seul.
 - `name` : nom courant. `aliases` : noms d'OpenStreetMap quand ils diffèrent, casse mise à part.
+
+## Cartes des restaurants
+`menus/*.json` contient les cartes relevées sur place le 28 décembre 2026, une par restaurant, prix en ariary.
+- `place` : le lieu se retrouve par `osmId`, sinon par son nom à moins de 100 m de sa position. Sans l'un ni l'autre, rien
+  n'est chargé. La position de K-Bar Grill, absent d'OpenStreetMap, a été relevée par la bande.
+- `sections` : dans l'ordre imprimé, avec `category` et `isCounted` (compte dans la progression).
+- `items` : `prices` (une ligne par taille, `label` nul s'il n'y en a qu'une, `price` nul si inconnu), puis au besoin
+  `ingredients`, `tags` (`sans porc`, `végétarien`), `note` et `isCounted` pour une exception.
+- Aperçu : `php artisan menu:import <fichier> --dry-run`. Sans `--dry-run`, la carte est enregistrée ; `--place=<id>` donne
+  le lieu quand le fichier ne permet pas de le retrouver.

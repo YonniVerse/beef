@@ -19,8 +19,13 @@ final class MenuItemResource extends JsonResource
             'placeId' => $this->place_id,
             'name' => $this->name,
             'category' => $this->category->value,
-            'price' => $this->price,
+            'sizes' => $this->sizes,
             'ingredients' => $this->ingredients,
+            'section' => $this->section,
+            'position' => $this->position,
+            'tags' => $this->tags,
+            'note' => $this->note,
+            'isCounted' => $this->is_counted,
             'isRetired' => $this->is_retired,
         ];
     }

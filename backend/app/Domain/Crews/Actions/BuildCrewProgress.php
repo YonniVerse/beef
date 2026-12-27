@@ -24,7 +24,7 @@ final class BuildCrewProgress
             ->with(['participants', 'ratings', 'eatings'])->get();
         $eaten = $meals->flatMap(fn (Meal $meal) => $meal->eatings);
         $card = MenuItem::where('is_retired', false)->orWhereIn('id', $eaten->pluck('menu_item_id')->unique())
-            ->orderBy('id')->get()->groupBy('place_id');
+            ->orderBy('position')->orderBy('id')->get()->groupBy('place_id');
         $tasters = $eaten->groupBy('menu_item_id');
         $tastes = $this->visibleTastes($meals, $reader->id)->groupBy('menu_item_id');
         $mealsByPlace = $meals->groupBy('place_id');
@@ -63,6 +63,7 @@ final class BuildCrewProgress
 
         return [
             'menuItemId' => $item->id,
+            'isCounted' => $item->is_counted,
             'isTasted' => $eatings !== null,
             'tasterIds' => $eatings?->pluck('user_id')->unique()->sort()->values()->all() ?? [],
             'average' => $average === null ? null : round((float) $average, 2),
@@ -76,10 +77,12 @@ final class BuildCrewProgress
      */
     private function place(string $placeId, ?Collection $meals, BaseCollection $dishes): array
     {
+        $counted = $dishes->where('isCounted', true);
+
         return [
             'placeId' => $placeId,
-            'tastedCount' => $dishes->where('isTasted', true)->count(),
-            'totalCount' => $dishes->count(),
+            'tastedCount' => $counted->where('isTasted', true)->count(),
+            'totalCount' => $counted->count(),
             'visit' => match (true) {
                 $meals === null => null,
                 $meals->contains('mode', MealMode::OnSite) => 'on_site',

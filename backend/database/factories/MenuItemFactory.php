@@ -20,7 +20,7 @@ final class MenuItemFactory extends Factory
             'place_id' => fn (): string => Place::whereNot('type', 'spot')->orderBy('id')->firstOrFail()->id,
             'name' => fake()->unique()->word(),
             'category' => 'main',
-            'price' => 10000,
+            'sizes' => [['label' => null, 'price' => 10000]],
         ];
     }
 }

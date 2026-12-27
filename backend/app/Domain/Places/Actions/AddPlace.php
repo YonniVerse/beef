@@ -9,14 +9,12 @@ use App\Domain\Crews\Models\City;
 use App\Domain\Places\Exceptions\PlaceAlreadyExists;
 use App\Domain\Places\Exceptions\PlaceOutOfCity;
 use App\Domain\Places\Models\Place;
-use App\Domain\Shared\Distance;
 
 final class AddPlace
 {
     private const DUPLICATE_RADIUS_KM = 0.05;
 
-    // Un peu plus large que le rayon : réduit les lieux à comparer.
-    private const SEARCH_DEGREES = 0.001;
+    public function __construct(private readonly FindNamedPlaceNearby $findNamedPlaceNearby) {}
 
     /** @param array{id: string, name: string, address: ?string, type: string, aliases: list<string>, latitude: float, longitude: float} $input */
     public function handle(User $author, array $input): Place
@@ -41,12 +39,7 @@ final class AddPlace
 
     private function refuseDuplicate(string $name, float $latitude, float $longitude): void
     {
-        $duplicate = Place::query()
-            ->whereBetween('latitude', [$latitude - self::SEARCH_DEGREES, $latitude + self::SEARCH_DEGREES])
-            ->whereBetween('longitude', [$longitude - self::SEARCH_DEGREES, $longitude + self::SEARCH_DEGREES])
-            ->orderBy('id')->get()
-            ->first(fn (Place $place): bool => $place->isNamed($name)
-                && Distance::kilometres($latitude, $longitude, $place->latitude, $place->longitude) < self::DUPLICATE_RADIUS_KM);
+        $duplicate = $this->findNamedPlaceNearby->handle($name, $latitude, $longitude, self::DUPLICATE_RADIUS_KM);
 
         if ($duplicate !== null) {
             throw new PlaceAlreadyExists($duplicate->id);

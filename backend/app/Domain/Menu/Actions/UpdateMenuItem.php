@@ -27,6 +27,15 @@ final class UpdateMenuItem
                 $this->checkDishName->handle($item->place_id, $item->name, $item->id);
             }
 
+            if ($item->isDirty('category')) {
+                $item->is_counted = $item->category->isCountedByDefault();
+            }
+
+            // Garder l'ancien rang déplacerait toute la nouvelle section.
+            if ($item->isDirty('section')) {
+                $item->position = MenuItem::nextPosition($item->place_id);
+            }
+
             $item->save();
 
             return $item;
