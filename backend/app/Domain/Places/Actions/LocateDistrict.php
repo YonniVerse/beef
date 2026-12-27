@@ -12,6 +12,6 @@ final class LocateDistrict
     {
         // Sur une limite commune, le premier par nom l'emporte.
         return District::where('city_id', $cityId)->orderBy('name')->get()
-            ->first(fn (District $district): bool => $district->polygon()->contains($latitude, $longitude));
+            ->first(fn (District $district): bool => $district->area()->contains($latitude, $longitude));
     }
 }

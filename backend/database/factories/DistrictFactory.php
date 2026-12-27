@@ -18,6 +18,7 @@ final class DistrictFactory extends Factory
     {
         return [
             'city_id' => fn (): string => City::where('slug', City::DEFAULT_SLUG)->sole()->id,
+            'osm_id' => fake()->unique()->numerify('##########'),
             'name' => fake()->unique()->word(),
             'outline' => ['type' => 'Polygon', 'coordinates' => [[[0, 0], [1, 0], [1, 1], [0, 0]]]],
         ];

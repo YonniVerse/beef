@@ -15,6 +15,9 @@ step() {
 }
 
 check_backend() {
+    # Le conteneur ne voit que backend/ : la comparaison des deux copies se fait ici.
+    step "Contours des quartiers identiques (Android et serveur)" \
+        cmp android/app/src/main/assets/districts.geojson backend/database/data/diego-districts.json
     step "Démarrage de la pile" docker compose up -d --wait --quiet-pull
     step "Style PHP (Pint)" app ./vendor/bin/pint --test
     step "Analyse statique (Larastan)" app ./vendor/bin/phpstan analyse --no-progress --memory-limit=512M

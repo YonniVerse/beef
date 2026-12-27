@@ -30,7 +30,9 @@ it('computes district states and one stamp per member and place', function (): v
     $response = $this->getJson('/api/v1/crews/current/map')->assertOk();
 
     assertMatchesContract($response, 'get', '/crews/current/map');
-    expect($response->json('data.districts.*.state'))->toBe(['on_site', 'delivered', 'empty'])
+    $districts = collect($response->json('data.districts'))->whereIn('id', $this->districts->pluck('id'));
+    expect($districts->pluck('state')->all())->toBe(['on_site', 'delivered', 'empty'])
+        ->and($districts->pluck('osmId')->all())->toBe($this->districts->pluck('osm_id')->values()->all())
         ->and($response->json('data.passports'))->toBe([
             ['userId' => $this->user->id, 'stamps' => [['placeId' => $this->places['A']->id, 'stampedAt' => '2026-01-01T10:00:00+00:00']]],
             ['userId' => $this->mate->id, 'stamps' => [['placeId' => $this->places['A']->id, 'stampedAt' => '2026-01-02T10:00:00+00:00']]],

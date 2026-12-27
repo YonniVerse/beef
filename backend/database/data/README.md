@@ -19,3 +19,10 @@ Overpass. L'extrait source compte 94 éléments : 9 sans nom,
 ## Règles de tri
 Les lieux sont triés par identifiant numérique croissant, puis par type (`node` avant `way`) en cas d'égalité.
 Deux lieux de même nom mais éloignés restent séparés.
+
+## Quartiers
+`diego-districts.json` contient les 23 quartiers de Diego Suarez : relations OpenStreetMap
+`boundary=administrative`, `admin_level=10`, sous licence ODbL. `properties.id` est le numéro de la relation.
+
+C'est la copie exacte de `android/app/src/main/assets/districts.geojson` : modifier les deux ensemble, `bin/ci backend`
+échoue sinon. Une base déjà migrée ne relit pas ce fichier : un changement de contour demande une nouvelle migration.

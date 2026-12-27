@@ -18,7 +18,7 @@ final class BuildCrewMap
 
     /**
      * @return array{
-     *     districts: list<array{id: string, name: string, outline: array<string, mixed>, state: string}>,
+     *     districts: list<array{id: string, osmId: string, name: string, state: string}>,
      *     passports: list<array{userId: string, stamps: list<array{placeId: string, stampedAt: string}>}>
      * }
      */
@@ -29,7 +29,7 @@ final class BuildCrewMap
         return ['districts' => $this->districts($crew), 'passports' => $this->passports($crew)];
     }
 
-    /** @return list<array{id: string, name: string, outline: array<string, mixed>, state: string}> */
+    /** @return list<array{id: string, osmId: string, name: string, state: string}> */
     private function districts(Crew $crew): array
     {
         /** @var Collection<string, Collection<int, string>> $modes */
@@ -41,8 +41,8 @@ final class BuildCrewMap
         return array_values(District::where('city_id', $crew->city_id)->orderBy('name')->get()
             ->map(fn (District $district): array => [
                 'id' => $district->id,
+                'osmId' => $district->osm_id,
                 'name' => $district->name,
-                'outline' => $district->outline,
                 'state' => $this->state($modes->get($district->id)),
             ])->all());
     }
