@@ -15,10 +15,13 @@ final class PhotoResource extends JsonResource
     /** @return array<string, mixed> */
     public function toArray(Request $request): array
     {
+        $storage = app(PhotoStorage::class);
+
         return [
             'id' => $this->id,
             'authorId' => $this->author_id,
-            'url' => app(PhotoStorage::class)->url($this->public_id, $this->format),
+            'thumbnailUrl' => $storage->thumbnailUrl($this->public_id),
+            'url' => $storage->temporaryUrl($this->public_id, $this->format)['url'],
         ];
     }
 }

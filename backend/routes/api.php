@@ -22,6 +22,7 @@ Route::middleware(['auth:sanctum', 'throttle:account'])->group(function (): void
     Route::post('crews/current/invite-code', [CrewController::class, 'renewInviteCode'])->middleware('throttle:write');
     Route::delete('crews/current/membership', [CrewController::class, 'leave']);
     Route::get('crews/current/progress', [CrewController::class, 'progress']);
+    Route::get('crews/current/photos', [PhotoController::class, 'index']);
 
     Route::get('places', [PlaceController::class, 'index']);
     Route::post('places', [PlaceController::class, 'store'])->middleware('throttle:write');

@@ -22,7 +22,7 @@ final class RecordMealRequest extends FormRequest
         return [
             'id' => ['required', 'uuid:7'],
             'placeId' => ['bail', 'required', 'uuid', 'exists:places,id'],
-            'eatenAt' => ['required', self::DATE_FORMATS],
+            'eatenAt' => ['required', self::DATE_FORMATS, 'after_or_equal:2000-01-01'],
             'mode' => ['required', Rule::enum(MealMode::class)],
             'proofType' => ['required', Rule::enum(ProofType::class)],
             'participantIds' => ['required', 'array', 'max:50'],

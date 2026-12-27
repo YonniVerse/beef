@@ -111,6 +111,7 @@ it('sends photos and then their deletion', function (): void {
     $cursor = collect(pullAll())->last()->json('nextCursor');
     $photo = Photo::factory()->create(['meal_id' => $this->meal->id, 'author_id' => $this->user->id]);
     $added = pull($cursor)->assertJsonPath('meals.0.photos.0.id', $photo->id);
+    expect($added->json('meals.0.photos.0.thumbnailUrl'))->toContain('/image/authenticated/s--');
 
     $this->deleteJson("/api/v1/photos/{$photo->id}")->assertNoContent();
 

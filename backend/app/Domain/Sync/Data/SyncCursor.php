@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Domain\Sync\Data;
 
-use App\Domain\Sync\Exceptions\InvalidSyncCursor;
+use App\Domain\Shared\Exceptions\InvalidCursor;
 use Illuminate\Contracts\Encryption\DecryptException;
 use Illuminate\Support\Facades\Crypt;
 use JsonException;
@@ -39,7 +39,7 @@ final readonly class SyncCursor
             /** @var array{userId: string, membershipId: ?string, since: ?string, sinceTime: ?int, until: ?string, startedAt: ?int, after: array<string, string>} $state */
             $state = json_decode(Crypt::decryptString($encoded), true, flags: JSON_THROW_ON_ERROR);
         } catch (DecryptException|JsonException) {
-            throw new InvalidSyncCursor;
+            throw new InvalidCursor;
         }
 
         return new self(...$state);

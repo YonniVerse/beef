@@ -7,9 +7,9 @@ namespace App\Domain\Sync\Actions;
 use App\Domain\Accounts\Models\User;
 use App\Domain\Crews\Models\Crew;
 use App\Domain\Crews\Models\CrewMember;
+use App\Domain\Shared\Exceptions\InvalidCursor;
 use App\Domain\Sync\Data\SyncCursor;
 use App\Domain\Sync\Data\SyncPage;
-use App\Domain\Sync\Exceptions\InvalidSyncCursor;
 use Illuminate\Support\Facades\DB;
 
 final class PullChanges
@@ -29,7 +29,7 @@ final class PullChanges
         $given = $encoded === null ? null : SyncCursor::decode($encoded);
 
         if ($given !== null && $given->userId !== $user->id) {
-            throw new InvalidSyncCursor;
+            throw new InvalidCursor;
         }
 
         $membership = CrewMember::where('user_id', $user->id)->first();
@@ -52,7 +52,7 @@ final class PullChanges
 
         // Un curseur en avance sur la base vient d'avant une restauration.
         if ($cursor->since !== null && (int) $cursor->since > (int) $snapshot->xmax) {
-            throw new InvalidSyncCursor;
+            throw new InvalidCursor;
         }
 
         return new SyncCursor(

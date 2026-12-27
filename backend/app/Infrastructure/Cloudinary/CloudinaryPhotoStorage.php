@@ -14,12 +14,19 @@ final class CloudinaryPhotoStorage implements PhotoStorage
 {
     private const API = 'https://api.cloudinary.com/v1_1/';
 
+    private const DELIVERY = 'https://res.cloudinary.com/';
+
     private const DELIVERY_TYPE = 'authenticated';
 
     // Durée fixée par Cloudinary pour une signature d'envoi.
     private const UPLOAD_SECONDS = 3600;
 
     private const DOWNLOAD_SECONDS = 3600;
+
+    // Réduit l'image avant son stockage : Cloudinary ne sait pas refuser un envoi signé trop lourd.
+    private const UPLOAD_TRANSFORMATION = 'c_limit,h_2048,w_2048';
+
+    private const THUMBNAIL_TRANSFORMATION = 'c_limit,q_auto,w_480';
 
     /** @param array<mixed> $config */
     public function __construct(private readonly array $config) {}
@@ -35,6 +42,7 @@ final class CloudinaryPhotoStorage implements PhotoStorage
                 'overwrite' => 'false',
                 'public_id' => $publicId,
                 'timestamp' => (string) $timestamp,
+                'transformation' => self::UPLOAD_TRANSFORMATION,
                 'type' => self::DELIVERY_TYPE,
             ]),
             'expiresAt' => now()->addSeconds(self::UPLOAD_SECONDS)->toIso8601String(),
@@ -46,15 +54,29 @@ final class CloudinaryPhotoStorage implements PhotoStorage
         return hash_equals($this->sign(['public_id' => $publicId, 'version' => (string) $version]), $signature);
     }
 
-    public function url(string $publicId, string $format): string
+    public function temporaryUrl(string $publicId, string $format): array
     {
-        return $this->endpoint('download').'?'.http_build_query($this->signed([
-            'expires_at' => (string) now()->addSeconds(self::DOWNLOAD_SECONDS)->timestamp,
+        $expiresAt = now()->addSeconds(self::DOWNLOAD_SECONDS);
+        $url = $this->endpoint('download').'?'.http_build_query($this->signed([
+            'expires_at' => (string) $expiresAt->timestamp,
             'format' => $format,
             'public_id' => $publicId,
             'timestamp' => (string) now()->timestamp,
             'type' => self::DELIVERY_TYPE,
         ]));
+
+        return ['url' => $url, 'expiresAt' => $expiresAt->toIso8601String()];
+    }
+
+    public function thumbnailUrl(string $publicId): string
+    {
+        $file = $publicId.'.webp';
+        $digest = base64_encode(sha1(self::THUMBNAIL_TRANSFORMATION.'/'.$file.$this->setting('api_secret'), true));
+        $signature = substr(strtr($digest, '+/', '-_'), 0, 8);
+
+        // Comme dans le SDK : `v1` accompagne un identifiant à barres obliques et n'entre pas dans la signature.
+        return self::DELIVERY.$this->setting('cloud_name').'/image/'.self::DELIVERY_TYPE
+            ."/s--$signature--/".self::THUMBNAIL_TRANSFORMATION."/v1/$file";
     }
 
     public function delete(string $publicId): void

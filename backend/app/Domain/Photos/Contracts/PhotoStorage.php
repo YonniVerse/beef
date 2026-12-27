@@ -14,8 +14,15 @@ interface PhotoStorage
 
     public function isGenuine(string $publicId, int $version, string $signature): bool;
 
-    /** Adresse signée et temporaire : le fichier reste privé. */
-    public function url(string $publicId, string $format): string;
+    /**
+     * Adresse signée et temporaire : le fichier reste privé.
+     *
+     * @return array{url: string, expiresAt: string}
+     */
+    public function temporaryUrl(string $publicId, string $format): array;
+
+    /** Adresse signée mais sans expiration : le téléphone peut garder l'image en cache. */
+    public function thumbnailUrl(string $publicId): string;
 
     /** @throws PhotoStorageUnavailable */
     public function delete(string $publicId): void;

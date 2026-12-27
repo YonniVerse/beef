@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace App\Http\Controllers\Api\V1;
 
 use App\Domain\Accounts\Models\User;
+use App\Domain\Shared\Exceptions\InvalidCursor;
 use App\Domain\Sync\Actions\PullChanges;
-use App\Domain\Sync\Exceptions\InvalidSyncCursor;
 use App\Http\Controllers\Controller;
 use App\Http\Resources\SyncResource;
 use Illuminate\Container\Attributes\CurrentUser;
@@ -19,7 +19,7 @@ final class SyncController extends Controller
         $cursor = $request->query('cursor');
 
         if (is_array($cursor)) {
-            throw new InvalidSyncCursor;
+            throw new InvalidCursor;
         }
 
         return SyncResource::make($pull->handle($user, $cursor));

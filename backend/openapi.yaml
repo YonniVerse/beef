@@ -214,6 +214,17 @@ paths:
         '429': {$ref: '#/components/responses/TooManyAttempts'}
         '401': {$ref: '#/components/responses/Unauthenticated'}
         '404': {description: 'no_crew', content: {application/json: {schema: {$ref: '#/components/schemas/Error'}}}}
+  /crews/current/photos:
+    get:
+      summary: 'Photos des repas de la bande, du repas le plus récent au plus ancien, 60 par page'
+      parameters: [{name: cursor, in: query, schema: {type: string}}]
+      responses:
+        '200': {description: 'Page de photos', content: {application/json: {schema: {type: object, additionalProperties: false, required: [data, nextCursor], properties: {data: {type: array, maxItems: 60, items: {$ref: '#/components/schemas/AlbumPhoto'}}, nextCursor: {type: string, nullable: true}}}}}}
+        '429': {$ref: '#/components/responses/TooManyAttempts'}
+        '401': {$ref: '#/components/responses/Unauthenticated'}
+        '404': {description: 'no_crew', content: {application/json: {schema: {$ref: '#/components/schemas/Error'}}}}
+        '422': {description: 'invalid_cursor', content: {application/json: {schema: {$ref: '#/components/schemas/Error'}}}}
+        '503': {description: 'photos_unavailable', content: {application/json: {schema: {$ref: '#/components/schemas/Error'}}}}
   /places:
     get:
       summary: 'Lieux, communs à toutes les bandes'
@@ -222,6 +233,7 @@ paths:
         '200': {description: 'Page de lieux', content: {application/json: {schema: {type: object, additionalProperties: false, required: [data, nextCursor], properties: {data: {type: array, items: {$ref: '#/components/schemas/Place'}}, nextCursor: {type: string, nullable: true}}}}}}
         '429': {$ref: '#/components/responses/TooManyAttempts'}
         '401': {$ref: '#/components/responses/Unauthenticated'}
+        '422': {description: 'invalid_cursor', content: {application/json: {schema: {$ref: '#/components/schemas/Error'}}}}
     post:
       summary: 'Ajoute un lieu, rejouable'
       requestBody:
@@ -332,6 +344,7 @@ paths:
         '429': {$ref: '#/components/responses/TooManyAttempts'}
         '401': {$ref: '#/components/responses/Unauthenticated'}
         '404': {description: 'no_crew', content: {application/json: {schema: {$ref: '#/components/schemas/Error'}}}}
+        '422': {description: 'invalid_cursor', content: {application/json: {schema: {$ref: '#/components/schemas/Error'}}}}
     post:
       summary: 'Enregistre un repas, rejouable'
       requestBody:
@@ -682,11 +695,25 @@ components:
     Photo:
       type: object
       additionalProperties: false
-      required: [id, authorId, url]
+      required: [id, authorId, thumbnailUrl, url]
       properties:
         id: {type: string, format: uuid}
         authorId: {type: string, format: uuid}
-        url: {type: string}
+        thumbnailUrl: {type: string, description: 'WebP de 480 px de large au plus, adresse sans expiration'}
+        url: {type: string, description: 'Original, adresse valable une heure'}
+    AlbumPhoto:
+      type: object
+      additionalProperties: false
+      required: [id, mealId, placeId, authorId, eatenAt, thumbnailUrl, url, expiresAt]
+      properties:
+        id: {type: string, format: uuid}
+        mealId: {type: string, format: uuid}
+        placeId: {type: string, format: uuid}
+        authorId: {type: string, format: uuid}
+        eatenAt: {type: string, format: date-time}
+        thumbnailUrl: {type: string, description: 'WebP de 480 px de large au plus, adresse sans expiration'}
+        url: {type: string, description: 'Original, adresse valable jusqu''à expiresAt'}
+        expiresAt: {type: string, format: date-time}
     PhotoEnvelope:
       type: object
       additionalProperties: false

@@ -37,7 +37,8 @@ it('signs a private upload of an image chosen by the server', function (): void 
 
     assertMatchesContract($response, 'post', '/meals/{meal}/photos/signature');
     $fields = $response->json('data.fields');
-    $toSign = "allowed_formats=jpg,webp&overwrite=false&public_id={$fields['public_id']}&timestamp=".now()->timestamp.'&type=authenticated';
+    $toSign = "allowed_formats=jpg,webp&overwrite=false&public_id={$fields['public_id']}&timestamp=".now()->timestamp
+        .'&transformation=c_limit,h_2048,w_2048&type=authenticated';
     expect($fields['signature'])->toBe(sha1($toSign.'secret'))
         ->and($fields['public_id'])->toStartWith("beef/meals/{$this->meal->id}/{$this->user->id}/")
         ->and($response->getContent())->not->toContain('secret');
@@ -57,6 +58,20 @@ it('records a proven upload once and gives an expiring address', function (): vo
         ->and((int) $query['expires_at'])->toBe(now()->addHour()->timestamp)
         ->and(Photo::count())->toBe(1);
     $this->getJson("/api/v1/meals/{$this->meal->id}")->assertJsonCount(1, 'data.photos');
+});
+
+it('gives a light thumbnail whose signature locks the size', function (): void {
+    $photo = Photo::factory()->create([
+        'meal_id' => $this->meal->id, 'author_id' => $this->user->id, 'public_id' => 'beef/meals/test/photo',
+    ]);
+
+    $response = $this->getJson("/api/v1/meals/{$this->meal->id}")->assertJsonPath('data.photos.0.id', $photo->id);
+
+    assertMatchesContract($response, 'get', '/meals/{meal}');
+    $digest = base64_encode(sha1('c_limit,q_auto,w_480/beef/meals/test/photo.webpsecret', true));
+    $signature = substr(strtr($digest, '+/', '-_'), 0, 8);
+    expect($response->json('data.photos.0.thumbnailUrl'))
+        ->toBe("https://res.cloudinary.com/demo/image/authenticated/s--$signature--/c_limit,q_auto,w_480/v1/beef/meals/test/photo.webp");
 });
 
 it('does not believe the phone', function (Closure $change): void {
