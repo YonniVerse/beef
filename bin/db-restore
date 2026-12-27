@@ -1,0 +1,74 @@
+#!/usr/bin/env bash
+# Restaure une sauvegarde chiffrée dans la base locale du projet, en une seule transaction.
+set -euo pipefail
+
+cd "$(dirname "$0")/.."
+
+usage() {
+    echo "Usage : bin/db-restore [--yes] <fichier>" >&2
+    exit 2
+}
+
+confirmed=0
+file=""
+for arg in "$@"; do
+    case "$arg" in
+        --yes) confirmed=1 ;;
+        -*) usage ;;
+        *)
+            if [ -n "$file" ]; then
+                usage
+            fi
+            file="$arg"
+            ;;
+    esac
+done
+if [ -z "$file" ]; then
+    usage
+fi
+
+if [ -z "${BACKUP_PASSPHRASE:-}" ]; then
+    echo "BACKUP_PASSPHRASE est obligatoire." >&2
+    exit 1
+fi
+export BACKUP_PASSPHRASE
+
+if [ ! -f "$file" ] || [ ! -r "$file" ]; then
+    echo "Fichier introuvable ou illisible : $file" >&2
+    exit 1
+fi
+
+if [ "$confirmed" -ne 1 ]; then
+    printf 'Restauration de la base locale beef depuis %s. Confirmer (oui/non) ? ' "$file" >&2
+    answer=""
+    IFS= read -r answer || true
+    case "$answer" in
+        oui|OUI|o|O) ;;
+        *) echo "Restauration annulée." >&2; exit 1 ;;
+    esac
+fi
+
+crypto_dir="$PWD/bin/lib"
+php_backup() {
+    local mode="$1"
+    shift
+    docker compose run --rm --no-deps -T --quiet --entrypoint php \
+        "$@" \
+        -v "$crypto_dir:/opt/beef-backup:ro" \
+        app /opt/beef-backup/backup-crypto.php "$mode"
+}
+
+umask 077
+plain="$(mktemp)"
+sql="$(mktemp)"
+trap 'rm -f "$plain" "$sql"' EXIT
+
+php_backup decrypt -e BACKUP_PASSPHRASE < "$file" > "$plain"
+chmod 600 "$plain"
+docker compose exec -T postgres pg_restore --no-owner --no-privileges -f - < "$plain" > "$sql"
+chmod 600 "$sql"
+{
+    printf 'SET client_min_messages TO warning;\nDROP SCHEMA IF EXISTS public CASCADE;\nCREATE SCHEMA public;\n'
+    cat "$sql"
+} | docker compose exec -T postgres psql --quiet --output /dev/null --single-transaction --set=ON_ERROR_STOP=1 -U beef -d beef
+printf 'Base locale beef restaurée depuis %s\n' "$file"

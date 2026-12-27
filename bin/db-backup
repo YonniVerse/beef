@@ -1,0 +1,65 @@
+#!/usr/bin/env bash
+# Sauvegarde la base locale ou SOURCE_DATABASE_URL en format custom, chiffrée avant écriture sur disque.
+set -euo pipefail
+
+cd "$(dirname "$0")/.."
+
+if [ -z "${BACKUP_PASSPHRASE:-}" ]; then
+    echo "BACKUP_PASSPHRASE est obligatoire." >&2
+    exit 1
+fi
+export BACKUP_PASSPHRASE
+
+crypto_dir="$PWD/bin/lib"
+pg_env_names=(
+    PGHOST PGPORT PGUSER PGPASSWORD PGDATABASE PGSSLMODE PGCHANNELBINDING
+    PGCONNECT_TIMEOUT PGAPPNAME PGOPTIONS PGTARGETSESSIONATTRS
+)
+
+php_backup() {
+    local mode="$1"
+    shift
+    docker compose run --rm --no-deps -T --quiet --entrypoint php \
+        "$@" \
+        -v "$crypto_dir:/opt/beef-backup:ro" \
+        app /opt/beef-backup/backup-crypto.php "$mode"
+}
+
+dump_local() {
+    docker compose exec -T postgres pg_dump -U beef -Fc beef
+}
+
+dump_remote() {
+    local name
+    local remote_env
+    local env_args=()
+    for name in "${pg_env_names[@]}"; do
+        unset "$name"
+    done
+    remote_env="$(php_backup url -e SOURCE_DATABASE_URL < /dev/null)"
+    eval "$remote_env"
+    unset remote_env
+    for name in "${pg_env_names[@]}"; do
+        if [ -n "${!name+x}" ]; then
+            env_args+=(-e "$name")
+        fi
+    done
+    docker compose run --rm --no-deps -T --quiet --entrypoint pg_dump \
+        "${env_args[@]}" postgres -Fc
+}
+
+output="${1:-beef-$(date +%Y%m%d-%H%M%S).dump.enc}"
+umask 077
+tmp="$(mktemp "${output}.tmp.XXXXXX")"
+trap 'rm -f "$tmp"' EXIT
+
+if [ -n "${SOURCE_DATABASE_URL:-}" ]; then
+    dump_remote
+else
+    dump_local
+fi | php_backup encrypt -e BACKUP_PASSPHRASE > "$tmp"
+
+chmod 600 "$tmp"
+mv -f "$tmp" "$output"
+trap - EXIT
+printf 'Sauvegarde écrite dans %s\n' "$output"

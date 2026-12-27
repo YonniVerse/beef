@@ -35,11 +35,39 @@ prépare la base et active les hooks Git. Le serveur répond ensuite sur <http:/
 | Tous les contrôles | `make ci` |
 | Une partie des contrôles | `bin/ci backend`, `bin/ci android`, `bin/ci security` |
 
-Copier la base locale :
+## Base de données
+
+Les sauvegardes utilisent le format custom de `pg_dump` et sont chiffrées avec un chiffrement authentifié avant d'être
+écrites. Le fichier est créé avec les droits 600 et un fichier incomplet est supprimé en cas d'échec.
 
 ```sh
-docker compose exec -T postgres pg_dump -U beef -Fc beef > beef.dump
+read -r -s BACKUP_PASSPHRASE
+export BACKUP_PASSPHRASE
 ```
+
+Sauvegarder la base locale du projet :
+
+```sh
+bin/db-backup beef.dump.enc
+```
+
+Pour sauvegarder une base distante, lire `SOURCE_DATABASE_URL` sans la laisser dans l'historique du shell :
+
+```sh
+read -r -s SOURCE_DATABASE_URL
+export SOURCE_DATABASE_URL
+bin/db-backup neon.dump.enc
+```
+
+Restaurer une sauvegarde dans la base locale du projet uniquement. La commande demande confirmation, sauf avec `--yes` :
+
+```sh
+bin/db-restore beef.dump.enc
+bin/db-restore --yes beef.dump.enc
+```
+
+Un mauvais mot de passe, un fichier tronqué ou modifié est refusé sans modifier la base. La restauration remplace le
+schéma `public` et restaure la sauvegarde en une seule transaction.
 
 ## Production
 
