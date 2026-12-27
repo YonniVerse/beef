@@ -1,7 +1,7 @@
 # Beef
 
 Beef est un carnet de repas pour les bandes de potes qui veulent goûter toute leur ville. La première est Diego Suarez, à
-Madagascar. À chaque repas pris ensemble, un quartier de la carte se remplit, chacun note de son côté et les notes se
+Madagascar. Le but est de goûter toute la carte de chaque restaurant, plat par plat. Chacun note de son côté et les notes se
 découvrent en même temps.
 
 Le projet démarre : le serveur est en place, l'application Android arrive.

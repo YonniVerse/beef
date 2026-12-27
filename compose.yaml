@@ -17,8 +17,9 @@ services:
             postgres:
                 condition: service_healthy
 
+    # Même version majeure que Neon : pg_dump refuse une base plus récente que lui.
     postgres:
-        image: postgres:17.12-alpine
+        image: postgres:18.7-alpine
         environment:
             POSTGRES_DB: beef
             POSTGRES_USER: beef
@@ -26,7 +27,7 @@ services:
         ports:
             - '127.0.0.1:${DB_FORWARD_PORT:-15442}:5432'
         volumes:
-            - postgres-data:/var/lib/postgresql/data
+            - postgres-18-data:/var/lib/postgresql
         healthcheck:
             test: ['CMD-SHELL', 'pg_isready -U beef -d beef']
             interval: 5s
@@ -34,13 +35,13 @@ services:
 
     # Base des tests, en mémoire : elle repart de zéro à chaque démarrage.
     postgres-test:
-        image: postgres:17.12-alpine
+        image: postgres:18.7-alpine
         environment:
             POSTGRES_DB: beef_test
             POSTGRES_USER: beef
             POSTGRES_PASSWORD: ${DB_PASSWORD:?Lancer bin/setup pour créer .env}
         tmpfs:
-            - /var/lib/postgresql/data
+            - /var/lib/postgresql
         healthcheck:
             test: ['CMD-SHELL', 'pg_isready -U beef -d beef_test']
             interval: 5s
@@ -75,4 +76,4 @@ services:
         command: ['git', '--config', '.gitleaks.toml', '--no-banner', '--redact', '.']
 
 volumes:
-    postgres-data:
+    postgres-18-data:
