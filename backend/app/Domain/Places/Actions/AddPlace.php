@@ -10,7 +10,6 @@ use App\Domain\Places\Exceptions\PlaceAlreadyExists;
 use App\Domain\Places\Exceptions\PlaceOutOfCity;
 use App\Domain\Places\Models\Place;
 use App\Domain\Shared\Distance;
-use App\Domain\Shared\NameKey;
 
 final class AddPlace
 {
@@ -19,7 +18,7 @@ final class AddPlace
     // Un peu plus large que le rayon : réduit les lieux à comparer.
     private const SEARCH_DEGREES = 0.001;
 
-    /** @param array{id: string, name: string, address: ?string, type: string, latitude: float, longitude: float} $input */
+    /** @param array{id: string, name: string, address: ?string, type: string, aliases: list<string>, latitude: float, longitude: float} $input */
     public function handle(User $author, array $input): Place
     {
         // Un rejeu rend le lieu tel qu'il a été créé.
@@ -42,12 +41,11 @@ final class AddPlace
 
     private function refuseDuplicate(string $name, float $latitude, float $longitude): void
     {
-        $key = NameKey::of($name);
         $duplicate = Place::query()
             ->whereBetween('latitude', [$latitude - self::SEARCH_DEGREES, $latitude + self::SEARCH_DEGREES])
             ->whereBetween('longitude', [$longitude - self::SEARCH_DEGREES, $longitude + self::SEARCH_DEGREES])
             ->orderBy('id')->get()
-            ->first(fn (Place $place): bool => NameKey::of($place->name) === $key
+            ->first(fn (Place $place): bool => $place->isNamed($name)
                 && Distance::kilometres($latitude, $longitude, $place->latitude, $place->longitude) < self::DUPLICATE_RADIUS_KM);
 
         if ($duplicate !== null) {

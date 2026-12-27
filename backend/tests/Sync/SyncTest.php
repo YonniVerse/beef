@@ -48,7 +48,7 @@ it('gives everything by pages without a cursor, then nothing but the crew', func
     $places = array_merge(...array_map(fn (TestResponse $page): array => $page->json('places.*.id'), $pages));
 
     assertMatchesContract($pages[0], 'get', '/sync');
-    expect(array_unique($places))->toHaveCount(82)
+    expect(array_unique($places))->toHaveCount(112)
         ->and($pages[0]->json('reset'))->toBeFalse()
         ->and($pages[0]->json('crew.id'))->toBe($this->crew->id)
         ->and($pages[0]->json('meals.*.id'))->toBe([$this->meal->id]);

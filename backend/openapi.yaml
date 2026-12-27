@@ -247,7 +247,8 @@ paths:
                 id: {type: string, format: uuid}
                 name: {type: string, minLength: 1, maxLength: 80}
                 address: {type: string, maxLength: 160, nullable: true}
-                type: {type: string, enum: [restaurant, fast_food, cafe, bar, street_food]}
+                type: {type: string, enum: [restaurant, fast_food, cafe, bar, street_food, spot], description: 'spot : endroit où on mange, sans carte ni favori ni commande'}
+                aliases: {type: array, maxItems: 5, items: {type: string, minLength: 1, maxLength: 80}, description: 'Autres noms, pour la recherche'}
                 latitude: {type: number, minimum: -90, maximum: 90}
                 longitude: {type: number, minimum: -180, maximum: 180}
       responses:
@@ -270,7 +271,8 @@ paths:
               properties:
                 name: {type: string, minLength: 1, maxLength: 80}
                 address: {type: string, maxLength: 160, nullable: true}
-                type: {type: string, enum: [restaurant, fast_food, cafe, bar, street_food]}
+                type: {type: string, enum: [restaurant, fast_food, cafe, bar, street_food, spot], description: 'spot : endroit où on mange, sans carte ni favori ni commande'}
+                aliases: {type: array, maxItems: 5, items: {type: string, minLength: 1, maxLength: 80}, description: 'Autres noms, pour la recherche'}
                 latitude: {type: number, minimum: -90, maximum: 90}
                 longitude: {type: number, minimum: -180, maximum: 180}
       responses:
@@ -278,6 +280,7 @@ paths:
         '429': {$ref: '#/components/responses/TooManyAttempts'}
         '401': {$ref: '#/components/responses/Unauthenticated'}
         '404': {description: 'place_not_found', content: {application/json: {schema: {$ref: '#/components/schemas/Error'}}}}
+        '409': {description: 'place_in_use : un lieu qui a une carte, un repas, un favori ou un objectif ne devient pas un spot', content: {application/json: {schema: {$ref: '#/components/schemas/Error'}}}}
         '422': {description: 'place_out_of_city ou saisie invalide', content: {application/json: {schema: {oneOf: [{$ref: '#/components/schemas/Error'}, {$ref: '#/components/schemas/ValidationError'}]}}}}
   /places/{place}/favorite:
     put:
@@ -289,6 +292,7 @@ paths:
         '401': {$ref: '#/components/responses/Unauthenticated'}
         '404': {description: 'place_not_found', content: {application/json: {schema: {$ref: '#/components/schemas/Error'}}}}
         '409': {description: 'favorite_limit_reached', content: {application/json: {schema: {$ref: '#/components/schemas/Error'}}}}
+        '422': {description: 'place_is_spot', content: {application/json: {schema: {$ref: '#/components/schemas/Error'}}}}
     delete:
       summary: 'Retire un lieu de ses favoris, rejouable'
       parameters: [{name: place, in: path, required: true, schema: {type: string}}]
@@ -329,7 +333,7 @@ paths:
         '401': {$ref: '#/components/responses/Unauthenticated'}
         '404': {description: 'place_not_found', content: {application/json: {schema: {$ref: '#/components/schemas/Error'}}}}
         '409': {description: 'menu_item_already_exists, avec menuItemId, ou menu_item_id_taken', content: {application/json: {schema: {$ref: '#/components/schemas/Error'}}}}
-        '422': {description: 'Saisie invalide', content: {application/json: {schema: {$ref: '#/components/schemas/ValidationError'}}}}
+        '422': {description: 'place_is_spot ou saisie invalide', content: {application/json: {schema: {oneOf: [{$ref: '#/components/schemas/Error'}, {$ref: '#/components/schemas/ValidationError'}]}}}}
   /menu-items/{menuItem}:
     patch:
       summary: 'Corrige ou retire un plat'
@@ -381,6 +385,7 @@ paths:
                 waitMinutes: {type: integer, minimum: 0, maximum: 600, nullable: true, description: 'Hors place seulement'}
                 packagingFee: {type: integer, minimum: 0, maximum: 100000000, nullable: true, description: 'Ariary, hors place seulement'}
                 deliveryFee: {type: integer, minimum: 0, maximum: 100000000, nullable: true, description: 'Ariary, en livraison seulement'}
+                eatenAtPlaceId: {type: string, format: uuid, nullable: true, description: 'Où on a mangé, hors place seulement'}
                 participantIds: {type: array, minItems: 2, maxItems: 50, items: {type: string, format: uuid}}
                 dishes:
                   type: array
@@ -395,7 +400,7 @@ paths:
         '401': {$ref: '#/components/responses/Unauthenticated'}
         '404': {description: 'no_crew ou meal_not_found', content: {application/json: {schema: {$ref: '#/components/schemas/Error'}}}}
         '409': {description: 'crew_not_ready', content: {application/json: {schema: {$ref: '#/components/schemas/Error'}}}}
-        '422': {description: 'invalid_participants, invalid_dishes, invalid_proof, invalid_extras, meal_in_future ou saisie invalide', content: {application/json: {schema: {oneOf: [{$ref: '#/components/schemas/Error'}, {$ref: '#/components/schemas/ValidationError'}]}}}}
+        '422': {description: 'invalid_participants, invalid_dishes, invalid_proof, invalid_extras, place_is_spot, meal_in_future ou saisie invalide', content: {application/json: {schema: {oneOf: [{$ref: '#/components/schemas/Error'}, {$ref: '#/components/schemas/ValidationError'}]}}}}
   /meals/{meal}:
     get:
       summary: 'Un repas de la bande'
@@ -406,7 +411,7 @@ paths:
         '401': {$ref: '#/components/responses/Unauthenticated'}
         '404': {description: 'no_crew ou meal_not_found', content: {application/json: {schema: {$ref: '#/components/schemas/Error'}}}}
     patch:
-      summary: 'Corrige l''attente et les frais : tout participant, avant ou après la révélation. Un champ nul est effacé'
+      summary: 'Corrige l''attente, les frais et l''endroit où on a mangé : tout participant, avant ou après la révélation. Un champ nul est effacé'
       parameters: [{name: meal, in: path, required: true, schema: {type: string}}]
       requestBody:
         required: true
@@ -419,6 +424,7 @@ paths:
                 waitMinutes: {type: integer, minimum: 0, maximum: 600, nullable: true, description: 'Hors place seulement'}
                 packagingFee: {type: integer, minimum: 0, maximum: 100000000, nullable: true, description: 'Ariary, hors place seulement'}
                 deliveryFee: {type: integer, minimum: 0, maximum: 100000000, nullable: true, description: 'Ariary, en livraison seulement'}
+                eatenAtPlaceId: {type: string, format: uuid, nullable: true, description: 'Où on a mangé, hors place seulement'}
       responses:
         '200': {description: 'Repas corrigé', content: {application/json: {schema: {$ref: '#/components/schemas/MealEnvelope'}}}}
         '429': {$ref: '#/components/responses/TooManyAttempts'}
@@ -561,7 +567,7 @@ paths:
         '401': {$ref: '#/components/responses/Unauthenticated'}
         '404': {description: 'no_crew ou goal_not_found', content: {application/json: {schema: {$ref: '#/components/schemas/Error'}}}}
         '409': {description: 'crew_not_ready ou goal_limit_reached', content: {application/json: {schema: {$ref: '#/components/schemas/Error'}}}}
-        '422': {description: 'invalid_goal ou saisie invalide', content: {application/json: {schema: {oneOf: [{$ref: '#/components/schemas/Error'}, {$ref: '#/components/schemas/ValidationError'}]}}}}
+        '422': {description: 'invalid_goal, place_is_spot ou saisie invalide', content: {application/json: {schema: {oneOf: [{$ref: '#/components/schemas/Error'}, {$ref: '#/components/schemas/ValidationError'}]}}}}
   /goals/{goal}:
     patch:
       summary: 'Modifie un objectif, sauf son type. Ouvert à tout membre'
@@ -572,7 +578,7 @@ paths:
         '429': {$ref: '#/components/responses/TooManyAttempts'}
         '401': {$ref: '#/components/responses/Unauthenticated'}
         '404': {description: 'no_crew ou goal_not_found', content: {application/json: {schema: {$ref: '#/components/schemas/Error'}}}}
-        '422': {description: 'invalid_goal ou saisie invalide', content: {application/json: {schema: {oneOf: [{$ref: '#/components/schemas/Error'}, {$ref: '#/components/schemas/ValidationError'}]}}}}
+        '422': {description: 'invalid_goal, place_is_spot ou saisie invalide', content: {application/json: {schema: {oneOf: [{$ref: '#/components/schemas/Error'}, {$ref: '#/components/schemas/ValidationError'}]}}}}
     delete:
       summary: 'Retire un objectif, rejouable. Ouvert à tout membre'
       parameters: [{name: goal, in: path, required: true, schema: {type: string}}]
@@ -795,12 +801,13 @@ components:
     Place:
       type: object
       additionalProperties: false
-      required: [id, name, address, type, latitude, longitude]
+      required: [id, name, address, type, aliases, latitude, longitude]
       properties:
         id: {type: string, format: uuid}
         name: {type: string}
         address: {type: string, nullable: true}
-        type: {type: string, enum: [restaurant, fast_food, cafe, bar, street_food]}
+        type: {type: string, enum: [restaurant, fast_food, cafe, bar, street_food, spot], description: 'spot : endroit où on mange, sans carte ni favori ni commande'}
+        aliases: {type: array, maxItems: 5, items: {type: string, minLength: 1, maxLength: 80}, description: 'Autres noms, pour la recherche'}
         latitude: {type: number}
         longitude: {type: number}
     PlaceEnvelope:
@@ -812,7 +819,7 @@ components:
     Meal:
       type: object
       additionalProperties: false
-      required: [id, placeId, eatenAt, mode, proofType, waitMinutes, packagingFee, deliveryFee, participants, dishes, isRevealed, revealsAt, ratedUserIds, ratings, photos]
+      required: [id, placeId, eatenAt, mode, proofType, waitMinutes, packagingFee, deliveryFee, eatenAtPlaceId, participants, dishes, isRevealed, revealsAt, ratedUserIds, ratings, photos]
       properties:
         photos: {type: array, items: {$ref: '#/components/schemas/Photo'}}
         id: {type: string, format: uuid}
@@ -823,6 +830,7 @@ components:
         waitMinutes: {type: integer, minimum: 0, maximum: 600, nullable: true, description: 'Hors place seulement'}
         packagingFee: {type: integer, minimum: 0, maximum: 100000000, nullable: true, description: 'Ariary, hors place seulement'}
         deliveryFee: {type: integer, minimum: 0, maximum: 100000000, nullable: true, description: 'Ariary, en livraison seulement'}
+        eatenAtPlaceId: {type: string, format: uuid, nullable: true, description: 'Où on a mangé, hors place seulement'}
         participants: {type: array, items: {type: object, additionalProperties: false, required: [id, name, avatarUrl], properties: {id: {type: string, format: uuid}, name: {type: string}, avatarUrl: {type: string, nullable: true}}}}
         dishes: {type: array, items: {type: object, additionalProperties: false, required: [menuItemId, price, eaterIds], properties: {menuItemId: {type: string, format: uuid}, price: {type: integer, minimum: 0, maximum: 100000000, nullable: true}, eaterIds: {type: array, items: {type: string, format: uuid}}}}}
         isRevealed: {type: boolean}

@@ -11,6 +11,7 @@ use App\Domain\Crews\Models\Crew;
 use App\Domain\Goals\Exceptions\GoalLimitReached;
 use App\Domain\Goals\Exceptions\InvalidGoal;
 use App\Domain\Goals\Models\Goal;
+use App\Domain\Places\Models\Place;
 use Illuminate\Support\Facades\DB;
 
 final class CreateGoal
@@ -36,6 +37,10 @@ final class CreateGoal
 
             if (! $goal->isConsistent()) {
                 throw new InvalidGoal;
+            }
+
+            if ($goal->place_id !== null) {
+                Place::lockEatery($goal->place_id);
             }
 
             $goal->save();

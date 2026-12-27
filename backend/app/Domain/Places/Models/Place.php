@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace App\Domain\Places\Models;
 
 use App\Domain\Places\Enums\PlaceType;
+use App\Domain\Places\Exceptions\PlaceIsSpot;
+use App\Domain\Shared\NameKey;
 use Database\Factories\PlaceFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
@@ -21,11 +23,12 @@ use Illuminate\Database\Eloquent\Model;
  * @property string $name
  * @property string|null $address
  * @property PlaceType $type
+ * @property list<string> $aliases autres noms, pour la recherche
  * @property float $latitude
  * @property float $longitude
  */
 // `district_id` n'existe plus en base : la migration 0008 l'écrit encore sur une base neuve.
-#[Fillable(['id', 'city_id', 'district_id', 'author_id', 'name', 'address', 'type', 'latitude', 'longitude'])]
+#[Fillable(['id', 'city_id', 'district_id', 'author_id', 'name', 'address', 'type', 'aliases', 'latitude', 'longitude'])]
 #[Hidden(['author_id'])]
 #[UseFactory(PlaceFactory::class)]
 final class Place extends Model
@@ -33,11 +36,29 @@ final class Place extends Model
     /** @use HasFactory<PlaceFactory> */
     use HasFactory, HasUuids;
 
-    protected $attributes = ['address' => null];
+    protected $attributes = ['address' => null, 'aliases' => '[]'];
+
+    /** À appeler dans une transaction : le verrou empêche le lieu de devenir un simple endroit avant l'écriture. */
+    public static function lockEatery(string $placeId): void
+    {
+        self::sharedLock()->findOrFail($placeId)->checkServesFood();
+    }
+
+    public function checkServesFood(): void
+    {
+        if (! $this->type->servesFood()) {
+            throw new PlaceIsSpot;
+        }
+    }
+
+    public function isNamed(string $name): bool
+    {
+        return in_array(NameKey::of($name), array_map(NameKey::of(...), [$this->name, ...$this->aliases]), true);
+    }
 
     /** @return array<string, string> */
     protected function casts(): array
     {
-        return ['type' => PlaceType::class, 'latitude' => 'float', 'longitude' => 'float'];
+        return ['type' => PlaceType::class, 'aliases' => 'array', 'latitude' => 'float', 'longitude' => 'float'];
     }
 }

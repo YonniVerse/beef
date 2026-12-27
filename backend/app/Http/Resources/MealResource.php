@@ -34,6 +34,7 @@ final class MealResource extends JsonResource
             'waitMinutes' => $this->wait_minutes,
             'packagingFee' => $this->packaging_fee,
             'deliveryFee' => $this->delivery_fee,
+            'eatenAtPlaceId' => $this->eaten_at_place_id,
             'participants' => $this->participants->map(fn (User $user): array => [
                 'id' => $user->id, 'name' => $user->name, 'avatarUrl' => $user->avatar_url,
             ])->all(),

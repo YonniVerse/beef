@@ -25,3 +25,14 @@ Deux lieux de même nom mais éloignés restent séparés.
 `boundary=administrative`, `admin_level=10`, sous licence ODbL. `properties.id` est le numéro de la relation.
 
 L'application ne les utilise plus côté serveur : le fichier reste parce que la migration 0008, non modifiable, le lit.
+
+## Endroits où manger dehors
+
+`diego-spots.json` contient 30 endroits publics tirés d'un relevé OpenStreetMap de 656 éléments, extrait par l'API Overpass
+le 27 décembre 2026. Données © les contributeurs d'OpenStreetMap, sous licence ODbL.
+
+- Gardés : places, parcs, jardins, monuments, centres culturels, stades, marchés et grands commerces, agences Telma.
+- Écartés : tombes, plaques, panneaux d'information, écoles, santé, police, hôtels, administrations, lieux de culte, ports,
+  terrains de sport, petits commerces et lieux déjà présents dans `diego-places.json`.
+- Les éléments qui décrivent le même endroit sont réunis en un seul.
+- `name` : nom courant. `aliases` : noms d'OpenStreetMap quand ils diffèrent, casse mise à part.

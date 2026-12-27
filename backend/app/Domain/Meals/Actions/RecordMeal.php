@@ -13,6 +13,7 @@ use App\Domain\Meals\Exceptions\InvalidParticipants;
 use App\Domain\Meals\Exceptions\InvalidProof;
 use App\Domain\Meals\Exceptions\MealInFuture;
 use App\Domain\Meals\Models\Meal;
+use App\Domain\Places\Models\Place;
 use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Support\Facades\DB;
 
@@ -60,6 +61,7 @@ final class RecordMeal
         $memberIds = $crew->members()->lockForUpdate()->pluck('user_id')->all();
         $this->checkParticipants($memberIds, $author, $input->participantIds);
         $this->checkCircumstances($input);
+        Place::lockEatery($input->placeId);
         // Retenu maintenant : après un départ, on ne saurait plus qui manquait.
         $isWholeCrew = array_diff($memberIds, $input->participantIds) === [];
 

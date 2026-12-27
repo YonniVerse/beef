@@ -32,6 +32,7 @@ use Illuminate\Support\Carbon;
  * @property int|null $wait_minutes
  * @property int|null $packaging_fee
  * @property int|null $delivery_fee
+ * @property string|null $eaten_at_place_id où un repas pris hors place a été mangé
  * @property Carbon $created_at
  * @property-read Collection<int, User> $participants
  * @property-read Collection<int, MealDish> $dishes
@@ -39,7 +40,7 @@ use Illuminate\Support\Carbon;
  * @property-read Collection<int, Rating> $ratings
  * @property-read Collection<int, Photo> $photos
  */
-#[Fillable(['id', 'crew_id', 'place_id', 'author_id', 'eaten_at', 'mode', 'proof_type', 'is_whole_crew', 'wait_minutes', 'packaging_fee', 'delivery_fee'])]
+#[Fillable(['id', 'crew_id', 'place_id', 'author_id', 'eaten_at', 'mode', 'proof_type', 'is_whole_crew', 'wait_minutes', 'packaging_fee', 'delivery_fee', 'eaten_at_place_id'])]
 #[UseFactory(MealFactory::class)]
 final class Meal extends Model
 {

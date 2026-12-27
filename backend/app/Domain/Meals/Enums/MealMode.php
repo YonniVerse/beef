@@ -29,15 +29,15 @@ enum MealMode: string
         };
     }
 
-    /** @param array<string, int|null> $extras attente et frais, sous leur nom en base */
+    /** @param array<string, int|string|null> $extras attente, frais et endroit, sous leur nom en base */
     public function checkExtras(array $extras): void
     {
         $allowed = match ($this) {
             self::OnSite => [],
-            self::Takeaway => ['wait_minutes', 'packaging_fee'],
-            self::Delivery => ['wait_minutes', 'packaging_fee', 'delivery_fee'],
+            self::Takeaway => ['wait_minutes', 'packaging_fee', 'eaten_at_place_id'],
+            self::Delivery => ['wait_minutes', 'packaging_fee', 'delivery_fee', 'eaten_at_place_id'],
         };
-        $given = array_keys(array_filter($extras, fn (?int $value): bool => $value !== null));
+        $given = array_keys(array_filter($extras, fn (int|string|null $value): bool => $value !== null));
 
         if (array_diff($given, $allowed) !== []) {
             throw new InvalidExtras;

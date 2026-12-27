@@ -1,0 +1,230 @@
+[
+  {
+    "osmId": "way/94252889",
+    "name": "Bazarikely",
+    "aliases": [],
+    "latitude": -12.2848109,
+    "longitude": 49.2902474
+  },
+  {
+    "osmId": "way/178489457",
+    "name": "Gymnase Couvert",
+    "aliases": [],
+    "latitude": -12.2947623,
+    "longitude": 49.292808
+  },
+  {
+    "osmId": "way/178566626",
+    "name": "Stade Municipal",
+    "aliases": [],
+    "latitude": -12.2850111,
+    "longitude": 49.29599
+  },
+  {
+    "osmId": "way/193462494",
+    "name": "Place Kabary",
+    "aliases": [],
+    "latitude": -12.2700176,
+    "longitude": 49.2943987
+  },
+  {
+    "osmId": "way/193462496",
+    "name": "Telma",
+    "aliases": [],
+    "latitude": -12.2778869,
+    "longitude": 49.2914929
+  },
+  {
+    "osmId": "way/193462498",
+    "name": "Place Foch",
+    "aliases": [
+      "Place Forch"
+    ],
+    "latitude": -12.2778341,
+    "longitude": 49.2913369
+  },
+  {
+    "osmId": "way/193462500",
+    "name": "Jardin Tropical",
+    "aliases": [],
+    "latitude": -12.2713876,
+    "longitude": 49.2946028
+  },
+  {
+    "osmId": "way/364082847",
+    "name": "Jardin botanique de l'association AVUPMA",
+    "aliases": [],
+    "latitude": -12.2827222,
+    "longitude": 49.2934967
+  },
+  {
+    "osmId": "way/436487105",
+    "name": "Caïla",
+    "aliases": [],
+    "latitude": -12.2912814,
+    "longitude": 49.2940306
+  },
+  {
+    "osmId": "way/445159284",
+    "name": "Jardin Fusilier Marin Commando 2ème RFI",
+    "aliases": [],
+    "latitude": -12.2721769,
+    "longitude": 49.2911497
+  },
+  {
+    "osmId": "way/448919524",
+    "name": "Le Carrousel de Diégo",
+    "aliases": [],
+    "latitude": -12.2760825,
+    "longitude": 49.2916314
+  },
+  {
+    "osmId": "way/448923878",
+    "name": "Score",
+    "aliases": [],
+    "latitude": -12.2754491,
+    "longitude": 49.2918115
+  },
+  {
+    "osmId": "way/535001912",
+    "name": "Telma",
+    "aliases": [
+      "Telma safidiko N°1 Malagasy"
+    ],
+    "latitude": -12.2695309,
+    "longitude": 49.2958332
+  },
+  {
+    "osmId": "way/538563086",
+    "name": "Telma",
+    "aliases": [
+      "Telma Safidiko№ 1"
+    ],
+    "latitude": -12.2739648,
+    "longitude": 49.2925736
+  },
+  {
+    "osmId": "way/538854071",
+    "name": "Supermaki",
+    "aliases": [],
+    "latitude": -12.2819561,
+    "longitude": 49.2924424
+  },
+  {
+    "osmId": "way/541536024",
+    "name": "Place Japonais",
+    "aliases": [
+      "Monument Japonais"
+    ],
+    "latitude": -12.2677316,
+    "longitude": 49.2979622
+  },
+  {
+    "osmId": "way/541537580",
+    "name": "Status 8 Mars",
+    "aliases": [],
+    "latitude": -12.2821226,
+    "longitude": 49.2925718
+  },
+  {
+    "osmId": "node/731360930",
+    "name": "Cinéma Ritz",
+    "aliases": [
+      "Ritz"
+    ],
+    "latitude": -12.2827905,
+    "longitude": 49.292425
+  },
+  {
+    "osmId": "way/762543284",
+    "name": "Fort Anosiravo",
+    "aliases": [],
+    "latitude": -12.3262791,
+    "longitude": 49.3362194
+  },
+  {
+    "osmId": "way/762642941",
+    "name": "Supermaki",
+    "aliases": [
+      "SUPERMAKI Tanambao Tsena"
+    ],
+    "latitude": -12.2865027,
+    "longitude": 49.290746
+  },
+  {
+    "osmId": "way/774961976",
+    "name": "Place Député",
+    "aliases": [],
+    "latitude": -12.3148291,
+    "longitude": 49.2912829
+  },
+  {
+    "osmId": "node/1179795559",
+    "name": "Supermarket Indian",
+    "aliases": [],
+    "latitude": -12.285972,
+    "longitude": 49.2949238
+  },
+  {
+    "osmId": "node/1195302360",
+    "name": "Stade vaovao",
+    "aliases": [],
+    "latitude": -12.3012561,
+    "longitude": 49.293257
+  },
+  {
+    "osmId": "node/1661842002",
+    "name": "Place Joffre",
+    "aliases": [
+      "Général R. Joffre"
+    ],
+    "latitude": -12.2682636,
+    "longitude": 49.289741
+  },
+  {
+    "osmId": "node/4549590191",
+    "name": "Marché de Madahoufi",
+    "aliases": [],
+    "latitude": -12.2860062,
+    "longitude": 49.2919178
+  },
+  {
+    "osmId": "node/11090356774",
+    "name": "Score",
+    "aliases": [],
+    "latitude": -12.2925275,
+    "longitude": 49.2909828
+  },
+  {
+    "osmId": "node/12066259869",
+    "name": "Alliance française",
+    "aliases": [
+      "Alliance Française Antsiranana",
+      "Scène de l'Alliance",
+      "Bibliothèque de l'Alliance"
+    ],
+    "latitude": -12.2715732,
+    "longitude": 49.2926709
+  },
+  {
+    "osmId": "node/14118631313",
+    "name": "Espace Kaled",
+    "aliases": [],
+    "latitude": -12.2881164,
+    "longitude": 49.2938104
+  },
+  {
+    "osmId": "node/14175123408",
+    "name": "Marché forain Bazary SCAMA",
+    "aliases": [],
+    "latitude": -12.3151503,
+    "longitude": 49.2949057
+  },
+  {
+    "osmId": "node/14298975717",
+    "name": "Tsena Kamisy",
+    "aliases": [],
+    "latitude": -12.2892136,
+    "longitude": 49.2894394
+  }
+]

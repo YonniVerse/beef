@@ -37,7 +37,7 @@ it('records the wait and the fees', function (string $mode, array $extras): void
     $response = $this->postJson('/api/v1/meals', offSiteMeal($mode, 'photo', $extras))->assertCreated();
     assertMatchesContract($response, 'post', '/meals');
 
-    expect($response->json('data'))->toMatchArray(['waitMinutes' => null, 'packagingFee' => null, 'deliveryFee' => null, ...$extras]);
+    expect($response->json('data'))->toMatchArray(['waitMinutes' => null, 'packagingFee' => null, 'deliveryFee' => null, 'eatenAtPlaceId' => null, ...$extras]);
 })->with([
     'takeaway' => ['takeaway', ['waitMinutes' => 0, 'packagingFee' => 1000]],
     'delivery' => ['delivery', ['waitMinutes' => 600, 'packagingFee' => 1000, 'deliveryFee' => 3000]],

@@ -19,6 +19,7 @@ final class PlaceResource extends JsonResource
             'name' => $this->name,
             'address' => $this->address,
             'type' => $this->type->value,
+            'aliases' => $this->aliases,
             'latitude' => $this->latitude,
             'longitude' => $this->longitude,
         ];

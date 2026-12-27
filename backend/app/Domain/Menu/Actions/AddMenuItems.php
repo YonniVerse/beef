@@ -31,7 +31,7 @@ final class AddMenuItems
 
         return DB::transaction(function () use ($author, $place, $items): Collection {
             // Les ajouts à une même carte passent un par un : le contrôle du nom reste vrai.
-            Place::whereKey($place->id)->lockForUpdate()->sole();
+            Place::whereKey($place->id)->lockForUpdate()->sole()->checkServesFood();
 
             return new Collection(array_map(fn (array $item): MenuItem => $this->add($author, $place->id, $item), $items));
         });

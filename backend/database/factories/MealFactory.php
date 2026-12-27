@@ -20,7 +20,7 @@ final class MealFactory extends Factory
     {
         return [
             'crew_id' => Crew::factory(),
-            'place_id' => fn (): string => Place::orderBy('id')->firstOrFail()->id,
+            'place_id' => fn (): string => Place::whereNot('type', 'spot')->orderBy('id')->firstOrFail()->id,
             'author_id' => User::factory(),
             'eaten_at' => now()->subHour(),
             'mode' => 'on_site',

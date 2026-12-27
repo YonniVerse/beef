@@ -17,7 +17,7 @@ final class MenuItemFactory extends Factory
     public function definition(): array
     {
         return [
-            'place_id' => fn (): string => Place::orderBy('id')->firstOrFail()->id,
+            'place_id' => fn (): string => Place::whereNot('type', 'spot')->orderBy('id')->firstOrFail()->id,
             'name' => fake()->unique()->word(),
             'category' => 'main',
             'price' => 10000,

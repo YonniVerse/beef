@@ -16,7 +16,7 @@ final class CorrectMeal
         private readonly FindCrewMeal $findCrewMeal,
     ) {}
 
-    /** @param array<string, int|null> $extras seulement les champs à changer, nul pour effacer */
+    /** @param array<string, int|string|null> $extras seulement les champs à changer, nul pour effacer */
     public function handle(User $user, string $mealId, array $extras): Meal
     {
         $meal = $this->findCrewMeal->handle($this->findCurrentCrew->handle($user)->id, $mealId);
