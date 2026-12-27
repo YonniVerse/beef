@@ -1,0 +1,686 @@
+[
+  {
+    "osmId": "way/296238323",
+    "name": "Le Taxi Be",
+    "type": "bar",
+    "latitude": -12.2716506,
+    "longitude": 49.29222,
+    "cuisines": []
+  },
+  {
+    "osmId": "way/296240637",
+    "name": "La Bodega",
+    "type": "restaurant",
+    "latitude": -12.2697372,
+    "longitude": 49.2933578,
+    "cuisines": []
+  },
+  {
+    "osmId": "way/434853058",
+    "name": "Roméo",
+    "type": "bar",
+    "latitude": -12.2773244,
+    "longitude": 49.3055176,
+    "cuisines": []
+  },
+  {
+    "osmId": "way/436177977",
+    "name": "Ruche d'Ambre",
+    "type": "bar",
+    "latitude": -12.2814696,
+    "longitude": 49.2967261,
+    "cuisines": []
+  },
+  {
+    "osmId": "way/436325868",
+    "name": "Le boss",
+    "type": "bar",
+    "latitude": -12.2761764,
+    "longitude": 49.2930586,
+    "cuisines": []
+  },
+  {
+    "osmId": "way/436844879",
+    "name": "Le Cap Diego hôtel restaurant",
+    "type": "restaurant",
+    "latitude": -12.2909687,
+    "longitude": 49.292931,
+    "cuisines": []
+  },
+  {
+    "osmId": "way/442770980",
+    "name": "La Cantine",
+    "type": "restaurant",
+    "latitude": -12.2751261,
+    "longitude": 49.2923596,
+    "cuisines": []
+  },
+  {
+    "osmId": "way/445152770",
+    "name": "Le village",
+    "type": "restaurant",
+    "latitude": -12.2744186,
+    "longitude": 49.2922642,
+    "cuisines": []
+  },
+  {
+    "osmId": "way/445154148",
+    "name": "Diana Loisir",
+    "type": "bar",
+    "latitude": -12.2695696,
+    "longitude": 49.2937845,
+    "cuisines": []
+  },
+  {
+    "osmId": "way/445154149",
+    "name": "Le Raphia",
+    "type": "restaurant",
+    "latitude": -12.269569,
+    "longitude": 49.2936727,
+    "cuisines": []
+  },
+  {
+    "osmId": "way/445160272",
+    "name": "VOKY BE",
+    "type": "restaurant",
+    "latitude": -12.2713848,
+    "longitude": 49.2930771,
+    "cuisines": [
+      "american"
+    ]
+  },
+  {
+    "osmId": "way/445180301",
+    "name": "Epi-bar",
+    "type": "bar",
+    "latitude": -12.26952,
+    "longitude": 49.2947237,
+    "cuisines": []
+  },
+  {
+    "osmId": "way/445180302",
+    "name": "Ravinala",
+    "type": "fast_food",
+    "latitude": -12.2696199,
+    "longitude": 49.2946434,
+    "cuisines": []
+  },
+  {
+    "osmId": "way/445180339",
+    "name": "Restaurant Pacifique",
+    "type": "restaurant",
+    "latitude": -12.268446,
+    "longitude": 49.2952449,
+    "cuisines": [
+      "french"
+    ]
+  },
+  {
+    "osmId": "way/448920696",
+    "name": "Arcades Restaurant",
+    "type": "restaurant",
+    "latitude": -12.2784837,
+    "longitude": 49.2918158,
+    "cuisines": []
+  },
+  {
+    "osmId": "way/448921105",
+    "name": "LE KARIBO",
+    "type": "restaurant",
+    "latitude": -12.2814287,
+    "longitude": 49.291967,
+    "cuisines": []
+  },
+  {
+    "osmId": "way/448923117",
+    "name": "La Gastronomie Pizza",
+    "type": "restaurant",
+    "latitude": -12.2798485,
+    "longitude": 49.2913772,
+    "cuisines": []
+  },
+  {
+    "osmId": "way/448923876",
+    "name": "New Bar City",
+    "type": "bar",
+    "latitude": -12.2760019,
+    "longitude": 49.2921784,
+    "cuisines": []
+  },
+  {
+    "osmId": "way/448924149",
+    "name": "BAR O 7",
+    "type": "bar",
+    "latitude": -12.2809382,
+    "longitude": 49.2922526,
+    "cuisines": []
+  },
+  {
+    "osmId": "way/448925980",
+    "name": "Soupe Chinoise EURASIA",
+    "type": "restaurant",
+    "latitude": -12.280312,
+    "longitude": 49.2932312,
+    "cuisines": []
+  },
+  {
+    "osmId": "way/538105649",
+    "name": "Zanatany",
+    "type": "bar",
+    "latitude": -12.2798632,
+    "longitude": 49.3021296,
+    "cuisines": []
+  },
+  {
+    "osmId": "way/538847113",
+    "name": "Case Irma",
+    "type": "restaurant",
+    "latitude": -12.2807249,
+    "longitude": 49.2962845,
+    "cuisines": []
+  },
+  {
+    "osmId": "node/1084463799",
+    "name": "Le Surcouf",
+    "type": "restaurant",
+    "latitude": -12.2726792,
+    "longitude": 49.2871946,
+    "cuisines": []
+  },
+  {
+    "osmId": "node/1084526133",
+    "name": "La Candela",
+    "type": "restaurant",
+    "latitude": -12.2784873,
+    "longitude": 49.2912935,
+    "cuisines": []
+  },
+  {
+    "osmId": "node/1093799330",
+    "name": "Tsara Be",
+    "type": "restaurant",
+    "latitude": -12.2729577,
+    "longitude": 49.2925111,
+    "cuisines": []
+  },
+  {
+    "osmId": "node/1093799337",
+    "name": "Rosticceria",
+    "type": "restaurant",
+    "latitude": -12.2741112,
+    "longitude": 49.2925318,
+    "cuisines": []
+  },
+  {
+    "osmId": "node/1093799346",
+    "name": "Libertalia",
+    "type": "bar",
+    "latitude": -12.2783582,
+    "longitude": 49.2916727,
+    "cuisines": []
+  },
+  {
+    "osmId": "node/1093799365",
+    "name": "Melville",
+    "type": "restaurant",
+    "latitude": -12.2677798,
+    "longitude": 49.2908038,
+    "cuisines": []
+  },
+  {
+    "osmId": "node/1095862181",
+    "name": "Le Tropical Disco",
+    "type": "bar",
+    "latitude": -12.281455,
+    "longitude": 49.2913648,
+    "cuisines": []
+  },
+  {
+    "osmId": "node/1179795588",
+    "name": "Varatraza",
+    "type": "restaurant",
+    "latitude": -12.2780194,
+    "longitude": 49.2927032,
+    "cuisines": []
+  },
+  {
+    "osmId": "node/2041110683",
+    "name": "L'Etincelle",
+    "type": "bar",
+    "latitude": -12.2762986,
+    "longitude": 49.2918991,
+    "cuisines": []
+  },
+  {
+    "osmId": "node/3682447274",
+    "name": "Chez Lebaba",
+    "type": "bar",
+    "latitude": -12.2771125,
+    "longitude": 49.2906493,
+    "cuisines": []
+  },
+  {
+    "osmId": "node/4394356989",
+    "name": "Ankarana Lodge",
+    "type": "bar",
+    "latitude": -12.2789617,
+    "longitude": 49.2920964,
+    "cuisines": []
+  },
+  {
+    "osmId": "node/4433068971",
+    "name": "Mexicoco",
+    "type": "restaurant",
+    "latitude": -12.2779141,
+    "longitude": 49.2920102,
+    "cuisines": []
+  },
+  {
+    "osmId": "node/4458962481",
+    "name": "Le Venilla",
+    "type": "restaurant",
+    "latitude": -12.280538,
+    "longitude": 49.2923095,
+    "cuisines": []
+  },
+  {
+    "osmId": "node/4549077290",
+    "name": "Epicerie Kourban",
+    "type": "fast_food",
+    "latitude": -12.2780568,
+    "longitude": 49.291728,
+    "cuisines": []
+  },
+  {
+    "osmId": "node/4549590190",
+    "name": "Brochettes chez Zakia",
+    "type": "fast_food",
+    "latitude": -12.2805436,
+    "longitude": 49.2910076,
+    "cuisines": []
+  },
+  {
+    "osmId": "node/4549637289",
+    "name": "Brochettes chez Tassi",
+    "type": "fast_food",
+    "latitude": -12.2797621,
+    "longitude": 49.2914436,
+    "cuisines": []
+  },
+  {
+    "osmId": "node/4563630591",
+    "name": "Davilla's cyber",
+    "type": "cafe",
+    "latitude": -12.2831945,
+    "longitude": 49.2915628,
+    "cuisines": [
+      "coffee_shop"
+    ]
+  },
+  {
+    "osmId": "node/5120085322",
+    "name": "Suffren",
+    "type": "fast_food",
+    "latitude": -12.283965,
+    "longitude": 49.291594,
+    "cuisines": []
+  },
+  {
+    "osmId": "node/5120085621",
+    "name": "Carrefour",
+    "type": "bar",
+    "latitude": -12.2813958,
+    "longitude": 49.2966352,
+    "cuisines": []
+  },
+  {
+    "osmId": "node/5120086321",
+    "name": "Restaurant Aimah",
+    "type": "restaurant",
+    "latitude": -12.2910829,
+    "longitude": 49.2926489,
+    "cuisines": [
+      "indian"
+    ]
+  },
+  {
+    "osmId": "node/5215875035",
+    "name": "Annexe Ankarana",
+    "type": "restaurant",
+    "latitude": -12.282784,
+    "longitude": 49.2921496,
+    "cuisines": []
+  },
+  {
+    "osmId": "node/6642612485",
+    "name": "SueGiu",
+    "type": "restaurant",
+    "latitude": -12.2774956,
+    "longitude": 49.2918658,
+    "cuisines": [
+      "italian_pizza"
+    ]
+  },
+  {
+    "osmId": "node/7104060985",
+    "name": "La Rascasse",
+    "type": "restaurant",
+    "latitude": -12.2816627,
+    "longitude": 49.292566,
+    "cuisines": []
+  },
+  {
+    "osmId": "node/7177072589",
+    "name": "Charlotte Dinamique",
+    "type": "restaurant",
+    "latitude": -12.2421624,
+    "longitude": 49.3454883,
+    "cuisines": []
+  },
+  {
+    "osmId": "node/7182215485",
+    "name": "Takamaka",
+    "type": "bar",
+    "latitude": -12.2426929,
+    "longitude": 49.3460702,
+    "cuisines": []
+  },
+  {
+    "osmId": "node/7182215685",
+    "name": "La Vahinee",
+    "type": "bar",
+    "latitude": -12.2726105,
+    "longitude": 49.2926395,
+    "cuisines": []
+  },
+  {
+    "osmId": "node/8377856543",
+    "name": "MADAKITECAMP",
+    "type": "restaurant",
+    "latitude": -12.2684241,
+    "longitude": 49.3909868,
+    "cuisines": [
+      "french",
+      "malagasy",
+      "seafood"
+    ]
+  },
+  {
+    "osmId": "node/10246946710",
+    "name": "Gargote Samiah",
+    "type": "restaurant",
+    "latitude": -12.2882344,
+    "longitude": 49.2900846,
+    "cuisines": [
+      "african",
+      "curry",
+      "indian",
+      "malagasy",
+      "steak_house"
+    ]
+  },
+  {
+    "osmId": "node/11086516808",
+    "name": "Oh!la!la! Pizza's",
+    "type": "fast_food",
+    "latitude": -12.2868562,
+    "longitude": 49.2922778,
+    "cuisines": [
+      "pizza"
+    ]
+  },
+  {
+    "osmId": "node/11088670222",
+    "name": "La Bouffe",
+    "type": "restaurant",
+    "latitude": -12.2793195,
+    "longitude": 49.2910698,
+    "cuisines": []
+  },
+  {
+    "osmId": "node/11285724068",
+    "name": "Meva plage restaurant",
+    "type": "restaurant",
+    "latitude": -12.2756036,
+    "longitude": 49.3555857,
+    "cuisines": []
+  },
+  {
+    "osmId": "node/11801680869",
+    "name": "Bar Restaurant Le Ch'ti Près",
+    "type": "restaurant",
+    "latitude": -12.2480339,
+    "longitude": 49.3425568,
+    "cuisines": []
+  },
+  {
+    "osmId": "node/14078692241",
+    "name": "Coco Pizza",
+    "type": "restaurant",
+    "latitude": -12.2793477,
+    "longitude": 49.2923462,
+    "cuisines": [
+      "pizza"
+    ]
+  },
+  {
+    "osmId": "node/14114073168",
+    "name": "Bar Samôva",
+    "type": "bar",
+    "latitude": -12.2866015,
+    "longitude": 49.2952216,
+    "cuisines": []
+  },
+  {
+    "osmId": "node/14118564057",
+    "name": "CYBER 3.0",
+    "type": "bar",
+    "latitude": -12.2859875,
+    "longitude": 49.2941052,
+    "cuisines": []
+  },
+  {
+    "osmId": "node/14157264051",
+    "name": "Mitsako Tsiro",
+    "type": "restaurant",
+    "latitude": -12.3366844,
+    "longitude": 49.2966248,
+    "cuisines": []
+  },
+  {
+    "osmId": "node/14175118221",
+    "name": "Le Point Bar",
+    "type": "bar",
+    "latitude": -12.3220365,
+    "longitude": 49.2954523,
+    "cuisines": []
+  },
+  {
+    "osmId": "node/14175126846",
+    "name": "BAR JEANNETTE",
+    "type": "bar",
+    "latitude": -12.3171991,
+    "longitude": 49.2949022,
+    "cuisines": []
+  },
+  {
+    "osmId": "node/14175197313",
+    "name": "Bar Cristal",
+    "type": "bar",
+    "latitude": -12.3146743,
+    "longitude": 49.2949022,
+    "cuisines": []
+  },
+  {
+    "osmId": "node/14175275901",
+    "name": "GARGOTE MUSULMAN",
+    "type": "restaurant",
+    "latitude": -12.3065444,
+    "longitude": 49.2942899,
+    "cuisines": []
+  },
+  {
+    "osmId": "node/14182536492",
+    "name": "CANAAN LAND",
+    "type": "restaurant",
+    "latitude": -12.2895349,
+    "longitude": 49.2932769,
+    "cuisines": []
+  },
+  {
+    "osmId": "node/14182598955",
+    "name": "La Bouffe",
+    "type": "restaurant",
+    "latitude": -12.289369,
+    "longitude": 49.2933154,
+    "cuisines": []
+  },
+  {
+    "osmId": "node/14189004823",
+    "name": "Mahazatra",
+    "type": "bar",
+    "latitude": -12.2842736,
+    "longitude": 49.3040422,
+    "cuisines": []
+  },
+  {
+    "osmId": "node/14203084059",
+    "name": "Bar MAXIMUM",
+    "type": "bar",
+    "latitude": -12.2942295,
+    "longitude": 49.2964697,
+    "cuisines": []
+  },
+  {
+    "osmId": "node/14203764100",
+    "name": "PIZZA RICCI Pyrotechnique",
+    "type": "fast_food",
+    "latitude": -12.2911573,
+    "longitude": 49.2849296,
+    "cuisines": [
+      "pizza"
+    ]
+  },
+  {
+    "osmId": "node/14203779521",
+    "name": "Bar Tsimihety",
+    "type": "bar",
+    "latitude": -12.2881608,
+    "longitude": 49.2806788,
+    "cuisines": []
+  },
+  {
+    "osmId": "node/14218935780",
+    "name": "GOLDEN FOOD DS GRILLADE",
+    "type": "restaurant",
+    "latitude": -12.2728351,
+    "longitude": 49.2920938,
+    "cuisines": []
+  },
+  {
+    "osmId": "node/14226007447",
+    "name": "DROIT AU BUT",
+    "type": "restaurant",
+    "latitude": -12.2903062,
+    "longitude": 49.2915254,
+    "cuisines": []
+  },
+  {
+    "osmId": "node/14231520182",
+    "name": "Bar PMU AMBOHIMAMORY",
+    "type": "bar",
+    "latitude": -12.2894446,
+    "longitude": 49.2902753,
+    "cuisines": []
+  },
+  {
+    "osmId": "node/14231570893",
+    "name": "GARGOTE NADIA",
+    "type": "restaurant",
+    "latitude": -12.2907907,
+    "longitude": 49.2908065,
+    "cuisines": []
+  },
+  {
+    "osmId": "node/14232176978",
+    "name": "BUVETTE NADJIMA Chez Patrick",
+    "type": "bar",
+    "latitude": -12.2885786,
+    "longitude": 49.2933855,
+    "cuisines": []
+  },
+  {
+    "osmId": "node/14239034669",
+    "name": "Gargotte OLI",
+    "type": "restaurant",
+    "latitude": -12.2872836,
+    "longitude": 49.2938133,
+    "cuisines": []
+  },
+  {
+    "osmId": "node/14242034107",
+    "name": "Gasytos Fy",
+    "type": "restaurant",
+    "latitude": -12.2855309,
+    "longitude": 49.2910327,
+    "cuisines": []
+  },
+  {
+    "osmId": "node/14242295436",
+    "name": "Restaurant ABOU",
+    "type": "restaurant",
+    "latitude": -12.2869945,
+    "longitude": 49.2906682,
+    "cuisines": []
+  },
+  {
+    "osmId": "node/14252411142",
+    "name": "Gargote bar La Kaze Créole - DIEGO SUAREZ",
+    "type": "bar",
+    "latitude": -12.2769807,
+    "longitude": 49.2979087,
+    "cuisines": []
+  },
+  {
+    "osmId": "node/14292314935",
+    "name": "GARGOTE KILAO'S",
+    "type": "restaurant",
+    "latitude": -12.2909412,
+    "longitude": 49.2886129,
+    "cuisines": []
+  },
+  {
+    "osmId": "node/14292336430",
+    "name": "Le Finistère",
+    "type": "restaurant",
+    "latitude": -12.2796714,
+    "longitude": 49.2925276,
+    "cuisines": []
+  },
+  {
+    "osmId": "node/14489138982",
+    "name": "PIZZA NAELLE",
+    "type": "fast_food",
+    "latitude": -12.2730063,
+    "longitude": 49.2927583,
+    "cuisines": [
+      "pizza"
+    ]
+  },
+  {
+    "osmId": "node/14489144947",
+    "name": "Gargote Manguier Plus",
+    "type": "restaurant",
+    "latitude": -12.2731287,
+    "longitude": 49.2924994,
+    "cuisines": []
+  },
+  {
+    "osmId": "node/14489158559",
+    "name": "Vertigo",
+    "type": "restaurant",
+    "latitude": -12.2728675,
+    "longitude": 49.2925802,
+    "cuisines": []
+  }
+]
