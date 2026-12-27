@@ -1,11 +1,89 @@
 <?xml version="1.0" encoding="utf-8"?>
-<resources>
+<resources xmlns:tools="http://schemas.android.com/tools" tools:locale="fr">
     <string name="app_name">Beef</string>
-    <string name="map_description">Carte des quartiers de Diego Suarez</string>
-    <string name="map_hint">Touchez un quartier pour changer son état.</string>
-    <string name="district_empty">La bande n\'y a pas encore mangé.</string>
-    <string name="district_delivery">La bande y a mangé en livraison.</string>
-    <string name="district_on_site">La bande y a mangé sur place.</string>
-    <string name="map_attribution">© Contributeurs OpenStreetMap, tuiles Protomaps</string>
+
+    <string name="sign_in_promise">Tous les restos de Diego, entre potes.</string>
+    <string name="sign_in_reason">Ton compte Google sert à retrouver ta bande si tu changes de téléphone.</string>
+    <string name="sign_in_action">Continuer avec Google</string>
+    <string name="sign_in_running">Connexion en cours</string>
+
+    <string name="crew_title">Ma bande</string>
+    <string name="crew_reason">On goûte et on note à plusieurs. Crée ta bande ou entre dans celle d\'un pote.</string>
+    <string name="crew_create_title">Créer une bande</string>
+    <string name="crew_name_label">Nom de la bande</string>
+    <string name="crew_create_action">Créer la bande</string>
+    <string name="crew_create_running">Création en cours</string>
+    <string name="crew_join_title">Rejoindre une bande</string>
+    <string name="crew_code_label">Code d\'invitation</string>
+    <string name="crew_join_action">Rejoindre la bande</string>
+    <string name="crew_join_running">Vérification du code</string>
+
+    <string name="invite_reason">Il manque au moins un pote pour enregistrer un repas. Envoie-lui ce code.</string>
+    <string name="invite_code_description">Code d\'invitation : %1$s</string>
+    <string name="invite_share_action">Partager le code</string>
+    <string name="invite_copy_action">Copier le code</string>
+    <string name="invite_copied">Code copié</string>
+    <string name="invite_refresh_action">Voir si quelqu\'un est arrivé</string>
+    <string name="invite_refresh_running">Vérification en cours</string>
+    <string name="invite_message">Rejoins « %1$s » sur Beef avec le code %2$s.</string>
+
+    <string name="error_offline">Pas de réseau. Vérifie ta connexion, puis réessaie.</string>
+    <string name="error_service_unavailable">Le service ne répond pas. Réessaie dans une minute.</string>
+    <string name="error_sign_in_refused">Google n\'a pas confirmé ton compte. Réessaie.</string>
+    <string name="error_invalid_crew_name">Donne un nom à ta bande, 40 caractères au plus.</string>
+    <string name="error_invalid_invite_code">Le code compte 8 lettres ou chiffres, sans 0, 1, I, L ni O.</string>
+    <string name="error_unknown_invite_code">Aucune bande n\'a ce code. Demande-le de nouveau à ton pote.</string>
+    <string name="error_already_in_crew">Tu fais déjà partie d\'une bande.</string>
+    <string name="error_too_many_attempts">Trop d\'essais à la suite. Attends un peu avant de réessayer.</string>
+
+    <string name="tab_map">Carte</string>
+    <string name="tab_outings">Sorties</string>
+    <string name="rate_meal_action">Noter un repas</string>
+    <string name="close_action">Fermer</string>
+
+    <string name="places_error">Les lieux n\'ont pas pu être lus. Réinstalle l\'application.</string>
+    <string name="map_attribution">© OpenStreetMap, Protomaps</string>
     <string name="map_attribution_action">Ouvrir la licence des données</string>
+
+    <string name="type_restaurant">Restaurant</string>
+    <string name="type_pizzeria">Pizzeria</string>
+    <string name="type_fast_food">Restauration rapide</string>
+    <string name="type_cafe">Café</string>
+    <string name="type_bar">Bar</string>
+    <string name="type_street_food">Cuisine de rue</string>
+    <string name="place_kind_and_address">%1$s, %2$s</string>
+
+    <string name="menu_missing">Carte à relever</string>
+    <string name="menu_missing_reason">Personne n\'a encore relevé la carte. Les plats s\'afficheront ici, avec ce qu\'il reste à goûter.</string>
+    <string name="menu_fully_tasted">Toute la carte est goûtée</string>
+    <plurals name="tasted_short">
+        <item quantity="one">%1$d goûté sur %2$d</item>
+        <item quantity="many">%1$d goûtés sur %2$d</item>
+        <item quantity="other">%1$d goûtés sur %2$d</item>
+    </plurals>
+    <plurals name="tasted_dishes">
+        <item quantity="one">%1$d plat goûté sur %2$d</item>
+        <item quantity="many">%1$d plats goûtés sur %2$d</item>
+        <item quantity="other">%1$d plats goûtés sur %2$d</item>
+    </plurals>
+    <string name="dish_to_taste">À goûter</string>
+    <string name="dish_tasted">Goûté</string>
+    <string name="dish_rating_description">Note : %1$s sur 5</string>
+
+    <string name="outings_title">Nos sorties</string>
+    <string name="outings_empty">Vos repas s\'afficheront ici, avec leurs photos et ceux qui étaient là. Choisis un lieu pour préparer le premier.</string>
+    <string name="open_map_action">Choisir un lieu sur la carte</string>
+    <string name="outing_open_place">Voir le lieu</string>
+
+    <string name="add_place_title">Ajouter un lieu</string>
+    <string name="add_place_action">Ajouter à la carte</string>
+    <string name="place_name_label">Nom du lieu</string>
+    <string name="place_type_label">Type de lieu</string>
+    <string name="location_searching">Recherche de ta position. Tu peux déjà déplacer le plan.</string>
+    <string name="location_found">Position trouvée à %1$d m près. Déplace le plan si le repère est mal placé.</string>
+    <string name="location_out_of_city">Tu es hors de Diego Suarez. Déplace le plan pour mettre le repère sur le lieu.</string>
+    <string name="location_refused">Sans ta position, déplace le plan pour mettre le repère sur le lieu.</string>
+    <string name="location_not_found">Position introuvable. Déplace le plan pour mettre le repère sur le lieu.</string>
+    <string name="error_invalid_place_name">Donne un nom au lieu, 80 caractères au plus.</string>
+    <string name="error_place_already_known">Un lieu du même nom est déjà là, à moins de 100 m. Si c\'en est un autre, ajoute-le de nouveau.</string>
 </resources>

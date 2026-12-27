@@ -1,96 +1,95 @@
 package mg.beef.app.feature.map.ui
 
-import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.heightIn
-import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.HorizontalDivider
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
-import androidx.compose.material3.Text
+import androidx.compose.foundation.layout.safeDrawing
+import androidx.compose.foundation.layout.windowInsetsPadding
+import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalUriHandler
+import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.LiveRegionMode
-import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.liveRegion
-import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import androidx.lifecycle.viewmodel.compose.viewModel
 import mg.beef.app.R
-import mg.beef.app.feature.map.domain.DistrictState
-import mg.beef.app.feature.map.domain.GeoPoint
+import mg.beef.app.core.ui.ErrorMessage
+import mg.beef.app.core.ui.RoundButton
+import mg.beef.app.feature.place.domain.Place
+import mg.beef.app.feature.place.ui.PlacesUiState
+import mg.beef.app.feature.session.domain.Crew
 
-private const val COPYRIGHT_URL = "https://www.openstreetmap.org/copyright"
+private val CompactHeight = 520.dp
 
+class MapActions(
+    val onSelect: (String) -> Unit,
+    val onFocus: (String) -> Unit,
+    val onFocused: () -> Unit,
+    val onOpen: (Place, Rect?) -> Unit,
+    val onAdd: () -> Unit
+)
+
+/** [dock] est la barre du bas, commune aux onglets : sa hauteur compte dans la zone cachée du plan. */
 @Composable
-fun MapRoute(viewModel: MapViewModel = viewModel(factory = MapViewModel.Factory)) {
-    val uiState by viewModel.uiState.collectAsStateWithLifecycle()
-    MapScreen(uiState, viewModel::onMapTouched)
-}
+fun MapScreen(
+    crew: Crew,
+    uiState: PlacesUiState,
+    actions: MapActions,
+    dock: @Composable () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    val camera = remember { MapCamera() }
+    var topHeight by remember { mutableIntStateOf(0) }
+    var bottomHeight by remember { mutableIntStateOf(0) }
+    LaunchedEffect(camera.map, topHeight, bottomHeight) { camera.keepClear(topHeight, bottomHeight) }
 
-@Composable
-fun MapScreen(uiState: MapUiState, onMapTouch: (GeoPoint) -> Unit, modifier: Modifier = Modifier) {
-    val description = stringResource(R.string.map_description)
-    Column(modifier.fillMaxSize()) {
-        DistrictMap(
-            uiState = uiState,
-            onMapTouch = onMapTouch,
-            modifier = Modifier.weight(1f).fillMaxWidth().semantics { contentDescription = description }
-        )
-        HorizontalDivider(thickness = 2.dp, color = MaterialTheme.colorScheme.onSurface)
-        Surface(Modifier.fillMaxWidth()) {
-            Column(Modifier.navigationBarsPadding().padding(top = 16.dp)) {
-                DistrictSummary(uiState, Modifier.padding(horizontal = 16.dp))
-                Attribution()
-            }
+    Box(modifier.fillMaxSize()) {
+        PlaceMap(camera, uiState, actions.onFocus, Modifier.fillMaxSize())
+        TopControls(crew, actions.onAdd, Modifier.onSizeChanged { topHeight = it.height })
+        Column(Modifier.align(Alignment.BottomCenter).onSizeChanged { bottomHeight = it.height }) {
+            MapAttribution(Modifier.padding(start = 16.dp))
+            if (uiState.places.isNotEmpty()) LinkedCards(camera, uiState, actions)
+            if (uiState.hasFailed) MapPanel { ErrorMessage(stringResource(R.string.places_error)) }
+            dock()
         }
     }
 }
 
 @Composable
-private fun DistrictSummary(uiState: MapUiState, modifier: Modifier = Modifier) {
-    val district = uiState.lastTouch?.district
-    // Deux lignes réservées dès le départ : la carte ne change pas de taille au premier appui.
-    Column(modifier.heightIn(min = 52.dp).semantics(mergeDescendants = true) { liveRegion = LiveRegionMode.Polite }) {
-        if (district == null) {
-            Text(stringResource(R.string.map_hint), style = MaterialTheme.typography.bodyLarge)
-        } else {
-            Text(district.name, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
-            Text(stringResource(uiState.stateOf(district).label), style = MaterialTheme.typography.bodyLarge)
-        }
-    }
+private fun LinkedCards(camera: MapCamera, uiState: PlacesUiState, actions: MapActions) {
+    val places = uiState.places
+    val pager = rememberPagerState { places.size }
+    val windowHeight = with(LocalDensity.current) { LocalWindowInfo.current.containerSize.height.toDp() }
+    LinkCardsToMap(pager, camera, places, uiState.focusedId, actions.onSelect, actions.onFocused)
+    PlaceCards(pager, places, isCompact = windowHeight < CompactHeight, actions.onOpen)
 }
 
 @Composable
-private fun Attribution() {
-    val uriHandler = LocalUriHandler.current
-    Box(
-        contentAlignment = Alignment.CenterStart,
-        modifier = Modifier
+private fun TopControls(crew: Crew, onAdd: () -> Unit, modifier: Modifier = Modifier) {
+    Row(
+        horizontalArrangement = Arrangement.SpaceBetween,
+        verticalAlignment = Alignment.CenterVertically,
+        modifier = modifier
             .fillMaxWidth()
-            .clickable(onClickLabel = stringResource(R.string.map_attribution_action)) {
-                uriHandler.openUri(COPYRIGHT_URL)
-            }
-            .heightIn(min = 48.dp)
-            .padding(horizontal = 16.dp)
+            .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Top + WindowInsetsSides.Horizontal))
+            .padding(horizontal = 16.dp, vertical = 10.dp)
     ) {
-        Text(stringResource(R.string.map_attribution), style = MaterialTheme.typography.bodySmall)
+        CrewChip(crew, Modifier.weight(1f, fill = false).padding(end = 16.dp))
+        RoundButton(R.drawable.ic_add, stringResource(R.string.add_place_title), onAdd)
     }
 }
-
-private val DistrictState.label: Int
-    get() = when (this) {
-        DistrictState.EMPTY -> R.string.district_empty
-        DistrictState.DELIVERY -> R.string.district_delivery
-        DistrictState.ON_SITE -> R.string.district_on_site
-    }

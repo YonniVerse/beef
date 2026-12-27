@@ -10,7 +10,7 @@ import org.maplibre.android.maps.MapView
 
 /**
  * Signale un appui dès que le doigt se lève. L'écouteur de MapLibre attend 300 ms un éventuel double appui, et perd
- * deux appuis rapides sur des quartiers voisins.
+ * deux appuis rapides sur des lieux voisins.
  */
 @SuppressLint("ViewConstructor")
 class TapMapView(context: Context, options: MapLibreMapOptions) : MapView(context, options) {
@@ -27,6 +27,8 @@ class TapMapView(context: Context, options: MapLibreMapOptions) : MapView(contex
     ).apply { setOnDoubleTapListener(null) }
 
     override fun dispatchTouchEvent(event: MotionEvent): Boolean {
+        // Dans un panneau qui défile, le geste commencé sur le plan déplace le plan.
+        if (event.actionMasked == MotionEvent.ACTION_DOWN) parent?.requestDisallowInterceptTouchEvent(true)
         tapDetector.onTouchEvent(event)
         return super.dispatchTouchEvent(event)
     }

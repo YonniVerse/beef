@@ -1,8 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="butcher_pink">#F2AFAE</color>
-
-    <style name="Theme.Beef" parent="android:Theme.Material.Light.NoActionBar">
-        <item name="android:windowBackground">@color/butcher_pink</item>
+    <style name="Theme.Beef" parent="android:Theme.Material.NoActionBar">
+        <item name="android:windowBackground">@color/paper</item>
     </style>
 </resources>

@@ -1,0 +1,100 @@
+package mg.beef.app.feature.session
+
+import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.test.UnconfinedTestDispatcher
+import kotlinx.coroutines.test.resetMain
+import kotlinx.coroutines.test.setMain
+import mg.beef.app.feature.session.domain.CrewName
+import mg.beef.app.feature.session.domain.InviteCode
+import mg.beef.app.feature.session.domain.Session
+import mg.beef.app.feature.session.domain.SessionError
+import mg.beef.app.feature.session.domain.SessionRepository
+import mg.beef.app.feature.session.domain.SessionResult
+import mg.beef.app.feature.session.ui.SessionAction
+import mg.beef.app.feature.session.ui.SessionViewModel
+import org.junit.After
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
+import org.junit.Before
+import org.junit.Test
+
+@OptIn(ExperimentalCoroutinesApi::class)
+class SessionViewModelTest {
+    private val repository = ControlledRepository()
+
+    @Before
+    fun setUp() = Dispatchers.setMain(UnconfinedTestDispatcher())
+
+    @After
+    fun tearDown() = Dispatchers.resetMain()
+
+    @Test
+    fun `la connexion est en cours jusqu'à la réponse`() {
+        val viewModel = SessionViewModel(repository)
+
+        viewModel.signIn()
+        assertTrue(viewModel.uiState.value.isRunning(SessionAction.SIGN_IN))
+
+        repository.answer.complete(SessionResult.Done)
+        assertFalse(viewModel.uiState.value.isBusy)
+    }
+
+    @Test
+    fun `un double appui n'envoie qu'une demande`() {
+        val viewModel = SessionViewModel(repository)
+
+        viewModel.createCrew("Bande")
+        viewModel.createCrew("Bande")
+
+        assertEquals(1, repository.callCount)
+    }
+
+    @Test
+    fun `une erreur s'affiche sous l'action concernée, puis on peut réessayer`() {
+        val viewModel = SessionViewModel(repository)
+        repository.answer.complete(SessionResult.Failed(SessionError.OFFLINE))
+
+        viewModel.joinCrew("BEEF2345")
+
+        assertEquals(SessionError.OFFLINE, viewModel.uiState.value.errorOf(SessionAction.JOIN_CREW))
+        assertNull(viewModel.uiState.value.errorOf(SessionAction.CREATE_CREW))
+        viewModel.joinCrew("BEEF2345")
+        assertEquals(2, repository.callCount)
+    }
+
+    @Test
+    fun `une saisie invalide ne part pas au serveur`() {
+        val viewModel = SessionViewModel(repository)
+
+        viewModel.joinCrew("BEEF")
+        assertEquals(SessionError.INVALID_INVITE_CODE, viewModel.uiState.value.errorOf(SessionAction.JOIN_CREW))
+
+        viewModel.createCrew(" ")
+        assertEquals(SessionError.INVALID_CREW_NAME, viewModel.uiState.value.errorOf(SessionAction.CREATE_CREW))
+        assertEquals(0, repository.callCount)
+    }
+}
+
+private class ControlledRepository : SessionRepository {
+    override val session = MutableStateFlow<Session>(Session.SignedOut)
+    val answer = CompletableDeferred<SessionResult>()
+    var callCount = 0
+
+    override suspend fun signInWithGoogle() = call()
+
+    override suspend fun createCrew(name: CrewName) = call()
+
+    override suspend fun joinCrew(code: InviteCode) = call()
+
+    override suspend fun refreshCrew() = call()
+
+    private suspend fun call(): SessionResult {
+        callCount++
+        return answer.await()
+    }
+}

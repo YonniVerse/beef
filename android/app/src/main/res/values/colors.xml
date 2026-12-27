@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Seules couleurs dont Android a besoin avant Compose. Un test les compare à BeefPalette.kt. -->
+<resources>
+    <color name="paper">#FFFFFF</color>
+    <color name="red">#CF2E14</color>
+    <color name="launcher_background">#FFFFFF</color>
+</resources>

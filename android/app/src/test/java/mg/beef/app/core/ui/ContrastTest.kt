@@ -1,0 +1,84 @@
+package mg.beef.app.core.ui
+
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.compositeOver
+import androidx.compose.ui.graphics.toArgb
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
+import org.junit.Test
+
+private const val TEXT = 4.5f
+private const val GRAPHIC = 3f
+
+class ContrastTest {
+    private val palettes = mapOf("clair" to LightPalette, "sombre" to DarkPalette)
+
+    /** Teintes les plus claires que [tintOf] puisse rendre, pour des photos de toutes les couleurs. */
+    private val lightestTints = listOf(
+        Color.White,
+        Color.Red,
+        Color.Green,
+        Color.Blue,
+        Color.Yellow,
+        Color.Cyan,
+        Color.Magenta,
+        Color.Gray
+    ).map { tintOf(intArrayOf(it.toArgb())) }
+
+    @Test
+    fun `la formule donne les rapports connus`() {
+        assertEquals(21f, contrast(Color.Black, Color.White), 0.01f)
+        assertEquals(4.48f, contrast(Color(0xFF777777), Color.White), 0.01f)
+    }
+
+    @Test
+    fun `chaque couple atteint son contraste minimal dans les deux thèmes`() {
+        val tooWeak = palettes.flatMap { (theme, palette) ->
+            ColorPair.entries.mapNotNull { pair ->
+                val ratio = contrast(pair.foregroundOf(palette), pair.backgroundOf(palette))
+                if (ratio < pair.minimumContrast) "$pair en $theme : %.2f".format(ratio) else null
+            }
+        }
+
+        assertEquals(emptyList<String>(), tooWeak)
+    }
+
+    @Test
+    fun `la couleur d'une photo est assombrie pour un texte blanc`() {
+        lightestTints.forEach { assertReadable(it, TINT_CONTRAST) }
+    }
+
+    @Test
+    fun `la teinte suit les pixels colorés, pas la nappe blanche`() {
+        val tint = tintOf(IntArray(9) { Color.White.toArgb() } + Color.Red.toArgb())
+
+        assertTrue(tint.toHex(), tint.red > 2 * tint.green)
+    }
+
+    @Test
+    fun `le texte reste lisible sur une photo blanche assombrie`() {
+        lightestTints.forEach { tint ->
+            assertReadable(tint.copy(alpha = SCRIM_ALPHA_AT_TEXT).compositeOver(Color.White), TEXT)
+        }
+    }
+
+    @Test
+    fun `les éléments posés sur une page teintée restent lisibles`() {
+        lightestTints.forEach { tint ->
+            assertReadable(TintedPage.track.compositeOver(tint), GRAPHIC)
+            assertReadable(TintedPage.selectedTab.compositeOver(washOf(tint)), TEXT)
+        }
+        assertTrue(contrast(TintedPage.buttonText, TintedPage.button) >= TEXT)
+    }
+
+    @Test
+    fun `les fonds des lieux sans photo et des initiales portent un texte blanc`() {
+        PlaceTones.all.forEach { assertReadable(it, TINT_CONTRAST) }
+        MemberColors.forEach { assertReadable(it, TEXT) }
+    }
+
+    private fun assertReadable(background: Color, minimum: Float) {
+        val ratio = contrast(TintedPage.text, background)
+        assertTrue("${background.toHex()} : $ratio", ratio >= minimum)
+    }
+}

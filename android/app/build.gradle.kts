@@ -1,6 +1,7 @@
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.compose)
+    alias(libs.plugins.kotlin.serialization)
     alias(libs.plugins.ktlint)
     alias(libs.plugins.detekt)
 }
@@ -20,6 +21,13 @@ android {
     }
 
     buildTypes {
+        debug {
+            // Pour mesurer la fluidité avec les faux services : -Pbeef.measure donne un build debug optimisé.
+            val isMeasure = providers.gradleProperty("beef.measure").isPresent
+            isDebuggable = !isMeasure
+            isMinifyEnabled = isMeasure
+            if (isMeasure) proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"))
+        }
         release {
             isMinifyEnabled = true
             isShrinkResources = true
@@ -83,6 +91,11 @@ dependencies {
     implementation(platform(libs.compose.bom))
     implementation(libs.compose.ui)
     implementation(libs.compose.material3)
+    implementation(libs.androidx.lifecycle.viewmodel.navigation3)
+    implementation(libs.androidx.navigation3.runtime)
+    implementation(libs.androidx.navigation3.ui)
+    implementation(libs.kotlinx.serialization.core)
+    implementation(libs.kotlinx.serialization.json)
     implementation(libs.maplibre.android)
     implementation(libs.kotlinx.coroutines.android)
 

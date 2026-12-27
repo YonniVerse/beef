@@ -1,0 +1,106 @@
+package mg.beef.app.feature.navigation
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.WindowInsetsSides
+import androidx.compose.foundation.layout.displayCutout
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.only
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.systemBars
+import androidx.compose.foundation.layout.union
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.layout.windowInsetsPadding
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.selectableGroup
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.unit.dp
+import androidx.navigation3.runtime.NavKey
+import mg.beef.app.R
+import mg.beef.app.core.ui.BeefButton
+import mg.beef.app.core.ui.BeefText
+import mg.beef.app.core.ui.ButtonStyle
+import mg.beef.app.core.ui.ColorPair
+import mg.beef.app.core.ui.TintedPage
+
+/** Au-delà de cette taille de texte, onglets et bouton ne tiennent plus sur une ligne. */
+private const val STACKING_FONT_SCALE = 1.3f
+
+/** Barre du bas. [isOnTint] la rend transparente sur une page teintée par une photo. */
+@Composable
+fun BeefDock(
+    current: NavKey,
+    onSelect: (NavKey) -> Unit,
+    onRateMeal: () -> Unit,
+    modifier: Modifier = Modifier,
+    isOnTint: Boolean = false
+) {
+    val background = if (isOnTint) Color.Transparent else ColorPair.BODY.background
+    // Sans le clavier : il changerait la zone visible du plan et couperait ses mouvements.
+    val bars = WindowInsets.systemBars.union(WindowInsets.displayCutout)
+    val inner = modifier
+        .fillMaxWidth()
+        .background(background)
+        .windowInsetsPadding(bars.only(WindowInsetsSides.Bottom + WindowInsetsSides.Horizontal))
+        .padding(horizontal = 16.dp, vertical = 14.dp)
+    val button: @Composable (Modifier) -> Unit = {
+        val style = if (isOnTint) ButtonStyle.ON_TINT else ButtonStyle.MAIN
+        BeefButton(stringResource(R.string.rate_meal_action), onRateMeal, it, style = style)
+    }
+    if (LocalDensity.current.fontScale > STACKING_FONT_SCALE) {
+        Column(inner, verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            Tabs(current, onSelect, isOnTint)
+            button(Modifier)
+        }
+    } else {
+        Row(inner, Arrangement.spacedBy(14.dp), Alignment.CenterVertically) {
+            Tabs(current, onSelect, isOnTint)
+            button(Modifier.weight(1f))
+        }
+    }
+}
+
+@Composable
+private fun Tabs(current: NavKey, onSelect: (NavKey) -> Unit, isOnTint: Boolean) {
+    Row(Modifier.selectableGroup(), Arrangement.spacedBy(6.dp)) {
+        Destination.entries.forEach { destination ->
+            Tab(stringResource(destination.label), destination.key == current, isOnTint) { onSelect(destination.key) }
+        }
+    }
+}
+
+@Composable
+private fun Tab(label: String, isSelected: Boolean, isOnTint: Boolean, onClick: () -> Unit) {
+    val colors = if (isSelected) ColorPair.FIELD else ColorPair.SECONDARY
+    val fill = when {
+        !isSelected -> Color.Transparent
+        isOnTint -> TintedPage.selectedTab
+        else -> colors.background
+    }
+    Box(
+        contentAlignment = Alignment.Center,
+        modifier = Modifier
+            .clip(RoundedCornerShape(20.dp))
+            .background(fill)
+            .selectable(isSelected, role = Role.Tab, onClick = onClick)
+            .heightIn(min = 58.dp)
+            .widthIn(min = 74.dp)
+            .padding(horizontal = 10.dp, vertical = 8.dp)
+    ) {
+        Text(label, color = if (isOnTint) TintedPage.text else colors.foreground, style = BeefText.tab, maxLines = 1)
+    }
+}

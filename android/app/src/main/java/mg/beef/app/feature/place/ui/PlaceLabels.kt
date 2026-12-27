@@ -1,0 +1,44 @@
+package mg.beef.app.feature.place.ui
+
+import androidx.annotation.StringRes
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.res.stringResource
+import mg.beef.app.R
+import mg.beef.app.core.ui.PlaceTones
+import mg.beef.app.feature.place.domain.Place
+import mg.beef.app.feature.place.domain.PlaceType
+
+@get:StringRes
+val PlaceType.label: Int
+    get() = when (this) {
+        PlaceType.RESTAURANT -> R.string.type_restaurant
+        PlaceType.FAST_FOOD -> R.string.type_fast_food
+        PlaceType.CAFE -> R.string.type_cafe
+        PlaceType.BAR -> R.string.type_bar
+        PlaceType.STREET_FOOD -> R.string.type_street_food
+    }
+
+val Place.tone: Color
+    get() = when (type) {
+        PlaceType.RESTAURANT -> PlaceTones.restaurant
+        PlaceType.FAST_FOOD -> PlaceTones.fastFood
+        PlaceType.CAFE -> PlaceTones.cafe
+        PlaceType.BAR -> PlaceTones.bar
+        PlaceType.STREET_FOOD -> PlaceTones.streetFood
+    }
+
+/** « Pizzeria, 85 rue Colbert », ou le type seul si l'adresse manque. */
+@Composable
+fun Place.subtitle(): String {
+    val kind = stringResource(if (servesPizza) R.string.type_pizzeria else type.label)
+    return address?.let { stringResource(R.string.place_kind_and_address, kind, it) } ?: kind
+}
+
+@Composable
+fun Place.progressSentence(): String = if (isFullyTasted) {
+    stringResource(R.string.menu_fully_tasted)
+} else {
+    pluralStringResource(R.plurals.tasted_dishes, tastedCount, tastedCount, dishes.size)
+}

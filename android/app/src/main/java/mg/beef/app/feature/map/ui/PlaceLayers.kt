@@ -1,0 +1,49 @@
+package mg.beef.app.feature.map.ui
+
+import android.graphics.Bitmap
+import mg.beef.app.feature.place.domain.Place
+import org.maplibre.android.maps.Style
+import org.maplibre.android.style.expressions.Expression.get
+import org.maplibre.android.style.expressions.Expression.literal
+import org.maplibre.android.style.expressions.Expression.neq
+import org.maplibre.android.style.layers.PropertyFactory.textSize
+import org.maplibre.android.style.layers.SymbolLayer
+import org.maplibre.android.style.sources.GeoJsonSource
+import org.maplibre.geojson.Feature
+import org.maplibre.geojson.FeatureCollection
+import org.maplibre.geojson.Point
+
+private const val NAME_SIZE = 13f
+private const val SELECTED_NAME_SIZE = 14f
+
+/** Au-delà, les noms se chevauchent et disparaissent. */
+private const val MAX_NAME_SCALE = 1.4f
+
+/** Lieux posés sur le plan. Les couches et leurs couleurs sont dans `style.json`. */
+class PlaceLayers(private val style: Style, fontScale: Float) {
+    private val names = checkNotNull(style.getLayerAs<SymbolLayer>("place-names"))
+    private val places = checkNotNull(style.getSourceAs<GeoJsonSource>("places"))
+    private val selected = checkNotNull(style.getSourceAs<GeoJsonSource>("selected-place"))
+
+    init {
+        val scale = fontScale.coerceAtMost(MAX_NAME_SCALE)
+        names.setProperties(textSize(NAME_SIZE * scale))
+        style.getLayer("selected-place")?.setProperties(textSize(SELECTED_NAME_SIZE * scale))
+    }
+
+    fun showPlaces(shown: List<Place>) = places.setGeoJson(FeatureCollection.fromFeatures(shown.map(::featureOf)))
+
+    fun showSelected(place: Place, pin: Bitmap) {
+        style.addImage("selected-pin", pin)
+        selected.setGeoJson(featureOf(place))
+        // Son nom est déjà écrit sous la photo.
+        names.setFilter(neq(get("id"), literal(place.id)))
+    }
+
+    private fun featureOf(place: Place): Feature =
+        Feature.fromGeometry(Point.fromLngLat(place.position.longitude, place.position.latitude)).apply {
+            addStringProperty("id", place.id)
+            addStringProperty("name", place.name)
+            addBooleanProperty("isTasted", place.isTasted)
+        }
+}

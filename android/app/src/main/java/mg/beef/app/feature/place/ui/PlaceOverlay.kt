@@ -1,0 +1,39 @@
+package mg.beef.app.feature.place.ui
+
+import androidx.activity.compose.PredictiveBackHandler
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
+import androidx.compose.ui.Modifier
+import kotlinx.coroutines.CancellationException
+import mg.beef.app.core.ui.LightSystemIcons
+import mg.beef.app.feature.place.domain.Place
+
+/** Page du lieu, posée au-dessus du plan qui reste vivant dessous. */
+@Composable
+fun PlaceOverlay(opening: PlaceOpening, place: Place, modifier: Modifier = Modifier) {
+    PredictiveBackHandler(enabled = opening.isOpen) { events ->
+        try {
+            events.collect { opening.previewBack(it.progress) }
+            opening.close()
+        } catch (cancellation: CancellationException) {
+            opening.reopen()
+            throw cancellation
+        }
+    }
+    if (opening.isOpen) LightSystemIcons()
+    Box(modifier.fillMaxSize().growFrom(opening)) {
+        PlaceScreen(place, opening::close)
+        // Toucher la page pendant qu'elle se referme la rouvre.
+        if (!opening.isOpen) ReopenArea(opening::reopen)
+    }
+}
+
+@Composable
+private fun ReopenArea(onReopen: () -> Unit) {
+    val interactions = remember { MutableInteractionSource() }
+    Box(Modifier.fillMaxSize().clickable(interactions, indication = null, onClick = onReopen))
+}

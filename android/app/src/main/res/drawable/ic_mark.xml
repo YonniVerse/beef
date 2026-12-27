@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Une assiette ronde dont une bouchée est déjà partie. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="48dp"
+    android:height="48dp"
+    android:viewportWidth="48"
+    android:viewportHeight="48">
+    <path
+        android:fillColor="@color/red"
+        android:pathData="M27.43,0.25 A9,9 0 0 0 36.00,12.00 A9,9 0 0 0 47.75,20.57 A24,24 0 1 1 27.43,0.25 Z" />
+</vector>
