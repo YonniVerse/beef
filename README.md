@@ -72,4 +72,7 @@ schéma `public` et restaure la sauvegarde en une seule transaction.
 ## Production
 
 L'image de production est la cible `production` de `backend/Dockerfile`. Elle applique les migrations au démarrage et
-écoute sur le port donné par `PORT`. Elle attend `APP_KEY`, `APP_URL` et `DB_URL`.
+écoute sur le port donné par `PORT`. Elle attend `APP_KEY` (32 octets en base64) et `DB_URL`.
+
+`render.yaml` décrit le service gratuit de Render : dans Render, créer un Blueprint à partir du dépôt, puis saisir les secrets
+demandés. Chaque envoi sur `main` est mis en ligne une fois les contrôles GitHub passés.

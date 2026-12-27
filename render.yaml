@@ -1,0 +1,46 @@
+# Service gratuit de Render. Les valeurs `sync: false` sont demandées à la création et ne vivent que chez Render.
+services:
+    - type: web
+      name: beef-api
+      runtime: docker
+      plan: free
+      # Même région que la base Neon. Ne peut plus changer après la création.
+      region: frankfurt
+      branch: main
+      rootDir: backend
+      dockerfilePath: ./Dockerfile
+      dockerContext: .
+      healthCheckPath: /up
+      autoDeployTrigger: checksPass
+      envVars:
+          - key: APP_ENV
+            value: production
+          - key: APP_LOCALE
+            value: fr
+          - key: APP_FALLBACK_LOCALE
+            value: fr
+          - key: LOG_CHANNEL
+            value: stderr
+          - key: LOG_LEVEL
+            value: info
+          - key: DB_CONNECTION
+            value: pgsql
+          - key: SESSION_DRIVER
+            value: array
+          - key: CACHE_STORE
+            value: database
+          - key: QUEUE_CONNECTION
+            value: sync
+          - key: APP_KEY
+            generateValue: true
+          # Adresse directe de Neon, sans « -pooler ».
+          - key: DB_URL
+            sync: false
+          - key: GOOGLE_CLIENT_ID
+            sync: false
+          - key: CLOUDINARY_CLOUD_NAME
+            sync: false
+          - key: CLOUDINARY_API_KEY
+            sync: false
+          - key: CLOUDINARY_API_SECRET
+            sync: false
