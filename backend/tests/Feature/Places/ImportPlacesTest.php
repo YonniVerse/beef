@@ -16,3 +16,11 @@ it('can be replayed without a duplicate', function (): void {
 
     expect(Place::count())->toBe(82);
 });
+
+it('fixes the names and addresses the crew knows', function (): void {
+    $known = fn (string $osmId): array => Place::where('osm_id', $osmId)->sole()->only('name', 'address');
+
+    expect($known('node/6642612485'))->toBe(['name' => 'Su e Giù', 'address' => '85 rue Colbert'])
+        ->and($known('node/14078692241'))->toBe(['name' => 'Coco Pizza', 'address' => 'avenue Lally Tollendal'])
+        ->and(Place::where('name', 'La Bouffe')->count())->toBe(2);
+});

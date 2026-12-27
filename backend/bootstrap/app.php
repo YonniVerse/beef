@@ -10,8 +10,8 @@ use Illuminate\Foundation\Configuration\Middleware;
 use Illuminate\Http\Exceptions\ThrottleRequestsException;
 use Illuminate\Http\JsonResponse;
 
-$error = fn (string $code, int $status, array $headers = []): JsonResponse => response()
-    ->json(['code' => $code, 'message' => __("errors.$code")], $status, $headers);
+$error = fn (string $code, int $status, array $headers = [], array $context = []): JsonResponse => response()
+    ->json(['code' => $code, 'message' => __("errors.$code"), ...$context], $status, $headers);
 
 return Application::configure(basePath: dirname(__DIR__))
     ->withRouting(
@@ -29,7 +29,7 @@ return Application::configure(basePath: dirname(__DIR__))
         // Le serveur ne parle qu'à l'application mobile : toutes les erreurs sont en JSON.
         $exceptions->shouldRenderJsonWhen(fn (): bool => true);
         $exceptions->dontReport(DomainError::class);
-        $exceptions->render(fn (DomainError $e): JsonResponse => $error($e::CODE, $e::STATUS));
+        $exceptions->render(fn (DomainError $e): JsonResponse => $error($e::CODE, $e::STATUS, context: $e->context()));
         $exceptions->render(fn (AuthenticationException $e): JsonResponse => $error('unauthenticated', 401));
         $exceptions->render(fn (ThrottleRequestsException $e): JsonResponse => $error('too_many_attempts', 429, $e->getHeaders()));
     })->create();

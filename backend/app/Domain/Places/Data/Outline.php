@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Domain\Places\Data;
 
+// Gardé pour la seule migration 0008, fusionnée donc non modifiable.
 /**
  * Contour GeoJSON d'un quartier, d'un seul tenant ou en plusieurs morceaux.
  *

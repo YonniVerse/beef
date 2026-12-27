@@ -3,7 +3,6 @@
 declare(strict_types=1);
 
 use App\Domain\Accounts\Models\User;
-use App\Domain\Places\Models\District;
 use App\Domain\Places\Models\Place;
 use Illuminate\Support\Str;
 use Laravel\Sanctum\Sanctum;
@@ -24,12 +23,10 @@ it('pages through every place without exposing authors', function (): void {
         ->and($first->getContent())->not->toContain('author');
 });
 
-it('adds a place, keeps its author and finds its district', function (): void {
-    $district = District::factory()->square(-13, 49, 1)->create();
-
+it('adds a place and keeps its author', function (): void {
     $response = $this->postJson('/api/v1/places', $this->place)->assertCreated()
         ->assertJsonPath('data.name', 'Chez Nirina')
-        ->assertJsonPath('data.districtId', $district->id);
+        ->assertJsonPath('data.address', null);
 
     assertMatchesContract($response, 'post', '/places');
     expect(Place::findOrFail($this->place['id'])->author_id)->toBe($this->user->id)
@@ -41,7 +38,7 @@ it('returns the first version when the creation is replayed', function (): void 
     Sanctum::actingAs(User::factory()->create());
 
     $response = $this->postJson('/api/v1/places', [...$this->place, 'name' => 'Autre'])->assertOk()
-        ->assertJsonPath('data.name', 'Chez Nirina')->assertJsonPath('data.districtId', null);
+        ->assertJsonPath('data.name', 'Chez Nirina');
 
     assertMatchesContract($response, 'post', '/places');
 });
@@ -65,3 +62,48 @@ it('allows a long catch up but limits each account', function (): void {
 
     $this->getJson('/api/v1/places')->assertHeader('X-RateLimit-Remaining', 599);
 });
+
+it('reports a place of the same name nearby', function (string $name, float $offset, int $status): void {
+    $this->postJson('/api/v1/places', [...$this->place, 'name' => 'Chez Zoé']);
+    $next = [...$this->place, 'id' => (string) Str::uuid7(), 'name' => $name, 'latitude' => -12.5 + $offset];
+
+    $response = $this->postJson('/api/v1/places', $next)->assertStatus($status);
+
+    assertMatchesContract($response, 'post', '/places');
+    if ($status === 409) {
+        $response->assertJsonPath('code', 'place_already_exists')->assertJsonPath('placeId', $this->place['id']);
+    }
+})->with([
+    'same, 40 m away' => ['CHEZ  ZOE', 0.00036, 409],
+    'same, 60 m away' => ['Chez Zoé', 0.00054, 201],
+    'other name' => ['Chez Zo', 0.0, 201],
+]);
+
+it('corrects a place', function (): void {
+    $this->postJson('/api/v1/places', $this->place);
+    Sanctum::actingAs(User::factory()->create());
+    $change = ['name' => ' Chez  Nirina Be ', 'address' => '85 rue Colbert', 'type' => 'cafe', 'latitude' => -12.28, 'longitude' => 49.29];
+
+    $response = $this->patchJson("/api/v1/places/{$this->place['id']}", $change)->assertOk()
+        ->assertJsonPath('data.name', 'Chez Nirina Be')->assertJsonPath('data.address', '85 rue Colbert');
+
+    assertMatchesContract($response, 'patch', '/places/{place}');
+});
+
+it('refuses a bad correction', function (array $change, int $status): void {
+    $this->postJson('/api/v1/places', $this->place);
+
+    $response = $this->patchJson("/api/v1/places/{$this->place['id']}", $change)->assertStatus($status);
+
+    assertMatchesContract($response, 'patch', '/places/{place}');
+})->with([
+    'too far' => [['latitude' => -13.0, 'longitude' => 49.29], 422],
+    'half a position' => [['latitude' => -12.28], 422],
+    'empty name' => [['name' => ' '], 422],
+]);
+
+it('does not find an unknown place', function (string $id): void {
+    $response = $this->patchJson("/api/v1/places/$id", ['name' => 'x'])->assertNotFound()->assertJsonPath('code', 'place_not_found');
+
+    assertMatchesContract($response, 'patch', '/places/{place}');
+})->with(['abc', '01940000-0000-7000-8000-00000000ffff']);

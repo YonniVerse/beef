@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 use App\Domain\Accounts\Models\User;
 use App\Domain\Meals\Models\Meal;
+use App\Domain\Menu\Models\MenuItem;
 use App\Domain\Places\Models\Place;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Str;
@@ -13,10 +14,11 @@ beforeEach(function (): void {
     [$this->user, $this->mate, $this->stranger] = User::factory()->count(3)->create()->all();
     $this->crew = crewOf($this->user, $this->mate);
     Sanctum::actingAs($this->user);
+    $this->item = MenuItem::factory()->create(['price' => 12000]);
     $this->meal = [
-        'id' => (string) Str::uuid7(), 'placeId' => Place::firstOrFail()->id, 'eatenAt' => now()->subHour()->toIso8601String(),
+        'id' => (string) Str::uuid7(), 'placeId' => $this->item->place_id, 'eatenAt' => now()->subHour()->toIso8601String(),
         'mode' => 'on_site', 'proofType' => 'position', 'participantIds' => [$this->user->id, $this->mate->id],
-        'dishes' => [['name' => 'Ravitoto', 'price' => 12000]],
+        'dishes' => [['menuItemId' => $this->item->id, 'eaterIds' => [$this->user->id, $this->mate->id]]],
     ];
 });
 
@@ -48,7 +50,8 @@ it('returns the same meal when replayed, even after a participant left', functio
     $this->postJson('/api/v1/meals', $this->meal);
     $this->crew->members()->where('user_id', $this->mate->id)->delete();
 
-    $response = $this->postJson('/api/v1/meals', [...$this->meal, 'dishes' => []])->assertOk()
+    $response = $this->postJson('/api/v1/meals', [...$this->meal, 'dishes' => [[...$this->meal['dishes'][0], 'price' => 1]]])->assertOk()
+        ->assertJsonPath('data.dishes.0.price', 12000)
         ->assertJsonCount(1, 'data.dishes');
 
     assertMatchesContract($response, 'post', '/meals');
@@ -83,7 +86,7 @@ it('refuses malformed input', function (array $change): void {
     $this->postJson('/api/v1/meals', [...$this->meal, ...$change])->assertUnprocessable()->assertJsonStructure(['errors']);
 })->with([
     [['eatenAt' => 'tomorrow']], [['placeId' => 'abc']], [['placeId' => '01940000-0000-7000-8000-00000000ffff']],
-    [['mode' => 'takeaway']], [['dishes' => [['name' => 'x', 'price' => 1.5]]]], [['dishes' => [['name' => 'x', 'price' => -1]]]],
+    [['mode' => 'takeaway']], [['dishes' => []]], [['dishes' => [['menuItemId' => 'abc', 'eaterIds' => []]]]],
 ]);
 
 it('waits for a second crew member', function (): void {
@@ -93,3 +96,31 @@ it('waits for a second crew member', function (): void {
 
     assertMatchesContract($response, 'post', '/meals');
 });
+
+it('copies the price so that the card can change later', function (): void {
+    $this->postJson('/api/v1/meals', $this->meal)->assertCreated();
+    $this->item->update(['price' => 15000]);
+
+    $this->getJson("/api/v1/meals/{$this->meal['id']}")->assertJsonPath('data.dishes.0.price', 12000);
+});
+
+it('keeps the price actually paid when the phone gives it', function (): void {
+    $this->meal['dishes'][0]['price'] = 9000;
+
+    $this->postJson('/api/v1/meals', $this->meal)->assertCreated()->assertJsonPath('data.dishes.0.price', 9000);
+});
+
+it('refuses dishes that do not add up', function (Closure $dishes): void {
+    $elsewhere = MenuItem::factory()->create(['place_id' => Place::orderByDesc('id')->firstOrFail()->id]);
+    $change = ['dishes' => $dishes->call($this, $elsewhere->id)];
+
+    $response = $this->postJson('/api/v1/meals', [...$this->meal, ...$change])
+        ->assertUnprocessable()->assertJsonPath('code', 'invalid_dishes');
+
+    assertMatchesContract($response, 'post', '/meals');
+    expect(Meal::count())->toBe(0);
+})->with([
+    'a participant ate nothing' => [fn (): array => [['menuItemId' => $this->item->id, 'eaterIds' => [$this->user->id]]]],
+    'eater not at the meal' => [fn (): array => [['menuItemId' => $this->item->id, 'eaterIds' => [$this->user->id, $this->mate->id, $this->stranger->id]]]],
+    'card of another place' => [fn (string $id): array => [['menuItemId' => $id, 'eaterIds' => [$this->user->id, $this->mate->id]]]],
+]);

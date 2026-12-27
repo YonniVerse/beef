@@ -30,7 +30,8 @@ use Illuminate\Support\Carbon;
  * @property ProofType $proof_type
  * @property Carbon $created_at
  * @property-read Collection<int, User> $participants
- * @property-read Collection<int, Dish> $dishes
+ * @property-read Collection<int, MealDish> $dishes
+ * @property-read Collection<int, MealDishEater> $eatings
  * @property-read Collection<int, Rating> $ratings
  * @property-read Collection<int, Photo> $photos
  */
@@ -71,10 +72,16 @@ final class Meal extends Model
         return $this->belongsToMany(User::class, 'meal_participants')->orderBy('users.id');
     }
 
-    /** @return HasMany<Dish, $this> */
+    /** @return HasMany<MealDish, $this> */
     public function dishes(): HasMany
     {
-        return $this->hasMany(Dish::class)->orderBy('id');
+        return $this->hasMany(MealDish::class)->orderBy('menu_item_id');
+    }
+
+    /** @return HasMany<MealDishEater, $this> */
+    public function eatings(): HasMany
+    {
+        return $this->hasMany(MealDishEater::class)->orderBy('menu_item_id')->orderBy('user_id');
     }
 
     /** @return HasMany<Rating, $this> */

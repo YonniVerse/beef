@@ -5,13 +5,11 @@ declare(strict_types=1);
 namespace App\Domain\Places\Models;
 
 use App\Domain\Places\Data\Outline;
-use Database\Factories\DistrictFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
-use Illuminate\Database\Eloquent\Attributes\UseFactory;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
-use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 
+// Gardé pour la seule migration 0008, fusionnée donc non modifiable.
 /**
  * @property string $id
  * @property string $city_id
@@ -22,11 +20,9 @@ use Illuminate\Database\Eloquent\Model;
  * @phpstan-import-type Geometry from Outline
  */
 #[Fillable(['city_id', 'osm_id', 'name', 'outline'])]
-#[UseFactory(DistrictFactory::class)]
 final class District extends Model
 {
-    /** @use HasFactory<DistrictFactory> */
-    use HasFactory, HasUuids;
+    use HasUuids;
 
     public function area(): Outline
     {

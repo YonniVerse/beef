@@ -18,7 +18,7 @@ enum MealMode: string
     /** @return list<string> */
     public function ratingCriteria(): array
     {
-        $common = ['taste', 'quantity', 'price'];
+        $common = ['quantity', 'price'];
 
         return match ($this) {
             self::OnSite => [...$common, 'ambiance', 'welcome'],

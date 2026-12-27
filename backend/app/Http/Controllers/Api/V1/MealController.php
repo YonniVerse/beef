@@ -46,9 +46,12 @@ final class MealController extends Controller
         /** @var User $user */
         $user = $request->user();
         /** @var array<string, int|string|null> $input */
-        $input = $request->validated();
+        $input = $request->safe()->except('tastes');
+        /** @var list<array{menuItemId: string, score: int}> $tastes */
+        $tastes = $request->validated('tastes');
+        $scores = array_column($tastes, 'score', 'menuItemId');
 
         // Toujours 200 : le repas existait déjà, même quand la note est nouvelle.
-        return MealResource::make($rate->handle($user, $meal, $input));
+        return MealResource::make($rate->handle($user, $meal, $input, array_change_key_case($scores)));
     }
 }

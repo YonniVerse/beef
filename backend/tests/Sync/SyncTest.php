@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 use App\Domain\Accounts\Models\User;
 use App\Domain\Crews\Models\CrewMember;
+use App\Domain\Menu\Models\MenuItem;
 use App\Domain\Photos\Models\Photo;
 use App\Domain\Places\Models\Place;
 use App\Domain\Ratings\Models\Rating;
@@ -140,4 +141,33 @@ it('needs a token', function (): void {
     app('auth')->forgetGuards();
 
     assertMatchesContract($this->getJson('/api/v1/sync')->assertUnauthorized(), 'get', '/sync');
+});
+
+it('sends a change of the card', function (): void {
+    $cursor = collect(pullAll())->last()->json('nextCursor');
+    $item = MenuItem::factory()->create(['name' => 'Reine']);
+    $added = pull($cursor)->assertJsonPath('menuItems.0.id', $item->id);
+
+    $this->patchJson("/api/v1/menu-items/{$item->id}", ['isRetired' => true])->assertOk();
+
+    $response = pull($added->json('nextCursor'))->assertJsonPath('menuItems.0.isRetired', true)
+        ->assertJsonPath('places', []);
+    assertMatchesContract($response, 'get', '/sync');
+});
+
+it('pages through a long card', function (): void {
+    MenuItem::factory()->count(101)->sequence(fn ($sequence): array => ['name' => "Plat {$sequence->index}"])->create();
+
+    $ids = array_merge(...array_map(fn (TestResponse $page): array => $page->json('menuItems.*.id'), pullAll()));
+
+    expect(array_unique($ids))->toHaveCount(101);
+});
+
+it('sends again a meal whose tastes changed', function (): void {
+    $item = eat($this->meal, [$this->user]);
+    $cursor = collect(pullAll())->last()->json('nextCursor');
+
+    $this->meal->eatings()->where('menu_item_id', $item->id)->update(['taste' => 3]);
+
+    pull($cursor)->assertJsonPath('meals.0.id', $this->meal->id);
 });

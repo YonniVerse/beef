@@ -5,6 +5,7 @@ declare(strict_types=1);
 use App\Http\Controllers\Api\V1\AuthController;
 use App\Http\Controllers\Api\V1\CrewController;
 use App\Http\Controllers\Api\V1\MealController;
+use App\Http\Controllers\Api\V1\MenuItemController;
 use App\Http\Controllers\Api\V1\PhotoController;
 use App\Http\Controllers\Api\V1\PlaceController;
 use App\Http\Controllers\Api\V1\SyncController;
@@ -20,10 +21,13 @@ Route::middleware(['auth:sanctum', 'throttle:account'])->group(function (): void
     Route::post('crews/join', [CrewController::class, 'join'])->middleware('throttle:join-crew');
     Route::post('crews/current/invite-code', [CrewController::class, 'renewInviteCode']);
     Route::delete('crews/current/membership', [CrewController::class, 'leave']);
-    Route::get('crews/current/map', [CrewController::class, 'map']);
+    Route::get('crews/current/progress', [CrewController::class, 'progress']);
 
     Route::get('places', [PlaceController::class, 'index']);
     Route::post('places', [PlaceController::class, 'store']);
+    Route::patch('places/{place}', [PlaceController::class, 'update']);
+    Route::post('places/{place}/menu-items', [MenuItemController::class, 'store']);
+    Route::patch('menu-items/{menuItem}', [MenuItemController::class, 'update']);
 
     Route::get('meals', [MealController::class, 'index']);
     Route::post('meals', [MealController::class, 'store']);

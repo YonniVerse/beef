@@ -5,8 +5,9 @@ declare(strict_types=1);
 namespace App\Http\Resources;
 
 use App\Domain\Accounts\Models\User;
-use App\Domain\Meals\Models\Dish;
 use App\Domain\Meals\Models\Meal;
+use App\Domain\Meals\Models\MealDish;
+use App\Domain\Meals\Models\MealDishEater;
 use App\Domain\Photos\Models\Photo;
 use App\Domain\Ratings\Models\Rating;
 use Illuminate\Http\Request;
@@ -15,7 +16,7 @@ use Illuminate\Http\Resources\Json\JsonResource;
 /** @mixin Meal */
 final class MealResource extends JsonResource
 {
-    public const RELATIONS = ['participants', 'dishes', 'ratings', 'photos'];
+    public const RELATIONS = ['participants', 'dishes', 'eatings', 'ratings', 'photos'];
 
     /** @return array<string, mixed> */
     public function toArray(Request $request): array
@@ -33,7 +34,11 @@ final class MealResource extends JsonResource
             'participants' => $this->participants->map(fn (User $user): array => [
                 'id' => $user->id, 'name' => $user->name, 'avatarUrl' => $user->avatar_url,
             ])->all(),
-            'dishes' => $this->dishes->map(fn (Dish $dish): array => $dish->only('name', 'price'))->all(),
+            'dishes' => $this->dishes->map(fn (MealDish $dish): array => [
+                'menuItemId' => $dish->menu_item_id,
+                'price' => $dish->price,
+                'eaterIds' => $this->eatings->where('menu_item_id', $dish->menu_item_id)->pluck('user_id')->values()->all(),
+            ])->all(),
             'photos' => $this->photos->map(fn (Photo $photo): array => PhotoResource::make($photo)->toArray($request))->all(),
             'isRevealed' => $this->resource->isRevealed(),
             'revealsAt' => $this->resource->revealsAt()->toIso8601String(),
@@ -41,7 +46,17 @@ final class MealResource extends JsonResource
             'ratings' => $this->resource->ratingsVisibleTo($reader->id)->map(fn (Rating $rating): array => [
                 'userId' => $rating->user_id,
                 ...$rating->only([...Rating::CRITERIA, 'comment']),
+                // Les goûts suivent la note : jamais visibles sans elle.
+                'tastes' => $this->tastesOf($rating->user_id),
             ])->all(),
         ];
+    }
+
+    /** @return list<array{menuItemId: string, score: int|null}> */
+    private function tastesOf(string $userId): array
+    {
+        return array_values($this->eatings->where('user_id', $userId)->map(
+            fn (MealDishEater $eating): array => ['menuItemId' => $eating->menu_item_id, 'score' => $eating->taste],
+        )->all());
     }
 }

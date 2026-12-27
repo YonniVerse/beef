@@ -6,6 +6,7 @@ use App\Domain\Accounts\Models\User;
 use App\Domain\Crews\Models\Crew;
 use App\Domain\Crews\Models\CrewMember;
 use App\Domain\Meals\Models\Meal;
+use App\Domain\Menu\Models\MenuItem;
 use Illuminate\Foundation\Testing\DatabaseMigrations;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Testing\TestResponse;
@@ -51,8 +52,24 @@ function mealOf(Crew $crew, array $participants, array $attributes = []): Meal
     return $meal;
 }
 
-/** @return array<string, int> */
-function onSiteScores(int $value = 4): array
+/** @param list<User> $eaters */
+function eat(Meal $meal, array $eaters, ?MenuItem $item = null, ?int $taste = null): MenuItem
 {
-    return array_fill_keys(['taste', 'quantity', 'price', 'ambiance', 'welcome'], $value);
+    $item ??= MenuItem::factory()->create(['place_id' => $meal->place_id]);
+    $meal->dishes()->firstOrCreate(['menu_item_id' => $item->id], ['price' => $item->price]);
+    $meal->eatings()->createMany(array_map(
+        fn (User $user): array => ['menu_item_id' => $item->id, 'user_id' => $user->id, 'taste' => $taste],
+        $eaters,
+    ));
+
+    return $item;
+}
+
+/** Note d'un repas sur place, avec la même valeur de goût pour chaque plat donné. */
+function onSiteScores(int $value = 4, MenuItem ...$items): array
+{
+    return [
+        ...array_fill_keys(['quantity', 'price', 'ambiance', 'welcome'], $value),
+        'tastes' => array_map(fn (MenuItem $item): array => ['menuItemId' => $item->id, 'score' => $value], $items),
+    ];
 }

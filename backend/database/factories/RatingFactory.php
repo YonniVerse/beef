@@ -20,7 +20,7 @@ final class RatingFactory extends Factory
         return [
             'meal_id' => Meal::factory(),
             'user_id' => User::factory(),
-            'taste' => 3, 'quantity' => 3, 'price' => 3, 'ambiance' => 3, 'welcome' => 3,
+            'quantity' => 3, 'price' => 3, 'ambiance' => 3, 'welcome' => 3,
         ];
     }
 }

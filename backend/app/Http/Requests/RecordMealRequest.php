@@ -27,9 +27,11 @@ final class RecordMealRequest extends FormRequest
             'proofType' => ['required', Rule::enum(ProofType::class)],
             'participantIds' => ['required', 'array', 'max:50'],
             'participantIds.*' => ['required', 'uuid', 'distinct:ignore_case'],
-            'dishes' => ['present', 'array', 'max:30'],
-            'dishes.*.name' => ['required', 'string', 'max:80'],
-            'dishes.*.price' => ['required', 'integer:strict', 'between:0,100000000'],
+            'dishes' => ['required', 'array', 'max:100'],
+            'dishes.*.menuItemId' => ['required', 'uuid', 'distinct:ignore_case'],
+            'dishes.*.price' => ['nullable', 'integer:strict', 'between:0,100000000'],
+            'dishes.*.eaterIds' => ['required', 'array', 'max:50'],
+            'dishes.*.eaterIds.*' => ['required', 'uuid'],
         ];
     }
 
@@ -37,7 +39,7 @@ final class RecordMealRequest extends FormRequest
     {
         /** @var list<string> $participantIds */
         $participantIds = $this->validated('participantIds');
-        /** @var list<array{name: string, price: int}> $dishes */
+        /** @var list<array{menuItemId: string, price?: ?int, eaterIds: list<string>}> $dishes */
         $dishes = $this->validated('dishes');
 
         return new NewMeal(
@@ -47,7 +49,11 @@ final class RecordMealRequest extends FormRequest
             mode: MealMode::from($this->string('mode')->toString()),
             proofType: ProofType::from($this->string('proofType')->toString()),
             participantIds: array_map(strtolower(...), $participantIds),
-            dishes: array_map(fn (array $dish): array => ['name' => $dish['name'], 'price' => $dish['price']], $dishes),
+            dishes: array_map(fn (array $dish): array => [
+                'menuItemId' => strtolower($dish['menuItemId']),
+                'price' => $dish['price'] ?? null,
+                'eaterIds' => array_values(array_unique(array_map(strtolower(...), $dish['eaterIds']))),
+            ], $dishes),
         );
     }
 }

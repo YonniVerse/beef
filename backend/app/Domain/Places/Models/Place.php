@@ -16,21 +16,24 @@ use Illuminate\Database\Eloquent\Model;
 /**
  * @property string $id
  * @property string $city_id
- * @property string|null $district_id
  * @property string|null $author_id
  * @property string|null $osm_id
  * @property string $name
+ * @property string|null $address
  * @property PlaceType $type
  * @property float $latitude
  * @property float $longitude
  */
-#[Fillable(['id', 'city_id', 'district_id', 'author_id', 'name', 'type', 'latitude', 'longitude'])]
+// `district_id` n'existe plus en base : la migration 0008 l'écrit encore sur une base neuve.
+#[Fillable(['id', 'city_id', 'district_id', 'author_id', 'name', 'address', 'type', 'latitude', 'longitude'])]
 #[Hidden(['author_id'])]
 #[UseFactory(PlaceFactory::class)]
 final class Place extends Model
 {
     /** @use HasFactory<PlaceFactory> */
     use HasFactory, HasUuids;
+
+    protected $attributes = ['address' => null];
 
     /** @return array<string, string> */
     protected function casts(): array

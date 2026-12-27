@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Http\Controllers\Api\V1;
 
 use App\Domain\Accounts\Models\User;
-use App\Domain\Crews\Actions\BuildCrewMap;
+use App\Domain\Crews\Actions\BuildCrewProgress;
 use App\Domain\Crews\Actions\CreateCrew;
 use App\Domain\Crews\Actions\FindCurrentCrew;
 use App\Domain\Crews\Actions\JoinCrew;
@@ -34,9 +34,9 @@ final class CrewController extends Controller
         return CrewResource::make($find->handle($user));
     }
 
-    public function map(BuildCrewMap $map, #[CurrentUser] User $user): JsonResponse
+    public function progress(BuildCrewProgress $progress, #[CurrentUser] User $user): JsonResponse
     {
-        return response()->json(['data' => $map->handle($user)]);
+        return response()->json(['data' => ['places' => $progress->handle($user)]]);
     }
 
     public function join(JoinCrewRequest $request, JoinCrew $join, #[CurrentUser] User $user): CrewResource

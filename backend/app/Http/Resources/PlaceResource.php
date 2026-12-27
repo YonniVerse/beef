@@ -17,10 +17,10 @@ final class PlaceResource extends JsonResource
         return [
             'id' => $this->id,
             'name' => $this->name,
+            'address' => $this->address,
             'type' => $this->type->value,
             'latitude' => $this->latitude,
             'longitude' => $this->longitude,
-            'districtId' => $this->district_id,
         ];
     }
 }

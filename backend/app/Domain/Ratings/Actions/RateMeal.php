@@ -9,6 +9,7 @@ use App\Domain\Crews\Actions\FindCurrentCrew;
 use App\Domain\Meals\Actions\FindCrewMeal;
 use App\Domain\Meals\Exceptions\NotParticipant;
 use App\Domain\Meals\Models\Meal;
+use App\Domain\Meals\Models\MealDishEater;
 use App\Domain\Ratings\Exceptions\InvalidCriteria;
 use App\Domain\Ratings\Exceptions\RatingLocked;
 use App\Domain\Ratings\Models\Rating;
@@ -21,23 +22,37 @@ final class RateMeal
         private readonly FindCrewMeal $findCrewMeal,
     ) {}
 
-    /** @param array<string, int|string|null> $input critères et avis */
-    public function handle(User $user, string $mealId, array $input): Meal
+    /**
+     * @param  array<string, int|string|null>  $input  critères et avis
+     * @param  array<string, int>  $tastes  note de goût par plat mangé
+     */
+    public function handle(User $user, string $mealId, array $input, array $tastes): Meal
     {
         $meal = $this->findCrewMeal->handle($this->findCurrentCrew->handle($user)->id, $mealId);
 
-        return DB::transaction(function () use ($user, $meal, $input): Meal {
+        return DB::transaction(function () use ($user, $meal, $input, $tastes): Meal {
             // Les notes d'un même repas s'écrivent une à une : aucune ne change pendant la révélation.
-            $meal = Meal::lockForUpdate()->findOrFail($meal->id)->load('participants', 'ratings');
+            $meal = Meal::lockForUpdate()->findOrFail($meal->id)->load('participants', 'ratings', 'eatings');
 
             if (! $meal->participants->contains($user->id)) {
                 throw new NotParticipant;
             }
 
-            $this->write($meal, $user, $this->scores($meal, $input));
+            $this->checkTastes($meal, $user, $tastes);
+            $this->write($meal, $user, $this->scores($meal, $input), $tastes);
 
-            return $meal->load('ratings');
+            return $meal->load('ratings', 'eatings');
         });
+    }
+
+    /** @param array<string, int> $tastes */
+    private function checkTastes(Meal $meal, User $user, array $tastes): void
+    {
+        $eaten = $meal->eatings->where('user_id', $user->id)->pluck('menu_item_id')->all();
+
+        if (array_diff($eaten, array_keys($tastes)) !== [] || array_diff(array_keys($tastes), $eaten) !== []) {
+            throw new InvalidCriteria;
+        }
     }
 
     /**
@@ -59,18 +74,28 @@ final class RateMeal
         return [...array_fill_keys(Rating::CRITERIA, null), 'comment' => null, ...$input];
     }
 
-    /** @param array<string, int|string|null> $scores */
-    private function write(Meal $meal, User $user, array $scores): void
+    /**
+     * @param  array<string, int|string|null>  $scores
+     * @param  array<string, int>  $tastes
+     */
+    private function write(Meal $meal, User $user, array $scores, array $tastes): void
     {
         $rating = $meal->ratings->firstWhere('user_id', $user->id)
             ?? new Rating(['meal_id' => $meal->id, 'user_id' => $user->id]);
         $rating->fill($scores);
+        $changed = $meal->eatings->where('user_id', $user->id)
+            ->filter(fn (MealDishEater $eating): bool => $eating->taste !== $tastes[$eating->menu_item_id]);
 
         // Après la révélation, seul le rejeu à l'identique passe.
-        if ($rating->exists && $rating->isDirty() && $meal->isRevealed()) {
+        if ($rating->exists && ($rating->isDirty() || $changed->isNotEmpty()) && $meal->isRevealed()) {
             throw new RatingLocked;
         }
 
         $rating->save();
+
+        foreach ($changed as $eating) {
+            $meal->eatings()->where('user_id', $user->id)->where('menu_item_id', $eating->menu_item_id)
+                ->update(['taste' => $tastes[$eating->menu_item_id]]);
+        }
     }
 }

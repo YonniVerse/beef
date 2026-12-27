@@ -25,6 +25,7 @@ final class SyncResource extends JsonResource
             'nextCursor' => $page->nextCursor->encode(),
             'crew' => $page->crew === null ? null : CrewResource::make($page->crew)->toArray($request),
             'places' => PlaceResource::collection($page->places),
+            'menuItems' => MenuItemResource::collection($page->menuItems),
             'meals' => MealResource::collection($page->meals),
             'deletions' => ['photoIds' => $page->deletedPhotoIds],
         ];

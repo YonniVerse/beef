@@ -25,6 +25,7 @@ final class RecordMeal
     public function __construct(
         private readonly FindCurrentCrew $findCurrentCrew,
         private readonly FindCrewMeal $findCrewMeal,
+        private readonly AttachDishes $attachDishes,
     ) {}
 
     public function handle(User $author, NewMeal $input): Meal
@@ -66,7 +67,7 @@ final class RecordMeal
             'proof_type' => $input->proofType,
         ]);
         $meal->participants()->attach($input->participantIds);
-        $meal->dishes()->createMany($input->dishes);
+        $this->attachDishes->handle($meal, $input);
 
         return $meal;
     }

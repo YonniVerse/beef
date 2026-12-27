@@ -12,7 +12,7 @@ final readonly class NewMeal
 {
     /**
      * @param  list<string>  $participantIds
-     * @param  list<array{name: string, price: int}>  $dishes
+     * @param  list<array{menuItemId: string, price: ?int, eaterIds: list<string>}>  $dishes
      */
     public function __construct(
         public string $id,

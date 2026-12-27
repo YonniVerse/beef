@@ -6,11 +6,13 @@ namespace App\Domain\Sync\Actions;
 
 use App\Domain\Crews\Models\Crew;
 use App\Domain\Meals\Models\Meal;
+use App\Domain\Menu\Models\MenuItem;
 use App\Domain\Places\Models\Place;
 use App\Domain\Sync\Data\SyncCursor;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\DB;
 
 /** Une page de chaque liste, à partir de la position du curseur. */
@@ -22,10 +24,13 @@ final class ReadChanges
     /** @return Collection<int, Place> */
     public function places(SyncCursor $cursor, int $limit): Collection
     {
-        return Place::query()
-            ->when($cursor->since, fn (Builder $query, string $since) => $query->whereRaw('sync_xid >= ?::xid8', [$since]))
-            ->when($cursor->after['places'] ?? null, fn (Builder $query, string $id) => $query->where('id', '>', $id))
-            ->orderBy('id')->limit($limit)->get();
+        return $this->changed(Place::query(), $cursor, 'places')->limit($limit)->get();
+    }
+
+    /** @return Collection<int, MenuItem> */
+    public function menuItems(SyncCursor $cursor, int $limit): Collection
+    {
+        return $this->changed(MenuItem::query(), $cursor, 'menuItems')->limit($limit)->get();
     }
 
     /** @return Collection<int, Meal> */
@@ -54,6 +59,20 @@ final class ReadChanges
             ->whereRaw('sync_xid >= ?::xid8', [$cursor->since])
             ->when($cursor->after['photos'] ?? null, fn ($query, string $id) => $query->where('photo_id', '>', $id))
             ->orderBy('photo_id')->limit($limit)->pluck('photo_id')->all();
+    }
+
+    /**
+     * @template TModel of Model
+     *
+     * @param  Builder<TModel>  $query
+     * @return Builder<TModel>
+     */
+    private function changed(Builder $query, SyncCursor $cursor, string $list): Builder
+    {
+        return $query
+            ->when($cursor->since, fn (Builder $query, string $since) => $query->whereRaw('sync_xid >= ?::xid8', [$since]))
+            ->when($cursor->after[$list] ?? null, fn (Builder $query, string $id) => $query->where('id', '>', $id))
+            ->orderBy('id');
     }
 
     /** @return array{CarbonImmutable, CarbonImmutable} dates de réception des repas échus depuis ce passage */

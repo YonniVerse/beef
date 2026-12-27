@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 use App\Domain\Accounts\Models\User;
 use App\Domain\Crews\Models\CrewMember;
-use App\Domain\Meals\Models\Dish;
 use App\Domain\Ratings\Models\Rating;
 use Illuminate\Support\Facades\DB;
 use Laravel\Sanctum\Sanctum;
@@ -13,7 +12,7 @@ beforeEach(function (): void {
     [$this->user, $this->mate, $this->stranger] = User::factory()->count(3)->create()->all();
     $this->crew = crewOf($this->user, $this->mate);
     $this->meal = mealOf($this->crew, [$this->user, $this->mate]);
-    Rating::factory()->create(['meal_id' => $this->meal->id, 'user_id' => $this->mate->id, 'taste' => 1, 'comment' => 'secret']);
+    Rating::factory()->create(['meal_id' => $this->meal->id, 'user_id' => $this->mate->id, 'quantity' => 1, 'comment' => 'secret']);
     crewOf($this->stranger);
     Sanctum::actingAs($this->user);
 });
@@ -24,7 +23,7 @@ it('shows who rated but no value before the reveal', function (string $path, str
         ->assertJsonPath($prefix.'.ratings', []);
 
     assertMatchesContract($response, 'get', $path);
-    expect($response->getContent())->not->toContain('secret', 'taste');
+    expect($response->getContent())->not->toContain('secret', 'taste', 'quantity');
 })->with([['/meals/{meal}', 'data'], ['/meals', 'data.0']]);
 
 it('never shows the others ratings to a participant who has not rated', function (): void {
@@ -83,7 +82,7 @@ it('pages the newest meals first with a constant number of queries', function ()
 
     foreach (range(1, 22) as $i) {
         $meal = mealOf($this->crew, [$this->user, $this->mate], ['eaten_at' => now()->subDay()]);
-        Dish::factory()->create(['meal_id' => $meal->id]);
+        eat($meal, [$this->user, $this->mate]);
     }
     DB::flushQueryLog();
     $first = $this->getJson('/api/v1/meals')->assertJsonCount(20, 'data')->assertJsonPath('data.0.id', $this->meal->id);
@@ -103,5 +102,6 @@ it('refuses every new route without a token', function (string $method, string $
     assertMatchesContract($response, strtolower($method), $path);
 })->with([
     ['GET', '/places'], ['POST', '/places'], ['GET', '/meals'], ['POST', '/meals'],
-    ['GET', '/meals/{meal}'], ['PUT', '/meals/{meal}/rating'], ['GET', '/crews/current/map'],
+    ['GET', '/meals/{meal}'], ['PUT', '/meals/{meal}/rating'], ['GET', '/crews/current/progress'], ['POST', '/places/{place}/menu-items'],
+    ['PATCH', '/places/{place}'], ['PATCH', '/menu-items/{menuItem}'],
 ]);

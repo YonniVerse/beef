@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Domain\Crews\Models;
 
+use App\Domain\Shared\Distance;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Model;
 
@@ -21,16 +22,9 @@ final class City extends Model
 
     public const DEFAULT_SLUG = 'diego-suarez';
 
-    private const EARTH_RADIUS_KM = 6371;
-
-    /** Distance à vol d'oiseau (haversine). */
     public function covers(float $latitude, float $longitude): bool
     {
-        $halfChord = sin(deg2rad($latitude - $this->latitude) / 2) ** 2
-            + cos(deg2rad($this->latitude)) * cos(deg2rad($latitude))
-            * sin(deg2rad($longitude - $this->longitude) / 2) ** 2;
-
-        return 2 * self::EARTH_RADIUS_KM * asin(min(1, sqrt($halfChord))) <= $this->radius_km;
+        return Distance::kilometres($this->latitude, $this->longitude, $latitude, $longitude) <= $this->radius_km;
     }
 
     /** @return array<string, string> */

@@ -17,4 +17,10 @@ abstract class DomainError extends RuntimeException
     {
         parent::__construct(static::CODE);
     }
+
+    /** @return array<string, string> champs ajoutés à la réponse d'erreur */
+    public function context(): array
+    {
+        return [];
+    }
 }

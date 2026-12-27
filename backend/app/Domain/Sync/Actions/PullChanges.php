@@ -16,6 +16,8 @@ final class PullChanges
 {
     private const PLACES_PER_PAGE = 50;
 
+    private const MENU_ITEMS_PER_PAGE = 100;
+
     private const MEALS_PER_PAGE = 20;
 
     private const DELETIONS_PER_PAGE = 200;
@@ -61,22 +63,27 @@ final class PullChanges
 
     private function page(SyncCursor $cursor, ?Crew $crew, bool $isReset): SyncPage
     {
+        // Une ligne de plus que la page : elle dit s'il en reste.
         $places = $this->read->places($cursor, self::PLACES_PER_PAGE + 1);
+        $items = $this->read->menuItems($cursor, self::MENU_ITEMS_PER_PAGE + 1);
         $meals = $this->read->meals($cursor, $crew, self::MEALS_PER_PAGE + 1);
         $photoIds = $this->read->deletedPhotoIds($cursor, $crew, self::DELETIONS_PER_PAGE + 1);
-        $hasMore = $places->count() > self::PLACES_PER_PAGE || $meals->count() > self::MEALS_PER_PAGE
-            || count($photoIds) > self::DELETIONS_PER_PAGE;
+        $hasMore = $places->count() > self::PLACES_PER_PAGE || $items->count() > self::MENU_ITEMS_PER_PAGE
+            || $meals->count() > self::MEALS_PER_PAGE || count($photoIds) > self::DELETIONS_PER_PAGE;
 
         $places = $places->take(self::PLACES_PER_PAGE);
+        $items = $items->take(self::MENU_ITEMS_PER_PAGE);
         $meals = $meals->take(self::MEALS_PER_PAGE);
         $photoIds = array_slice($photoIds, 0, self::DELETIONS_PER_PAGE);
         $sent = array_filter([
             'places' => $places->last()?->id,
+            'menuItems' => $items->last()?->id,
             'meals' => $meals->last()?->id,
             'photos' => end($photoIds) ?: null,
         ]);
+        $next = $this->next($cursor, $sent, $hasMore);
 
-        return new SyncPage($isReset, $hasMore, $this->next($cursor, $sent, $hasMore), $crew, $places, $meals, $photoIds);
+        return new SyncPage($isReset, $hasMore, $next, $crew, $places, $items, $meals, $photoIds);
     }
 
     /** @param array<string, string> $sent */

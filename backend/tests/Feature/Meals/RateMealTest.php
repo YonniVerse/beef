@@ -18,7 +18,7 @@ it('records and updates my rating while sealed', function (): void {
     $this->putJson($this->url, onSiteScores(2))->assertOk();
 
     $response = $this->putJson($this->url, [...onSiteScores(5), 'comment' => 'Parfait'])->assertOk()
-        ->assertJsonPath('data.ratings.0.taste', 5)->assertJsonPath('data.isRevealed', false);
+        ->assertJsonPath('data.ratings.0.quantity', 5)->assertJsonPath('data.isRevealed', false);
 
     assertMatchesContract($response, 'put', '/meals/{meal}/rating');
     expect(Rating::count())->toBe(1);
@@ -59,12 +59,12 @@ it('asks for the criteria of the meal mode', function (string $mode, array $scor
     $response->assertStatus($isAccepted ? 200 : 422);
     assertMatchesContract($response, 'put', '/meals/{meal}/rating');
 })->with([
-    'delivery' => ['delivery', ['taste' => 1, 'quantity' => 2, 'price' => 3, 'delivery' => 4], true],
-    'delivery without service' => ['delivery', ['taste' => 1, 'quantity' => 2, 'price' => 3], false],
-    'delivery with ambiance' => ['delivery', ['taste' => 1, 'quantity' => 2, 'price' => 3, 'delivery' => 4, 'ambiance' => 2], false],
-    'on site with delivery' => ['on_site', ['taste' => 1, 'quantity' => 1, 'price' => 1, 'ambiance' => 1, 'welcome' => 1, 'delivery' => 1], false],
-    'on site without welcome' => ['on_site', ['taste' => 1, 'quantity' => 1, 'price' => 1, 'ambiance' => 1], false],
-    'out of range' => ['on_site', ['taste' => 6, 'quantity' => 1, 'price' => 1, 'ambiance' => 1, 'welcome' => 1], false],
+    'delivery' => ['delivery', ['tastes' => [], 'quantity' => 2, 'price' => 3, 'delivery' => 4], true],
+    'delivery without service' => ['delivery', ['tastes' => [], 'quantity' => 2, 'price' => 3], false],
+    'delivery with ambiance' => ['delivery', ['tastes' => [], 'quantity' => 2, 'price' => 3, 'delivery' => 4, 'ambiance' => 2], false],
+    'on site with delivery' => ['on_site', ['tastes' => [], 'quantity' => 1, 'price' => 1, 'ambiance' => 1, 'welcome' => 1, 'delivery' => 1], false],
+    'on site without welcome' => ['on_site', ['tastes' => [], 'quantity' => 1, 'price' => 1, 'ambiance' => 1], false],
+    'out of range' => ['on_site', ['tastes' => [], 'quantity' => 6, 'price' => 1, 'ambiance' => 1, 'welcome' => 1], false],
 ]);
 
 it('lets only participants of my crew rate', function (): void {
@@ -76,4 +76,45 @@ it('lets only participants of my crew rate', function (): void {
     Sanctum::actingAs($this->stranger);
     $this->putJson($this->url, onSiteScores())->assertNotFound()->assertJsonPath('code', 'meal_not_found');
     expect(Rating::count())->toBe(0);
+});
+
+it('asks for one taste for each dish I ate', function (Closure $tastes): void {
+    $mine = eat($this->meal, [$this->user]);
+    $other = eat($this->meal, [$this->mate]);
+
+    $response = $this->putJson($this->url, [...onSiteScores(), 'tastes' => $tastes($mine->id, $other->id)])
+        ->assertUnprocessable();
+
+    assertMatchesContract($response, 'put', '/meals/{meal}/rating');
+    expect(Rating::count())->toBe(0);
+})->with([
+    'missing' => [fn (string $mine, string $other): array => []],
+    'not eaten by me' => [fn (string $mine, string $other): array => [['menuItemId' => $mine, 'score' => 3], ['menuItemId' => $other, 'score' => 3]]],
+    'out of range' => [fn (string $mine, string $other): array => [['menuItemId' => $mine, 'score' => 6]]],
+    'twice' => [fn (string $mine, string $other): array => [['menuItemId' => $mine, 'score' => 3], ['menuItemId' => $mine, 'score' => 4]]],
+]);
+
+it('keeps the taste of each dish secret until the reveal', function (): void {
+    $item = eat($this->meal, [$this->user, $this->mate]);
+    Sanctum::actingAs($this->mate);
+    $this->putJson($this->url, onSiteScores(1, $item))->assertOk();
+    Sanctum::actingAs($this->user);
+
+    $sealed = $this->getJson("/api/v1/meals/{$this->meal->id}")->assertJsonPath('data.ratings', []);
+    expect($sealed->getContent())->not->toContain('tastes', 'score');
+
+    $revealed = $this->putJson($this->url, onSiteScores(5, $item))->assertOk()->assertJsonCount(2, 'data.ratings');
+    assertMatchesContract($revealed, 'put', '/meals/{meal}/rating');
+    expect($revealed->json('data.ratings.*.tastes.0.score'))->toEqualCanonicalizing([1, 5]);
+});
+
+it('locks a taste after the reveal', function (): void {
+    $item = eat($this->meal, [$this->user, $this->mate]);
+    $this->putJson($this->url, onSiteScores(2, $item));
+    Sanctum::actingAs($this->mate);
+    $this->putJson($this->url, onSiteScores(2, $item))->assertJsonPath('data.isRevealed', true);
+
+    $this->putJson($this->url, onSiteScores(2, $item))->assertOk();
+    $this->putJson($this->url, [...onSiteScores(2), 'tastes' => [['menuItemId' => $item->id, 'score' => 5]]])
+        ->assertConflict()->assertJsonPath('code', 'rating_locked');
 });

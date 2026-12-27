@@ -15,7 +15,6 @@ use Illuminate\Database\Eloquent\Model;
  * @property string $id
  * @property string $meal_id
  * @property string $user_id
- * @property int $taste
  * @property int $quantity
  * @property int $price
  * @property int|null $ambiance
@@ -23,14 +22,14 @@ use Illuminate\Database\Eloquent\Model;
  * @property int|null $delivery
  * @property string|null $comment
  */
-#[Fillable(['meal_id', 'user_id', 'taste', 'quantity', 'price', 'ambiance', 'welcome', 'delivery', 'comment'])]
+#[Fillable(['meal_id', 'user_id', 'quantity', 'price', 'ambiance', 'welcome', 'delivery', 'comment'])]
 #[UseFactory(RatingFactory::class)]
 final class Rating extends Model
 {
     /** @use HasFactory<RatingFactory> */
     use HasFactory, HasUuids;
 
-    public const CRITERIA = ['taste', 'quantity', 'price', 'ambiance', 'welcome', 'delivery'];
+    public const CRITERIA = ['quantity', 'price', 'ambiance', 'welcome', 'delivery'];
 
     /** @return array<string, string> */
     protected function casts(): array

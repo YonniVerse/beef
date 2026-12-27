@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Domain\Places\Data;
 
+// Gardé pour la seule migration 0008, fusionnée donc non modifiable.
 /** Polygone GeoJSON : un contour puis ses trous, chaque sommet en [longitude, latitude]. */
 final readonly class Polygon
 {
