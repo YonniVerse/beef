@@ -7,6 +7,6 @@ return [
     'guard' => [],
     'routes' => false,
     'stateful' => [],
-    // Le téléphone doit rester connecté après des semaines hors ligne.
+    // Durée comptée depuis le dernier usage, dans AppServiceProvider.
     'expiration' => null,
 ];

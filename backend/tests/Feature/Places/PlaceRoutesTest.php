@@ -56,11 +56,11 @@ it('refuses a place more than 40 km from the city centre', function (float $lati
     assertMatchesContract($response, 'post', '/places');
 })->with([[-12.2787 - 0.35, 201], [-12.2787 - 0.37, 422]]);
 
-it('allows a long catch up but limits each account', function (): void {
-    $this->getJson('/api/v1/places')->assertHeader('X-RateLimit-Limit', 600)->assertHeader('X-RateLimit-Remaining', 599);
+it('counts requests separately for each account', function (): void {
+    $this->getJson('/api/v1/places')->assertHeader('X-RateLimit-Limit', 120)->assertHeader('X-RateLimit-Remaining', 119);
     Sanctum::actingAs(User::factory()->create());
 
-    $this->getJson('/api/v1/places')->assertHeader('X-RateLimit-Remaining', 599);
+    $this->getJson('/api/v1/places')->assertHeader('X-RateLimit-Remaining', 119);
 });
 
 it('reports a place of the same name nearby', function (string $name, float $offset, int $status): void {

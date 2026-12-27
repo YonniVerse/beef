@@ -13,9 +13,13 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\ServiceProvider;
+use Laravel\Sanctum\PersonalAccessToken;
+use Laravel\Sanctum\Sanctum;
 
 final class AppServiceProvider extends ServiceProvider
 {
+    private const IDLE_SESSION_DAYS = 90;
+
     public function register(): void
     {
         $this->app->bind(PhotoStorage::class, fn (): PhotoStorage => new CloudinaryPhotoStorage(
@@ -33,14 +37,29 @@ final class AppServiceProvider extends ServiceProvider
     {
         // Requêtes N+1 et attributs oubliés échouent en développement, jamais devant l'utilisateur.
         Model::shouldBeStrict(! $this->app->isProduction());
+        $this->closeIdleSessions();
         $this->limitAttempts();
+    }
+
+    // Compté depuis le dernier usage : un téléphone hors ligne plusieurs semaines reste connecté.
+    private function closeIdleSessions(): void
+    {
+        Sanctum::authenticateAccessTokensUsing(fn (PersonalAccessToken $token, bool $isValid): bool => $isValid
+            && ($token->last_used_at ?? $token->created_at)?->gt(now()->subDays(self::IDLE_SESSION_DAYS)) === true);
     }
 
     private function limitAttempts(): void
     {
-        // Large : un téléphone resté longtemps hors ligne envoie tout d'un coup.
-        RateLimiter::for('account', fn (Request $request): Limit => Limit::perMinute(600)
+        RateLimiter::for('account', fn (Request $request): Limit => Limit::perMinute(120)
             ->by('account:'.$request->user()?->getAuthIdentifier()));
+
+        // Protège les offres gratuites de la base et des photos. Un envoi après une longue coupure s'étale sur
+        // plusieurs minutes, en suivant `Retry-After`.
+        RateLimiter::for('write', function (Request $request): array {
+            $key = $request->user()?->getAuthIdentifier().':'.$request->method().':'.$request->route()?->uri();
+
+            return [Limit::perMinute(30)->by("minute:$key"), Limit::perDay(200)->by("day:$key")];
+        });
 
         RateLimiter::for('sign-in', fn (Request $request): Limit => Limit::perMinute(10)->by((string) $request->ip()));
 
