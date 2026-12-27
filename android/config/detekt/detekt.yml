@@ -10,7 +10,7 @@ complexity:
   LongParameterList:
     ignoreAnnotated: ['Composable']
   LongMethod:
-    # Repère d'AGENTS.md : 40 lignes au maximum.
+    # 40 lignes au maximum par fonction.
     threshold: 40
 
 style:
