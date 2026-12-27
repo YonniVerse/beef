@@ -1,0 +1,22 @@
+# Complète la configuration par défaut de detekt (buildUponDefaultConfig).
+naming:
+  FunctionNaming:
+    # Les composables Compose s'écrivent en PascalCase.
+    ignoreAnnotated: ['Composable']
+  TopLevelPropertyNaming:
+    constantPattern: '[A-Z][A-Za-z0-9_]*'
+
+complexity:
+  LongParameterList:
+    ignoreAnnotated: ['Composable']
+  LongMethod:
+    # Repère d'AGENTS.md : 40 lignes au maximum.
+    threshold: 40
+
+style:
+  MagicNumber:
+    ignorePropertyDeclaration: true
+    ignoreCompanionObjectPropertyDeclaration: true
+    excludes: ['**/core/ui/theme/**', '**/test/**', '**/androidTest/**']
+  UnusedPrivateMember:
+    ignoreAnnotated: ['Preview']

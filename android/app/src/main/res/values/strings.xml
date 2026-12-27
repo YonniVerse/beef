@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Beef</string>
+    <string name="map_description">Carte des quartiers de Diego Suarez</string>
+    <string name="map_hint">Touchez un quartier pour changer son état.</string>
+    <string name="district_empty">La bande n\'y a pas encore mangé.</string>
+    <string name="district_delivery">La bande y a mangé en livraison.</string>
+    <string name="district_on_site">La bande y a mangé sur place.</string>
+    <string name="map_attribution">© Contributeurs OpenStreetMap, tuiles Protomaps</string>
+    <string name="map_attribution_action">Ouvrir la licence des données</string>
+</resources>

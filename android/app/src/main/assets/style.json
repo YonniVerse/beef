@@ -1,0 +1,412 @@
+{
+  "version": 8,
+  "name": "Beef",
+  "glyphs": "asset://fonts/{fontstack}/{range}.pbf",
+  "sources": {
+    "city": {
+      "type": "vector",
+      "url": "pmtiles://asset://diego.pmtiles"
+    },
+    "districts": {
+      "type": "geojson",
+      "data": {
+        "type": "FeatureCollection",
+        "features": []
+      }
+    },
+    "district-labels": {
+      "type": "geojson",
+      "data": {
+        "type": "FeatureCollection",
+        "features": []
+      }
+    },
+    "settled-ink": {
+      "type": "geojson",
+      "data": {
+        "type": "FeatureCollection",
+        "features": []
+      }
+    },
+    "moving-ink": {
+      "type": "geojson",
+      "data": {
+        "type": "FeatureCollection",
+        "features": []
+      }
+    },
+    "hatch-warm-up": {
+      "type": "geojson",
+      "data": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              49.2901,
+              -12.288900000000002
+            ],
+            [
+              49.2909,
+              -12.288900000000002
+            ],
+            [
+              49.2909,
+              -12.2881
+            ],
+            [
+              49.2901,
+              -12.2881
+            ],
+            [
+              49.2901,
+              -12.288900000000002
+            ]
+          ]
+        ]
+      }
+    }
+  },
+  "layers": [
+    {
+      "id": "sea",
+      "type": "background",
+      "paint": {
+        "background-color": "#D98A8C"
+      }
+    },
+    {
+      "id": "hatch-warm-up",
+      "type": "fill",
+      "source": "hatch-warm-up",
+      "metadata": {
+        "why": "Caché sous la terre : fait compiler le shader des hachures au chargement, pas pendant la première animation."
+      },
+      "paint": {
+        "fill-pattern": "hatch"
+      }
+    },
+    {
+      "id": "land",
+      "type": "fill",
+      "source": "city",
+      "source-layer": "earth",
+      "filter": [
+        "==",
+        [
+          "geometry-type"
+        ],
+        "Polygon"
+      ],
+      "paint": {
+        "fill-color": "#F2AFAE"
+      }
+    },
+    {
+      "id": "water",
+      "type": "fill",
+      "source": "city",
+      "source-layer": "water",
+      "filter": [
+        "==",
+        [
+          "geometry-type"
+        ],
+        "Polygon"
+      ],
+      "paint": {
+        "fill-color": "#D98A8C"
+      }
+    },
+    {
+      "id": "buildings",
+      "type": "fill",
+      "source": "city",
+      "source-layer": "buildings",
+      "minzoom": 14,
+      "paint": {
+        "fill-color": "#E79C9C"
+      }
+    },
+    {
+      "id": "settled-ink-hatched",
+      "type": "fill",
+      "source": "settled-ink",
+      "filter": [
+        "==",
+        [
+          "get",
+          "ink"
+        ],
+        "hatched"
+      ],
+      "paint": {
+        "fill-pattern": "hatch"
+      }
+    },
+    {
+      "id": "moving-ink-hatched",
+      "type": "fill",
+      "source": "moving-ink",
+      "filter": [
+        "==",
+        [
+          "get",
+          "ink"
+        ],
+        "hatched"
+      ],
+      "paint": {
+        "fill-pattern": "hatch"
+      }
+    },
+    {
+      "id": "settled-ink-full",
+      "type": "fill",
+      "source": "settled-ink",
+      "filter": [
+        "==",
+        [
+          "get",
+          "ink"
+        ],
+        "full"
+      ],
+      "paint": {
+        "fill-color": "#8C1C22"
+      }
+    },
+    {
+      "id": "moving-ink-full",
+      "type": "fill",
+      "source": "moving-ink",
+      "filter": [
+        "==",
+        [
+          "get",
+          "ink"
+        ],
+        "full"
+      ],
+      "paint": {
+        "fill-color": "#8C1C22"
+      }
+    },
+    {
+      "id": "paths",
+      "type": "line",
+      "source": "city",
+      "source-layer": "roads",
+      "minzoom": 14,
+      "filter": [
+        "in",
+        [
+          "get",
+          "kind"
+        ],
+        [
+          "literal",
+          [
+            "path"
+          ]
+        ]
+      ],
+      "layout": {
+        "line-cap": "round",
+        "line-join": "round"
+      },
+      "paint": {
+        "line-color": "#FBDCD9",
+        "line-width": [
+          "interpolate",
+          [
+            "exponential",
+            1.6
+          ],
+          [
+            "zoom"
+          ],
+          14,
+          0.4,
+          18,
+          3
+        ]
+      }
+    },
+    {
+      "id": "minor-roads",
+      "type": "line",
+      "source": "city",
+      "source-layer": "roads",
+      "minzoom": 12,
+      "filter": [
+        "in",
+        [
+          "get",
+          "kind"
+        ],
+        [
+          "literal",
+          [
+            "minor_road"
+          ]
+        ]
+      ],
+      "layout": {
+        "line-cap": "round",
+        "line-join": "round"
+      },
+      "paint": {
+        "line-color": "#FBDCD9",
+        "line-width": [
+          "interpolate",
+          [
+            "exponential",
+            1.6
+          ],
+          [
+            "zoom"
+          ],
+          12,
+          0.4,
+          15,
+          2.2,
+          18,
+          12
+        ]
+      }
+    },
+    {
+      "id": "major-roads",
+      "type": "line",
+      "source": "city",
+      "source-layer": "roads",
+      "minzoom": 0,
+      "filter": [
+        "in",
+        [
+          "get",
+          "kind"
+        ],
+        [
+          "literal",
+          [
+            "major_road",
+            "highway"
+          ]
+        ]
+      ],
+      "layout": {
+        "line-cap": "round",
+        "line-join": "round"
+      },
+      "paint": {
+        "line-color": "#FBDCD9",
+        "line-width": [
+          "interpolate",
+          [
+            "exponential",
+            1.6
+          ],
+          [
+            "zoom"
+          ],
+          10,
+          0.8,
+          15,
+          4.5,
+          18,
+          18
+        ]
+      }
+    },
+    {
+      "id": "district-outlines",
+      "type": "line",
+      "source": "districts",
+      "layout": {
+        "line-join": "round"
+      },
+      "paint": {
+        "line-color": "#1F1416",
+        "line-width": [
+          "interpolate",
+          [
+            "exponential",
+            1.6
+          ],
+          [
+            "zoom"
+          ],
+          11,
+          0.8,
+          15,
+          2.4,
+          18,
+          4
+        ]
+      }
+    },
+    {
+      "id": "road-names",
+      "type": "symbol",
+      "source": "city",
+      "source-layer": "roads",
+      "minzoom": 15,
+      "filter": [
+        "has",
+        "name"
+      ],
+      "layout": {
+        "text-font": [
+          "noto-sans-medium"
+        ],
+        "text-field": [
+          "get",
+          "name"
+        ],
+        "text-size": 11,
+        "symbol-placement": "line"
+      },
+      "paint": {
+        "text-color": "#1F1416",
+        "text-halo-color": "#FBDCD9",
+        "text-halo-width": 1.6
+      }
+    },
+    {
+      "id": "district-names",
+      "type": "symbol",
+      "source": "district-labels",
+      "minzoom": 12.5,
+      "layout": {
+        "text-font": [
+          "noto-sans-medium"
+        ],
+        "text-field": [
+          "get",
+          "name"
+        ],
+        "text-size": [
+          "interpolate",
+          [
+            "linear"
+          ],
+          [
+            "zoom"
+          ],
+          12.5,
+          11,
+          16,
+          17
+        ],
+        "text-max-width": 7,
+        "text-padding": 4
+      },
+      "paint": {
+        "text-color": "#1F1416",
+        "text-halo-color": "#FBDCD9",
+        "text-halo-width": 1.6
+      }
+    }
+  ]
+}
