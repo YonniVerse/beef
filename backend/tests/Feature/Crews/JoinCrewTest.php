@@ -5,6 +5,7 @@ declare(strict_types=1);
 use App\Domain\Accounts\Models\User;
 use App\Domain\Crews\Models\CrewMember;
 use Laravel\Sanctum\Sanctum;
+use Symfony\Component\Yaml\Yaml;
 
 beforeEach(function (): void {
     $this->crew = crewOf(User::factory()->create());
@@ -59,4 +60,12 @@ it('limits code guessing', function (): void {
         ->assertTooManyRequests()->assertJsonPath('code', 'too_many_attempts');
 
     assertMatchesContract($response, 'post', '/crews/join');
+});
+
+it('promises in the contract the code length it enforces', function (): void {
+    $maxLength = Yaml::parseFile(base_path('openapi.yaml'))['paths']['/crews/join']['post']['requestBody']['content']['application/json']['schema']['properties']['code']['maxLength'] ?? null;
+
+    expect($maxLength)->toBe(32);
+    $this->postJson('/api/v1/crews/join', ['code' => str_repeat('A', $maxLength)])->assertNotFound();
+    $this->postJson('/api/v1/crews/join', ['code' => str_repeat('A', $maxLength + 1)])->assertUnprocessable();
 });

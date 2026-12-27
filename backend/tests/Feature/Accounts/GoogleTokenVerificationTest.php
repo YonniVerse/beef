@@ -75,3 +75,23 @@ it('tells apart a Google outage from a bad token', function (): void {
 
     app(GoogleTokenVerifier::class)->verify(idToken());
 })->throws(GoogleUnavailable::class);
+
+it('does not cache an answer without usable keys', function (string $body): void {
+    $rsa = openssl_pkey_get_details(rsaKey())['rsa'];
+    Http::fake(['www.googleapis.com/*' => Http::sequence()->push($body)->push(['keys' => [[
+        'kty' => 'RSA', 'kid' => 'k1',
+        'n' => JWT::urlsafeB64Encode($rsa['n']), 'e' => JWT::urlsafeB64Encode($rsa['e']),
+    ]]])]);
+    $verifier = app(GoogleTokenVerifier::class);
+
+    expect(fn () => $verifier->verify(idToken()))->toThrow(GoogleUnavailable::class)
+        ->and($verifier->verify(idToken())->googleId)->toBe('42');
+})->with([
+    'not JSON' => ['<html></html>'],
+    'no keys member' => ['{}'],
+    'empty key list' => ['{"keys":[]}'],
+    'keys not a list' => ['{"keys":"none"}'],
+    'key not an object' => ['{"keys":["none"]}'],
+    'key without type' => ['{"keys":[{"kid":"k1"}]}'],
+    'unknown key type only' => ['{"keys":[{"kty":"XYZ"}]}'],
+]);

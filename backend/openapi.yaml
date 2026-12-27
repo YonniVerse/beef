@@ -145,6 +145,7 @@ paths:
               properties:
                 code:
                   type: 'string'
+                  maxLength: 32
       responses:
         '200':
           description: 'Bande rejointe'

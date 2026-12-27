@@ -10,12 +10,14 @@ use App\Domain\Accounts\Exceptions\GoogleUnavailable;
 use App\Domain\Accounts\Exceptions\InvalidGoogleToken;
 use Firebase\JWT\JWK;
 use Firebase\JWT\JWT;
+use Firebase\JWT\Key;
 use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Http\Client\RequestException;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Str;
 use stdClass;
+use Throwable;
 use UnexpectedValueException;
 
 final class JwtGoogleTokenVerifier implements GoogleTokenVerifier
@@ -28,7 +30,7 @@ final class JwtGoogleTokenVerifier implements GoogleTokenVerifier
 
     public function verify(string $idToken): GoogleIdentity
     {
-        $keys = JWK::parseKeySet($this->keys(), 'RS256');
+        $keys = $this->parse($this->keySet());
 
         try {
             $claims = JWT::decode($idToken, $keys);
@@ -40,12 +42,37 @@ final class JwtGoogleTokenVerifier implements GoogleTokenVerifier
     }
 
     /** @return array<mixed> */
-    private function keys(): array
+    private function keySet(): array
+    {
+        // Une exception dans la fermeture empêche la mise en cache d'une réponse inexploitable.
+        return Cache::remember('google.keys', now()->addHour(), function (): array {
+            $keySet = $this->download();
+            $this->parse($keySet);
+
+            return $keySet;
+        });
+    }
+
+    /** @return array<mixed> */
+    private function download(): array
     {
         try {
-            return Cache::remember('google.keys', now()->addHour(), fn (): array => (array) Http::timeout(5)
-                ->get(self::KEYS_URL)->throw()->json());
+            return (array) Http::timeout(5)->get(self::KEYS_URL)->throw()->json();
         } catch (ConnectionException|RequestException) {
+            throw new GoogleUnavailable;
+        }
+    }
+
+    /**
+     * @param  array<mixed>  $keySet
+     * @return array<string, Key>
+     */
+    private function parse(array $keySet): array
+    {
+        try {
+            return JWK::parseKeySet($keySet, 'RS256');
+        } catch (Throwable) {
+            // Donnée externe : la bibliothèque échoue de plusieurs façons, erreurs de type comprises.
             throw new GoogleUnavailable;
         }
     }
