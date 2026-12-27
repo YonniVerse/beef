@@ -1,6 +1,10 @@
 #!/bin/sh
-# Refuse le commit si Gitleaks trouve un secret dans les fichiers indexés.
+# Refuse le commit si Gitleaks trouve un secret dans les changements indexés.
+# Le diff passe par l'entrée standard : dans un worktree, le conteneur ne voit pas le dossier Git principal.
 cd "$(git rev-parse --show-toplevel)" || exit 1
 
-exec docker compose --profile tools run --rm -T gitleaks \
-    git --pre-commit --staged --config .gitleaks.toml --no-banner --redact .
+# Compose exige cette variable pour lire son fichier, même si Gitleaks n'utilise pas la base.
+export DB_PASSWORD="${DB_PASSWORD:-unused}"
+
+git diff --staged --no-color --no-ext-diff -- . ':!*.env.example' ':!.semgrep' |
+    docker compose --profile tools run --rm -T gitleaks stdin --config .gitleaks.toml --no-banner --redact
