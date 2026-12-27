@@ -31,6 +31,9 @@ final class MealResource extends JsonResource
             'eatenAt' => $this->eaten_at->toIso8601String(),
             'mode' => $this->mode->value,
             'proofType' => $this->proof_type->value,
+            'waitMinutes' => $this->wait_minutes,
+            'packagingFee' => $this->packaging_fee,
+            'deliveryFee' => $this->delivery_fee,
             'participants' => $this->participants->map(fn (User $user): array => [
                 'id' => $user->id, 'name' => $user->name, 'avatarUrl' => $user->avatar_url,
             ])->all(),

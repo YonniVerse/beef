@@ -77,6 +77,7 @@ final class RecordMeal
             'mode' => $input->mode,
             'proof_type' => $input->proofType,
             'is_whole_crew' => $isWholeCrew,
+            ...$input->extras,
         ]);
         $meal->participants()->attach($input->participantIds);
         $this->attachDishes->handle($meal, $input);
@@ -108,6 +109,7 @@ final class RecordMeal
         if (! $input->mode->allows($input->proofType)) {
             throw new InvalidProof;
         }
+        $input->mode->checkExtras($input->extras);
 
         if ($input->eatenAt->gt(now()->addMinutes(self::CLOCK_TOLERANCE_MINUTES))) {
             throw new MealInFuture;

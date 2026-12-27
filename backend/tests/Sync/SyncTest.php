@@ -260,3 +260,23 @@ it('sends the meals again when a participant changes name', function (): void {
 
     pull($cursor)->assertJsonPath('meals.*.id', [$this->meal->id])->assertJsonPath('meals.0.participants.0.name', 'Autre');
 });
+
+it('sends every favorite each time, so that a removed one disappears', function (): void {
+    [$first, $second] = Place::orderBy('id')->limit(2)->get()->all();
+    $this->putJson("/api/v1/places/{$first->id}/favorite")->assertNoContent();
+    $this->putJson("/api/v1/places/{$second->id}/favorite")->assertNoContent();
+    $cursor = collect(pullAll())->last()->json('nextCursor');
+
+    $this->deleteJson("/api/v1/places/{$first->id}/favorite")->assertNoContent();
+    $response = pull($cursor)->assertJsonPath('favorites', [['userId' => $this->user->id, 'placeIds' => [$second->id]]])
+        ->assertJsonPath('places', []);
+    assertMatchesContract($response, 'get', '/sync');
+});
+
+it('sends a meal again when its wait is corrected', function (): void {
+    $this->meal->update(['mode' => 'takeaway']);
+    $cursor = collect(pullAll())->last()->json('nextCursor');
+
+    $this->patchJson("/api/v1/meals/{$this->meal->id}", ['waitMinutes' => 25])->assertOk();
+    pull($cursor)->assertJsonPath('meals.*.id', [$this->meal->id])->assertJsonPath('meals.0.waitMinutes', 25);
+});

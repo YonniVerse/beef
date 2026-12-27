@@ -5,7 +5,9 @@ declare(strict_types=1);
 namespace App\Http\Controllers\Api\V1;
 
 use App\Domain\Accounts\Models\User;
+use App\Domain\Places\Actions\AddFavorite;
 use App\Domain\Places\Actions\AddPlace;
+use App\Domain\Places\Actions\RemoveFavorite;
 use App\Domain\Places\Actions\UpdatePlace;
 use App\Domain\Places\Models\Place;
 use App\Http\Controllers\Controller;
@@ -17,6 +19,7 @@ use App\Http\Resources\PlaceResource;
 use Illuminate\Container\Attributes\CurrentUser;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Http\Response;
 
 // Les lieux sont communs à toutes les bandes : être connecté suffit.
 final class PlaceController extends Controller
@@ -38,5 +41,19 @@ final class PlaceController extends Controller
     public function update(UpdatePlaceRequest $request, string $place, UpdatePlace $update): PlaceResource
     {
         return PlaceResource::make($update->handle($place, $request->validated()));
+    }
+
+    public function addFavorite(string $place, AddFavorite $add, #[CurrentUser] User $user): Response
+    {
+        $add->handle($user, $place);
+
+        return response()->noContent();
+    }
+
+    public function removeFavorite(string $place, RemoveFavorite $remove, #[CurrentUser] User $user): Response
+    {
+        $remove->handle($user, $place);
+
+        return response()->noContent();
     }
 }

@@ -53,12 +53,12 @@ it('counts meals of the current month and year in Antananarivo time', function (
     expect(goalNow($month))->toMatchArray(['count' => 0, 'isAchieved' => false]);
 });
 
-it('does not count a delivered meal as an outing', function (): void {
+it('counts a takeaway or delivered meal as an outing', function (string $mode): void {
     $goal = Goal::factory()->create(['crew_id' => $this->crew->id]);
-    mealOf($this->crew, [$this->user, $this->mate], ['mode' => 'delivery', 'proof_type' => 'photo', 'eaten_at' => now()]);
+    mealOf($this->crew, [$this->user, $this->mate], ['mode' => $mode, 'proof_type' => 'photo', 'eaten_at' => now()]);
 
-    expect(goalNow($goal))->toMatchArray(['count' => 0]);
-});
+    expect(goalNow($goal))->toMatchArray(['count' => 1]);
+})->with(['takeaway', 'delivery']);
 
 it('ignores planned outings and meals of another crew', function (): void {
     $goal = Goal::factory()->create(['crew_id' => $this->crew->id]);

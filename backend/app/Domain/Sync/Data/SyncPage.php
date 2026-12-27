@@ -21,6 +21,7 @@ final readonly class SyncPage
      * @param  Collection<int, Meal>  $meals
      * @param  Collection<int, Outing>  $outings
      * @param  list<GoalProgress>  $goals  tous les objectifs actifs, changés ou non
+     * @param  list<array{userId: string, placeIds: list<string>}>  $favorites  tous ceux de la bande, changés ou non
      * @param  Collection<int, Notification>  $notifications  celles du lecteur, dans cette bande
      * @param  list<string>  $deletedPhotoIds
      * @param  list<string>  $cancelledOutingIds
@@ -35,6 +36,7 @@ final readonly class SyncPage
         public Collection $meals,
         public Collection $outings,
         public array $goals,
+        public array $favorites,
         public Collection $notifications,
         public array $deletedPhotoIds,
         public array $cancelledOutingIds,

@@ -9,6 +9,7 @@ use App\Domain\Crews\Models\Crew;
 use App\Domain\Crews\Models\CrewMember;
 use App\Domain\Goals\Actions\ListGoals;
 use App\Domain\Goals\Data\GoalProgress;
+use App\Domain\Places\Actions\ListFavorites;
 use App\Domain\Shared\Exceptions\InvalidCursor;
 use App\Domain\Sync\Data\SyncCursor;
 use App\Domain\Sync\Data\SyncPage;
@@ -23,7 +24,11 @@ final class PullChanges
         'notifications' => 100,
     ];
 
-    public function __construct(private readonly ReadChanges $read, private readonly ListGoals $listGoals) {}
+    public function __construct(
+        private readonly ReadChanges $read,
+        private readonly ListGoals $listGoals,
+        private readonly ListFavorites $listFavorites,
+    ) {}
 
     public function handle(User $user, ?string $encoded): SyncPage
     {
@@ -88,6 +93,7 @@ final class PullChanges
             meals: $found['meals']->take(self::PER_PAGE['meals']),
             outings: $found['outings']->take(self::PER_PAGE['outings']),
             goals: $goals,
+            favorites: $this->listFavorites->handle($cursor->userId, $crew?->id),
             notifications: $found['notifications']->take(self::PER_PAGE['notifications']),
             deletedPhotoIds: array_slice($found['photos'], 0, self::PER_PAGE['photos']),
             cancelledOutingIds: array_slice($found['cancelledOutings'], 0, self::PER_PAGE['cancelledOutings']),

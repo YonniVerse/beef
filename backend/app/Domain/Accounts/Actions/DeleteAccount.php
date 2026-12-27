@@ -38,6 +38,8 @@ final class DeleteAccount
                 'name' => __('accounts.former_member'), 'google_id' => null, 'email' => null, 'avatar_url' => null,
                 'deleted_at' => now(),
             ]);
+            // Après la mise à jour, dont le verrou arrête un ajout de favori en cours.
+            DB::table('favorites')->where('user_id', $user->id)->delete();
         }, self::DEADLOCK_ATTEMPTS);
     }
 

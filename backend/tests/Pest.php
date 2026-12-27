@@ -27,8 +27,10 @@ function assertMatchesContract(TestResponse $response, string $method, string $p
     $factory = new Psr17Factory;
     $psrResponse = (new PsrHttpFactory($factory, $factory, $factory, $factory))->createResponse($response->baseResponse);
 
-    (new ValidatorBuilder)->fromYamlFile(base_path('openapi.yaml'))->getResponseValidator()
-        ->validate(new OperationAddress($path, $method), $psrResponse);
+    // Lu une seule fois : le contrat relu à chaque appel épuise la mémoire de la suite.
+    static $validator = null;
+    $validator ??= (new ValidatorBuilder)->fromYamlFile(base_path('openapi.yaml'))->getResponseValidator();
+    $validator->validate(new OperationAddress($path, $method), $psrResponse);
 
     expect(true)->toBeTrue();
 }

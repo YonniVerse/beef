@@ -59,10 +59,12 @@ it('asks for the criteria of the meal mode', function (string $mode, array $scor
     $response->assertStatus($isAccepted ? 200 : 422);
     assertMatchesContract($response, 'put', '/meals/{meal}/rating');
 })->with([
-    'delivery' => ['delivery', ['tastes' => [], 'quantity' => 2, 'price' => 3, 'delivery' => 4], true],
+    'delivery' => ['delivery', ['tastes' => [], 'quantity' => 2, 'price' => 3, 'service' => 4], true],
+    'takeaway' => ['takeaway', ['tastes' => [], 'quantity' => 2, 'price' => 3, 'service' => 4], true],
+    'takeaway with welcome' => ['takeaway', ['tastes' => [], 'quantity' => 2, 'price' => 3, 'service' => 4, 'welcome' => 2], false],
     'delivery without service' => ['delivery', ['tastes' => [], 'quantity' => 2, 'price' => 3], false],
-    'delivery with ambiance' => ['delivery', ['tastes' => [], 'quantity' => 2, 'price' => 3, 'delivery' => 4, 'ambiance' => 2], false],
-    'on site with delivery' => ['on_site', ['tastes' => [], 'quantity' => 1, 'price' => 1, 'ambiance' => 1, 'welcome' => 1, 'delivery' => 1], false],
+    'delivery with ambiance' => ['delivery', ['tastes' => [], 'quantity' => 2, 'price' => 3, 'service' => 4, 'ambiance' => 2], false],
+    'on site with service' => ['on_site', ['tastes' => [], 'quantity' => 1, 'price' => 1, 'ambiance' => 1, 'welcome' => 1, 'service' => 1], false],
     'on site without welcome' => ['on_site', ['tastes' => [], 'quantity' => 1, 'price' => 1, 'ambiance' => 1], false],
     'out of range' => ['on_site', ['tastes' => [], 'quantity' => 6, 'price' => 1, 'ambiance' => 1, 'welcome' => 1], false],
 ]);

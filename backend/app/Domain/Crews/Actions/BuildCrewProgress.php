@@ -83,7 +83,7 @@ final class BuildCrewProgress
             'visit' => match (true) {
                 $meals === null => null,
                 $meals->contains('mode', MealMode::OnSite) => 'on_site',
-                default => 'delivered',
+                default => 'off_site',
             },
             'dishes' => $dishes->all(),
         ];

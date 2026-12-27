@@ -10,7 +10,6 @@ use App\Domain\Goals\Data\GoalProgress;
 use App\Domain\Goals\Enums\GoalPeriod;
 use App\Domain\Goals\Enums\GoalType;
 use App\Domain\Goals\Models\Goal;
-use App\Domain\Meals\Enums\MealMode;
 use App\Domain\Meals\Models\Meal;
 use Illuminate\Database\Eloquent\Collection;
 
@@ -45,8 +44,7 @@ final class MeasureGoals
     /** @return Collection<int, Meal> l'année contient aussi le mois en cours : une seule requête suffit */
     private function mealsOfYear(string $crewId): Collection
     {
-        // Une livraison compte dans la carte d'un lieu, mais ce n'est pas une sortie.
-        return Meal::where('crew_id', $crewId)->where('mode', MealMode::OnSite)->where('eaten_at', '>=', GoalPeriod::Year->startsAt()->utc())
+        return Meal::where('crew_id', $crewId)->where('eaten_at', '>=', GoalPeriod::Year->startsAt()->utc())
             ->get(['id', 'eaten_at', 'is_whole_crew']);
     }
 

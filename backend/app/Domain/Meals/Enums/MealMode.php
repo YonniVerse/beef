@@ -4,15 +4,18 @@ declare(strict_types=1);
 
 namespace App\Domain\Meals\Enums;
 
+use App\Domain\Meals\Exceptions\InvalidExtras;
+
 enum MealMode: string
 {
     case OnSite = 'on_site';
+    case Takeaway = 'takeaway';
     case Delivery = 'delivery';
 
     public function allows(ProofType $proof): bool
     {
         // Une livraison arrive souvent à un domicile : aucune position, même tirée d'une photo.
-        return $this === self::OnSite || $proof === ProofType::Photo;
+        return $this !== self::Delivery || $proof === ProofType::Photo;
     }
 
     /** @return list<string> */
@@ -22,7 +25,22 @@ enum MealMode: string
 
         return match ($this) {
             self::OnSite => [...$common, 'ambiance', 'welcome'],
-            self::Delivery => [...$common, 'delivery'],
+            self::Takeaway, self::Delivery => [...$common, 'service'],
         };
+    }
+
+    /** @param array<string, int|null> $extras attente et frais, sous leur nom en base */
+    public function checkExtras(array $extras): void
+    {
+        $allowed = match ($this) {
+            self::OnSite => [],
+            self::Takeaway => ['wait_minutes', 'packaging_fee'],
+            self::Delivery => ['wait_minutes', 'packaging_fee', 'delivery_fee'],
+        };
+        $given = array_keys(array_filter($extras, fn (?int $value): bool => $value !== null));
+
+        if (array_diff($given, $allowed) !== []) {
+            throw new InvalidExtras;
+        }
     }
 }

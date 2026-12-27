@@ -32,7 +32,7 @@ it('counts tasted dishes over the card of each place', function (): void {
 
     [$place] = progress();
 
-    expect($place)->toMatchArray(['placeId' => $this->meal->place_id, 'tastedCount' => 1, 'totalCount' => 2, 'visit' => 'delivered'])
+    expect($place)->toMatchArray(['placeId' => $this->meal->place_id, 'tastedCount' => 1, 'totalCount' => 2, 'visit' => 'off_site'])
         ->and(collect($place['dishes'])->firstWhere('menuItemId', $this->item->id))
         ->toMatchArray(['isTasted' => true, 'tasterIds' => [$this->mate->id]])
         ->and(collect($place['dishes'])->firstWhere('menuItemId', $other->id))

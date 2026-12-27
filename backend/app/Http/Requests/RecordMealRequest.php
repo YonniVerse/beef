@@ -8,10 +8,9 @@ use App\Domain\Meals\Data\NewMeal;
 use App\Domain\Meals\Enums\MealMode;
 use App\Domain\Meals\Enums\ProofType;
 use Carbon\CarbonImmutable;
-use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
-final class RecordMealRequest extends FormRequest
+final class RecordMealRequest extends MealExtrasRequest
 {
     // ISO 8601 avec fuseau, avec ou sans millisecondes.
     public const DATE_FORMATS = 'date_format:Y-m-d\TH:i:sP,Y-m-d\TH:i:sp,Y-m-d\TH:i:s.vP,Y-m-d\TH:i:s.vp';
@@ -32,6 +31,7 @@ final class RecordMealRequest extends FormRequest
             'dishes.*.price' => ['nullable', 'integer:strict', 'between:0,100000000'],
             'dishes.*.eaterIds' => ['required', 'array', 'max:50'],
             'dishes.*.eaterIds.*' => ['required', 'uuid'],
+            ...self::EXTRAS_RULES,
         ];
     }
 
@@ -54,6 +54,7 @@ final class RecordMealRequest extends FormRequest
                 'price' => $dish['price'] ?? null,
                 'eaterIds' => array_values(array_unique(array_map(strtolower(...), $dish['eaterIds']))),
             ], $dishes),
+            extras: $this->extras(),
         );
     }
 }

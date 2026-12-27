@@ -44,6 +44,9 @@ Route::middleware(['auth:sanctum', 'throttle:account'])->group(function (): void
     Route::delete('photos/{photo}', [PhotoController::class, 'destroy']);
 
     Route::middleware('throttle:write')->group(function (): void {
+        Route::put('places/{place}/favorite', [PlaceController::class, 'addFavorite']);
+        Route::delete('places/{place}/favorite', [PlaceController::class, 'removeFavorite']);
+        Route::patch('meals/{meal}', [MealController::class, 'update']);
         Route::post('outings', [OutingController::class, 'store']);
         Route::patch('outings/{outing}', [OutingController::class, 'update']);
         Route::delete('outings/{outing}', [OutingController::class, 'destroy']);

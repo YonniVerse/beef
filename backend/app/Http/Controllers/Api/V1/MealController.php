@@ -6,12 +6,14 @@ namespace App\Http\Controllers\Api\V1;
 
 use App\Domain\Accounts\Models\User;
 use App\Domain\Crews\Actions\FindCurrentCrew;
+use App\Domain\Meals\Actions\CorrectMeal;
 use App\Domain\Meals\Actions\FindCrewMeal;
 use App\Domain\Meals\Actions\RecordMeal;
 use App\Domain\Meals\Models\Meal;
 use App\Domain\Ratings\Actions\RateMeal;
 use App\Http\Controllers\Controller;
 use App\Http\PageCursor;
+use App\Http\Requests\CorrectMealRequest;
 use App\Http\Requests\RateMealRequest;
 use App\Http\Requests\RecordMealRequest;
 use App\Http\Resources\CursorPage;
@@ -42,6 +44,11 @@ final class MealController extends Controller
     public function show(string $meal, FindCrewMeal $find, FindCurrentCrew $findCrew, #[CurrentUser] User $user): MealResource
     {
         return MealResource::make($find->handle($findCrew->handle($user)->id, $meal));
+    }
+
+    public function update(CorrectMealRequest $request, string $meal, CorrectMeal $correct, #[CurrentUser] User $user): MealResource
+    {
+        return MealResource::make($correct->handle($user, $meal, $request->extras()));
     }
 
     public function rate(RateMealRequest $request, string $meal, RateMeal $rate): MealResource

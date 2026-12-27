@@ -29,6 +29,9 @@ use Illuminate\Support\Carbon;
  * @property MealMode $mode
  * @property ProofType $proof_type
  * @property bool $is_whole_crew toute la bande du moment était là
+ * @property int|null $wait_minutes
+ * @property int|null $packaging_fee
+ * @property int|null $delivery_fee
  * @property Carbon $created_at
  * @property-read Collection<int, User> $participants
  * @property-read Collection<int, MealDish> $dishes
@@ -36,7 +39,7 @@ use Illuminate\Support\Carbon;
  * @property-read Collection<int, Rating> $ratings
  * @property-read Collection<int, Photo> $photos
  */
-#[Fillable(['id', 'crew_id', 'place_id', 'author_id', 'eaten_at', 'mode', 'proof_type', 'is_whole_crew'])]
+#[Fillable(['id', 'crew_id', 'place_id', 'author_id', 'eaten_at', 'mode', 'proof_type', 'is_whole_crew', 'wait_minutes', 'packaging_fee', 'delivery_fee'])]
 #[UseFactory(MealFactory::class)]
 final class Meal extends Model
 {

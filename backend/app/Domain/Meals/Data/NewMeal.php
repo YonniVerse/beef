@@ -13,6 +13,7 @@ final readonly class NewMeal
     /**
      * @param  list<string>  $participantIds
      * @param  list<array{menuItemId: string, price: ?int, eaterIds: list<string>}>  $dishes
+     * @param  array<string, int|null>  $extras  attente et frais, sous leur nom en base
      */
     public function __construct(
         public string $id,
@@ -22,5 +23,6 @@ final readonly class NewMeal
         public ProofType $proofType,
         public array $participantIds,
         public array $dishes,
+        public array $extras,
     ) {}
 }

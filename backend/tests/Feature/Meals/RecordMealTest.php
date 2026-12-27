@@ -86,7 +86,7 @@ it('refuses malformed input', function (array $change): void {
     $this->postJson('/api/v1/meals', [...$this->meal, ...$change])->assertUnprocessable()->assertJsonStructure(['errors']);
 })->with([
     [['eatenAt' => 'tomorrow']], [['eatenAt' => '0000-12-01T12:00:00Z']], [['placeId' => 'abc']], [['placeId' => '01940000-0000-7000-8000-00000000ffff']],
-    [['mode' => 'takeaway']], [['dishes' => []]], [['dishes' => [['menuItemId' => 'abc', 'eaterIds' => []]]]],
+    [['mode' => 'picnic']], [['dishes' => []]], [['dishes' => [['menuItemId' => 'abc', 'eaterIds' => []]]]],
 ]);
 
 it('waits for a second crew member', function (): void {

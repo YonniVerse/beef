@@ -24,6 +24,8 @@
         </include>
     </source>
     <php>
+        <!-- Toute la suite tient dans un seul processus : la limite de production, 128M, ne vaut que pour une requête. -->
+        <ini name="memory_limit" value="256M"/>
         <env name="APP_ENV" value="testing"/>
         <env name="APP_MAINTENANCE_DRIVER" value="file"/>
         <env name="BCRYPT_ROUNDS" value="4"/>
