@@ -51,3 +51,17 @@ it('refuses an invalid place', function (array $change): void {
 
     assertMatchesContract($response, 'post', '/places');
 })->with([[['name' => '  ']], [['type' => 'casino']], [['latitude' => 91]], [['longitude' => 181]], [['id' => 'abc']]]);
+
+it('refuses a place more than 40 km from the city centre', function (float $latitude, int $status): void {
+    $response = $this->postJson('/api/v1/places', [...$this->place, 'latitude' => $latitude, 'longitude' => 49.2917])
+        ->assertStatus($status);
+
+    assertMatchesContract($response, 'post', '/places');
+})->with([[-12.2787 - 0.35, 201], [-12.2787 - 0.37, 422]]);
+
+it('allows a long catch up but limits each account', function (): void {
+    $this->getJson('/api/v1/places')->assertHeader('X-RateLimit-Limit', 600)->assertHeader('X-RateLimit-Remaining', 599);
+    Sanctum::actingAs(User::factory()->create());
+
+    $this->getJson('/api/v1/places')->assertHeader('X-RateLimit-Remaining', 599);
+});

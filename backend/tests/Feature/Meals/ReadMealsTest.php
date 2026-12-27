@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use App\Domain\Accounts\Models\User;
+use App\Domain\Crews\Models\CrewMember;
 use App\Domain\Meals\Models\Dish;
 use App\Domain\Ratings\Models\Rating;
 use Illuminate\Support\Facades\DB;
@@ -26,13 +27,32 @@ it('shows who rated but no value before the reveal', function (string $path, str
     expect($response->getContent())->not->toContain('secret', 'taste');
 })->with([['/meals/{meal}', 'data'], ['/meals', 'data.0']]);
 
-it('shows every rating after 48 hours', function (): void {
+it('never shows the others ratings to a participant who has not rated', function (): void {
     $this->travel(48)->hours();
 
-    $response = $this->getJson("/api/v1/meals/{$this->meal->id}")
-        ->assertJsonPath('data.isRevealed', true)->assertJsonPath('data.ratings.0.comment', 'secret');
+    $response = $this->getJson("/api/v1/meals/{$this->meal->id}")->assertJsonPath('data.isRevealed', true)
+        ->assertJsonPath('data.ratedUserIds', [$this->mate->id])->assertJsonPath('data.ratings', []);
 
-    assertMatchesContract($response, 'get', '/meals/{meal}');
+    expect($response->getContent())->not->toContain('secret');
+});
+
+it('shows every rating once I have rated a revealed meal', function (): void {
+    $this->travel(48)->hours();
+
+    $response = $this->putJson("/api/v1/meals/{$this->meal->id}/rating", onSiteScores())
+        ->assertOk()->assertJsonCount(2, 'data.ratings');
+
+    assertMatchesContract($response, 'put', '/meals/{meal}/rating');
+});
+
+it('shows revealed ratings to a member who was not at the meal', function (): void {
+    $watcher = User::factory()->create();
+    CrewMember::factory()->create(['crew_id' => $this->crew->id, 'user_id' => $watcher->id]);
+    Sanctum::actingAs($watcher);
+    $this->getJson("/api/v1/meals/{$this->meal->id}")->assertJsonPath('data.ratings', []);
+    $this->travel(48)->hours();
+
+    $this->getJson("/api/v1/meals/{$this->meal->id}")->assertJsonPath('data.ratings.0.comment', 'secret');
 });
 
 it('hides the meals of other crews', function (): void {

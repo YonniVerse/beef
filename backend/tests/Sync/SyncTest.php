@@ -1,0 +1,143 @@
+<?php
+
+declare(strict_types=1);
+
+use App\Domain\Accounts\Models\User;
+use App\Domain\Crews\Models\CrewMember;
+use App\Domain\Photos\Models\Photo;
+use App\Domain\Places\Models\Place;
+use App\Domain\Ratings\Models\Rating;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Http;
+use Illuminate\Testing\TestResponse;
+use Laravel\Sanctum\Sanctum;
+
+beforeEach(function (): void {
+    config(['services.cloudinary' => ['cloud_name' => 'demo', 'api_key' => 'key', 'api_secret' => 'secret']]);
+    [$this->user, $this->mate, $this->stranger] = User::factory()->count(3)->create()->all();
+    $this->crew = crewOf($this->user, $this->mate);
+    $this->meal = mealOf($this->crew, [$this->user, $this->mate]);
+    $this->theirs = mealOf(crewOf($this->stranger), [$this->stranger]);
+    Sanctum::actingAs($this->user);
+});
+
+function pull(?string $cursor = null): TestResponse
+{
+    return test()->getJson('/api/v1/sync'.($cursor === null ? '' : '?cursor='.urlencode($cursor)))->assertOk();
+}
+
+/** @return list<TestResponse> toutes les pages d'un passage */
+function pullAll(?string $cursor = null): array
+{
+    $pages = [];
+
+    do {
+        $pages[] = $page = pull($cursor);
+        $cursor = $page->json('nextCursor');
+    } while ($page->json('hasMore'));
+
+    return $pages;
+}
+
+it('gives everything by pages without a cursor, then nothing but the crew', function (): void {
+    $pages = pullAll();
+    $places = array_merge(...array_map(fn (TestResponse $page): array => $page->json('places.*.id'), $pages));
+
+    assertMatchesContract($pages[0], 'get', '/sync');
+    expect(array_unique($places))->toHaveCount(82)
+        ->and($pages[0]->json('reset'))->toBeFalse()
+        ->and($pages[0]->json('crew.id'))->toBe($this->crew->id)
+        ->and($pages[0]->json('meals.*.id'))->toBe([$this->meal->id]);
+
+    pull(end($pages)->json('nextCursor'))->assertJsonPath('places', [])->assertJsonPath('meals', [])
+        ->assertJsonPath('crew.id', $this->crew->id);
+});
+
+it('sends again a meal revealed by the deadline, without any write', function (): void {
+    Rating::factory()->create(['meal_id' => $this->meal->id, 'user_id' => $this->user->id]);
+    $cursor = collect(pullAll())->last()->json('nextCursor');
+
+    $this->travel(48)->hours();
+
+    pull($cursor)->assertJsonPath('meals.0.id', $this->meal->id)->assertJsonPath('meals.0.isRevealed', true);
+});
+
+it('never loses a write still in progress during a read', function (): void {
+    config(['database.connections.writer' => config('database.connections.pgsql')]);
+    $cursor = collect(pullAll())->last()->json('nextCursor');
+    $writer = DB::connection('writer');
+    $writer->beginTransaction();
+    $writer->table('places')->where('id', Place::firstOrFail()->id)->update(['name' => 'Renommé']);
+
+    $during = pull($cursor)->assertJsonPath('places', []);
+    $writer->commit();
+
+    pull($during->json('nextCursor'))->assertJsonPath('places.0.name', 'Renommé');
+    $writer->disconnect();
+});
+
+it('reveals older ratings as soon as I rate', function (): void {
+    Rating::factory()->create(['meal_id' => $this->meal->id, 'user_id' => $this->mate->id, 'comment' => 'secret']);
+    $pages = pullAll();
+    expect($pages[0]->json('meals.0.ratings'))->toBe([]);
+
+    $this->putJson("/api/v1/meals/{$this->meal->id}/rating", onSiteScores())->assertOk();
+
+    expect(pull(end($pages)->json('nextCursor'))->json('meals.0.ratings.*.comment'))->toContain('secret');
+});
+
+it('keeps the others ratings secret after the deadline', function (): void {
+    Rating::factory()->create(['meal_id' => $this->meal->id, 'user_id' => $this->mate->id, 'comment' => 'secret']);
+    $this->travel(48)->hours();
+
+    expect(pull()->getContent())->not->toContain('secret');
+});
+
+it('tells the phone to start over after leaving or changing crew', function (bool $joinsAnother): void {
+    $cursor = collect(pullAll())->last()->json('nextCursor');
+    CrewMember::where('user_id', $this->user->id)->delete();
+    $next = $joinsAnother ? crewOf($this->user, User::factory()->create()) : null;
+
+    $response = pull($cursor)->assertJsonPath('reset', true)->assertJsonPath('crew.id', $next?->id)
+        ->assertJsonPath('meals', []);
+
+    assertMatchesContract($response, 'get', '/sync');
+    expect($response->json('places'))->not->toBeEmpty();
+})->with([false, true]);
+
+it('sends photos and then their deletion', function (): void {
+    Http::fake(['api.cloudinary.com/*' => Http::response(['result' => 'ok'])]);
+    $cursor = collect(pullAll())->last()->json('nextCursor');
+    $photo = Photo::factory()->create(['meal_id' => $this->meal->id, 'author_id' => $this->user->id]);
+    $added = pull($cursor)->assertJsonPath('meals.0.photos.0.id', $photo->id);
+
+    $this->deleteJson("/api/v1/photos/{$photo->id}")->assertNoContent();
+
+    $response = pull($added->json('nextCursor'))->assertJsonPath('deletions.photoIds', [$photo->id])
+        ->assertJsonPath('meals.0.photos', []);
+    assertMatchesContract($response, 'get', '/sync');
+});
+
+it('refuses a cursor it did not give', function (Closure $cursor): void {
+    $value = $cursor->call($this);
+    Sanctum::actingAs($this->user);
+
+    $response = $this->getJson('/api/v1/sync?'.http_build_query(['cursor' => $value]))
+        ->assertUnprocessable()->assertJsonPath('code', 'invalid_cursor');
+
+    assertMatchesContract($response, 'get', '/sync');
+})->with([
+    'garbage' => [fn (): string => 'abc'],
+    'array' => [fn (): array => ['a']],
+    'another account cursor' => [function (): string {
+        Sanctum::actingAs($this->mate);
+
+        return pull()->json('nextCursor');
+    }],
+]);
+
+it('needs a token', function (): void {
+    app('auth')->forgetGuards();
+
+    assertMatchesContract($this->getJson('/api/v1/sync')->assertUnauthorized(), 'get', '/sync');
+});

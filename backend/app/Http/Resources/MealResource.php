@@ -7,6 +7,7 @@ namespace App\Http\Resources;
 use App\Domain\Accounts\Models\User;
 use App\Domain\Meals\Models\Dish;
 use App\Domain\Meals\Models\Meal;
+use App\Domain\Photos\Models\Photo;
 use App\Domain\Ratings\Models\Rating;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
@@ -14,7 +15,7 @@ use Illuminate\Http\Resources\Json\JsonResource;
 /** @mixin Meal */
 final class MealResource extends JsonResource
 {
-    public const RELATIONS = ['participants', 'dishes', 'ratings'];
+    public const RELATIONS = ['participants', 'dishes', 'ratings', 'photos'];
 
     /** @return array<string, mixed> */
     public function toArray(Request $request): array
@@ -33,6 +34,7 @@ final class MealResource extends JsonResource
                 'id' => $user->id, 'name' => $user->name, 'avatarUrl' => $user->avatar_url,
             ])->all(),
             'dishes' => $this->dishes->map(fn (Dish $dish): array => $dish->only('name', 'price'))->all(),
+            'photos' => $this->photos->map(fn (Photo $photo): array => PhotoResource::make($photo)->toArray($request))->all(),
             'isRevealed' => $this->resource->isRevealed(),
             'revealsAt' => $this->resource->revealsAt()->toIso8601String(),
             'ratedUserIds' => $this->ratings->pluck('user_id')->all(),

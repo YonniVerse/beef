@@ -6,6 +6,7 @@ use App\Domain\Accounts\Models\User;
 use App\Domain\Crews\Models\Crew;
 use App\Domain\Crews\Models\CrewMember;
 use App\Domain\Meals\Models\Meal;
+use Illuminate\Foundation\Testing\DatabaseMigrations;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Testing\TestResponse;
 use League\OpenAPIValidation\PSR7\OperationAddress;
@@ -15,6 +16,8 @@ use Symfony\Bridge\PsrHttpMessage\Factory\PsrHttpFactory;
 use Tests\TestCase;
 
 pest()->extend(TestCase::class)->use(RefreshDatabase::class)->in('Feature');
+// La synchronisation compare des transactions : ces tests doivent vraiment valider les leurs.
+pest()->extend(TestCase::class)->use(DatabaseMigrations::class)->in('Sync');
 
 /** Échoue si la réponse s'écarte de ce que openapi.yaml promet pour cette opération. */
 function assertMatchesContract(TestResponse $response, string $method, string $path): void

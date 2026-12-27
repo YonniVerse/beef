@@ -5,12 +5,14 @@ declare(strict_types=1);
 use App\Http\Controllers\Api\V1\AuthController;
 use App\Http\Controllers\Api\V1\CrewController;
 use App\Http\Controllers\Api\V1\MealController;
+use App\Http\Controllers\Api\V1\PhotoController;
 use App\Http\Controllers\Api\V1\PlaceController;
+use App\Http\Controllers\Api\V1\SyncController;
 use Illuminate\Support\Facades\Route;
 
 Route::post('auth/google', [AuthController::class, 'google'])->middleware('throttle:sign-in');
 
-Route::middleware('auth:sanctum')->group(function (): void {
+Route::middleware(['auth:sanctum', 'throttle:account'])->group(function (): void {
     Route::delete('auth/session', [AuthController::class, 'destroy']);
 
     Route::post('crews', [CrewController::class, 'store']);
@@ -27,4 +29,10 @@ Route::middleware('auth:sanctum')->group(function (): void {
     Route::post('meals', [MealController::class, 'store']);
     Route::get('meals/{meal}', [MealController::class, 'show']);
     Route::put('meals/{meal}/rating', [MealController::class, 'rate']);
+
+    Route::post('meals/{meal}/photos/signature', [PhotoController::class, 'sign']);
+    Route::post('meals/{meal}/photos', [PhotoController::class, 'store']);
+    Route::delete('photos/{photo}', [PhotoController::class, 'destroy']);
+
+    Route::get('sync', SyncController::class);
 });

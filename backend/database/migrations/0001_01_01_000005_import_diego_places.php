@@ -32,6 +32,6 @@ return new class extends Migration
 
     public function down(): void
     {
-        DB::table('places')->whereNotNull('osm_id')->delete();
+        // Rien à défaire : des repas peuvent viser ces lieux, et l'import se rejoue sans doublon.
     }
 };

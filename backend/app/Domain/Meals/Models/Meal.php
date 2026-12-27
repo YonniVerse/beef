@@ -7,6 +7,7 @@ namespace App\Domain\Meals\Models;
 use App\Domain\Accounts\Models\User;
 use App\Domain\Meals\Enums\MealMode;
 use App\Domain\Meals\Enums\ProofType;
+use App\Domain\Photos\Models\Photo;
 use App\Domain\Ratings\Models\Rating;
 use Database\Factories\MealFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
@@ -31,6 +32,7 @@ use Illuminate\Support\Carbon;
  * @property-read Collection<int, User> $participants
  * @property-read Collection<int, Dish> $dishes
  * @property-read Collection<int, Rating> $ratings
+ * @property-read Collection<int, Photo> $photos
  */
 #[Fillable(['id', 'crew_id', 'place_id', 'author_id', 'eaten_at', 'mode', 'proof_type'])]
 #[UseFactory(MealFactory::class)]
@@ -39,7 +41,7 @@ final class Meal extends Model
     /** @use HasFactory<MealFactory> */
     use HasFactory, HasUuids;
 
-    private const SEALED_HOURS = 48;
+    public const SEALED_HOURS = 48;
 
     /** Échéance comptée depuis la réception par le serveur : la date saisie ne la déplace pas. */
     public function revealsAt(): Carbon
@@ -55,7 +57,12 @@ final class Meal extends Model
     /** @return Collection<int, Rating> */
     public function ratingsVisibleTo(string $userId): Collection
     {
-        return $this->isRevealed() ? $this->ratings : $this->ratings->where('user_id', $userId)->values();
+        // Noter pour voir : présent au repas sans avoir noté, on ne voit rien, même après l'échéance.
+        $isStillToRate = $this->participants->contains($userId) && ! $this->ratings->contains('user_id', $userId);
+
+        return $this->isRevealed() && ! $isStillToRate
+            ? $this->ratings
+            : $this->ratings->where('user_id', $userId)->values();
     }
 
     /** @return BelongsToMany<User, $this> */
@@ -74,6 +81,12 @@ final class Meal extends Model
     public function ratings(): HasMany
     {
         return $this->hasMany(Rating::class)->orderBy('user_id');
+    }
+
+    /** @return HasMany<Photo, $this> */
+    public function photos(): HasMany
+    {
+        return $this->hasMany(Photo::class)->orderBy('id');
     }
 
     /** @return array<string, string> */
