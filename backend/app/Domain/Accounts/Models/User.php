@@ -12,21 +12,29 @@ use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Foundation\Auth\User as Authenticatable;
+use Illuminate\Support\Carbon;
 use Laravel\Sanctum\HasApiTokens;
 
 /**
  * @property string $id
- * @property string $google_id
+ * @property string|null $google_id nul une fois le compte supprimé
  * @property string $name
- * @property string $email
+ * @property string|null $email
  * @property string|null $avatar_url
+ * @property Carbon|null $deleted_at
  */
-#[Fillable(['google_id', 'name', 'email', 'avatar_url'])]
+#[Fillable(['google_id', 'name', 'email', 'avatar_url', 'deleted_at'])]
 #[UseFactory(UserFactory::class)]
 final class User extends Authenticatable
 {
     /** @use HasFactory<UserFactory> */
     use HasApiTokens, HasFactory, HasUuids;
+
+    /** @return array<string, string> */
+    protected function casts(): array
+    {
+        return ['deleted_at' => 'datetime'];
+    }
 
     /** @return HasOne<CrewMember, $this> */
     public function membership(): HasOne

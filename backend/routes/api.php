@@ -7,9 +7,11 @@ use App\Http\Controllers\Api\V1\CrewController;
 use App\Http\Controllers\Api\V1\GoalController;
 use App\Http\Controllers\Api\V1\MealController;
 use App\Http\Controllers\Api\V1\MenuItemController;
+use App\Http\Controllers\Api\V1\NotificationController;
 use App\Http\Controllers\Api\V1\OutingController;
 use App\Http\Controllers\Api\V1\PhotoController;
 use App\Http\Controllers\Api\V1\PlaceController;
+use App\Http\Controllers\Api\V1\ProfileController;
 use App\Http\Controllers\Api\V1\SyncController;
 use Illuminate\Support\Facades\Route;
 
@@ -51,7 +53,15 @@ Route::middleware(['auth:sanctum', 'throttle:account'])->group(function (): void
         Route::post('goals', [GoalController::class, 'store']);
         Route::patch('goals/{goal}', [GoalController::class, 'update']);
         Route::delete('goals/{goal}', [GoalController::class, 'destroy']);
+
+        Route::put('notifications/read', [NotificationController::class, 'readAll']);
+        Route::put('notifications/{notification}/read', [NotificationController::class, 'read']);
+        Route::put('devices/current', [NotificationController::class, 'registerDevice']);
+        Route::patch('profile', [ProfileController::class, 'update']);
+        Route::delete('profile', [ProfileController::class, 'destroy']);
+        Route::put('profile/notifications', [ProfileController::class, 'switchTopic']);
     });
 
+    Route::get('profile', [ProfileController::class, 'show']);
     Route::get('sync', SyncController::class);
 });

@@ -6,7 +6,9 @@ namespace App\Domain\Outings\Actions;
 
 use App\Domain\Accounts\Models\User;
 use App\Domain\Crews\Actions\LockCurrentCrew;
-use App\Domain\Outings\Exceptions\OutingClosed;
+use App\Domain\Notifications\Actions\NotifyMembers;
+use App\Domain\Notifications\Data\CrewEvent;
+use App\Domain\Notifications\Enums\NotificationType;
 use App\Domain\Outings\Models\Outing;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
@@ -15,8 +17,8 @@ final class CancelOuting
 {
     public function __construct(
         private readonly LockCurrentCrew $lockCurrentCrew,
-        private readonly FindCrewOuting $findCrewOuting,
-        private readonly CheckOutingAuthor $checkOutingAuthor,
+        private readonly FindEditableOuting $findEditableOuting,
+        private readonly NotifyMembers $notifyMembers,
     ) {}
 
     public function handle(User $user, string $outingId): void
@@ -28,14 +30,8 @@ final class CancelOuting
                 return;
             }
 
-            $outing = $this->findCrewOuting->handle($crew->id, $outingId);
-            $this->checkOutingAuthor->handle($crew, $outing, $user);
-
-            if ($outing->isClosed()) {
-                throw new OutingClosed;
-            }
-
-            $outing->update(['cancelled_at' => now()]);
+            $this->findEditableOuting->handle($crew, $outingId, $user)->update(['cancelled_at' => now()]);
+            $this->notifyMembers->handle(new CrewEvent(NotificationType::OutingCancelled, $crew->id, $outingId, $user->id));
         });
     }
 

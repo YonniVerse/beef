@@ -6,8 +6,8 @@ namespace App\Infrastructure\Cloudinary;
 
 use App\Domain\Photos\Contracts\PhotoStorage;
 use App\Domain\Photos\Exceptions\PhotoStorageUnavailable;
-use Illuminate\Http\Client\ConnectionException;
-use Illuminate\Http\Client\RequestException;
+use Illuminate\Http\Client\Pool;
+use Illuminate\Http\Client\Response;
 use Illuminate\Support\Facades\Http;
 
 final class CloudinaryPhotoStorage implements PhotoStorage
@@ -22,6 +22,8 @@ final class CloudinaryPhotoStorage implements PhotoStorage
     private const UPLOAD_SECONDS = 3600;
 
     private const DOWNLOAD_SECONDS = 3600;
+
+    private const DELETE_CONCURRENCY = 10;
 
     // Réduit l'image avant son stockage : Cloudinary ne sait pas refuser un envoi signé trop lourd.
     private const UPLOAD_TRANSFORMATION = 'c_limit,h_2048,w_2048';
@@ -79,24 +81,25 @@ final class CloudinaryPhotoStorage implements PhotoStorage
             ."/s--$signature--/".self::THUMBNAIL_TRANSFORMATION."/v1/$file";
     }
 
-    public function delete(string $publicId): void
+    public function delete(array $publicIds): void
     {
-        $fields = $this->signed([
-            'invalidate' => 'true',
-            'public_id' => $publicId,
-            'timestamp' => (string) now()->timestamp,
-            'type' => self::DELIVERY_TYPE,
-        ]);
+        $responses = Http::pool(fn (Pool $pool): array => array_map(
+            fn (string $publicId) => $pool->timeout(10)->asForm()->post($this->endpoint('destroy'), $this->signed([
+                'invalidate' => 'true',
+                'public_id' => $publicId,
+                'timestamp' => (string) now()->timestamp,
+                'type' => self::DELIVERY_TYPE,
+            ])),
+            $publicIds,
+        ), self::DELETE_CONCURRENCY);
 
-        try {
-            $result = Http::timeout(10)->asForm()->post($this->endpoint('destroy'), $fields)->throw()->json('result');
-        } catch (ConnectionException|RequestException) {
-            throw new PhotoStorageUnavailable;
-        }
+        foreach ($responses as $response) {
+            $result = $response instanceof Response && $response->successful() ? $response->json('result') : null;
 
-        // « not found » : le fichier n'existe déjà plus, la suppression est acquise.
-        if (! in_array($result, ['ok', 'not found'], true)) {
-            throw new PhotoStorageUnavailable;
+            // « not found » : le fichier n'existe déjà plus, la suppression est acquise.
+            if (! in_array($result, ['ok', 'not found'], true)) {
+                throw new PhotoStorageUnavailable;
+            }
         }
     }
 

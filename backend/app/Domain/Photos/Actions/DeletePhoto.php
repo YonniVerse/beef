@@ -6,10 +6,10 @@ namespace App\Domain\Photos\Actions;
 
 use App\Domain\Accounts\Models\User;
 use App\Domain\Crews\Actions\FindCurrentCrew;
-use App\Domain\Photos\Contracts\PhotoStorage;
 use App\Domain\Photos\Exceptions\NotPhotoAuthor;
 use App\Domain\Photos\Exceptions\PhotoNotFound;
 use App\Domain\Photos\Models\Photo;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 
@@ -17,7 +17,7 @@ final class DeletePhoto
 {
     public function __construct(
         private readonly FindCurrentCrew $findCurrentCrew,
-        private readonly PhotoStorage $storage,
+        private readonly ErasePhotos $erasePhotos,
     ) {}
 
     public function handle(User $user, string $photoId): void
@@ -37,14 +37,7 @@ final class DeletePhoto
             throw new NotPhotoAuthor;
         }
 
-        // Le fichier d'abord : en cas d'échec la photo reste, et la personne peut réessayer.
-        $this->storage->delete($photo->public_id);
-        DB::transaction(function () use ($photo, $crewId): void {
-            DB::table('photo_deletions')->insertOrIgnore([
-                'photo_id' => $photo->id, 'public_id' => $photo->public_id, 'crew_id' => $crewId,
-            ]);
-            $photo->delete();
-        });
+        $this->erasePhotos->handle(new Collection([$photo]));
     }
 
     private function acceptReplay(string $crewId, string $photoId): void

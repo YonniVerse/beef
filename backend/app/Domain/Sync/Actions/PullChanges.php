@@ -20,6 +20,7 @@ final class PullChanges
 {
     private const PER_PAGE = [
         'places' => 50, 'menuItems' => 100, 'meals' => 20, 'outings' => 50, 'photos' => 200, 'cancelledOutings' => 200,
+        'notifications' => 100,
     ];
 
     public function __construct(private readonly ReadChanges $read, private readonly ListGoals $listGoals) {}
@@ -74,6 +75,7 @@ final class PullChanges
             'menuItems' => $this->read->menuItems($cursor, $limits['menuItems']),
             'meals' => $this->read->meals($cursor, $crew, $limits['meals']),
             'outings' => $this->read->outings($cursor, $crew, $limits['outings']),
+            'notifications' => $this->read->notifications($cursor, $crew, $limits['notifications']),
             'photos' => $this->read->deletedPhotoIds($cursor, $crew, $limits['photos']),
             'cancelledOutings' => $this->read->cancelledOutingIds($cursor, $crew, $limits['cancelledOutings']),
         ];
@@ -86,6 +88,7 @@ final class PullChanges
             meals: $found['meals']->take(self::PER_PAGE['meals']),
             outings: $found['outings']->take(self::PER_PAGE['outings']),
             goals: $goals,
+            notifications: $found['notifications']->take(self::PER_PAGE['notifications']),
             deletedPhotoIds: array_slice($found['photos'], 0, self::PER_PAGE['photos']),
             cancelledOutingIds: array_slice($found['cancelledOutings'], 0, self::PER_PAGE['cancelledOutings']),
         );

@@ -26,6 +26,7 @@ final class RecordMeal
         private readonly FindCurrentCrew $findCurrentCrew,
         private readonly FindCrewMeal $findCrewMeal,
         private readonly AttachDishes $attachDishes,
+        private readonly AnnounceMeal $announceMeal,
     ) {}
 
     public function handle(User $author, NewMeal $input): Meal
@@ -59,7 +60,14 @@ final class RecordMeal
         $memberIds = $crew->members()->lockForUpdate()->pluck('user_id')->all();
         $this->checkParticipants($memberIds, $author, $input->participantIds);
         $this->checkCircumstances($input);
+        // Retenu maintenant : après un départ, on ne saurait plus qui manquait.
+        $isWholeCrew = array_diff($memberIds, $input->participantIds) === [];
 
+        return $this->announceMeal->handle($author, $crew->id, fn (): Meal => $this->write($crew, $author, $input, $isWholeCrew));
+    }
+
+    private function write(Crew $crew, User $author, NewMeal $input, bool $isWholeCrew): Meal
+    {
         $meal = Meal::create([
             'id' => $input->id,
             'crew_id' => $crew->id,
@@ -68,8 +76,7 @@ final class RecordMeal
             'eaten_at' => $input->eatenAt->utc(),
             'mode' => $input->mode,
             'proof_type' => $input->proofType,
-            // Retenu maintenant : après un départ, on ne saurait plus qui manquait.
-            'is_whole_crew' => array_diff($memberIds, $input->participantIds) === [],
+            'is_whole_crew' => $isWholeCrew,
         ]);
         $meal->participants()->attach($input->participantIds);
         $this->attachDishes->handle($meal, $input);

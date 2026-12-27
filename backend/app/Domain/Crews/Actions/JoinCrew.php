@@ -10,10 +10,15 @@ use App\Domain\Crews\Exceptions\AlreadyInCrew;
 use App\Domain\Crews\Exceptions\InvalidInviteCode;
 use App\Domain\Crews\Models\Crew;
 use App\Domain\Crews\Models\CrewMember;
+use App\Domain\Notifications\Actions\NotifyMembers;
+use App\Domain\Notifications\Data\CrewEvent;
+use App\Domain\Notifications\Enums\NotificationType;
 use Illuminate\Support\Facades\DB;
 
 final class JoinCrew
 {
+    public function __construct(private readonly NotifyMembers $notifyMembers) {}
+
     public function handle(User $user, string $typedCode): Crew
     {
         return DB::transaction(function () use ($user, $typedCode): Crew {
@@ -23,7 +28,15 @@ final class JoinCrew
 
             $membership = CrewMember::createOrFirst(['user_id' => $user->id], ['crew_id' => $crew->id]);
 
-            return $membership->crew_id === $crew->id ? $crew : throw new AlreadyInCrew;
+            if ($membership->crew_id !== $crew->id) {
+                throw new AlreadyInCrew;
+            }
+
+            if ($membership->wasRecentlyCreated) {
+                $this->notifyMembers->handle(new CrewEvent(NotificationType::MemberJoined, $crew->id, $user->id, $user->id));
+            }
+
+            return $crew;
         });
     }
 }

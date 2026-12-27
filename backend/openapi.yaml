@@ -539,6 +539,64 @@ paths:
         '429': {$ref: '#/components/responses/TooManyAttempts'}
         '401': {$ref: '#/components/responses/Unauthenticated'}
         '404': {description: 'no_crew ou goal_not_found', content: {application/json: {schema: {$ref: '#/components/schemas/Error'}}}}
+  /notifications/read:
+    put:
+      summary: 'Marque comme lues les notifications jusqu''à lastId comprise, rejouable'
+      requestBody: {required: true, content: {application/json: {schema: {type: object, additionalProperties: false, required: [lastId], properties: {lastId: {type: string, format: uuid, description: 'Plus grand identifiant reçu par le téléphone'}}}}}}
+      responses:
+        '204': {description: 'Notifications lues'}
+        '429': {$ref: '#/components/responses/TooManyAttempts'}
+        '401': {$ref: '#/components/responses/Unauthenticated'}
+        '422': {description: 'Saisie invalide', content: {application/json: {schema: {$ref: '#/components/schemas/ValidationError'}}}}
+  /notifications/{notification}/read:
+    put:
+      summary: 'Marque une notification comme lue, rejouable'
+      parameters: [{name: notification, in: path, required: true, schema: {type: string}}]
+      responses:
+        '204': {description: 'Notification lue'}
+        '429': {$ref: '#/components/responses/TooManyAttempts'}
+        '401': {$ref: '#/components/responses/Unauthenticated'}
+        '404': {description: 'notification_not_found', content: {application/json: {schema: {$ref: '#/components/schemas/Error'}}}}
+  /devices/current:
+    put:
+      summary: 'Enregistre le téléphone de la session pour les push, rejouable. À refaire après chaque connexion et chaque entrée dans une bande'
+      requestBody: {required: true, content: {application/json: {schema: {type: object, additionalProperties: false, required: [installationId], properties: {installationId: {type: string, minLength: 1, maxLength: 255, description: 'Identifiant d''installation Firebase (FID)'}}}}}}
+      responses:
+        '204': {description: 'Téléphone enregistré'}
+        '429': {$ref: '#/components/responses/TooManyAttempts'}
+        '401': {$ref: '#/components/responses/Unauthenticated'}
+        '422': {description: 'Saisie invalide', content: {application/json: {schema: {$ref: '#/components/schemas/ValidationError'}}}}
+  /profile:
+    get:
+      summary: 'Compte, chiffres personnels dans la bande actuelle et réglages'
+      responses:
+        '200': {description: 'Profil', content: {application/json: {schema: {$ref: '#/components/schemas/ProfileEnvelope'}}}}
+        '429': {$ref: '#/components/responses/TooManyAttempts'}
+        '401': {$ref: '#/components/responses/Unauthenticated'}
+    patch:
+      summary: 'Change le nom affiché'
+      requestBody: {required: true, content: {application/json: {schema: {type: object, additionalProperties: false, required: [name], properties: {name: {type: string, minLength: 1, maxLength: 40}}}}}}
+      responses:
+        '200': {description: 'Profil modifié', content: {application/json: {schema: {$ref: '#/components/schemas/ProfileEnvelope'}}}}
+        '429': {$ref: '#/components/responses/TooManyAttempts'}
+        '401': {$ref: '#/components/responses/Unauthenticated'}
+        '422': {description: 'Saisie invalide', content: {application/json: {schema: {$ref: '#/components/schemas/ValidationError'}}}}
+    delete:
+      summary: 'Supprime le compte. Les notes restent sous « Ancien membre ». Rejouée après un succès, la demande répond 401'
+      responses:
+        '204': {description: 'Compte supprimé, sessions fermées'}
+        '429': {$ref: '#/components/responses/TooManyAttempts'}
+        '401': {$ref: '#/components/responses/Unauthenticated'}
+        '503': {description: 'photos_unavailable : le compte existe encore, refaire la demande', content: {application/json: {schema: {$ref: '#/components/schemas/Error'}}}}
+  /profile/notifications:
+    put:
+      summary: 'Active ou coupe un type de notification, rejouable'
+      requestBody: {required: true, content: {application/json: {schema: {type: object, additionalProperties: false, required: [topic, isEnabled], properties: {topic: {type: string, enum: [meals_to_rate, ratings_revealed, outings, outing_reminder, goals, members, photos]}, isEnabled: {type: boolean}}}}}}
+      responses:
+        '200': {description: 'Réglage enregistré', content: {application/json: {schema: {$ref: '#/components/schemas/ProfileEnvelope'}}}}
+        '429': {$ref: '#/components/responses/TooManyAttempts'}
+        '401': {$ref: '#/components/responses/Unauthenticated'}
+        '422': {description: 'Saisie invalide', content: {application/json: {schema: {$ref: '#/components/schemas/ValidationError'}}}}
   /sync:
     get:
       summary: 'Changements depuis le curseur. Avec reset, le téléphone efface tout avant d''appliquer la page'
@@ -847,10 +905,40 @@ components:
       required: [data]
       properties:
         data: {$ref: '#/components/schemas/Goal'}
+    Notification:
+      type: object
+      additionalProperties: false
+      description: 'Gardée 90 jours après occurredAt : le téléphone l''efface ensuite de lui-même'
+      required: [id, type, subjectId, actorId, occurredAt, isRead]
+      properties:
+        id: {type: string, format: uuid}
+        type: {type: string, enum: [meal_to_rate, ratings_revealed, outing_proposed, outing_changed, outing_cancelled, goal_achieved, member_joined, photos_added]}
+        subjectId: {type: string, format: uuid, description: 'Repas, sortie, objectif ou nouveau membre, selon le type'}
+        actorId: {type: string, format: uuid, nullable: true, description: 'Nul pour un objectif, ou si plusieurs personnes ont ajouté des photos'}
+        occurredAt: {type: string, format: date-time}
+        isRead: {type: boolean}
+    ProfileEnvelope:
+      type: object
+      additionalProperties: false
+      required: [data]
+      properties:
+        data:
+          type: object
+          additionalProperties: false
+          required: [id, name, email, avatarUrl, mealCount, dishCount, photoCount, mutedTopics]
+          properties:
+            id: {type: string, format: uuid}
+            name: {type: string}
+            email: {type: string}
+            avatarUrl: {type: string, nullable: true}
+            mealCount: {type: integer, minimum: 0}
+            dishCount: {type: integer, minimum: 0, description: 'Plats différents'}
+            photoCount: {type: integer, minimum: 0}
+            mutedTopics: {type: array, items: {type: string, enum: [meals_to_rate, ratings_revealed, outings, outing_reminder, goals, members, photos]}}
     SyncPage:
       type: object
       additionalProperties: false
-      required: [reset, hasMore, nextCursor, crew, places, menuItems, meals, outings, goals, deletions]
+      required: [reset, hasMore, nextCursor, crew, places, menuItems, meals, outings, goals, notifications, deletions]
       properties:
         reset: {type: boolean}
         hasMore: {type: boolean}
@@ -861,4 +949,5 @@ components:
         meals: {type: array, items: {$ref: '#/components/schemas/Meal'}}
         outings: {type: array, items: {$ref: '#/components/schemas/Outing'}}
         goals: {type: array, description: 'Tous les objectifs actifs, à chaque page : la liste remplace celle du téléphone, un objectif absent est retiré', items: {$ref: '#/components/schemas/Goal'}}
+        notifications: {type: array, items: {$ref: '#/components/schemas/Notification'}}
         deletions: {type: object, additionalProperties: false, required: [photoIds, outingIds], properties: {photoIds: {type: array, items: {type: string, format: uuid}}, outingIds: {type: array, items: {type: string, format: uuid}}}}

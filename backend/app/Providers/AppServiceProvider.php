@@ -5,8 +5,11 @@ declare(strict_types=1);
 namespace App\Providers;
 
 use App\Domain\Accounts\Contracts\GoogleTokenVerifier;
+use App\Domain\Notifications\Contracts\PushSender;
 use App\Domain\Photos\Contracts\PhotoStorage;
 use App\Infrastructure\Cloudinary\CloudinaryPhotoStorage;
+use App\Infrastructure\Firebase\FirebasePushSender;
+use App\Infrastructure\Firebase\ServiceAccount;
 use App\Infrastructure\Google\JwtGoogleTokenVerifier;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Database\Eloquent\Model;
@@ -26,6 +29,11 @@ final class AppServiceProvider extends ServiceProvider
             (array) config('services.cloudinary'),
         ));
 
+        $this->app->bind(PushSender::class, function (): PushSender {
+            $credentials = config('services.firebase.credentials');
+
+            return new FirebasePushSender(ServiceAccount::decode(is_string($credentials) ? $credentials : null));
+        });
         $this->app->bind(GoogleTokenVerifier::class, function (): GoogleTokenVerifier {
             $clientId = config('services.google.client_id');
 

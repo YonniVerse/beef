@@ -7,6 +7,9 @@ namespace App\Domain\Outings\Actions;
 use App\Domain\Accounts\Models\User;
 use App\Domain\Crews\Actions\LockCurrentCrew;
 use App\Domain\Crews\Exceptions\CrewNotReady;
+use App\Domain\Notifications\Actions\NotifyMembers;
+use App\Domain\Notifications\Data\CrewEvent;
+use App\Domain\Notifications\Enums\NotificationType;
 use App\Domain\Outings\Models\Outing;
 use Illuminate\Support\Facades\DB;
 
@@ -16,6 +19,7 @@ final class CreateOuting
         private readonly LockCurrentCrew $lockCurrentCrew,
         private readonly FindCrewOuting $findCrewOuting,
         private readonly CheckUpcomingLimit $checkUpcomingLimit,
+        private readonly NotifyMembers $notifyMembers,
     ) {}
 
     /** @param array<string, mixed> $details `planned_at` et, au choix, `place_id` */
@@ -36,6 +40,7 @@ final class CreateOuting
             $outing = new Outing([...$details, 'id' => $outingId, 'crew_id' => $crew->id, 'author_id' => $author->id]);
             $this->checkUpcomingLimit->handle($outing);
             $outing->save();
+            $this->notifyMembers->handle(new CrewEvent(NotificationType::OutingProposed, $crew->id, $outing->id, $author->id));
 
             return $outing;
         });

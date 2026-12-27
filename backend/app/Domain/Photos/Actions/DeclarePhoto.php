@@ -6,6 +6,9 @@ namespace App\Domain\Photos\Actions;
 
 use App\Domain\Accounts\Models\User;
 use App\Domain\Meals\Models\Meal;
+use App\Domain\Notifications\Actions\NotifyMembers;
+use App\Domain\Notifications\Data\CrewEvent;
+use App\Domain\Notifications\Enums\NotificationType;
 use App\Domain\Photos\Contracts\PhotoStorage;
 use App\Domain\Photos\Exceptions\InvalidPhotoProof;
 use App\Domain\Photos\Exceptions\PhotoLimitReached;
@@ -18,6 +21,7 @@ final class DeclarePhoto
     public function __construct(
         private readonly FindMealAsParticipant $findMeal,
         private readonly PhotoStorage $storage,
+        private readonly NotifyMembers $notifyMembers,
     ) {}
 
     /** @param array{publicId: string, version: int, format: string, signature: string} $upload */
@@ -54,12 +58,15 @@ final class DeclarePhoto
             throw new PhotoLimitReached;
         }
 
-        return Photo::create([
+        $photo = Photo::create([
             'meal_id' => $meal->id,
             'author_id' => $user->id,
             'public_id' => $upload['publicId'],
             'version' => $upload['version'],
             'format' => $upload['format'],
         ]);
+        $this->notifyMembers->handle(new CrewEvent(NotificationType::PhotosAdded, $meal->crew_id, $meal->id, $user->id));
+
+        return $photo;
     }
 }

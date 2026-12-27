@@ -8,6 +8,7 @@ use App\Domain\Crews\Models\Crew;
 use App\Domain\Goals\Data\GoalProgress;
 use App\Domain\Meals\Models\Meal;
 use App\Domain\Menu\Models\MenuItem;
+use App\Domain\Notifications\Models\Notification;
 use App\Domain\Outings\Models\Outing;
 use App\Domain\Places\Models\Place;
 use Illuminate\Database\Eloquent\Collection;
@@ -20,6 +21,7 @@ final readonly class SyncPage
      * @param  Collection<int, Meal>  $meals
      * @param  Collection<int, Outing>  $outings
      * @param  list<GoalProgress>  $goals  tous les objectifs actifs, changés ou non
+     * @param  Collection<int, Notification>  $notifications  celles du lecteur, dans cette bande
      * @param  list<string>  $deletedPhotoIds
      * @param  list<string>  $cancelledOutingIds
      */
@@ -33,6 +35,7 @@ final readonly class SyncPage
         public Collection $meals,
         public Collection $outings,
         public array $goals,
+        public Collection $notifications,
         public array $deletedPhotoIds,
         public array $cancelledOutingIds,
     ) {}

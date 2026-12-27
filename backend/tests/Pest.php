@@ -7,6 +7,7 @@ use App\Domain\Crews\Models\Crew;
 use App\Domain\Crews\Models\CrewMember;
 use App\Domain\Meals\Models\Meal;
 use App\Domain\Menu\Models\MenuItem;
+use App\Domain\Notifications\Models\Notification;
 use Illuminate\Foundation\Testing\DatabaseMigrations;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Testing\TestResponse;
@@ -72,4 +73,11 @@ function onSiteScores(int $value = 4, MenuItem ...$items): array
         ...array_fill_keys(['quantity', 'price', 'ambiance', 'welcome'], $value),
         'tastes' => array_map(fn (MenuItem $item): array => ['menuItemId' => $item->id, 'score' => $value], $items),
     ];
+}
+
+/** @return array<string, list<string>> identifiants des destinataires, par type de notification */
+function notified(): array
+{
+    return Notification::orderBy('user_id')->get()->groupBy(fn (Notification $sent): string => $sent->type->value)
+        ->map(fn ($sent): array => $sent->pluck('user_id')->all())->all();
 }

@@ -7,6 +7,7 @@ namespace App\Domain\Sync\Actions;
 use App\Domain\Crews\Models\Crew;
 use App\Domain\Meals\Models\Meal;
 use App\Domain\Menu\Models\MenuItem;
+use App\Domain\Notifications\Models\Notification;
 use App\Domain\Outings\Models\Outing;
 use App\Domain\Places\Models\Place;
 use App\Domain\Sync\Data\SyncCursor;
@@ -52,6 +53,14 @@ final class ReadChanges
     {
         return $this->changed(Outing::query(), $cursor, 'outings')->where('crew_id', $crew?->id)
             ->whereNull('cancelled_at')->with('answers')->limit($limit)->get();
+    }
+
+    /** @return Collection<int, Notification> */
+    public function notifications(SyncCursor $cursor, ?Crew $crew, int $limit): Collection
+    {
+        return $this->changed(Notification::query(), $cursor, 'notifications')
+            ->where('user_id', $cursor->userId)->where('crew_id', $crew?->id)
+            ->where('occurred_at', '>=', Notification::oldestKept())->limit($limit)->get();
     }
 
     /** @return list<string> */

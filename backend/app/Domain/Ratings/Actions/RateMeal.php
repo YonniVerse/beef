@@ -10,6 +10,9 @@ use App\Domain\Meals\Actions\FindCrewMeal;
 use App\Domain\Meals\Exceptions\NotParticipant;
 use App\Domain\Meals\Models\Meal;
 use App\Domain\Meals\Models\MealDishEater;
+use App\Domain\Notifications\Actions\NotifyMembers;
+use App\Domain\Notifications\Data\CrewEvent;
+use App\Domain\Notifications\Enums\NotificationType;
 use App\Domain\Ratings\Exceptions\InvalidCriteria;
 use App\Domain\Ratings\Exceptions\RatingLocked;
 use App\Domain\Ratings\Models\Rating;
@@ -20,6 +23,7 @@ final class RateMeal
     public function __construct(
         private readonly FindCurrentCrew $findCurrentCrew,
         private readonly FindCrewMeal $findCrewMeal,
+        private readonly NotifyMembers $notifyMembers,
     ) {}
 
     /**
@@ -39,10 +43,23 @@ final class RateMeal
             }
 
             $this->checkTastes($meal, $user, $tastes);
+            $wasRevealed = $meal->isRevealed();
             $this->write($meal, $user, $this->scores($meal, $input), $tastes);
+
+            if (! $wasRevealed && $meal->load('ratings')->isRevealed()) {
+                $this->announceReveal($meal, $user);
+            }
 
             return $meal->load('ratings', 'eatings');
         });
+    }
+
+    private function announceReveal(Meal $meal, User $lastRater): void
+    {
+        $this->notifyMembers->handle(
+            new CrewEvent(NotificationType::RatingsRevealed, $meal->crew_id, $meal->id, $lastRater->id),
+            array_values($meal->participants->map(fn (User $participant): string => $participant->id)->all()),
+        );
     }
 
     /** @param array<string, int> $tastes */

@@ -38,15 +38,16 @@ it('creates the account on the first sign in', function (): void {
         ->and($response->json('token'))->toBeString();
 });
 
-it('finds the account again and refreshes its profile', function (): void {
+it('finds the account again and keeps the name chosen in the app', function (): void {
     fakeGoogle(identity());
     $this->postJson('/api/v1/auth/google', ['idToken' => 'x']);
+    User::sole()->update(['name' => 'Choisi', 'avatar_url' => null]);
 
     fakeGoogle(identity('Soa R.'));
     $response = $this->postJson('/api/v1/auth/google', ['idToken' => 'x'])->assertOk();
 
     assertMatchesContract($response, 'post', '/auth/google');
-    expect(User::sole()->name)->toBe('Soa R.');
+    expect(User::sole()->only('name', 'avatar_url'))->toBe(['name' => 'Choisi', 'avatar_url' => 'https://example.com/a.png']);
 });
 
 it('refuses a token Google did not vouch for', function (): void {

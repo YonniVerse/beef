@@ -24,6 +24,12 @@ interface PhotoStorage
     /** Adresse signée mais sans expiration : le téléphone peut garder l'image en cache. */
     public function thumbnailUrl(string $publicId): string;
 
-    /** @throws PhotoStorageUnavailable */
-    public function delete(string $publicId): void;
+    /**
+     * Un fichier déjà absent compte comme supprimé : un nouvel essai termine le travail.
+     *
+     * @param  list<string>  $publicIds
+     *
+     * @throws PhotoStorageUnavailable
+     */
+    public function delete(array $publicIds): void;
 }

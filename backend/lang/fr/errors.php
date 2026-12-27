@@ -39,5 +39,6 @@ return [
     'goal_not_found' => 'Cet objectif est introuvable ou retiré.',
     'goal_limit_reached' => 'Ta bande a déjà 20 objectifs.',
     'invalid_goal' => 'Cet objectif est incomplet ou mélange deux types.',
+    'notification_not_found' => 'Cette notification est introuvable.',
     'invalid_cursor' => 'La synchronisation doit reprendre depuis le début.',
 ];

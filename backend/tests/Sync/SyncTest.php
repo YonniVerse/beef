@@ -6,6 +6,7 @@ use App\Domain\Accounts\Models\User;
 use App\Domain\Crews\Models\CrewMember;
 use App\Domain\Goals\Models\Goal;
 use App\Domain\Menu\Models\MenuItem;
+use App\Domain\Notifications\Models\Notification;
 use App\Domain\Outings\Models\Outing;
 use App\Domain\Photos\Models\Photo;
 use App\Domain\Places\Models\Place;
@@ -228,4 +229,34 @@ it('gives all active goals of the crew every time', function (): void {
     pull($unchanged->json('nextCursor'))->assertJsonPath('goals.*.id', [$goals[1]->id]);
     CrewMember::where('user_id', $this->user->id)->delete();
     pull($cursor)->assertJsonPath('reset', true)->assertJsonPath('goals', [])->assertJsonPath('outings', []);
+});
+
+it('sends my notifications of this crew, then their reading', function (): void {
+    $mine = Notification::factory()->create(['user_id' => $this->user->id, 'crew_id' => $this->crew->id]);
+    Notification::factory()->create(['user_id' => $this->mate->id, 'crew_id' => $this->crew->id]);
+    Notification::factory()->create(['user_id' => $this->user->id, 'crew_id' => $this->theirs->crew_id]);
+    Notification::factory()->create(['user_id' => $this->user->id, 'crew_id' => $this->crew->id, 'occurred_at' => now()->subDays(91)]);
+
+    $first = pull()->assertJsonPath('notifications.*.id', [$mine->id])->assertJsonPath('notifications.0.isRead', false);
+    assertMatchesContract($first, 'get', '/sync');
+    $cursor = collect(pullAll())->last()->json('nextCursor');
+    $this->putJson("/api/v1/notifications/{$mine->id}/read")->assertNoContent();
+
+    pull($cursor)->assertJsonPath('notifications.*.id', [$mine->id])->assertJsonPath('notifications.0.isRead', true);
+});
+
+it('pages through many notifications', function (): void {
+    Notification::factory()->count(101)->create(['user_id' => $this->user->id, 'crew_id' => $this->crew->id]);
+
+    $ids = array_merge(...array_map(fn (TestResponse $page): array => $page->json('notifications.*.id'), pullAll()));
+
+    expect(array_unique($ids))->toHaveCount(101);
+});
+
+it('sends the meals again when a participant changes name', function (): void {
+    $cursor = collect(pullAll())->last()->json('nextCursor');
+
+    $this->patchJson('/api/v1/profile', ['name' => 'Autre'])->assertOk();
+
+    pull($cursor)->assertJsonPath('meals.*.id', [$this->meal->id])->assertJsonPath('meals.0.participants.0.name', 'Autre');
 });
