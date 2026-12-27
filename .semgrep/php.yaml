@@ -1,0 +1,66 @@
+rules:
+  - id: no-unguarded-model
+    languages: [php]
+    severity: ERROR
+    message: "$fillable explicite obligatoire, jamais $guarded = []."
+    pattern-regex: protected\s+\$guarded\s*=\s*\[\s*\]
+
+  - id: no-mass-assignment-from-request
+    languages: [php]
+    severity: ERROR
+    message: Passer par une Form Request et un DTO, jamais toutes les données brutes de la requête.
+    pattern-either:
+      - pattern: $MODEL::create($REQUEST->all())
+      - pattern: $MODEL->fill($REQUEST->all())
+      - pattern: $MODEL->update($REQUEST->all())
+      - pattern: $MODEL::create(request()->all())
+      - pattern: $MODEL->fill(request()->all())
+      - pattern: $MODEL->update(request()->all())
+
+  - id: no-raw-sql-with-variable
+    languages: [php]
+    severity: ERROR
+    message: SQL brut construit avec une variable. Utiliser des liaisons (?) ou le constructeur de requêtes.
+    patterns:
+      - pattern-either:
+          - pattern: DB::raw($SQL)
+          - pattern: DB::select($SQL, ...)
+          - pattern: DB::statement($SQL, ...)
+          - pattern: $QUERY->whereRaw($SQL, ...)
+          - pattern: $QUERY->selectRaw($SQL, ...)
+          - pattern: $QUERY->orderByRaw($SQL, ...)
+          - pattern: $QUERY->havingRaw($SQL, ...)
+      - pattern-not: DB::raw('...')
+      - pattern-not: DB::select('...', ...)
+      - pattern-not: DB::statement('...', ...)
+      - pattern-not: $QUERY->whereRaw('...', ...)
+      - pattern-not: $QUERY->selectRaw('...', ...)
+      - pattern-not: $QUERY->orderByRaw('...', ...)
+      - pattern-not: $QUERY->havingRaw('...', ...)
+
+  - id: no-env-outside-config
+    languages: [php]
+    severity: ERROR
+    message: "env() seulement dans config/. Lire la valeur avec config()."
+    pattern: env(...)
+    paths:
+      exclude:
+        - "**/config/**"
+
+  - id: no-debug-call
+    languages: [php]
+    severity: ERROR
+    message: Appel de débogage oublié.
+    pattern-either:
+      - pattern: dd(...)
+      - pattern: dump(...)
+      - pattern: ddd(...)
+      - pattern: var_dump(...)
+      - pattern: print_r(...)
+      - pattern: ray(...)
+
+  - id: no-sensitive-log
+    languages: [php]
+    severity: ERROR
+    message: Ne jamais journaliser un mot de passe, un code secret, un jeton, une position ou une adresse électronique.
+    pattern-regex: (?i)(Log::\w+|\blogger)\s*\(.*\b(password|pin|secret|token|email|latitude|longitude)\b

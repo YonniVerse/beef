@@ -1,0 +1,15 @@
+rules:
+  - id: no-emoji
+    languages: [generic]
+    severity: ERROR
+    message: Pas d'emoji dans le code, les commentaires ou les textes.
+    pattern-regex: "[\U0001F300-\U0001FAFF☀-➿\U0001F000-\U0001F2FF]"
+    paths:
+      exclude:
+        - "*.md"
+
+  - id: no-em-dash
+    languages: [generic]
+    severity: ERROR
+    message: Pas de tiret cadratin. Utiliser une virgule, deux points ou une phrase séparée.
+    pattern-regex: "\u2014"

@@ -1,0 +1,10 @@
+# Fichiers de test des règles, volontairement fautifs.
+.semgrep/
+.agents/
+.claude/
+vendor/
+storage/
+bootstrap/cache/
+build/
+.gradle/
+composer.lock

@@ -1,0 +1,8 @@
+// ruleid: no-emoji
+const ok = "Repas enregistré ✅";
+// ok: no-emoji
+const label = "Repas enregistré";
+// ruleid: no-em-dash
+const title = "Diego — la carte";
+// ok: no-em-dash
+const subtitle = "Diego, la carte";

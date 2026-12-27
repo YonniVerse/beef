@@ -1,0 +1,3 @@
+#!/bin/sh
+# Les contrôles portent sur la copie de travail : committer les changements avant de pousser.
+exec "$(git rev-parse --show-toplevel)/bin/ci"

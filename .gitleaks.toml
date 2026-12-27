@@ -1,0 +1,15 @@
+[extend]
+useDefault = true
+
+[[rules]]
+id = "android-signing-password"
+description = "Mot de passe de la clé de signature Android"
+regex = '''(?i)(storePassword|keyPassword)\s*[=:]\s*["']?[^\s"'$]{6,}'''
+keywords = ["storepassword", "keypassword"]
+
+[[rules.allowlists]]
+regexTarget = "line"
+regexes = ['''=\s*providers\.environmentVariable\("[A-Z_]+"\)''']
+
+[allowlist]
+paths = ['''\.env\.example$''', '''(^|/)\.semgrep/''']

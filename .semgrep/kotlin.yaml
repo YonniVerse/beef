@@ -1,0 +1,20 @@
+rules:
+  - id: no-sensitive-log
+    languages: [kotlin]
+    severity: ERROR
+    message: Ne jamais journaliser un mot de passe, un code secret, un jeton, une position ou une adresse électronique.
+    pattern-regex: (?i)(Log\.[vdiwe]|Timber\.[vdiwe]|println)\s*\(.*\b(password|pin|secret|token|email|latitude|longitude)\b
+
+  - id: no-double-bang
+    languages: [kotlin]
+    severity: ERROR
+    message: "!! interdit : gérer la nullabilité explicitement."
+    pattern: $X!!
+
+  - id: no-global-scope
+    languages: [kotlin]
+    severity: ERROR
+    message: GlobalScope interdit, utiliser une portée structurée (viewModelScope, scope injecté).
+    pattern-either:
+      - pattern: GlobalScope.launch { ... }
+      - pattern: GlobalScope.async { ... }
