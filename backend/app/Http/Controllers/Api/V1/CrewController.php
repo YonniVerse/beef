@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Http\Controllers\Api\V1;
 
 use App\Domain\Accounts\Models\User;
+use App\Domain\Crews\Actions\BuildCrewMap;
 use App\Domain\Crews\Actions\CreateCrew;
 use App\Domain\Crews\Actions\FindCurrentCrew;
 use App\Domain\Crews\Actions\JoinCrew;
@@ -15,6 +16,7 @@ use App\Http\Requests\CreateCrewRequest;
 use App\Http\Requests\JoinCrewRequest;
 use App\Http\Resources\CrewResource;
 use Illuminate\Container\Attributes\CurrentUser;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Response;
 
 // Aucune route ne prend l'identifiant d'une bande existante : l'appartenance fait office de droit.
@@ -30,6 +32,11 @@ final class CrewController extends Controller
     public function show(FindCurrentCrew $find, #[CurrentUser] User $user): CrewResource
     {
         return CrewResource::make($find->handle($user));
+    }
+
+    public function map(BuildCrewMap $map, #[CurrentUser] User $user): JsonResponse
+    {
+        return response()->json(['data' => $map->handle($user)]);
     }
 
     public function join(JoinCrewRequest $request, JoinCrew $join, #[CurrentUser] User $user): CrewResource

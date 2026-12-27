@@ -1,0 +1,53 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Http\Requests;
+
+use App\Domain\Meals\Data\NewMeal;
+use App\Domain\Meals\Enums\MealMode;
+use App\Domain\Meals\Enums\ProofType;
+use Carbon\CarbonImmutable;
+use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Rule;
+
+final class RecordMealRequest extends FormRequest
+{
+    // ISO 8601 avec fuseau, avec ou sans millisecondes.
+    private const DATE_FORMATS = 'date_format:Y-m-d\TH:i:sP,Y-m-d\TH:i:sp,Y-m-d\TH:i:s.vP,Y-m-d\TH:i:s.vp';
+
+    /** @return array<string, list<mixed>> */
+    public function rules(): array
+    {
+        return [
+            'id' => ['required', 'uuid:7'],
+            'placeId' => ['bail', 'required', 'uuid', 'exists:places,id'],
+            'eatenAt' => ['required', self::DATE_FORMATS],
+            'mode' => ['required', Rule::enum(MealMode::class)],
+            'proofType' => ['required', Rule::enum(ProofType::class)],
+            'participantIds' => ['required', 'array', 'max:50'],
+            'participantIds.*' => ['required', 'uuid', 'distinct:ignore_case'],
+            'dishes' => ['present', 'array', 'max:30'],
+            'dishes.*.name' => ['required', 'string', 'max:80'],
+            'dishes.*.price' => ['required', 'integer:strict', 'between:0,100000000'],
+        ];
+    }
+
+    public function meal(): NewMeal
+    {
+        /** @var list<string> $participantIds */
+        $participantIds = $this->validated('participantIds');
+        /** @var list<array{name: string, price: int}> $dishes */
+        $dishes = $this->validated('dishes');
+
+        return new NewMeal(
+            id: $this->string('id')->lower()->toString(),
+            placeId: $this->string('placeId')->lower()->toString(),
+            eatenAt: CarbonImmutable::parse($this->string('eatenAt')->toString()),
+            mode: MealMode::from($this->string('mode')->toString()),
+            proofType: ProofType::from($this->string('proofType')->toString()),
+            participantIds: array_map(strtolower(...), $participantIds),
+            dishes: array_map(fn (array $dish): array => ['name' => $dish['name'], 'price' => $dish['price']], $dishes),
+        );
+    }
+}

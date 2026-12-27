@@ -1,0 +1,79 @@
+<?php
+
+declare(strict_types=1);
+
+use App\Domain\Accounts\Models\User;
+use App\Domain\Ratings\Models\Rating;
+use Laravel\Sanctum\Sanctum;
+
+beforeEach(function (): void {
+    [$this->user, $this->mate, $this->watcher, $this->stranger] = User::factory()->count(4)->create()->all();
+    $this->crew = crewOf($this->user, $this->mate, $this->watcher);
+    $this->meal = mealOf($this->crew, [$this->user, $this->mate]);
+    $this->url = "/api/v1/meals/{$this->meal->id}/rating";
+    Sanctum::actingAs($this->user);
+});
+
+it('records and updates my rating while sealed', function (): void {
+    $this->putJson($this->url, onSiteScores(2))->assertOk();
+
+    $response = $this->putJson($this->url, [...onSiteScores(5), 'comment' => 'Parfait'])->assertOk()
+        ->assertJsonPath('data.ratings.0.taste', 5)->assertJsonPath('data.isRevealed', false);
+
+    assertMatchesContract($response, 'put', '/meals/{meal}/rating');
+    expect(Rating::count())->toBe(1);
+});
+
+it('locks ratings once everyone has rated, but accepts a replay', function (): void {
+    $this->putJson($this->url, onSiteScores(2));
+    Sanctum::actingAs($this->mate);
+    $this->putJson($this->url, onSiteScores(3))->assertJsonPath('data.isRevealed', true);
+
+    $this->putJson($this->url, onSiteScores(3))->assertOk();
+    $response = $this->putJson($this->url, onSiteScores(5))->assertConflict()->assertJsonPath('code', 'rating_locked');
+
+    assertMatchesContract($response, 'put', '/meals/{meal}/rating');
+});
+
+it('lets a late participant rate once after 48 hours', function (): void {
+    $this->putJson($this->url, onSiteScores(2));
+    $this->travel(48)->hours();
+    $this->putJson($this->url, onSiteScores(5))->assertConflict();
+    Sanctum::actingAs($this->mate);
+
+    $this->putJson($this->url, onSiteScores(3))->assertOk();
+    $this->putJson($this->url, onSiteScores(4))->assertConflict();
+});
+
+it('counts the 48 hours from reception, not from the meal date', function (): void {
+    $old = mealOf($this->crew, [$this->user, $this->mate], ['eaten_at' => now()->subMonth()]);
+
+    $this->getJson("/api/v1/meals/{$old->id}")->assertJsonPath('data.isRevealed', false);
+});
+
+it('asks for the criteria of the meal mode', function (string $mode, array $scores, bool $isAccepted): void {
+    $meal = mealOf($this->crew, [$this->user, $this->mate], ['mode' => $mode, 'proof_type' => 'photo']);
+
+    $response = $this->putJson("/api/v1/meals/{$meal->id}/rating", $scores);
+
+    $response->assertStatus($isAccepted ? 200 : 422);
+    assertMatchesContract($response, 'put', '/meals/{meal}/rating');
+})->with([
+    'delivery' => ['delivery', ['taste' => 1, 'quantity' => 2, 'price' => 3, 'delivery' => 4], true],
+    'delivery without service' => ['delivery', ['taste' => 1, 'quantity' => 2, 'price' => 3], false],
+    'delivery with ambiance' => ['delivery', ['taste' => 1, 'quantity' => 2, 'price' => 3, 'delivery' => 4, 'ambiance' => 2], false],
+    'on site with delivery' => ['on_site', ['taste' => 1, 'quantity' => 1, 'price' => 1, 'ambiance' => 1, 'welcome' => 1, 'delivery' => 1], false],
+    'on site without welcome' => ['on_site', ['taste' => 1, 'quantity' => 1, 'price' => 1, 'ambiance' => 1], false],
+    'out of range' => ['on_site', ['taste' => 6, 'quantity' => 1, 'price' => 1, 'ambiance' => 1, 'welcome' => 1], false],
+]);
+
+it('lets only participants of my crew rate', function (): void {
+    Sanctum::actingAs($this->watcher);
+    $response = $this->putJson($this->url, onSiteScores())->assertForbidden()->assertJsonPath('code', 'not_a_participant');
+    assertMatchesContract($response, 'put', '/meals/{meal}/rating');
+
+    crewOf($this->stranger);
+    Sanctum::actingAs($this->stranger);
+    $this->putJson($this->url, onSiteScores())->assertNotFound()->assertJsonPath('code', 'meal_not_found');
+    expect(Rating::count())->toBe(0);
+});

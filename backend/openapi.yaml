@@ -201,6 +201,106 @@ paths:
           description: 'Plus de bande'
         '401':
           $ref: '#/components/responses/Unauthenticated'
+  /crews/current/map:
+    get:
+      summary: 'Quartiers ouverts et passeports de la bande'
+      responses:
+        '200': {description: 'Carte', content: {application/json: {schema: {$ref: '#/components/schemas/MapEnvelope'}}}}
+        '401': {$ref: '#/components/responses/Unauthenticated'}
+        '404': {description: 'no_crew', content: {application/json: {schema: {$ref: '#/components/schemas/Error'}}}}
+  /places:
+    get:
+      summary: 'Lieux, communs à toutes les bandes'
+      parameters: [{name: cursor, in: query, schema: {type: string}}]
+      responses:
+        '200': {description: 'Page de lieux', content: {application/json: {schema: {type: object, additionalProperties: false, required: [data, nextCursor], properties: {data: {type: array, items: {$ref: '#/components/schemas/Place'}}, nextCursor: {type: string, nullable: true}}}}}}
+        '401': {$ref: '#/components/responses/Unauthenticated'}
+    post:
+      summary: 'Ajoute un lieu, rejouable'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [id, name, type, latitude, longitude]
+              properties:
+                id: {type: string, format: uuid}
+                name: {type: string, minLength: 1, maxLength: 80}
+                type: {type: string, enum: [restaurant, fast_food, cafe, bar, street_food]}
+                latitude: {type: number, minimum: -90, maximum: 90}
+                longitude: {type: number, minimum: -180, maximum: 180}
+      responses:
+        '200': {description: 'Lieu déjà ajouté', content: {application/json: {schema: {$ref: '#/components/schemas/PlaceEnvelope'}}}}
+        '201': {description: 'Lieu ajouté', content: {application/json: {schema: {$ref: '#/components/schemas/PlaceEnvelope'}}}}
+        '401': {$ref: '#/components/responses/Unauthenticated'}
+        '422': {description: 'Saisie invalide', content: {application/json: {schema: {$ref: '#/components/schemas/ValidationError'}}}}
+  /meals:
+    get:
+      summary: 'Repas de la bande, du plus récent au plus ancien'
+      parameters: [{name: cursor, in: query, schema: {type: string}}]
+      responses:
+        '200': {description: 'Page de repas', content: {application/json: {schema: {type: object, additionalProperties: false, required: [data, nextCursor], properties: {data: {type: array, items: {$ref: '#/components/schemas/Meal'}}, nextCursor: {type: string, nullable: true}}}}}}
+        '401': {$ref: '#/components/responses/Unauthenticated'}
+        '404': {description: 'no_crew', content: {application/json: {schema: {$ref: '#/components/schemas/Error'}}}}
+    post:
+      summary: 'Enregistre un repas, rejouable'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [id, placeId, eatenAt, mode, proofType, participantIds, dishes]
+              properties:
+                id: {type: string, format: uuid}
+                placeId: {type: string, format: uuid}
+                eatenAt: {type: string, format: date-time}
+                mode: {type: string, enum: [on_site, delivery]}
+                proofType: {type: string, enum: [position, photo_position, photo]}
+                participantIds: {type: array, minItems: 2, maxItems: 50, items: {type: string, format: uuid}}
+                dishes: {type: array, maxItems: 30, items: {type: object, additionalProperties: false, required: [name, price], properties: {name: {type: string, maxLength: 80}, price: {type: integer, minimum: 0, maximum: 100000000}}}}
+      responses:
+        '200': {description: 'Repas déjà enregistré', content: {application/json: {schema: {$ref: '#/components/schemas/MealEnvelope'}}}}
+        '201': {description: 'Repas enregistré', content: {application/json: {schema: {$ref: '#/components/schemas/MealEnvelope'}}}}
+        '401': {$ref: '#/components/responses/Unauthenticated'}
+        '404': {description: 'no_crew ou meal_not_found', content: {application/json: {schema: {$ref: '#/components/schemas/Error'}}}}
+        '409': {description: 'crew_not_ready', content: {application/json: {schema: {$ref: '#/components/schemas/Error'}}}}
+        '422': {description: 'invalid_participants, invalid_proof, meal_in_future ou saisie invalide', content: {application/json: {schema: {oneOf: [{$ref: '#/components/schemas/Error'}, {$ref: '#/components/schemas/ValidationError'}]}}}}
+  /meals/{meal}:
+    get:
+      summary: 'Un repas de la bande'
+      parameters: [{name: meal, in: path, required: true, schema: {type: string}}]
+      responses:
+        '200': {description: 'Repas', content: {application/json: {schema: {$ref: '#/components/schemas/MealEnvelope'}}}}
+        '401': {$ref: '#/components/responses/Unauthenticated'}
+        '404': {description: 'no_crew ou meal_not_found', content: {application/json: {schema: {$ref: '#/components/schemas/Error'}}}}
+  /meals/{meal}/rating:
+    put:
+      summary: 'Note le repas'
+      parameters: [{name: meal, in: path, required: true, schema: {type: string}}]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [taste, quantity, price]
+              properties:
+                taste: {type: integer, minimum: 1, maximum: 5, nullable: true}
+                quantity: {type: integer, minimum: 1, maximum: 5, nullable: true}
+                price: {type: integer, minimum: 1, maximum: 5, nullable: true}
+                ambiance: {type: integer, minimum: 1, maximum: 5, nullable: true}
+                welcome: {type: integer, minimum: 1, maximum: 5, nullable: true}
+                delivery: {type: integer, minimum: 1, maximum: 5, nullable: true}
+                comment: {type: string, maxLength: 1000, nullable: true}
+      responses:
+        '200': {description: 'Repas avec ma note', content: {application/json: {schema: {$ref: '#/components/schemas/MealEnvelope'}}}}
+        '401': {$ref: '#/components/responses/Unauthenticated'}
+        '403': {description: 'not_a_participant', content: {application/json: {schema: {$ref: '#/components/schemas/Error'}}}}
+        '404': {description: 'no_crew ou meal_not_found', content: {application/json: {schema: {$ref: '#/components/schemas/Error'}}}}
+        '409': {description: 'rating_locked', content: {application/json: {schema: {$ref: '#/components/schemas/Error'}}}}
+        '422': {description: 'invalid_criteria ou saisie invalide', content: {application/json: {schema: {oneOf: [{$ref: '#/components/schemas/Error'}, {$ref: '#/components/schemas/ValidationError'}]}}}}
 components:
   securitySchemes:
     token:
@@ -339,3 +439,48 @@ components:
       properties:
         data:
           $ref: '#/components/schemas/Crew'
+    Place:
+      type: object
+      additionalProperties: false
+      required: [id, name, type, latitude, longitude, districtId]
+      properties:
+        id: {type: string, format: uuid}
+        name: {type: string}
+        type: {type: string, enum: [restaurant, fast_food, cafe, bar, street_food]}
+        latitude: {type: number}
+        longitude: {type: number}
+        districtId: {type: string, format: uuid, nullable: true}
+    PlaceEnvelope:
+      type: object
+      additionalProperties: false
+      required: [data]
+      properties:
+        data: {$ref: '#/components/schemas/Place'}
+    Meal:
+      type: object
+      additionalProperties: false
+      required: [id, placeId, eatenAt, mode, proofType, participants, dishes, isRevealed, revealsAt, ratedUserIds, ratings]
+      properties:
+        id: {type: string, format: uuid}
+        placeId: {type: string, format: uuid}
+        eatenAt: {type: string, format: date-time}
+        mode: {type: string, enum: [on_site, delivery]}
+        proofType: {type: string, enum: [position, photo_position, photo]}
+        participants: {type: array, items: {type: object, additionalProperties: false, required: [id, name, avatarUrl], properties: {id: {type: string, format: uuid}, name: {type: string}, avatarUrl: {type: string, nullable: true}}}}
+        dishes: {type: array, items: {type: object, additionalProperties: false, required: [name, price], properties: {name: {type: string, maxLength: 80}, price: {type: integer, minimum: 0, maximum: 100000000}}}}
+        isRevealed: {type: boolean}
+        revealsAt: {type: string, format: date-time}
+        ratedUserIds: {type: array, items: {type: string, format: uuid}}
+        ratings: {type: array, items: {type: object, additionalProperties: false, required: [userId, taste, quantity, price, ambiance, welcome, delivery, comment], properties: {userId: {type: string, format: uuid}, taste: {type: integer, minimum: 1, maximum: 5, nullable: true}, quantity: {type: integer, minimum: 1, maximum: 5, nullable: true}, price: {type: integer, minimum: 1, maximum: 5, nullable: true}, ambiance: {type: integer, minimum: 1, maximum: 5, nullable: true}, welcome: {type: integer, minimum: 1, maximum: 5, nullable: true}, delivery: {type: integer, minimum: 1, maximum: 5, nullable: true}, comment: {type: string, nullable: true}}}}
+    MealEnvelope:
+      type: object
+      additionalProperties: false
+      required: [data]
+      properties:
+        data: {$ref: '#/components/schemas/Meal'}
+    MapEnvelope:
+      type: object
+      additionalProperties: false
+      required: [data]
+      properties:
+        data: {type: object, additionalProperties: false, required: [districts, passports], properties: {districts: {type: array, items: {type: object, additionalProperties: false, required: [id, name, outline, state], properties: {id: {type: string, format: uuid}, name: {type: string}, outline: {type: object, additionalProperties: false, required: [type, coordinates], properties: {type: {type: string, enum: [Polygon]}, coordinates: {type: array, items: {type: array, items: {type: array, items: {type: number}}}}}}, state: {type: string, enum: [empty, delivered, on_site]}}}}, passports: {type: array, items: {type: object, additionalProperties: false, required: [userId, stamps], properties: {userId: {type: string, format: uuid}, stamps: {type: array, items: {type: object, additionalProperties: false, required: [placeId, stampedAt], properties: {placeId: {type: string, format: uuid}, stampedAt: {type: string, format: date-time}}}}}}}}}

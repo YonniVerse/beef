@@ -5,6 +5,7 @@ declare(strict_types=1);
 use App\Domain\Accounts\Models\User;
 use App\Domain\Crews\Models\Crew;
 use App\Domain\Crews\Models\CrewMember;
+use App\Domain\Meals\Models\Meal;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Testing\TestResponse;
 use League\OpenAPIValidation\PSR7\OperationAddress;
@@ -36,4 +37,19 @@ function crewOf(User ...$users): Crew
     }
 
     return $crew;
+}
+
+/** Repas déjà enregistré pour la bande, avec ses participants. */
+function mealOf(Crew $crew, array $participants, array $attributes = []): Meal
+{
+    $meal = Meal::factory()->create(['crew_id' => $crew->id, 'author_id' => $participants[0]->id, ...$attributes]);
+    $meal->participants()->attach(array_map(fn (User $user): string => $user->id, $participants));
+
+    return $meal;
+}
+
+/** @return array<string, int> */
+function onSiteScores(int $value = 4): array
+{
+    return array_fill_keys(['taste', 'quantity', 'price', 'ambiance', 'welcome'], $value);
 }

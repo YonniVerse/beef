@@ -29,7 +29,7 @@ final class Crew extends Model
     /** @use HasFactory<CrewFactory> */
     use HasFactory, HasUuids;
 
-    private const MINIMUM_MEMBERS = 2;
+    public const MINIMUM_MEMBERS = 2;
 
     public function isReady(): bool
     {
