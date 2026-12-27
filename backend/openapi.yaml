@@ -1,0 +1,340 @@
+openapi: '3.0.3'
+info:
+  title: 'API Beef'
+  version: '1.0.0'
+servers:
+  - url: '/api/v1'
+security:
+  - token: []
+paths:
+  /auth/google:
+    post:
+      summary: 'Ouvre une session avec un jeton d''identité Google'
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: 'object'
+              additionalProperties: false
+              required:
+                - 'idToken'
+              properties:
+                idToken:
+                  type: 'string'
+      responses:
+        '200':
+          description: 'Compte retrouvé'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Session'
+        '201':
+          description: 'Compte créé'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Session'
+        '401':
+          description: 'invalid_google_token'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '422':
+          description: 'Saisie invalide'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ValidationError'
+        '429':
+          $ref: '#/components/responses/TooManyAttempts'
+        '503':
+          description: 'google_unavailable'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /auth/session:
+    delete:
+      summary: 'Révoque le jeton courant'
+      responses:
+        '204':
+          description: 'Jeton révoqué'
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+  /crews:
+    post:
+      summary: 'Crée une bande, rejouable avec le même identifiant'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: 'object'
+              additionalProperties: false
+              required:
+                - 'id'
+                - 'name'
+              properties:
+                id:
+                  type: 'string'
+                  format: 'uuid'
+                name:
+                  type: 'string'
+                  minLength: 1
+                  maxLength: 40
+      responses:
+        '200':
+          description: 'Bande déjà créée'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CrewEnvelope'
+        '201':
+          description: 'Bande créée'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CrewEnvelope'
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '409':
+          description: 'already_in_crew ou crew_id_taken'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '422':
+          description: 'Saisie invalide'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ValidationError'
+  /crews/current:
+    get:
+      summary: 'Bande du compte connecté'
+      responses:
+        '200':
+          description: 'Bande'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CrewEnvelope'
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '404':
+          description: 'no_crew'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /crews/join:
+    post:
+      summary: 'Rejoint une bande par code'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: 'object'
+              additionalProperties: false
+              required:
+                - 'code'
+              properties:
+                code:
+                  type: 'string'
+      responses:
+        '200':
+          description: 'Bande rejointe'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CrewEnvelope'
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '404':
+          description: 'invalid_invite_code'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '409':
+          description: 'already_in_crew'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '422':
+          description: 'Saisie invalide'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ValidationError'
+        '429':
+          $ref: '#/components/responses/TooManyAttempts'
+  /crews/current/invite-code:
+    post:
+      summary: 'Renouvelle le code d''invitation'
+      responses:
+        '200':
+          description: 'Bande avec son nouveau code'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CrewEnvelope'
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '404':
+          description: 'no_crew'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /crews/current/membership:
+    delete:
+      summary: 'Quitte la bande, rejouable'
+      responses:
+        '204':
+          description: 'Plus de bande'
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+components:
+  securitySchemes:
+    token:
+      type: 'http'
+      scheme: 'bearer'
+  responses:
+    Unauthenticated:
+      description: 'unauthenticated'
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+    TooManyAttempts:
+      description: 'too_many_attempts'
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+  schemas:
+    Error:
+      type: 'object'
+      additionalProperties: false
+      required:
+        - 'code'
+        - 'message'
+      properties:
+        code:
+          type: 'string'
+        message:
+          type: 'string'
+    ValidationError:
+      type: 'object'
+      additionalProperties: false
+      required:
+        - 'message'
+        - 'errors'
+      properties:
+        message:
+          type: 'string'
+        errors:
+          type: 'object'
+          additionalProperties:
+            type: 'array'
+            items:
+              type: 'string'
+    Session:
+      type: 'object'
+      additionalProperties: false
+      required:
+        - 'token'
+        - 'user'
+      properties:
+        token:
+          type: 'string'
+        user:
+          type: 'object'
+          additionalProperties: false
+          required:
+            - 'id'
+            - 'name'
+            - 'email'
+            - 'avatarUrl'
+          properties:
+            id:
+              type: 'string'
+              format: 'uuid'
+            name:
+              type: 'string'
+            email:
+              type: 'string'
+              format: 'email'
+            avatarUrl:
+              type: 'string'
+              nullable: true
+    Crew:
+      type: 'object'
+      additionalProperties: false
+      required:
+        - 'id'
+        - 'name'
+        - 'city'
+        - 'inviteCode'
+        - 'isReady'
+        - 'members'
+      properties:
+        id:
+          type: 'string'
+          format: 'uuid'
+        name:
+          type: 'string'
+          minLength: 1
+          maxLength: 40
+        city:
+          type: 'object'
+          additionalProperties: false
+          required:
+            - 'id'
+            - 'slug'
+            - 'name'
+          properties:
+            id:
+              type: 'string'
+              format: 'uuid'
+            slug:
+              type: 'string'
+            name:
+              type: 'string'
+        inviteCode:
+          type: 'string'
+          pattern: '^[A-HJKMNP-Z2-9]{8}$'
+        isReady:
+          type: 'boolean'
+        members:
+          type: 'array'
+          items:
+            type: 'object'
+            additionalProperties: false
+            required:
+              - 'id'
+              - 'name'
+              - 'avatarUrl'
+            properties:
+              id:
+                type: 'string'
+                format: 'uuid'
+              name:
+                type: 'string'
+              avatarUrl:
+                type: 'string'
+                nullable: true
+    CrewEnvelope:
+      type: 'object'
+      additionalProperties: false
+      required:
+        - 'data'
+      properties:
+        data:
+          $ref: '#/components/schemas/Crew'

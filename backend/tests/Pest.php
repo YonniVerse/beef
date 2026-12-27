@@ -2,7 +2,38 @@
 
 declare(strict_types=1);
 
+use App\Domain\Accounts\Models\User;
+use App\Domain\Crews\Models\Crew;
+use App\Domain\Crews\Models\CrewMember;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Testing\TestResponse;
+use League\OpenAPIValidation\PSR7\OperationAddress;
+use League\OpenAPIValidation\PSR7\ValidatorBuilder;
+use Nyholm\Psr7\Factory\Psr17Factory;
+use Symfony\Bridge\PsrHttpMessage\Factory\PsrHttpFactory;
 use Tests\TestCase;
 
 pest()->extend(TestCase::class)->use(RefreshDatabase::class)->in('Feature');
+
+/** Échoue si la réponse s'écarte de ce que openapi.yaml promet pour cette opération. */
+function assertMatchesContract(TestResponse $response, string $method, string $path): void
+{
+    $factory = new Psr17Factory;
+    $psrResponse = (new PsrHttpFactory($factory, $factory, $factory, $factory))->createResponse($response->baseResponse);
+
+    (new ValidatorBuilder)->fromYamlFile(base_path('openapi.yaml'))->getResponseValidator()
+        ->validate(new OperationAddress($path, $method), $psrResponse);
+
+    expect(true)->toBeTrue();
+}
+
+function crewOf(User ...$users): Crew
+{
+    $crew = Crew::factory()->create();
+
+    foreach ($users as $user) {
+        CrewMember::factory()->for($crew)->for($user)->create();
+    }
+
+    return $crew;
+}
