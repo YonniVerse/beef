@@ -19,7 +19,7 @@ services:
 
     # Même version majeure que Neon : pg_dump refuse une base plus récente que lui.
     postgres:
-        image: postgres:18.7-alpine
+        image: postgres:19.0-alpine
         environment:
             POSTGRES_DB: beef
             POSTGRES_USER: beef
@@ -35,7 +35,7 @@ services:
 
     # Base des tests, en mémoire : elle repart de zéro à chaque démarrage.
     postgres-test:
-        image: postgres:18.7-alpine
+        image: postgres:19.0-alpine
         environment:
             POSTGRES_DB: beef_test
             POSTGRES_USER: beef
