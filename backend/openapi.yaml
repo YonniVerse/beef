@@ -449,6 +449,96 @@ paths:
         '403': {description: 'not_photo_author', content: {application/json: {schema: {$ref: '#/components/schemas/Error'}}}}
         '404': {description: 'no_crew ou photo_not_found', content: {application/json: {schema: {$ref: '#/components/schemas/Error'}}}}
         '503': {description: 'photos_unavailable', content: {application/json: {schema: {$ref: '#/components/schemas/Error'}}}}
+  /outings:
+    post:
+      summary: 'Propose une sortie, rejouable. Une sortie annulée ne revient pas'
+      requestBody: {required: true, content: {application/json: {schema: {type: object, additionalProperties: false, required: [id, plannedAt], properties: {id: {type: string, format: uuid}, plannedAt: {type: string, format: date-time}, placeId: {type: string, format: uuid, nullable: true}}}}}}
+      responses:
+        '200': {description: 'Sortie déjà proposée', content: {application/json: {schema: {$ref: '#/components/schemas/OutingEnvelope'}}}}
+        '201': {description: 'Sortie proposée', content: {application/json: {schema: {$ref: '#/components/schemas/OutingEnvelope'}}}}
+        '429': {$ref: '#/components/responses/TooManyAttempts'}
+        '401': {$ref: '#/components/responses/Unauthenticated'}
+        '404': {description: 'no_crew ou outing_not_found', content: {application/json: {schema: {$ref: '#/components/schemas/Error'}}}}
+        '409': {description: 'crew_not_ready ou outing_limit_reached', content: {application/json: {schema: {$ref: '#/components/schemas/Error'}}}}
+        '422': {description: 'Saisie invalide', content: {application/json: {schema: {$ref: '#/components/schemas/ValidationError'}}}}
+  /outings/{outing}:
+    patch:
+      summary: 'Modifie une sortie : son auteur, ou tout membre si l''auteur est parti'
+      parameters: [{name: outing, in: path, required: true, schema: {type: string}}]
+      requestBody: {required: true, content: {application/json: {schema: {type: object, additionalProperties: false, properties: {plannedAt: {type: string, format: date-time}, placeId: {type: string, format: uuid, nullable: true}}}}}}
+      responses:
+        '200': {description: 'Sortie modifiée', content: {application/json: {schema: {$ref: '#/components/schemas/OutingEnvelope'}}}}
+        '429': {$ref: '#/components/responses/TooManyAttempts'}
+        '401': {$ref: '#/components/responses/Unauthenticated'}
+        '403': {description: 'not_outing_author', content: {application/json: {schema: {$ref: '#/components/schemas/Error'}}}}
+        '404': {description: 'no_crew ou outing_not_found', content: {application/json: {schema: {$ref: '#/components/schemas/Error'}}}}
+        '409': {description: 'outing_closed ou outing_limit_reached', content: {application/json: {schema: {$ref: '#/components/schemas/Error'}}}}
+        '422': {description: 'Saisie invalide', content: {application/json: {schema: {$ref: '#/components/schemas/ValidationError'}}}}
+    delete:
+      summary: 'Annule une sortie, rejouable. Mêmes droits que la modification'
+      parameters: [{name: outing, in: path, required: true, schema: {type: string}}]
+      responses:
+        '204': {description: 'Sortie annulée'}
+        '429': {$ref: '#/components/responses/TooManyAttempts'}
+        '401': {$ref: '#/components/responses/Unauthenticated'}
+        '403': {description: 'not_outing_author', content: {application/json: {schema: {$ref: '#/components/schemas/Error'}}}}
+        '404': {description: 'no_crew ou outing_not_found', content: {application/json: {schema: {$ref: '#/components/schemas/Error'}}}}
+        '409': {description: 'outing_closed', content: {application/json: {schema: {$ref: '#/components/schemas/Error'}}}}
+  /outings/{outing}/answer:
+    put:
+      summary: 'Donne ou change sa réponse'
+      parameters: [{name: outing, in: path, required: true, schema: {type: string}}]
+      requestBody: {required: true, content: {application/json: {schema: {type: object, additionalProperties: false, required: [answer], properties: {answer: {type: string, enum: [present, absent, maybe]}}}}}}
+      responses:
+        '200': {description: 'Réponse enregistrée', content: {application/json: {schema: {$ref: '#/components/schemas/OutingEnvelope'}}}}
+        '429': {$ref: '#/components/responses/TooManyAttempts'}
+        '401': {$ref: '#/components/responses/Unauthenticated'}
+        '404': {description: 'no_crew ou outing_not_found', content: {application/json: {schema: {$ref: '#/components/schemas/Error'}}}}
+        '409': {description: 'outing_closed', content: {application/json: {schema: {$ref: '#/components/schemas/Error'}}}}
+        '422': {description: 'Saisie invalide', content: {application/json: {schema: {$ref: '#/components/schemas/ValidationError'}}}}
+  /outings/{outing}/meal:
+    put:
+      summary: 'Lie un repas déjà enregistré et clôt la sortie, rejouable'
+      parameters: [{name: outing, in: path, required: true, schema: {type: string}}]
+      requestBody: {required: true, content: {application/json: {schema: {type: object, additionalProperties: false, required: [mealId], properties: {mealId: {type: string, format: uuid}}}}}}
+      responses:
+        '200': {description: 'Sortie close', content: {application/json: {schema: {$ref: '#/components/schemas/OutingEnvelope'}}}}
+        '429': {$ref: '#/components/responses/TooManyAttempts'}
+        '401': {$ref: '#/components/responses/Unauthenticated'}
+        '404': {description: 'no_crew, outing_not_found ou meal_not_found', content: {application/json: {schema: {$ref: '#/components/schemas/Error'}}}}
+        '409': {description: 'outing_closed ou meal_already_linked', content: {application/json: {schema: {$ref: '#/components/schemas/Error'}}}}
+        '422': {description: 'Saisie invalide', content: {application/json: {schema: {$ref: '#/components/schemas/ValidationError'}}}}
+  /goals:
+    post:
+      summary: 'Crée un objectif, rejouable. outing_count demande target et period ; place_card demande placeId'
+      requestBody: {required: true, content: {application/json: {schema: {type: object, additionalProperties: false, required: [id, type], properties: {id: {type: string, format: uuid}, type: {type: string, enum: [outing_count, place_card]}, target: {type: integer, minimum: 1, maximum: 366}, period: {type: string, enum: [month, year]}, isWholeCrewRequired: {type: boolean}, placeId: {type: string, format: uuid}}}}}}
+      responses:
+        '200': {description: 'Objectif déjà créé', content: {application/json: {schema: {$ref: '#/components/schemas/GoalEnvelope'}}}}
+        '201': {description: 'Objectif créé', content: {application/json: {schema: {$ref: '#/components/schemas/GoalEnvelope'}}}}
+        '429': {$ref: '#/components/responses/TooManyAttempts'}
+        '401': {$ref: '#/components/responses/Unauthenticated'}
+        '404': {description: 'no_crew ou goal_not_found', content: {application/json: {schema: {$ref: '#/components/schemas/Error'}}}}
+        '409': {description: 'crew_not_ready ou goal_limit_reached', content: {application/json: {schema: {$ref: '#/components/schemas/Error'}}}}
+        '422': {description: 'invalid_goal ou saisie invalide', content: {application/json: {schema: {oneOf: [{$ref: '#/components/schemas/Error'}, {$ref: '#/components/schemas/ValidationError'}]}}}}
+  /goals/{goal}:
+    patch:
+      summary: 'Modifie un objectif, sauf son type. Ouvert à tout membre'
+      parameters: [{name: goal, in: path, required: true, schema: {type: string}}]
+      requestBody: {required: true, content: {application/json: {schema: {type: object, additionalProperties: false, properties: {target: {type: integer, minimum: 1, maximum: 366}, period: {type: string, enum: [month, year]}, isWholeCrewRequired: {type: boolean}, placeId: {type: string, format: uuid}}}}}}
+      responses:
+        '200': {description: 'Objectif modifié', content: {application/json: {schema: {$ref: '#/components/schemas/GoalEnvelope'}}}}
+        '429': {$ref: '#/components/responses/TooManyAttempts'}
+        '401': {$ref: '#/components/responses/Unauthenticated'}
+        '404': {description: 'no_crew ou goal_not_found', content: {application/json: {schema: {$ref: '#/components/schemas/Error'}}}}
+        '422': {description: 'invalid_goal ou saisie invalide', content: {application/json: {schema: {oneOf: [{$ref: '#/components/schemas/Error'}, {$ref: '#/components/schemas/ValidationError'}]}}}}
+    delete:
+      summary: 'Retire un objectif, rejouable. Ouvert à tout membre'
+      parameters: [{name: goal, in: path, required: true, schema: {type: string}}]
+      responses:
+        '204': {description: 'Objectif retiré'}
+        '429': {$ref: '#/components/responses/TooManyAttempts'}
+        '401': {$ref: '#/components/responses/Unauthenticated'}
+        '404': {description: 'no_crew ou goal_not_found', content: {application/json: {schema: {$ref: '#/components/schemas/Error'}}}}
   /sync:
     get:
       summary: 'Changements depuis le curseur. Avec reset, le téléphone efface tout avant d''appliquer la page'
@@ -720,10 +810,47 @@ components:
       required: [data]
       properties:
         data: {$ref: '#/components/schemas/Photo'}
+    Outing:
+      type: object
+      additionalProperties: false
+      required: [id, authorId, plannedAt, placeId, mealId, answers]
+      properties:
+        id: {type: string, format: uuid}
+        authorId: {type: string, format: uuid}
+        plannedAt: {type: string, format: date-time}
+        placeId: {type: string, format: uuid, nullable: true}
+        mealId: {type: string, format: uuid, nullable: true, description: 'Repas qui a clos la sortie'}
+        answers: {type: array, description: 'Une par membre qui a répondu', items: {type: object, additionalProperties: false, required: [userId, answer], properties: {userId: {type: string, format: uuid}, answer: {type: string, enum: [present, absent, maybe]}}}}
+    OutingEnvelope:
+      type: object
+      additionalProperties: false
+      required: [data]
+      properties:
+        data: {$ref: '#/components/schemas/Outing'}
+    Goal:
+      type: object
+      additionalProperties: false
+      required: [id, type, period, isWholeCrewRequired, placeId, count, total, isAchieved, periodEndsAt]
+      properties:
+        id: {type: string, format: uuid}
+        type: {type: string, enum: [outing_count, place_card]}
+        period: {type: string, enum: [month, year, null], nullable: true}
+        isWholeCrewRequired: {type: boolean, description: 'Ne compte que les repas où toute la bande du moment était là'}
+        placeId: {type: string, format: uuid, nullable: true}
+        count: {type: integer, minimum: 0, description: 'Repas de la période en cours, ou plats goûtés'}
+        total: {type: integer, minimum: 0, description: 'Repas visés, ou plats à la carte'}
+        isAchieved: {type: boolean}
+        periodEndsAt: {type: string, format: date-time, nullable: true, description: 'Après cette heure, count repart de zéro'}
+    GoalEnvelope:
+      type: object
+      additionalProperties: false
+      required: [data]
+      properties:
+        data: {$ref: '#/components/schemas/Goal'}
     SyncPage:
       type: object
       additionalProperties: false
-      required: [reset, hasMore, nextCursor, crew, places, menuItems, meals, deletions]
+      required: [reset, hasMore, nextCursor, crew, places, menuItems, meals, outings, goals, deletions]
       properties:
         reset: {type: boolean}
         hasMore: {type: boolean}
@@ -732,4 +859,6 @@ components:
         places: {type: array, items: {$ref: '#/components/schemas/Place'}}
         menuItems: {type: array, items: {$ref: '#/components/schemas/MenuItem'}}
         meals: {type: array, items: {$ref: '#/components/schemas/Meal'}}
-        deletions: {type: object, additionalProperties: false, required: [photoIds], properties: {photoIds: {type: array, items: {type: string, format: uuid}}}}
+        outings: {type: array, items: {$ref: '#/components/schemas/Outing'}}
+        goals: {type: array, description: 'Tous les objectifs actifs, à chaque page : la liste remplace celle du téléphone, un objectif absent est retiré', items: {$ref: '#/components/schemas/Goal'}}
+        deletions: {type: object, additionalProperties: false, required: [photoIds, outingIds], properties: {photoIds: {type: array, items: {type: string, format: uuid}}, outingIds: {type: array, items: {type: string, format: uuid}}}}

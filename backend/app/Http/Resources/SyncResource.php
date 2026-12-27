@@ -27,7 +27,9 @@ final class SyncResource extends JsonResource
             'places' => PlaceResource::collection($page->places),
             'menuItems' => MenuItemResource::collection($page->menuItems),
             'meals' => MealResource::collection($page->meals),
-            'deletions' => ['photoIds' => $page->deletedPhotoIds],
+            'outings' => OutingResource::collection($page->outings),
+            'goals' => GoalResource::collection($page->goals),
+            'deletions' => ['photoIds' => $page->deletedPhotoIds, 'outingIds' => $page->cancelledOutingIds],
         ];
     }
 }

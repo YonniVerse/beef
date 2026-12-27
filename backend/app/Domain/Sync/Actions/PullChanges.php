@@ -7,22 +7,22 @@ namespace App\Domain\Sync\Actions;
 use App\Domain\Accounts\Models\User;
 use App\Domain\Crews\Models\Crew;
 use App\Domain\Crews\Models\CrewMember;
+use App\Domain\Goals\Actions\ListGoals;
+use App\Domain\Goals\Data\GoalProgress;
 use App\Domain\Shared\Exceptions\InvalidCursor;
 use App\Domain\Sync\Data\SyncCursor;
 use App\Domain\Sync\Data\SyncPage;
+use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\DB;
 
 final class PullChanges
 {
-    private const PLACES_PER_PAGE = 50;
+    private const PER_PAGE = [
+        'places' => 50, 'menuItems' => 100, 'meals' => 20, 'outings' => 50, 'photos' => 200, 'cancelledOutings' => 200,
+    ];
 
-    private const MENU_ITEMS_PER_PAGE = 100;
-
-    private const MEALS_PER_PAGE = 20;
-
-    private const DELETIONS_PER_PAGE = 200;
-
-    public function __construct(private readonly ReadChanges $read) {}
+    public function __construct(private readonly ReadChanges $read, private readonly ListGoals $listGoals) {}
 
     public function handle(User $user, ?string $encoded): SyncPage
     {
@@ -37,7 +37,10 @@ final class PullChanges
         $isReset = $given !== null && $given->membershipId !== $membership?->id;
         $cursor = $given === null || $isReset ? new SyncCursor($user->id, $membership?->id) : $given;
 
-        return $this->page($this->startPass($cursor), $membership?->crew()->first(), $isReset);
+        $crew = $membership?->crew()->first();
+        $goals = $crew === null ? [] : $this->listGoals->handle($user, $crew->id);
+
+        return $this->page($this->startPass($cursor), $crew, $goals, $isReset);
     }
 
     private function startPass(SyncCursor $cursor): SyncCursor
@@ -61,29 +64,51 @@ final class PullChanges
         );
     }
 
-    private function page(SyncCursor $cursor, ?Crew $crew, bool $isReset): SyncPage
+    /** @param list<GoalProgress> $goals */
+    private function page(SyncCursor $cursor, ?Crew $crew, array $goals, bool $isReset): SyncPage
     {
         // Une ligne de plus que la page : elle dit s'il en reste.
-        $places = $this->read->places($cursor, self::PLACES_PER_PAGE + 1);
-        $items = $this->read->menuItems($cursor, self::MENU_ITEMS_PER_PAGE + 1);
-        $meals = $this->read->meals($cursor, $crew, self::MEALS_PER_PAGE + 1);
-        $photoIds = $this->read->deletedPhotoIds($cursor, $crew, self::DELETIONS_PER_PAGE + 1);
-        $hasMore = $places->count() > self::PLACES_PER_PAGE || $items->count() > self::MENU_ITEMS_PER_PAGE
-            || $meals->count() > self::MEALS_PER_PAGE || count($photoIds) > self::DELETIONS_PER_PAGE;
+        $limits = array_map(fn (int $size): int => $size + 1, self::PER_PAGE);
+        $found = [
+            'places' => $this->read->places($cursor, $limits['places']),
+            'menuItems' => $this->read->menuItems($cursor, $limits['menuItems']),
+            'meals' => $this->read->meals($cursor, $crew, $limits['meals']),
+            'outings' => $this->read->outings($cursor, $crew, $limits['outings']),
+            'photos' => $this->read->deletedPhotoIds($cursor, $crew, $limits['photos']),
+            'cancelledOutings' => $this->read->cancelledOutingIds($cursor, $crew, $limits['cancelledOutings']),
+        ];
+        $hasMore = array_any($found, fn (array|Collection $rows, string $list): bool => count($rows) > self::PER_PAGE[$list]);
 
-        $places = $places->take(self::PLACES_PER_PAGE);
-        $items = $items->take(self::MENU_ITEMS_PER_PAGE);
-        $meals = $meals->take(self::MEALS_PER_PAGE);
-        $photoIds = array_slice($photoIds, 0, self::DELETIONS_PER_PAGE);
-        $sent = array_filter([
-            'places' => $places->last()?->id,
-            'menuItems' => $items->last()?->id,
-            'meals' => $meals->last()?->id,
-            'photos' => end($photoIds) ?: null,
-        ]);
-        $next = $this->next($cursor, $sent, $hasMore);
+        return new SyncPage(
+            $isReset, $hasMore, $this->next($cursor, $this->lastIds($found), $hasMore), $crew,
+            places: $found['places']->take(self::PER_PAGE['places']),
+            menuItems: $found['menuItems']->take(self::PER_PAGE['menuItems']),
+            meals: $found['meals']->take(self::PER_PAGE['meals']),
+            outings: $found['outings']->take(self::PER_PAGE['outings']),
+            goals: $goals,
+            deletedPhotoIds: array_slice($found['photos'], 0, self::PER_PAGE['photos']),
+            cancelledOutingIds: array_slice($found['cancelledOutings'], 0, self::PER_PAGE['cancelledOutings']),
+        );
+    }
 
-        return new SyncPage($isReset, $hasMore, $next, $crew, $places, $items, $meals, $photoIds);
+    /**
+     * @param  array<string, list<string>|Collection<int, covariant Model>>  $found
+     * @return array<string, string> dernier identifiant envoyé de chaque liste non vide
+     */
+    private function lastIds(array $found): array
+    {
+        $lastIds = [];
+
+        foreach ($found as $list => $rows) {
+            $ids = $rows instanceof Collection ? $rows->modelKeys() : $rows;
+            $sent = array_slice($ids, 0, self::PER_PAGE[$list]);
+
+            if ($sent !== []) {
+                $lastIds[$list] = (string) end($sent);
+            }
+        }
+
+        return $lastIds;
     }
 
     /** @param array<string, string> $sent */

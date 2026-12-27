@@ -25,6 +25,7 @@ final class MealFactory extends Factory
             'eaten_at' => now()->subHour(),
             'mode' => 'on_site',
             'proof_type' => 'position',
+            'is_whole_crew' => false,
         ];
     }
 }

@@ -7,6 +7,7 @@ namespace App\Domain\Sync\Actions;
 use App\Domain\Crews\Models\Crew;
 use App\Domain\Meals\Models\Meal;
 use App\Domain\Menu\Models\MenuItem;
+use App\Domain\Outings\Models\Outing;
 use App\Domain\Places\Models\Place;
 use App\Domain\Sync\Data\SyncCursor;
 use Carbon\CarbonImmutable;
@@ -44,6 +45,25 @@ final class ReadChanges
             ))
             ->when($cursor->after['meals'] ?? null, fn (Builder $query, string $id) => $query->where('id', '>', $id))
             ->orderBy('id')->limit($limit)->get();
+    }
+
+    /** @return Collection<int, Outing> */
+    public function outings(SyncCursor $cursor, ?Crew $crew, int $limit): Collection
+    {
+        return $this->changed(Outing::query(), $cursor, 'outings')->where('crew_id', $crew?->id)
+            ->whereNull('cancelled_at')->with('answers')->limit($limit)->get();
+    }
+
+    /** @return list<string> */
+    public function cancelledOutingIds(SyncCursor $cursor, ?Crew $crew, int $limit): array
+    {
+        if ($cursor->since === null) {
+            return [];
+        }
+
+        /** @var list<string> */
+        return $this->changed(Outing::query(), $cursor, 'cancelledOutings')->where('crew_id', $crew?->id)
+            ->whereNotNull('cancelled_at')->limit($limit)->pluck('id')->all();
     }
 
     /** @return list<string> */

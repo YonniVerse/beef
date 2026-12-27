@@ -5,8 +5,10 @@ declare(strict_types=1);
 namespace App\Domain\Sync\Data;
 
 use App\Domain\Crews\Models\Crew;
+use App\Domain\Goals\Data\GoalProgress;
 use App\Domain\Meals\Models\Meal;
 use App\Domain\Menu\Models\MenuItem;
+use App\Domain\Outings\Models\Outing;
 use App\Domain\Places\Models\Place;
 use Illuminate\Database\Eloquent\Collection;
 
@@ -16,7 +18,10 @@ final readonly class SyncPage
      * @param  Collection<int, Place>  $places
      * @param  Collection<int, MenuItem>  $menuItems
      * @param  Collection<int, Meal>  $meals
+     * @param  Collection<int, Outing>  $outings
+     * @param  list<GoalProgress>  $goals  tous les objectifs actifs, changés ou non
      * @param  list<string>  $deletedPhotoIds
+     * @param  list<string>  $cancelledOutingIds
      */
     public function __construct(
         public bool $isReset,
@@ -26,6 +31,9 @@ final readonly class SyncPage
         public Collection $places,
         public Collection $menuItems,
         public Collection $meals,
+        public Collection $outings,
+        public array $goals,
         public array $deletedPhotoIds,
+        public array $cancelledOutingIds,
     ) {}
 }

@@ -31,5 +31,13 @@ return [
     'photo_limit_reached' => 'Ce repas a déjà 20 photos.',
     'invalid_photo_proof' => 'L\'envoi de la photo n\'a pas pu être vérifié.',
     'photos_unavailable' => 'Les photos sont indisponibles. Réessaie plus tard.',
+    'outing_not_found' => 'Cette sortie est introuvable ou annulée.',
+    'not_outing_author' => 'Seule la personne qui a proposé la sortie peut la modifier.',
+    'outing_closed' => 'Le repas de cette sortie est enregistré, elle ne change plus.',
+    'outing_limit_reached' => 'Ta bande a déjà 50 sorties à venir.',
+    'meal_already_linked' => 'Ce repas est déjà lié à une autre sortie.',
+    'goal_not_found' => 'Cet objectif est introuvable ou retiré.',
+    'goal_limit_reached' => 'Ta bande a déjà 20 objectifs.',
+    'invalid_goal' => 'Cet objectif est incomplet ou mélange deux types.',
     'invalid_cursor' => 'La synchronisation doit reprendre depuis le début.',
 ];

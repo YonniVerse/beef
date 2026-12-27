@@ -4,7 +4,9 @@ declare(strict_types=1);
 
 use App\Domain\Accounts\Models\User;
 use App\Domain\Crews\Models\CrewMember;
+use App\Domain\Goals\Models\Goal;
 use App\Domain\Menu\Models\MenuItem;
+use App\Domain\Outings\Models\Outing;
 use App\Domain\Photos\Models\Photo;
 use App\Domain\Places\Models\Place;
 use App\Domain\Ratings\Models\Rating;
@@ -171,4 +173,59 @@ it('sends again a meal whose tastes changed', function (): void {
     $this->meal->eatings()->where('menu_item_id', $item->id)->update(['taste' => 3]);
 
     pull($cursor)->assertJsonPath('meals.0.id', $this->meal->id);
+});
+
+it('sends an outing, its answers, its meal and its cancellation', function (): void {
+    $crew = ['crew_id' => $this->crew->id, 'author_id' => $this->user->id];
+    $first = pullAll();
+    [$outing, $closed] = Outing::factory()->count(2)->create($crew)->all();
+    Outing::factory()->create(['crew_id' => $this->theirs->crew_id, 'author_id' => $this->stranger->id]);
+    $added = pull(end($first)->json('nextCursor'))->assertJsonPath('outings.*.id', [$outing->id, $closed->id]);
+
+    $this->putJson("/api/v1/outings/{$outing->id}/answer", ['answer' => 'present'])->assertOk();
+    $this->putJson("/api/v1/outings/{$closed->id}/meal", ['mealId' => $this->meal->id])->assertOk();
+    $answered = pull($added->json('nextCursor'))->assertJsonPath('outings.0.answers.0.answer', 'present')
+        ->assertJsonPath('outings.1.mealId', $this->meal->id);
+    assertMatchesContract($answered, 'get', '/sync');
+
+    $this->deleteJson("/api/v1/outings/{$outing->id}")->assertNoContent();
+    $cancelled = pull($answered->json('nextCursor'))->assertJsonPath('outings', [])
+        ->assertJsonPath('deletions.outingIds', [$outing->id]);
+    assertMatchesContract($cancelled, 'get', '/sync');
+    // Un téléphone vide n'a rien à effacer.
+    pull()->assertJsonPath('outings.*.id', [$closed->id])->assertJsonPath('deletions.outingIds', []);
+});
+
+it('sends an outing again when a member who answered leaves', function (): void {
+    $outing = Outing::factory()->create(['crew_id' => $this->crew->id, 'author_id' => $this->user->id]);
+    $outing->answers()->create(['user_id' => $this->mate->id, 'answer' => 'present']);
+    $cursor = collect(pullAll())->last()->json('nextCursor');
+
+    Sanctum::actingAs($this->mate);
+    $this->deleteJson('/api/v1/crews/current/membership')->assertNoContent();
+    Sanctum::actingAs($this->user);
+
+    pull($cursor)->assertJsonPath('outings.0.id', $outing->id)->assertJsonPath('outings.0.answers', []);
+});
+
+it('pages through many outings', function (): void {
+    Outing::factory()->count(51)->create(['crew_id' => $this->crew->id, 'author_id' => $this->user->id]);
+
+    $ids = array_merge(...array_map(fn (TestResponse $page): array => $page->json('outings.*.id'), pullAll()));
+
+    expect(array_unique($ids))->toHaveCount(51);
+});
+
+it('gives all active goals of the crew every time', function (): void {
+    $goals = Goal::factory()->count(2)->create(['crew_id' => $this->crew->id]);
+    Goal::factory()->create(['crew_id' => $this->theirs->crew_id]);
+    $cursor = collect(pullAll())->last()->json('nextCursor');
+
+    $unchanged = pull($cursor)->assertJsonPath('goals.*.id', $goals->pluck('id')->all());
+    assertMatchesContract($unchanged, 'get', '/sync');
+    $this->deleteJson("/api/v1/goals/{$goals[0]->id}")->assertNoContent();
+
+    pull($unchanged->json('nextCursor'))->assertJsonPath('goals.*.id', [$goals[1]->id]);
+    CrewMember::where('user_id', $this->user->id)->delete();
+    pull($cursor)->assertJsonPath('reset', true)->assertJsonPath('goals', [])->assertJsonPath('outings', []);
 });

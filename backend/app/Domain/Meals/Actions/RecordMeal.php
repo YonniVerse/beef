@@ -54,7 +54,10 @@ final class RecordMeal
 
     private function create(Crew $crew, User $author, NewMeal $input): Meal
     {
-        $this->checkParticipants($crew, $author, $input->participantIds);
+        // Le verrou empêche un départ pendant l'enregistrement.
+        /** @var list<string> $memberIds */
+        $memberIds = $crew->members()->lockForUpdate()->pluck('user_id')->all();
+        $this->checkParticipants($memberIds, $author, $input->participantIds);
         $this->checkCircumstances($input);
 
         $meal = Meal::create([
@@ -65,6 +68,8 @@ final class RecordMeal
             'eaten_at' => $input->eatenAt->utc(),
             'mode' => $input->mode,
             'proof_type' => $input->proofType,
+            // Retenu maintenant : après un départ, on ne saurait plus qui manquait.
+            'is_whole_crew' => array_diff($memberIds, $input->participantIds) === [],
         ]);
         $meal->participants()->attach($input->participantIds);
         $this->attachDishes->handle($meal, $input);
@@ -72,12 +77,12 @@ final class RecordMeal
         return $meal;
     }
 
-    /** @param list<string> $participantIds */
-    private function checkParticipants(Crew $crew, User $author, array $participantIds): void
+    /**
+     * @param  list<string>  $memberIds
+     * @param  list<string>  $participantIds
+     */
+    private function checkParticipants(array $memberIds, User $author, array $participantIds): void
     {
-        // Le verrou empêche un départ pendant l'enregistrement.
-        $memberIds = $crew->members()->lockForUpdate()->pluck('user_id')->all();
-
         if (count($memberIds) < Crew::MINIMUM_MEMBERS) {
             throw new CrewNotReady;
         }

@@ -14,7 +14,7 @@ use Illuminate\Validation\Rule;
 final class RecordMealRequest extends FormRequest
 {
     // ISO 8601 avec fuseau, avec ou sans millisecondes.
-    private const DATE_FORMATS = 'date_format:Y-m-d\TH:i:sP,Y-m-d\TH:i:sp,Y-m-d\TH:i:s.vP,Y-m-d\TH:i:s.vp';
+    public const DATE_FORMATS = 'date_format:Y-m-d\TH:i:sP,Y-m-d\TH:i:sp,Y-m-d\TH:i:s.vP,Y-m-d\TH:i:s.vp';
 
     /** @return array<string, list<mixed>> */
     public function rules(): array

@@ -4,8 +4,10 @@ declare(strict_types=1);
 
 use App\Http\Controllers\Api\V1\AuthController;
 use App\Http\Controllers\Api\V1\CrewController;
+use App\Http\Controllers\Api\V1\GoalController;
 use App\Http\Controllers\Api\V1\MealController;
 use App\Http\Controllers\Api\V1\MenuItemController;
+use App\Http\Controllers\Api\V1\OutingController;
 use App\Http\Controllers\Api\V1\PhotoController;
 use App\Http\Controllers\Api\V1\PlaceController;
 use App\Http\Controllers\Api\V1\SyncController;
@@ -38,6 +40,18 @@ Route::middleware(['auth:sanctum', 'throttle:account'])->group(function (): void
     Route::post('meals/{meal}/photos/signature', [PhotoController::class, 'sign'])->middleware('throttle:write');
     Route::post('meals/{meal}/photos', [PhotoController::class, 'store'])->middleware('throttle:write');
     Route::delete('photos/{photo}', [PhotoController::class, 'destroy']);
+
+    Route::middleware('throttle:write')->group(function (): void {
+        Route::post('outings', [OutingController::class, 'store']);
+        Route::patch('outings/{outing}', [OutingController::class, 'update']);
+        Route::delete('outings/{outing}', [OutingController::class, 'destroy']);
+        Route::put('outings/{outing}/answer', [OutingController::class, 'answer']);
+        Route::put('outings/{outing}/meal', [OutingController::class, 'linkMeal']);
+
+        Route::post('goals', [GoalController::class, 'store']);
+        Route::patch('goals/{goal}', [GoalController::class, 'update']);
+        Route::delete('goals/{goal}', [GoalController::class, 'destroy']);
+    });
 
     Route::get('sync', SyncController::class);
 });
