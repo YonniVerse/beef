@@ -35,10 +35,16 @@ check_android() {
         ./android/gradlew -p android --quiet ktlintCheck detekt lintDebug testDebugUnitTest
 }
 
+# L'historique passe par l'entrée standard : dans un worktree, le conteneur ne voit pas le dépôt Git et n'analyserait rien.
+scan_history() {
+    git log -p --no-color --no-ext-diff HEAD -- . ':!*.env.example' ':!.semgrep' |
+        tool gitleaks stdin --config .gitleaks.toml --no-banner --redact
+}
+
 check_security() {
     step "Tests des règles Semgrep" tool semgrep-test
     step "Semgrep" tool semgrep
-    step "Secrets dans l'historique (Gitleaks)" tool gitleaks
+    step "Secrets dans l'historique (Gitleaks)" scan_history
 }
 
 case "${1:-all}" in
