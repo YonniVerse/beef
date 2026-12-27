@@ -24,7 +24,7 @@ import mg.beef.app.feature.session.ui.SessionUiState
 import mg.beef.app.feature.session.ui.message
 
 @Composable
-fun SignInScreen(uiState: SessionUiState, onSignIn: () -> Unit, modifier: Modifier = Modifier) {
+fun SignInScreen(uiState: SessionUiState, isExpired: Boolean, onSignIn: () -> Unit, modifier: Modifier = Modifier) {
     val isRunning = uiState.isRunning(SessionAction.SIGN_IN)
     ScreenColumn(modifier, Alignment.Bottom) {
         Image(painterResource(R.drawable.ic_mark), contentDescription = null, modifier = Modifier.size(112.dp))
@@ -32,7 +32,8 @@ fun SignInScreen(uiState: SessionUiState, onSignIn: () -> Unit, modifier: Modifi
         Text(stringResource(R.string.app_name), Modifier.semantics { heading() }, style = BeefText.brand)
         Text(stringResource(R.string.sign_in_promise), style = BeefText.sheetTitle)
         Spacer(Modifier.height(20.dp))
-        Text(stringResource(R.string.sign_in_reason), color = ColorPair.SECONDARY.foreground)
+        val reason = if (isExpired) R.string.sign_in_expired else R.string.sign_in_reason
+        Text(stringResource(reason), color = ColorPair.SECONDARY.foreground)
         BeefButton(
             text = stringResource(if (isRunning) R.string.sign_in_running else R.string.sign_in_action),
             onClick = onSignIn,

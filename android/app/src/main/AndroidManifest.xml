@@ -2,8 +2,8 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools">
 
-    <!-- MapLibre demande ces permissions. Sans INTERNET, la carte ne peut venir que de l'APK. -->
-    <uses-permission android:name="android.permission.INTERNET" tools:node="remove" />
+    <uses-permission android:name="android.permission.INTERNET" />
+    <!-- Demandée par MapLibre, inutile ici : la carte vient de l'APK. -->
     <uses-permission android:name="android.permission.ACCESS_WIFI_STATE" tools:node="remove" />
 
     <!-- Demandées seulement à l'ajout d'un lieu, qui marche aussi sans elles. -->

@@ -2,8 +2,6 @@ package mg.beef.app.feature.addplace
 
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
-import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.setMain
@@ -11,10 +9,10 @@ import mg.beef.app.feature.addplace.domain.Fix
 import mg.beef.app.feature.addplace.ui.AddPlaceError
 import mg.beef.app.feature.addplace.ui.AddPlaceViewModel
 import mg.beef.app.feature.addplace.ui.LocationStatus
+import mg.beef.app.feature.place.MemoryPlaces
 import mg.beef.app.feature.place.domain.CityArea
 import mg.beef.app.feature.place.domain.GeoPoint
 import mg.beef.app.feature.place.domain.Place
-import mg.beef.app.feature.place.domain.PlaceRepository
 import mg.beef.app.feature.place.domain.PlaceType
 import org.junit.After
 import org.junit.Assert.assertEquals
@@ -104,10 +102,4 @@ class AddPlaceViewModelTest {
 
         assertNotNull(viewModel.uiState.value.addedId)
     }
-}
-
-private class MemoryPlaces : PlaceRepository {
-    override val places = MutableStateFlow(emptyList<Place>())
-
-    override suspend fun add(place: Place) = places.update { it + place }
 }

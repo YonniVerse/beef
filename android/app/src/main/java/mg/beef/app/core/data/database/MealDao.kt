@@ -1,0 +1,50 @@
+package mg.beef.app.core.data.database
+
+import androidx.room.Dao
+import androidx.room.Insert
+import androidx.room.Query
+import androidx.room.Transaction
+import kotlinx.coroutines.flow.Flow
+
+@Dao
+interface MealDao {
+    /** Du plus récent au plus ancien. Un repas dont le lieu n'est pas encore arrivé attend la page suivante. */
+    @Transaction
+    @Query(
+        """
+        SELECT meal.*, place.name AS placeName
+        FROM meals AS meal INNER JOIN places AS place ON place.id = meal.placeId
+        ORDER BY meal.eatenAt DESC
+        """
+    )
+    fun observeMemories(): Flow<List<MealMemory>>
+
+    /** Le serveur envoie toujours un repas entier : ce qui n'y est plus disparaît avec l'ancien. */
+    @Transaction
+    suspend fun replace(rows: MealRows) {
+        delete(rows.meal.id)
+        insert(rows.meal)
+        insertContent(rows.participants, rows.dishes, rows.eaters, rows.ratings, rows.photos)
+    }
+
+    @Query("DELETE FROM meals WHERE id = :id")
+    suspend fun delete(id: String)
+
+    @Insert
+    suspend fun insert(meal: MealEntity)
+
+    @Insert
+    suspend fun insertContent(
+        participants: List<MealParticipantEntity>,
+        dishes: List<MealDishEntity>,
+        eaters: List<MealDishEaterEntity>,
+        ratings: List<RatingEntity>,
+        photos: List<PhotoEntity>
+    )
+
+    @Query("DELETE FROM photos WHERE id IN (:ids)")
+    suspend fun deletePhotos(ids: List<String>)
+
+    @Query("DELETE FROM meals")
+    suspend fun clear()
+}

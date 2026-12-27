@@ -1,6 +1,5 @@
 package mg.beef.app.core.ui
 
-import android.content.res.AssetManager
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.util.LruCache
@@ -16,6 +15,9 @@ import androidx.core.graphics.scale
 import java.io.IOException
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.withContext
+import okhttp3.OkHttpClient
+import okhttp3.Request
+import okhttp3.coroutines.executeAsync
 
 private const val CACHE_BYTES = 24 * 1024 * 1024
 private const val TINT_SAMPLE_SIZE = 24
@@ -25,25 +27,30 @@ enum class PhotoSize(val sampling: Int) { FULL(sampling = 1), THUMBNAIL(sampling
 
 class LoadedPhoto(val bitmap: Bitmap, val tint: Color)
 
-/** Lit les photos embarquées et garde les dernières en mémoire. Une photo illisible est traitée comme absente. */
-class PhotoLoader(private val assets: AssetManager, private val ioDispatcher: CoroutineDispatcher) {
+/**
+ * Charge les photos par leur adresse et garde les dernières en mémoire ; [client] les garde sur le téléphone.
+ * Une photo illisible, ou absente hors ligne, est traitée comme manquante.
+ */
+class PhotoLoader(private val client: OkHttpClient, private val ioDispatcher: CoroutineDispatcher) {
     private val cache = object : LruCache<String, LoadedPhoto>(CACHE_BYTES) {
         override fun sizeOf(key: String, photo: LoadedPhoto) = photo.bitmap.allocationByteCount
     }
 
-    fun cached(path: String, size: PhotoSize = PhotoSize.FULL): LoadedPhoto? = cache[keyOf(path, size)]
+    fun cached(url: String, size: PhotoSize = PhotoSize.FULL): LoadedPhoto? = cache[keyOf(url, size)]
 
-    suspend fun load(path: String, size: PhotoSize = PhotoSize.FULL): LoadedPhoto? =
-        cached(path, size) ?: withContext(ioDispatcher) {
-            decode(path, size)?.let { LoadedPhoto(it, it.tint()) }?.also { cache.put(keyOf(path, size), it) }
+    suspend fun load(url: String, size: PhotoSize = PhotoSize.FULL): LoadedPhoto? =
+        cached(url, size) ?: withContext(ioDispatcher) {
+            decode(url, size)?.let { LoadedPhoto(it, it.tint()) }?.also { cache.put(keyOf(url, size), it) }
         }
 
-    private fun keyOf(path: String, size: PhotoSize) = "$size $path"
+    private fun keyOf(url: String, size: PhotoSize) = "$size $url"
 
-    private fun decode(path: String, size: PhotoSize): Bitmap? = try {
+    private suspend fun decode(url: String, size: PhotoSize): Bitmap? = try {
         val options = BitmapFactory.Options().apply { inSampleSize = size.sampling }
+        val bytes = client.newCall(Request.Builder().url(url).build()).executeAsync()
+            .use { if (it.isSuccessful) it.body.bytes() else ByteArray(0) }
         // Envoyée d'avance au processeur graphique, pour ne pas ralentir la première image où elle apparaît.
-        assets.open(path).use { BitmapFactory.decodeStream(it, null, options) }?.apply { prepareToDraw() }
+        BitmapFactory.decodeByteArray(bytes, 0, bytes.size, options)?.apply { prepareToDraw() }
     } catch (_: IOException) {
         null
     }
@@ -60,11 +67,11 @@ val LocalPhotoLoader = staticCompositionLocalOf<PhotoLoader> { error("PhotoLoade
 
 /** Rend `null` tant que la photo se charge, ou s'il n'y en a pas. */
 @Composable
-fun rememberPhoto(path: String?, size: PhotoSize = PhotoSize.FULL): LoadedPhoto? {
+fun rememberPhoto(url: String?, size: PhotoSize = PhotoSize.FULL): LoadedPhoto? {
     val loader = LocalPhotoLoader.current
-    var photo by remember(path, size, loader) { mutableStateOf(path?.let { loader.cached(it, size) }) }
-    LaunchedEffect(path, size, loader) {
-        if (photo == null && path != null) photo = loader.load(path, size)
+    var photo by remember(url, size, loader) { mutableStateOf(url?.let { loader.cached(it, size) }) }
+    LaunchedEffect(url, size, loader) {
+        if (photo == null && url != null) photo = loader.load(url, size)
     }
     return photo
 }

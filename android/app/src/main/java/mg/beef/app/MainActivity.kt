@@ -16,7 +16,7 @@ import org.maplibre.android.MapLibre
 class MainActivity : ComponentActivity() {
     override fun attachBaseContext(newBase: Context) {
         super.attachBaseContext(newBase)
-        AppServices.displayOverride()?.let(::applyOverrideConfiguration)
+        displayOverride()?.let(::applyOverrideConfiguration)
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -29,9 +29,15 @@ class MainActivity : ComponentActivity() {
         }
         enableEdgeToEdge(statusBarStyle = barStyle, navigationBarStyle = barStyle)
         MapLibre.getInstance(this)
-        val photoLoader = (application as BeefApplication).photoLoader
+        val photoLoader = (application as BeefApplication).services.photoLoader
         setContent {
             CompositionLocalProvider(LocalPhotoLoader provides photoLoader) { BeefTheme { BeefApp() } }
         }
+    }
+
+    /** À chaque retour dans l'app : ce que les autres ont ajouté arrive. */
+    override fun onStart() {
+        super.onStart()
+        (application as BeefApplication).services.syncScheduler.request()
     }
 }

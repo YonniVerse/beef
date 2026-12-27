@@ -8,6 +8,7 @@ import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.setMain
 import mg.beef.app.feature.session.domain.CrewName
+import mg.beef.app.feature.session.domain.GoogleAnswer
 import mg.beef.app.feature.session.domain.InviteCode
 import mg.beef.app.feature.session.domain.Session
 import mg.beef.app.feature.session.domain.SessionError
@@ -37,11 +38,23 @@ class SessionViewModelTest {
     fun `la connexion est en cours jusqu'à la réponse`() {
         val viewModel = SessionViewModel(repository)
 
-        viewModel.signIn()
+        viewModel.signIn { GoogleAnswer.Chosen("jeton") }
         assertTrue(viewModel.uiState.value.isRunning(SessionAction.SIGN_IN))
 
         repository.answer.complete(SessionResult.Done)
         assertFalse(viewModel.uiState.value.isBusy)
+    }
+
+    @Test
+    fun `fermer l'écran de Google n'est pas une erreur, un compte refusé en est une`() {
+        val viewModel = SessionViewModel(repository)
+
+        viewModel.signIn { GoogleAnswer.Cancelled }
+        assertNull(viewModel.uiState.value.status)
+
+        viewModel.signIn { GoogleAnswer.Failed(SessionError.SIGN_IN_NOT_CONFIGURED) }
+        assertEquals(SessionError.SIGN_IN_NOT_CONFIGURED, viewModel.uiState.value.errorOf(SessionAction.SIGN_IN))
+        assertEquals(0, repository.callCount)
     }
 
     @Test
@@ -81,11 +94,13 @@ class SessionViewModelTest {
 }
 
 private class ControlledRepository : SessionRepository {
-    override val session = MutableStateFlow<Session>(Session.SignedOut)
+    override val session = MutableStateFlow<Session>(Session.SignedOut())
     val answer = CompletableDeferred<SessionResult>()
     var callCount = 0
 
-    override suspend fun signInWithGoogle() = call()
+    override suspend fun signIn(idToken: String) = call()
+
+    override suspend fun signOut() = call()
 
     override suspend fun createCrew(name: CrewName) = call()
 

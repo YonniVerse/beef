@@ -2,6 +2,7 @@ package mg.beef.app.feature.session.ui
 
 import androidx.compose.runtime.Immutable
 import androidx.lifecycle.ViewModel
+import androidx.lifecycle.ViewModelProvider.AndroidViewModelFactory.Companion.APPLICATION_KEY
 import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
@@ -11,15 +12,16 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
-import mg.beef.app.AppServices
+import mg.beef.app.BeefApplication
 import mg.beef.app.feature.session.domain.CrewName
+import mg.beef.app.feature.session.domain.GoogleAnswer
 import mg.beef.app.feature.session.domain.InviteCode
 import mg.beef.app.feature.session.domain.Session
 import mg.beef.app.feature.session.domain.SessionError
 import mg.beef.app.feature.session.domain.SessionRepository
 import mg.beef.app.feature.session.domain.SessionResult
 
-enum class SessionAction { SIGN_IN, CREATE_CREW, JOIN_CREW, REFRESH_CREW }
+enum class SessionAction { SIGN_IN, SIGN_OUT, CREATE_CREW, JOIN_CREW, REFRESH_CREW }
 
 /** Dernière action lancée : en cours si [error] est nul, refusée sinon. */
 @Immutable
@@ -38,9 +40,18 @@ class SessionViewModel(private val repository: SessionRepository) : ViewModel() 
     private val status = MutableStateFlow<ActionStatus?>(null)
 
     val uiState: StateFlow<SessionUiState> = combine(repository.session, status, ::SessionUiState)
-        .stateIn(viewModelScope, SharingStarted.Eagerly, SessionUiState(repository.session.value))
+        .stateIn(viewModelScope, SharingStarted.Eagerly, SessionUiState(Session.Loading))
 
-    fun signIn() = launchAction(SessionAction.SIGN_IN) { repository.signInWithGoogle() }
+    /** Fermer l'écran de Google n'est pas une erreur : on revient simplement à la connexion. */
+    fun signIn(pickAccount: suspend () -> GoogleAnswer) = launchAction(SessionAction.SIGN_IN) {
+        when (val answer = pickAccount()) {
+            is GoogleAnswer.Chosen -> repository.signIn(answer.idToken)
+            GoogleAnswer.Cancelled -> SessionResult.Done
+            is GoogleAnswer.Failed -> SessionResult.Failed(answer.error)
+        }
+    }
+
+    fun signOut() = launchAction(SessionAction.SIGN_OUT) { repository.signOut() }
 
     fun createCrew(typedName: String) = launchAction(SessionAction.CREATE_CREW) {
         CrewName.parse(typedName)?.let { repository.createCrew(it) }
@@ -67,6 +78,8 @@ class SessionViewModel(private val repository: SessionRepository) : ViewModel() 
     }
 
     companion object {
-        val Factory = viewModelFactory { initializer { SessionViewModel(AppServices.sessionRepository) } }
+        val Factory = viewModelFactory {
+            initializer { SessionViewModel((this[APPLICATION_KEY] as BeefApplication).services.sessionRepository) }
+        }
     }
 }

@@ -19,6 +19,7 @@ import mg.beef.app.core.ui.BeefButton
 import mg.beef.app.core.ui.BeefField
 import mg.beef.app.core.ui.BeefText
 import mg.beef.app.core.ui.ButtonStyle
+import mg.beef.app.core.ui.ErrorMessage
 import mg.beef.app.core.ui.ScreenColumn
 import mg.beef.app.feature.session.domain.CrewName
 import mg.beef.app.feature.session.domain.InviteCode
@@ -31,6 +32,7 @@ fun CrewScreen(
     uiState: SessionUiState,
     onCreate: (String) -> Unit,
     onJoin: (String) -> Unit,
+    onSignOut: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     ScreenColumn(modifier) {
@@ -38,6 +40,22 @@ fun CrewScreen(
         Text(stringResource(R.string.crew_reason))
         CrewForm(CreateForm, uiState, onCreate, Modifier.padding(top = 12.dp))
         CrewForm(JoinForm, uiState, onJoin, Modifier.padding(top = 28.dp))
+        SignOutAction(uiState, onSignOut, Modifier.padding(top = 28.dp))
+    }
+}
+
+/** Pour qui s'est trompé de compte. */
+@Composable
+private fun SignOutAction(uiState: SessionUiState, onSignOut: () -> Unit, modifier: Modifier = Modifier) {
+    val isRunning = uiState.isRunning(SessionAction.SIGN_OUT)
+    Column(modifier, verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        BeefButton(
+            text = stringResource(if (isRunning) R.string.sign_out_running else R.string.sign_out_action),
+            onClick = onSignOut,
+            isEnabled = !uiState.isBusy,
+            style = ButtonStyle.QUIET
+        )
+        uiState.errorOf(SessionAction.SIGN_OUT)?.let { ErrorMessage(stringResource(it.message)) }
     }
 }
 

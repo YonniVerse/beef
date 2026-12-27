@@ -34,6 +34,7 @@ import mg.beef.app.feature.outing.ui.OutingsViewModel
 import mg.beef.app.feature.place.domain.CityArea
 import mg.beef.app.feature.place.ui.PlaceOverlay
 import mg.beef.app.feature.place.ui.PlacesViewModel
+import mg.beef.app.feature.place.ui.RefusalDialog
 import mg.beef.app.feature.place.ui.rememberPlaceOpening
 import mg.beef.app.feature.session.domain.Crew
 
@@ -87,6 +88,7 @@ fun BeefNavigation(crew: Crew, modifier: Modifier = Modifier) {
         )
         openedPlace?.let { PlaceOverlay(opening, it) }
     }
+    uiState.refusal?.let { RefusalDialog(it, onDismiss = { viewModel.dismissRefusal(it.id) }) }
     if (isAdding) {
         val start = uiState.selected?.position ?: CityArea.center
         AddPlaceSheet(start, onDismiss = { isAdding = false }, onAdded = {

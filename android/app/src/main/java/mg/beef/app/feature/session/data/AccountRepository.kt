@@ -1,0 +1,127 @@
+package mg.beef.app.feature.session.data
+
+import kotlinx.coroutines.flow.Flow
+import mg.beef.app.core.data.api.ApiResult
+import mg.beef.app.core.data.api.BeefApi
+import mg.beef.app.core.data.api.CrewPayload
+import mg.beef.app.core.data.api.NewCrewPayload
+import mg.beef.app.core.data.api.Outage
+import mg.beef.app.core.data.api.SessionPayload
+import mg.beef.app.core.data.database.CrewWithMembers
+import mg.beef.app.core.data.newId
+import mg.beef.app.core.data.session.TokenStore
+import mg.beef.app.core.sync.SyncScheduler
+import mg.beef.app.feature.session.domain.CrewName
+import mg.beef.app.feature.session.domain.InviteCode
+import mg.beef.app.feature.session.domain.Session
+import mg.beef.app.feature.session.domain.SessionError
+import mg.beef.app.feature.session.domain.SessionRepository
+import mg.beef.app.feature.session.domain.SessionResult
+
+private const val NO_CREW = "no_crew"
+
+class AccountRepository(
+    private val api: BeefApi,
+    private val tokens: TokenStore,
+    private val store: AccountStore,
+    private val scheduler: SyncScheduler,
+    private val forgetGoogleAccount: suspend () -> Unit
+) : SessionRepository {
+    override val session: Flow<Session> = store.observe(tokens.token)
+
+    // Une création sans réponse a pu réussir : la rejouer avec le même identifiant ne crée pas de deuxième bande.
+    private var draft: NewCrewPayload? = null
+
+    override suspend fun signIn(idToken: String): SessionResult = when (val result = api.signIn(idToken)) {
+        is ApiResult.Success -> openSession(result.value)
+        is ApiResult.Refused, ApiResult.Unauthenticated -> failed(SessionError.SIGN_IN_REFUSED)
+        is ApiResult.Unavailable -> failed(result.outage.toError())
+    }
+
+    /** La bande est lue avant d'ouvrir la session, pour ne pas montrer à tort l'écran de création. */
+    suspend fun openSession(opened: SessionPayload): SessionResult {
+        val result = api.currentCrew(opened.token)
+        return when {
+            result is ApiResult.Success -> keepSession(opened, result.value.toRows())
+            result.saysNoCrew() -> keepSession(opened, crew = null)
+            else -> result.toFailure()
+        }
+    }
+
+    private suspend fun keepSession(opened: SessionPayload, crew: CrewWithMembers?): SessionResult {
+        if (!store.open(opened.user.id, crew)) {
+            api.closeSession(opened.token)
+            return failed(SessionError.OTHER_ACCOUNT_PENDING)
+        }
+        tokens.save(opened.token)
+        scheduler.request()
+        return SessionResult.Done
+    }
+
+    override suspend fun signOut(): SessionResult {
+        if (store.hasPendingEntries()) {
+            scheduler.request()
+            return failed(SessionError.ENTRIES_PENDING)
+        }
+        scheduler.cancel()
+        tokens.current()?.let {
+            // Sans réponse, la session reste ouverte côté serveur et s'y ferme seule après 90 jours.
+            api.closeSession(it)
+            tokens.forget(it)
+        }
+        val isClosed = store.close()
+        if (isClosed) forgetGoogleAccount()
+        return if (isClosed) SessionResult.Done else failed(SessionError.ENTRIES_PENDING)
+    }
+
+    override suspend fun createCrew(name: CrewName): SessionResult {
+        val crew = draft?.takeIf { it.name == name.value } ?: NewCrewPayload(newId(), name.value).also { draft = it }
+        return enterCrew(api.createCrew(crew))
+    }
+
+    override suspend fun joinCrew(code: InviteCode): SessionResult = enterCrew(api.joinCrew(code.value))
+
+    override suspend fun refreshCrew(): SessionResult {
+        val result = api.currentCrew()
+        if (result.saysNoCrew()) {
+            store.saveCrew(null)
+            scheduler.request()
+            return SessionResult.Done
+        }
+        return enterCrew(result)
+    }
+
+    private suspend fun enterCrew(result: ApiResult<CrewPayload>): SessionResult {
+        if (result !is ApiResult.Success) return result.toFailure()
+        store.saveCrew(result.value.toRows())
+        scheduler.request()
+        return SessionResult.Done
+    }
+}
+
+private fun ApiResult<*>.saysNoCrew() = this is ApiResult.Refused && code == NO_CREW
+
+private fun failed(error: SessionError) = SessionResult.Failed(error)
+
+private fun ApiResult<*>.toFailure(): SessionResult.Failed = failed(
+    when (this) {
+        is ApiResult.Unavailable -> outage.toError()
+
+        is ApiResult.Refused -> when (code) {
+            "invalid_invite_code" -> SessionError.UNKNOWN_INVITE_CODE
+            "already_in_crew" -> SessionError.ALREADY_IN_CREW
+            else -> SessionError.SERVICE_UNAVAILABLE
+        }
+
+        // L'écran de connexion prend la suite de lui-même.
+        ApiResult.Unauthenticated -> SessionError.SIGN_IN_REFUSED
+
+        is ApiResult.Success -> error("Une réussite n'est pas un échec")
+    }
+)
+
+private fun Outage.toError() = when (this) {
+    Outage.OFFLINE -> SessionError.OFFLINE
+    Outage.SERVER -> SessionError.SERVICE_UNAVAILABLE
+    Outage.THROTTLED -> SessionError.TOO_MANY_ATTEMPTS
+}

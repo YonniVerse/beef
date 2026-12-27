@@ -4,6 +4,9 @@
 
     <string name="sign_in_promise">Tous les restos de Diego, entre potes.</string>
     <string name="sign_in_reason">Ton compte Google sert à retrouver ta bande si tu changes de téléphone.</string>
+    <string name="sign_in_expired">Ta session s\'est fermée. Reconnecte-toi avec le même compte : tout ce que tu as saisi est gardé.</string>
+    <string name="sign_out_action">Changer de compte</string>
+    <string name="sign_out_running">Déconnexion en cours</string>
     <string name="sign_in_action">Continuer avec Google</string>
     <string name="sign_in_running">Connexion en cours</string>
 
@@ -30,6 +33,10 @@
     <string name="error_offline">Pas de réseau. Vérifie ta connexion, puis réessaie.</string>
     <string name="error_service_unavailable">Le service ne répond pas. Réessaie dans une minute.</string>
     <string name="error_sign_in_refused">Google n\'a pas confirmé ton compte. Réessaie.</string>
+    <string name="error_sign_in_not_configured">Cette version de Beef a été préparée sans la connexion Google.</string>
+    <string name="error_no_google_account">Aucun compte Google sur ce téléphone. Ajoutes-en un dans les réglages, puis réessaie.</string>
+    <string name="error_other_account_pending">Des saisies d\'un autre compte attendent sur ce téléphone. Reconnecte-toi d\'abord avec lui pour les envoyer.</string>
+    <string name="error_entries_pending">Des saisies ne sont pas encore envoyées. Attends d\'avoir du réseau, puis réessaie.</string>
     <string name="error_invalid_crew_name">Donne un nom à ta bande, 40 caractères au plus.</string>
     <string name="error_invalid_invite_code">Le code compte 8 lettres ou chiffres, sans 0, 1, I, L ni O.</string>
     <string name="error_unknown_invite_code">Aucune bande n\'a ce code. Demande-le de nouveau à ton pote.</string>
@@ -41,7 +48,11 @@
     <string name="rate_meal_action">Noter un repas</string>
     <string name="close_action">Fermer</string>
 
-    <string name="places_error">Les lieux n\'ont pas pu être lus. Réinstalle l\'application.</string>
+    <string name="places_waiting">Les lieux arrivent. La première fois, compte une minute, avec du réseau.</string>
+    <string name="refusal_title">« %1$s » n\'a pas été ajouté</string>
+    <string name="refusal_duplicate">Ce lieu est déjà sur la carte, au même endroit.</string>
+    <string name="refusal_other">Le serveur a refusé ce lieu. Vérifie qu\'il est bien à Diego Suarez, puis ajoute-le de nouveau.</string>
+    <string name="refusal_dismiss">J\'ai compris</string>
     <string name="map_attribution">© OpenStreetMap, Protomaps</string>
     <string name="map_attribution_action">Ouvrir la licence des données</string>
 

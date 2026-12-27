@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.pager.rememberPagerState
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -28,7 +29,6 @@ import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import mg.beef.app.R
-import mg.beef.app.core.ui.ErrorMessage
 import mg.beef.app.core.ui.RoundButton
 import mg.beef.app.feature.place.domain.Place
 import mg.beef.app.feature.place.ui.PlacesUiState
@@ -64,7 +64,7 @@ fun MapScreen(
         Column(Modifier.align(Alignment.BottomCenter).onSizeChanged { bottomHeight = it.height }) {
             MapAttribution(Modifier.padding(start = 16.dp))
             if (uiState.places.isNotEmpty()) LinkedCards(camera, uiState, actions)
-            if (uiState.hasFailed) MapPanel { ErrorMessage(stringResource(R.string.places_error)) }
+            if (uiState.isLoaded && uiState.places.isEmpty()) MapPanel { Text(stringResource(R.string.places_waiting)) }
             dock()
         }
     }

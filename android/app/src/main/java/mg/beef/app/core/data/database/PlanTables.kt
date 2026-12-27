@@ -1,0 +1,77 @@
+package mg.beef.app.core.data.database
+
+import androidx.room.Dao
+import androidx.room.Entity
+import androidx.room.ForeignKey
+import androidx.room.Insert
+import androidx.room.PrimaryKey
+import androidx.room.Query
+import androidx.room.Transaction
+
+/** Sortie prévue. [mealId] est le repas qui l'a close. */
+@Entity(tableName = "outings")
+data class OutingEntity(
+    @PrimaryKey val id: String,
+    val authorId: String,
+    val plannedAt: Long,
+    val placeId: String?,
+    val mealId: String?
+)
+
+@Entity(
+    tableName = "outing_answers",
+    primaryKeys = ["outingId", "userId"],
+    foreignKeys = [
+        ForeignKey(OutingEntity::class, ["id"], ["outingId"], onDelete = ForeignKey.CASCADE)
+    ]
+)
+data class OutingAnswerEntity(val outingId: String, val userId: String, val answer: String)
+
+/** Objectif actif, avec l'avancée calculée par le serveur. */
+@Entity(tableName = "goals")
+data class GoalEntity(
+    @PrimaryKey val id: String,
+    val type: String,
+    val period: String?,
+    val isWholeCrewRequired: Boolean,
+    val placeId: String?,
+    val count: Int,
+    val total: Int,
+    val isAchieved: Boolean,
+    val periodEndsAt: Long?
+)
+
+/** Sorties prévues et objectifs. */
+@Dao
+interface PlanDao {
+    @Transaction
+    suspend fun replaceOuting(outing: OutingEntity, answers: List<OutingAnswerEntity>) {
+        deleteOutings(listOf(outing.id))
+        insertOuting(outing)
+        insertAnswers(answers)
+    }
+
+    @Insert
+    suspend fun insertOuting(outing: OutingEntity)
+
+    @Insert
+    suspend fun insertAnswers(answers: List<OutingAnswerEntity>)
+
+    @Query("DELETE FROM outings WHERE id IN (:ids)")
+    suspend fun deleteOutings(ids: List<String>)
+
+    @Query("DELETE FROM outings")
+    suspend fun clearOutings()
+
+    @Transaction
+    suspend fun replaceGoals(goals: List<GoalEntity>) {
+        clearGoals()
+        insertGoals(goals)
+    }
+
+    @Insert
+    suspend fun insertGoals(goals: List<GoalEntity>)
+
+    @Query("DELETE FROM goals")
+    suspend fun clearGoals()
+}

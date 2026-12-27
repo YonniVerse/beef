@@ -1,10 +1,24 @@
+import java.util.Properties
+
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.compose)
     alias(libs.plugins.kotlin.serialization)
+    alias(libs.plugins.ksp)
+    alias(libs.plugins.room)
     alias(libs.plugins.ktlint)
     alias(libs.plugins.detekt)
 }
+
+val localProperties = Properties().apply {
+    providers.fileContents(rootProject.layout.projectDirectory.file("local.properties")).asText.orNull
+        ?.let { load(it.reader()) }
+}
+
+/** Réglage donné par -P, sinon par `local.properties`, qui n'est pas versionné. */
+fun buildSetting(name: String): String? = providers.gradleProperty(name).orNull ?: localProperties.getProperty(name)
+
+val apiUrl = buildSetting("beef.apiUrl")
 
 android {
     namespace = "mg.beef.app"
@@ -18,10 +32,14 @@ android {
         targetSdk = 36
         versionCode = 1
         versionName = "0.1.0"
+        // Identifiant public du client Web. Absent, comme en CI, l'app se compile et la connexion le dit.
+        buildConfigField("String", "GOOGLE_CLIENT_ID", "\"${buildSetting("beef.googleClientId").orEmpty()}\"")
     }
 
     buildTypes {
         debug {
+            // Le serveur du poste, vu à travers `adb reverse tcp:18000`.
+            buildConfigField("String", "API_URL", "\"${apiUrl ?: "http://127.0.0.1:18000/api/v1/"}\"")
             // Pour mesurer la fluidité avec les faux services : -Pbeef.measure donne un build debug optimisé.
             val isMeasure = providers.gradleProperty("beef.measure").isPresent
             isDebuggable = !isMeasure
@@ -29,6 +47,7 @@ android {
             if (isMeasure) proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"))
         }
         release {
+            buildConfigField("String", "API_URL", "\"${apiUrl.orEmpty()}\"")
             isMinifyEnabled = true
             isShrinkResources = true
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"))
@@ -45,7 +64,15 @@ android {
         targetCompatibility = JavaVersion.VERSION_17
     }
 
-    buildFeatures { compose = true }
+    buildFeatures {
+        compose = true
+        buildConfig = true
+    }
+
+    // Robolectric lit les ressources et les schémas de la base.
+    // Seul le build debug les emporte, pour les tests de migration.
+    sourceSets.named("debug") { assets.directories.add("$projectDir/schemas") }
+    testOptions { unitTests.isIncludeAndroidResources = true }
 
     lint {
         warningsAsErrors = true
@@ -63,6 +90,19 @@ kotlin {
         jvmTarget.set(org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_17)
     }
 }
+
+// Refusé au moment de publier seulement : la CI et le build debug n'ont pas besoin de cette adresse.
+val checkReleaseServer by tasks.registering {
+    val releaseUrl = apiUrl.orEmpty()
+    doLast {
+        check(releaseUrl.startsWith("https://") && releaseUrl.endsWith("/")) {
+            "beef.apiUrl doit être une adresse https:// terminée par / pour une version publiée."
+        }
+    }
+}
+tasks.matching { it.name == "preReleaseBuild" }.configureEach { dependsOn(checkReleaseServer) }
+
+room { schemaDirectory("$projectDir/schemas") }
 
 ktlint {
     version.set(libs.versions.ktlint)
@@ -98,7 +138,18 @@ dependencies {
     implementation(libs.kotlinx.serialization.json)
     implementation(libs.maplibre.android)
     implementation(libs.kotlinx.coroutines.android)
+    implementation(libs.androidx.room.runtime)
+    ksp(libs.androidx.room.compiler)
+    implementation(libs.androidx.work.runtime)
+    implementation(libs.okhttp)
+    implementation(libs.okhttp.coroutines)
+    implementation(libs.androidx.credentials)
+    implementation(libs.androidx.credentials.play)
+    implementation(libs.googleid)
 
     testImplementation(libs.junit)
     testImplementation(libs.kotlinx.coroutines.test)
+    testImplementation(libs.androidx.room.testing)
+    testImplementation(libs.okhttp.mockwebserver)
+    testImplementation(libs.robolectric)
 }

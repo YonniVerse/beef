@@ -6,9 +6,6 @@ import androidx.lifecycle.ViewModelProvider.AndroidViewModelFactory.Companion.AP
 import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
-import java.io.IOException
-import kotlin.uuid.ExperimentalUuidApi
-import kotlin.uuid.Uuid
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -17,6 +14,7 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import mg.beef.app.BeefApplication
+import mg.beef.app.core.data.newId
 import mg.beef.app.feature.addplace.data.GpsLocator
 import mg.beef.app.feature.addplace.domain.Fix
 import mg.beef.app.feature.addplace.domain.Locator
@@ -88,7 +86,7 @@ class AddPlaceViewModel(private val repository: PlaceRepository, private val loc
 
     private suspend fun add(draft: PlaceDraft) {
         val isConfirmed = warnedDraft?.let { it.name == draft.name && it.type == draft.type } == true
-        if (!isConfirmed && draft.findTwin(knownPlaces()) != null) {
+        if (!isConfirmed && draft.findTwin(repository.places.first()) != null) {
             warnedDraft = draft
             mutableUiState.update { it.copy(error = AddPlaceError.ALREADY_KNOWN) }
             return
@@ -98,21 +96,11 @@ class AddPlaceViewModel(private val repository: PlaceRepository, private val loc
         mutableUiState.update { it.copy(error = null, addedId = place.id) }
     }
 
-    // Lieux illisibles : l'écran de la carte le dit déjà, et cela n'empêche pas d'en ajouter un.
-    private suspend fun knownPlaces(): List<Place> = try {
-        repository.places.first()
-    } catch (_: IOException) {
-        emptyList()
-    }
-
-    @OptIn(ExperimentalUuidApi::class)
-    private fun newId(): String = Uuid.generateV7().toString()
-
     companion object {
         val Factory = viewModelFactory {
             initializer {
                 val application = this[APPLICATION_KEY] as BeefApplication
-                AddPlaceViewModel(application.placeRepository, GpsLocator(application))
+                AddPlaceViewModel(application.services.placeRepository, GpsLocator(application))
             }
         }
     }
