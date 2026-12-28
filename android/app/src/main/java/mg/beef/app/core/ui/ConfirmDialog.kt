@@ -19,7 +19,7 @@ fun ConfirmDialog(@StringRes title: Int, @StringRes reason: Int, keep: DialogCho
         onDismissRequest = keep.onChoose,
         confirmButton = {
             Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                BeefButton(stringResource(keep.label), keep.onChoose)
+                BeefButton(stringResource(keep.label), keep.onChoose, style = ButtonStyle.KEEP)
                 BeefButton(stringResource(destroy.label), destroy.onChoose, style = ButtonStyle.DESTROY)
             }
         },

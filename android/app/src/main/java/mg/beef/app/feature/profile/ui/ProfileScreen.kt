@@ -6,8 +6,6 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.relocation.BringIntoViewRequester
-import androidx.compose.foundation.relocation.bringIntoViewRequester
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Text
@@ -18,11 +16,15 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.layout.onPlaced
+import androidx.compose.ui.layout.positionInParent
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import kotlin.math.roundToInt
 import mg.beef.app.BuildConfig
 import mg.beef.app.R
 import mg.beef.app.core.ui.BeefButton
@@ -55,20 +57,26 @@ fun ProfileScreen(
     actions: ProfileActions,
     start: ProfilePart = ProfilePart.TOP
 ) {
-    val parts = remember { ProfilePart.entries.associateWith { BringIntoViewRequester() } }
+    val scroll = rememberScrollState()
+    val tops = remember { mutableMapOf<ProfilePart, Float>() }
     var hasScrolled by rememberSaveable { mutableStateOf(start == ProfilePart.TOP) }
     // Une fois les réglages reçus : la page ne bouge plus ensuite.
     LaunchedEffect(uiState.mutedTopics != null) {
         if (hasScrolled || uiState.mutedTopics == null) return@LaunchedEffect
-        parts.getValue(start).bringIntoView()
+        // Les réglages viennent d'agrandir la page : attendre qu'elle soit mesurée.
+        withFrameNanos { }
+        tops[start]?.let { scroll.scrollTo(it.roundToInt()) }
         hasScrolled = true
     }
-    val placeOf = { part: ProfilePart -> Modifier.bringIntoViewRequester(parts.getValue(part)) }
+    val placeOf = { part: ProfilePart -> Modifier.onPlaced { tops[part] = it.positionInParent().y } }
     PageFrame(stringResource(R.string.profile_title), actions.onClose) {
-        Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(horizontal = 20.dp)) {
+        Column(Modifier.fillMaxWidth().verticalScroll(scroll).padding(horizontal = 20.dp)) {
             Identity(crew, actions.onRename)
             uiState.figures?.let { Figures(it) }
-            ThemeChoices(uiState.theme, actions.onTheme, placeOf(ProfilePart.SETTINGS))
+            Column(placeOf(ProfilePart.SETTINGS)) {
+                ThemeChoices(uiState.theme, actions.display.onTheme)
+                ColorChoices(uiState.colors, actions.display.onColors, Modifier.padding(top = 20.dp))
+            }
             TopicSwitches(uiState.mutedTopics, actions.onSwitch, placeOf(ProfilePart.NOTIFICATIONS))
             Section(stringResource(R.string.profile_crew)) {
                 val members = pluralStringResource(R.plurals.profile_crew_size, crew.members.size, crew.members.size)

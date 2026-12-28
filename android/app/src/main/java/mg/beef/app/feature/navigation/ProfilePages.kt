@@ -20,6 +20,7 @@ import mg.beef.app.feature.notification.ui.NotificationActions
 import mg.beef.app.feature.notification.ui.NotificationsScreen
 import mg.beef.app.feature.notification.ui.NotificationsViewModel
 import mg.beef.app.feature.place.ui.PlaceEdits
+import mg.beef.app.feature.profile.ui.DisplayActions
 import mg.beef.app.feature.profile.ui.ProfileActions
 import mg.beef.app.feature.profile.ui.ProfilePart
 import mg.beef.app.feature.profile.ui.ProfileScreen
@@ -103,7 +104,7 @@ private fun ProfileEntry(key: ProfileKey, pages: MutableList<NavKey>, context: P
         onClose = { pages.closePage(key) },
         onRename = viewModel::rename,
         onSwitch = viewModel::switchTopic,
-        onTheme = viewModel::chooseTheme,
+        display = DisplayActions(viewModel::chooseTheme, viewModel::chooseColors),
         onOpenCrew = { pages.turnTo(CrewKey) },
         onOpenCredits = { pages.turnTo(CreditsKey) }
     )

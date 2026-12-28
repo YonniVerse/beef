@@ -51,7 +51,8 @@ fun SwitchRow(
 @Composable
 private fun SwitchMark(isOn: Boolean) {
     val progress = animateFloatAsState(if (isOn) 1f else 0f, BeefMotion.state())
-    val track = if (isOn) ColorPair.BUTTON.background else ColorPair.SECONDARY.foreground
+    val track = if (isOn) ColorPair.SELECTED.background else ColorPair.SECONDARY.foreground
+    val knob = if (isOn) ColorPair.SELECTED.foreground else ColorPair.SECONDARY.background
     Box(
         contentAlignment = Alignment.CenterStart,
         modifier = Modifier.size(width = 52.dp, height = 32.dp).background(track, CircleShape).padding(3.dp)
@@ -60,7 +61,7 @@ private fun SwitchMark(isOn: Boolean) {
             Modifier
                 .size(26.dp)
                 .graphicsLayer { translationX = progress.value * KnobTravel.toPx() }
-                .background(ColorPair.BUTTON.foreground, CircleShape)
+                .background(knob, CircleShape)
         )
     }
 }

@@ -119,7 +119,7 @@ private fun PlaceChips(places: List<Place>, selectedId: String?, onSelect: (Stri
 
 @Composable
 private fun PlaceChip(isSelected: Boolean, onSelect: () -> Unit, content: @Composable RowScope.() -> Unit) {
-    val colors = if (isSelected) ColorPair.BUTTON else ColorPair.FIELD
+    val colors = if (isSelected) ColorPair.SELECTED else ColorPair.FIELD
     Row(
         horizontalArrangement = Arrangement.spacedBy(10.dp),
         verticalAlignment = Alignment.CenterVertically,

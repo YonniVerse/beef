@@ -10,23 +10,28 @@ data class BeefPalette(
     val paper: Color,
     val wash: Color,
     val track: Color,
+    val button: Color,
+    val buttonText: Color,
+    /** Ce qui est choisi : une note, un jour, un filtre. Distinct du bouton, qui agit. */
+    val selected: Color,
+    val selectedText: Color,
     /** Réservé à ce qui a été goûté. */
-    val red: Color,
+    val tasted: Color,
+    /** Texte d'une action qui détruit. */
+    val danger: Color,
     val sea: Color,
     val land: Color,
     val park: Color,
     val road: Color,
     val roadCasing: Color,
     val roadName: Color,
-    val spot: Color,
-    /** Texte d'une action qui détruit. */
-    val danger: Color
+    val spot: Color
 ) {
     /** Couleurs que `assets/style.json` désigne par leur nom, entre doubles accolades. */
     fun mapTokens(): Map<String, String> = mapOf(
         "ink" to ink,
         "paper" to paper,
-        "red" to red,
+        "tasted" to tasted,
         "sea" to sea,
         "land" to land,
         "park" to park,
@@ -40,40 +45,6 @@ data class BeefPalette(
 fun Color.toHex(): String = "#%06X".format(toArgb() and RGB_MASK)
 
 private const val RGB_MASK = 0xFFFFFF
-
-val LightPalette = BeefPalette(
-    ink = Color(0xFF111113),
-    muted = Color(0xFF5C5C63),
-    paper = Color(0xFFFFFFFF),
-    wash = Color(0xFFF2F2F4),
-    track = Color(0xFFE3E3E8),
-    red = Color(0xFFCF2E14),
-    sea = Color(0xFFBFDFEA),
-    land = Color(0xFFF6F4EF),
-    park = Color(0xFFD3E6C9),
-    road = Color(0xFFFFFFFF),
-    roadCasing = Color(0xFFD9D6CD),
-    roadName = Color(0xFF55555C),
-    spot = Color(0xFF77777F),
-    danger = Color(0xFFC42A11)
-)
-
-val DarkPalette = BeefPalette(
-    ink = Color(0xFFF5F5F7),
-    muted = Color(0xFFB4B4BC),
-    paper = Color(0xFF1C1C1F),
-    wash = Color(0xFF2C2C31),
-    track = Color(0xFF3A3A40),
-    red = Color(0xFFF0553A),
-    sea = Color(0xFF16242B),
-    land = Color(0xFF232326),
-    park = Color(0xFF26362A),
-    road = Color(0xFF3A3A40),
-    roadCasing = Color(0xFF18181A),
-    roadName = Color(0xFFC4C4CC),
-    spot = Color(0xFF9A9AA2),
-    danger = Color(0xFFFF8A73)
-)
 
 /** Pages teintées par une photo : elles restent sombres dans les deux thèmes. */
 object TintedPage {
@@ -107,7 +78,7 @@ object PlaceTones {
 object HomeVeil {
     val backdrop = Color(0xFF0B0B0C)
     val scrim = Color(0xFF08080A)
-    val mark = DarkPalette.red
+    val mark = Color(0xFFF0553A)
     const val TOP_ALPHA = 0.44f
     const val MID_ALPHA = 0.56f
     const val BOTTOM_ALPHA = 0.62f

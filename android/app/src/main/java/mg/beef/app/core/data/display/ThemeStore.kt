@@ -9,14 +9,19 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import mg.beef.app.core.domain.ThemeChoice
+import mg.beef.app.core.ui.theme.ColorTheme
 
 private const val THEME_KEY = "theme"
+private const val COLORS_KEY = "colors"
 
 /** Choix gardé sur ce téléphone seulement, même après une déconnexion. Lu avant le premier dessin de l'app. */
 class ThemeStore(private val context: Context) {
     private val preferences = context.getSharedPreferences("display", Context.MODE_PRIVATE)
     private val mutableTheme = MutableStateFlow(read())
     val theme: StateFlow<ThemeChoice> = mutableTheme.asStateFlow()
+
+    private val mutableColors = MutableStateFlow(ColorTheme.named(preferences.getString(COLORS_KEY, null)))
+    val colors: StateFlow<ColorTheme> = mutableColors.asStateFlow()
 
     private fun read(): ThemeChoice {
         val kept = preferences.getString(THEME_KEY, null)
@@ -30,6 +35,11 @@ class ThemeStore(private val context: Context) {
             context.getSystemService(UiModeManager::class.java).setApplicationNightMode(theme.nightMode)
         }
         mutableTheme.value = theme
+    }
+
+    fun chooseColors(colors: ColorTheme) {
+        preferences.edit { putString(COLORS_KEY, colors.name) }
+        mutableColors.value = colors
     }
 }
 

@@ -2,10 +2,13 @@ package mg.beef.app.core.data.display
 
 import android.app.Application
 import android.app.UiModeManager
+import android.content.Context
 import android.content.res.Configuration
+import androidx.core.content.edit
 import mg.beef.app.BeefApplication
 import mg.beef.app.MainActivity
 import mg.beef.app.core.domain.ThemeChoice
+import mg.beef.app.core.ui.theme.ColorTheme
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -96,5 +99,27 @@ class ThemeStoreTest {
 
         val manager = shadowOf(application.getSystemService(UiModeManager::class.java))
         assertEquals(UiModeManager.MODE_NIGHT_YES, manager.applicationNightMode)
+    }
+
+    @Test
+    fun `les couleurs choisies sont gardées, à part de la luminosité`() {
+        assertEquals(ColorTheme.CLASSIC, reopened().colors.value)
+        choose(ThemeChoice.DARK)
+
+        ColorTheme.entries.forEach { colors ->
+            reopened().chooseColors(colors)
+
+            assertEquals(colors, reopened().colors.value)
+            assertEquals(ThemeChoice.DARK, reopened().theme.value)
+        }
+    }
+
+    @Test
+    fun `des couleurs retirées de Beef reviennent à Classique`() {
+        application.getSharedPreferences("display", Context.MODE_PRIVATE).edit(commit = true) {
+            putString("colors", "RETIRED")
+        }
+
+        assertEquals(ColorTheme.CLASSIC, reopened().colors.value)
     }
 }

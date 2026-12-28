@@ -37,7 +37,7 @@ fun ChoiceRow(label: String, modifier: Modifier = Modifier, choices: @Composable
 /** [modifier] porte l'appui et le rôle, dans la forme arrondie. */
 @Composable
 fun ChoiceChip(label: String, isSelected: Boolean, modifier: Modifier = Modifier) {
-    val colors = if (isSelected) ColorPair.BUTTON else ColorPair.FIELD
+    val colors = if (isSelected) ColorPair.SELECTED else ColorPair.FIELD
     Box(
         contentAlignment = Alignment.Center,
         modifier = Modifier
@@ -51,9 +51,15 @@ fun ChoiceChip(label: String, isSelected: Boolean, modifier: Modifier = Modifier
     }
 }
 
-/** Un choix par ligne, quand les textes sont trop longs pour tenir côte à côte. */
+/** Un choix par ligne, quand les textes sont trop longs pour tenir côte à côte. [preview] se montre avant le texte. */
 @Composable
-fun ChoiceLine(label: String, isSelected: Boolean, onSelect: () -> Unit, modifier: Modifier = Modifier) {
+fun ChoiceLine(
+    label: String,
+    isSelected: Boolean,
+    onSelect: () -> Unit,
+    modifier: Modifier = Modifier,
+    preview: @Composable () -> Unit = {}
+) {
     Row(
         horizontalArrangement = Arrangement.spacedBy(16.dp),
         verticalAlignment = Alignment.CenterVertically,
@@ -63,6 +69,7 @@ fun ChoiceLine(label: String, isSelected: Boolean, onSelect: () -> Unit, modifie
             .heightIn(min = 56.dp)
             .padding(vertical = 8.dp)
     ) {
+        preview()
         Text(label, Modifier.weight(1f), style = if (isSelected) BeefText.label else BeefText.body)
         // L'état se lit avec le rôle : la coche ne fait que le montrer.
         if (isSelected) Icon(painterResource(R.drawable.ic_check), null, tint = ColorPair.BODY.foreground)

@@ -105,7 +105,7 @@ private fun DayCell(
             val meal = day.meals.lastOrNull()
             when {
                 meal != null -> MealTile(meal, day.date.dayOfMonth, places)
-                day.outings.isNotEmpty() -> PlainTile(day.date.dayOfMonth, ColorPair.BUTTON)
+                day.outings.isNotEmpty() -> PlainTile(day.date.dayOfMonth, ColorPair.SELECTED)
                 day.date == today -> PlainTile(day.date.dayOfMonth, ColorPair.FIELD)
                 else -> DayNumber(day.date, isPast = day.date < today)
             }
@@ -159,12 +159,12 @@ private fun BoxScope.MealTile(meal: CalendarMeal, number: Int, places: List<Plac
 private fun BoxScope.MoreBadge(count: Int) {
     Text(
         text = stringResource(R.string.calendar_more, count),
-        color = ColorPair.BUTTON.foreground,
+        color = ColorPair.SELECTED.foreground,
         style = BeefText.badge,
         modifier = Modifier
             .align(Alignment.TopEnd)
-            .border(1.dp, ColorPair.BUTTON.foreground, BadgeShape)
-            .background(ColorPair.BUTTON.background, BadgeShape)
+            .border(1.dp, ColorPair.SELECTED.foreground, BadgeShape)
+            .background(ColorPair.SELECTED.background, BadgeShape)
             .padding(horizontal = 4.dp)
             .clearAndSetSemantics { }
     )

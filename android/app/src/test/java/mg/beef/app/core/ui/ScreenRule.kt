@@ -100,9 +100,9 @@ class ScreenRule : ExternalResource() {
 
     fun isDescribed(description: String): Boolean = nodes().any { description in it.descriptions() }
 
-    /** Texte du choix coché, comme TalkBack le lit avec son état. */
-    fun selectedText(): String = nodes().single { it.config.getOrNull(SemanticsProperties.Selected) == true }
-        .children.firstNotNullOf { it.texts().firstOrNull() }
+    /** Texte de chaque choix coché, comme TalkBack le lit avec son état. */
+    fun selectedTexts(): List<String> = nodes().filter { it.config.getOrNull(SemanticsProperties.Selected) == true }
+        .map { choice -> choice.children.firstNotNullOf { it.texts().firstOrNull() } }
 
     /** Un vrai doigt : ce qui est posé par-dessus reçoit l'appui. */
     fun tap(text: String) {

@@ -29,9 +29,9 @@ fun CheckMark(isChecked: Boolean, modifier: Modifier = Modifier) {
                     scaleX = HIDDEN_SCALE + (1f - HIDDEN_SCALE) * shown.value
                     scaleY = scaleX
                 }
-                .background(ColorPair.BUTTON.background, CircleShape)
+                .background(ColorPair.SELECTED.background, CircleShape)
         ) {
-            Icon(painterResource(R.drawable.ic_check), contentDescription = null, tint = ColorPair.BUTTON.foreground)
+            Icon(painterResource(R.drawable.ic_check), contentDescription = null, tint = ColorPair.SELECTED.foreground)
         }
     }
 }

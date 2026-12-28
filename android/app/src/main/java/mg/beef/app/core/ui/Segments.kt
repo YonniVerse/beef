@@ -105,8 +105,8 @@ private fun SegmentStyle.colors(): SegmentColors = when (this) {
     SegmentStyle.MAIN -> SegmentColors(
         track = ColorPair.FIELD.background,
         text = ColorPair.FIELD.foreground,
-        pill = ColorPair.BUTTON.background,
-        selectedText = ColorPair.BUTTON.foreground
+        pill = ColorPair.SELECTED.background,
+        selectedText = ColorPair.SELECTED.foreground
     )
 
     SegmentStyle.TABS -> SegmentColors(

@@ -97,7 +97,7 @@ private fun PlacePicture(place: Place) {
 
 @Composable
 private fun CheckBox(isChecked: Boolean) {
-    val colors = if (isChecked) ColorPair.BUTTON else ColorPair.FIELD
+    val colors = if (isChecked) ColorPair.SELECTED else ColorPair.FIELD
     Box(
         contentAlignment = Alignment.Center,
         modifier = Modifier.size(32.dp).background(colors.background, RoundedCornerShape(11.dp))

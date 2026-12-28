@@ -753,6 +753,7 @@
     <string name="theme_phone">Comme le téléphone</string>
     <string name="theme_light">Clair</string>
     <string name="theme_dark">Sombre</string>
+    <string name="colors_title">Couleurs</string>
     <string name="profile_topics_reason">Elles arrivent dans l\'app, sans faire sonner ton téléphone.</string>
     <string name="profile_topics_waiting">Tes choix arriveront avec le réseau.</string>
     <string name="topic_meals_to_rate">Repas à noter</string>

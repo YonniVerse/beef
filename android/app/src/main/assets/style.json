@@ -376,7 +376,7 @@
         "isTasted"
       ],
       "paint": {
-        "circle-color": "{{red}}",
+        "circle-color": "{{tasted}}",
         "circle-radius": [
           "interpolate",
           [

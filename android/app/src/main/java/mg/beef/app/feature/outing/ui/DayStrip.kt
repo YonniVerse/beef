@@ -47,7 +47,7 @@ fun DayStrip(days: List<LocalDate>, selected: LocalDate, onSelect: (LocalDate) -
 
 @Composable
 private fun DayChip(day: LocalDate, isSelected: Boolean, onSelect: () -> Unit) {
-    val colors = if (isSelected) ColorPair.BUTTON else ColorPair.FIELD
+    val colors = if (isSelected) ColorPair.SELECTED else ColorPair.FIELD
     val name = day.dayTitle()
     Column(
         horizontalAlignment = Alignment.CenterHorizontally,

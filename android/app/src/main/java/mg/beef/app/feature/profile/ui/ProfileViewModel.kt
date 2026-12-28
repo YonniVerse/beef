@@ -14,6 +14,7 @@ import kotlinx.coroutines.launch
 import mg.beef.app.BeefApplication
 import mg.beef.app.core.data.display.ThemeStore
 import mg.beef.app.core.domain.ThemeChoice
+import mg.beef.app.core.ui.theme.ColorTheme
 import mg.beef.app.feature.profile.domain.NotificationTopic
 import mg.beef.app.feature.profile.domain.PersonFigures
 import mg.beef.app.feature.profile.domain.PersonName
@@ -24,7 +25,8 @@ import mg.beef.app.feature.profile.domain.ProfileRepository
 data class ProfileUiState(
     val figures: PersonFigures? = null,
     val mutedTopics: Set<NotificationTopic>? = null,
-    val theme: ThemeChoice = ThemeChoice.PHONE
+    val theme: ThemeChoice = ThemeChoice.PHONE,
+    val colors: ColorTheme = ColorTheme.CLASSIC
 )
 
 class ProfileViewModel(
@@ -33,8 +35,10 @@ class ProfileViewModel(
     private val themes: ThemeStore
 ) : ViewModel() {
     val uiState: StateFlow<ProfileUiState> =
-        combine(repository.figuresOf(selfId), repository.mutedTopics, themes.theme, ::ProfileUiState)
-            .stateIn(viewModelScope, SharingStarted.Eagerly, ProfileUiState(theme = themes.theme.value))
+        combine(repository.figuresOf(selfId), repository.mutedTopics, themes.theme, themes.colors, ::ProfileUiState)
+            .stateIn(viewModelScope, SharingStarted.Eagerly, initialState())
+
+    private fun initialState() = ProfileUiState(theme = themes.theme.value, colors = themes.colors.value)
 
     init {
         viewModelScope.launch { repository.refresh() }
@@ -49,6 +53,8 @@ class ProfileViewModel(
     }
 
     fun chooseTheme(theme: ThemeChoice) = themes.choose(theme)
+
+    fun chooseColors(colors: ColorTheme) = themes.chooseColors(colors)
 
     companion object {
         fun factory(selfId: String) = viewModelFactory {
