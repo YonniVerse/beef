@@ -1,5 +1,6 @@
 package mg.beef.app.feature.order.ui
 
+import androidx.annotation.StringRes
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -84,41 +85,67 @@ private fun StripContent(orders: List<Order>, onOpen: () -> Unit, isOnTint: Bool
             .fillMaxWidth()
             .pressable(onOpen)
             .background(if (isOnTint) TintedPage.selectedTab else ColorPair.FIELD.background, StripShape)
-            .heightIn(min = 60.dp)
-            .padding(horizontal = 18.dp, vertical = 8.dp)
+            .heightIn(min = 48.dp)
+            .padding(horizontal = 18.dp)
     ) {
         if (single != null) {
-            OrderLine(single, text)
+            val state = rememberOrderState(single)
+            StripLine(state.line?.let { stringResource(it, single.placeName) } ?: single.placeName, text)
+            OrderEnd(single, state, text)
         } else {
             val title = pluralStringResource(R.plurals.order_count, orders.size, orders.size)
-            StripText(title, orders.joinToString { it.placeName }, text, Modifier.weight(1f), detailLines = 1)
+            val names = orders.joinToString { it.placeName }
+            StripLine(stringResource(R.string.place_kind_and_address, title, names), text)
             Text(stringResource(R.string.order_see), color = text, style = BeefText.action)
         }
+    }
+}
+
+/** Le plan passe d'abord : une seule ligne, même en grand texte. */
+@Composable
+private fun RowScope.StripLine(text: String, color: Color) = Text(
+    text = text,
+    modifier = Modifier.weight(1f),
+    color = color,
+    style = BeefText.label,
+    maxLines = 1,
+    overflow = TextOverflow.Ellipsis
+)
+
+/** Ce que la personne doit faire. [detail] et [line] manquent quand le chrono tourne : il suffit. */
+private enum class OrderState(@get:StringRes val detail: Int? = null, @get:StringRes val line: Int? = null) {
+    RUNNING,
+    FORGOTTEN(R.string.order_still_running, R.string.order_still_running_at),
+    STOPPED(R.string.order_to_finish, R.string.order_to_finish_at)
+}
+
+@Composable
+private fun rememberOrderState(order: Order): OrderState {
+    val now = rememberNow()
+    val isForgotten by remember(order) { derivedStateOf { order.isForgotten(now.value) } }
+    return when {
+        order.isStopped -> OrderState.STOPPED
+        isForgotten -> OrderState.FORGOTTEN
+        else -> OrderState.RUNNING
     }
 }
 
 /** Le lieu, où en est la commande, puis le temps ou ce qu'il reste à faire. */
 @Composable
 fun RowScope.OrderLine(order: Order, color: Color) {
-    val now = rememberNow()
-    val isForgotten by remember(order) { derivedStateOf { order.isForgotten(now.value) } }
-    val detail = when {
-        order.isStopped -> stringResource(R.string.order_to_finish)
-        isForgotten -> stringResource(R.string.order_still_running)
-        else -> order.startSentence()
+    val state = rememberOrderState(order)
+    val detail = state.detail?.let { stringResource(it) } ?: order.startSentence()
+    Column(Modifier.weight(1f)) {
+        val name = order.placeName
+        Text(name, color = color, style = BeefText.action, maxLines = nameLines(), overflow = TextOverflow.Ellipsis)
+        Text(detail, color = color, maxLines = 2, overflow = TextOverflow.Ellipsis)
     }
-    StripText(order.placeName, detail, color, Modifier.weight(1f))
-    when {
-        order.isStopped -> Text(stringResource(R.string.order_rate), color = color, style = BeefText.action)
-        isForgotten -> Text(stringResource(R.string.order_check), color = color, style = BeefText.action)
-        else -> OrderClock(order, color, BeefText.rating)
-    }
+    OrderEnd(order, state, color)
 }
 
 @Composable
-private fun StripText(title: String, detail: String, color: Color, modifier: Modifier, detailLines: Int = 2) {
-    Column(modifier) {
-        Text(title, color = color, style = BeefText.action, maxLines = nameLines(), overflow = TextOverflow.Ellipsis)
-        Text(detail, color = color, maxLines = detailLines, overflow = TextOverflow.Ellipsis)
-    }
+private fun OrderEnd(order: Order, state: OrderState, color: Color) = when (state) {
+    OrderState.RUNNING -> OrderClock(order, color, BeefText.rating)
+    OrderState.FORGOTTEN -> Text(stringResource(R.string.order_check), color = color, style = BeefText.action)
+    OrderState.STOPPED -> Text(stringResource(R.string.order_rate), color = color, style = BeefText.action)
 }

@@ -97,6 +97,17 @@ fun HomeDock(
         }
         return
     }
+    if (isLargeText()) {
+        // À côté de la barre, une phrase prendrait quatre lignes.
+        Column(Modifier.background(ColorPair.BODY.background)) {
+            Row(verticalAlignment = Alignment.Bottom) {
+                waiting?.let { Box(Modifier.weight(1f)) { it() } }
+                if (orders.isNotEmpty()) OrderStrip(orders, onOpenOrders, Modifier.weight(1f))
+            }
+            dock(Modifier)
+        }
+        return
+    }
     val sides = WindowInsets.systemBars.union(WindowInsets.displayCutout)
     Row(Modifier.background(ColorPair.BODY.background)) {
         Column(Modifier.weight(1f).consumeWindowInsets(sides.only(WindowInsetsSides.End))) {

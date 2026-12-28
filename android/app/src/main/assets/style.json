@@ -21,6 +21,13 @@
         "features": []
       }
     },
+    "here": {
+      "type": "geojson",
+      "data": {
+        "type": "FeatureCollection",
+        "features": []
+      }
+    },
     "leaving-place": {
       "type": "geojson",
       "data": {
@@ -392,6 +399,17 @@
         ],
         "circle-stroke-color": "{{paper}}",
         "circle-stroke-width": 3
+      }
+    },
+    {
+      "id": "here",
+      "type": "circle",
+      "source": "here",
+      "paint": {
+        "circle-color": "{{ink}}",
+        "circle-radius": 7,
+        "circle-stroke-color": "{{paper}}",
+        "circle-stroke-width": 4
       }
     },
     {

@@ -25,11 +25,6 @@ fun windowSize(): DpSize {
 @ReadOnlyComposable
 fun isWideWindow(): Boolean = windowSize().let { it.height < ShortHeight && it.width >= WideWidth }
 
-/** Trop bas pour une fiche entière, même étroit, comme en écran partagé. */
-@Composable
-@ReadOnlyComposable
-fun isShortWindow(): Boolean = windowSize().height < ShortHeight
-
 @Composable
 @ReadOnlyComposable
 fun isLargeText(): Boolean = LocalDensity.current.fontScale > LARGE_FONT_SCALE

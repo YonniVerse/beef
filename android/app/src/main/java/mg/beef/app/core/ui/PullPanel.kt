@@ -62,7 +62,7 @@ fun PullPanel(state: PullPanelState, description: String, parts: PanelParts, mod
         Column(
             Modifier
                 .fillMaxSize()
-                .graphicsLayer { translationY = state.offset }
+                .graphicsLayer { translationY = state.shownOffset }
                 .shadow(16.dp, PanelShape)
                 .background(ColorPair.BODY.background)
                 .catchesPanel(state, scope)

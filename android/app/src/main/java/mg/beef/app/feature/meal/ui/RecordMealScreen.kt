@@ -33,8 +33,12 @@ enum class Picking { PLACE, SPOT }
 class RecordMealExits(
     val onClose: () -> Unit,
     val onRecorded: (String) -> Unit,
-    val onAddDish: (placeId: String) -> Unit
+    val onAddDish: (placeId: String) -> Unit,
+    val onAddPlace: (name: String) -> Unit = { }
 )
+
+/** Lieu ajouté pendant la saisie. [onTaken] : le repas l'a pris. */
+class AddedPlace(val id: String, val onTaken: () -> Unit)
 
 /** Où et avec qui, puis mes plats si je veux, puis la preuve. */
 @Composable
@@ -43,7 +47,8 @@ fun RecordMealScreen(
     places: List<Place>,
     crew: Crew,
     exits: RecordMealExits,
-    viewModel: RecordMealViewModel = viewModel(factory = RecordMealViewModel.Factory)
+    viewModel: RecordMealViewModel = viewModel(factory = RecordMealViewModel.Factory),
+    added: AddedPlace? = null
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     val context = LocalContext.current
@@ -53,11 +58,17 @@ fun RecordMealScreen(
     }
     LaunchedEffect(uiState.recordedId) { uiState.recordedId?.let(exits.onRecorded) }
     val draft = uiState.draft ?: return
+    LaunchedEffect(added?.id) {
+        if (added == null) return@LaunchedEffect
+        viewModel.change { it.at(added.id) }
+        picking = null
+        added.onTaken()
+    }
     BackHandler(enabled = picking != null || uiState.step != RecordStep.CIRCUMSTANCES) {
         if (picking != null) picking = null else viewModel.back()
     }
     when (picking) {
-        Picking.PLACE -> PlacePicker(places, uiState.here, onClose = { picking = null }) { id ->
+        Picking.PLACE -> PlacePicker(places, uiState.here, { picking = null }, exits.onAddPlace) { id ->
             viewModel.change { it.at(id) }
             picking = null
         }

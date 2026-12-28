@@ -122,13 +122,14 @@ class PagesTest {
 
     @Test
     fun `des lieux lus après la page y apparaissent`() {
-        val activity = show(SearchKey)
-        assertFalse(activity.texts().toString(), "Le Lieu" in activity.texts())
+        val activity = show(DrawKey)
+        assertFalse(activity.texts().toString(), "Tirer parmi 2 lieux" in activity.texts())
 
-        places = listOf(Place("p1", "Le Lieu", PlaceType.BAR, CityArea.center))
+        val wanted = Place("p1", "Le Lieu", PlaceType.RESTAURANT, CityArea.center, fanIds = listOf("ana"))
+        places = listOf(wanted, wanted.copy(id = "p2"))
         settle()
 
-        assertTrue(activity.texts().toString(), "Le Lieu" in activity.texts())
+        assertTrue(activity.texts().toString(), "Tirer parmi 2 lieux" in activity.texts())
     }
 
     @Test

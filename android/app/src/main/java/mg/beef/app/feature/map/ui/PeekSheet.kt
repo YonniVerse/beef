@@ -1,7 +1,6 @@
 package mg.beef.app.feature.map.ui
 
 import androidx.activity.compose.BackHandler
-import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.AnimationSpec
 import androidx.compose.animation.core.snap
 import androidx.compose.foundation.background
@@ -10,6 +9,7 @@ import androidx.compose.foundation.gestures.Orientation
 import androidx.compose.foundation.gestures.draggable
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -43,23 +43,28 @@ private enum class PeekPull { CLOSE, OPEN, STAY }
  * vers le haut ouvre le lieu.
  */
 @Composable
-fun PlacePeek(peeked: PeekedPlace?, actions: PeekActions, modifier: Modifier = Modifier) {
+fun PlacePeek(
+    peeked: PeekedPlace?,
+    actions: PeekActions,
+    modifier: Modifier = Modifier,
+    state: PeekState = remember { PeekState() }
+) {
     // Fermée, la fiche garde son contenu le temps de sortir de l'écran.
     var shown by remember { mutableStateOf(peeked) }
     if (peeked != null) shown = peeked
     val scope = rememberCoroutineScope()
-    val motion = remember(scope) { PeekMotion(scope) }
+    val motion = remember(scope, state) { PeekMotion(state, scope) }
     val isOpen = peeked != null
     LaunchedEffect(isOpen) {
-        if (isOpen) motion.hidden.animateTo(0f, panelMotion()) else motion.hidden.animateTo(1f, closeMotion())
+        if (isOpen) state.hidden.animateTo(0f, panelMotion()) else state.hidden.animateTo(1f, closeMotion())
         if (!isOpen) shown = null
     }
     BackHandler(isOpen, actions.onClose)
     val density = LocalDensity.current
     shown?.let { place ->
         val surface = modifier
-            .onSizeChanged { motion.height = it.height }
-            .graphicsLayer { translationY = size.height * motion.hidden.value }
+            .onSizeChanged { state.height = it.height }
+            .graphicsLayer { translationY = size.height * state.hidden.value }
             .draggable(
                 state = motion.drag,
                 orientation = Orientation.Vertical,
@@ -81,10 +86,9 @@ fun PlacePeek(peeked: PeekedPlace?, actions: PeekActions, modifier: Modifier = M
 
 private fun closeMotion(): AnimationSpec<Float> = if (BeefMotion.isAllowed()) BeefMotion.close() else snap()
 
-/** [hidden] : de 0, posée, à 1, sortie par le bas. Lu au dessin seulement. */
-private class PeekMotion(private val scope: CoroutineScope) {
-    val hidden = Animatable(1f)
-    var height = 1
+private class PeekMotion(state: PeekState, private val scope: CoroutineScope) {
+    private val hidden = state.hidden
+    private val height by derivedStateOf { state.height.coerceAtLeast(1) }
 
     /** Chemin du doigt depuis le début du geste, sans la résistance. */
     var pulled = 0f

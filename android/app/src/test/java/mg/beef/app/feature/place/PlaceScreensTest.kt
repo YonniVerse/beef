@@ -13,7 +13,6 @@ import mg.beef.app.feature.place.domain.PlaceContact
 import mg.beef.app.feature.place.domain.PlaceOrigin
 import mg.beef.app.feature.place.domain.PlaceType
 import mg.beef.app.feature.place.ui.PlaceActions
-import mg.beef.app.feature.place.ui.PlaceCard
 import mg.beef.app.feature.place.ui.PlaceEdits
 import mg.beef.app.feature.place.ui.PlaceScreen
 import mg.beef.app.feature.session.domain.Crew
@@ -118,29 +117,6 @@ class PlaceScreensTest {
         show(known)
 
         assertTrue(screen.boundsOf("Chrono").top > screen.boundsOf("Ajouter un repas ici").bottom)
-    }
-
-    private fun showCard(place: Place) = screen.show { PlaceCard(place, crew, false, { }, { }) }
-
-    @Test
-    fun `sans photo, la fiche est basse et n'écrit que le nom`() {
-        showCard(place.copy(photo = "https://x/a"))
-        val withPhoto = screen.boundsOf("Le Lieu").top
-        showCard(place)
-
-        assertTrue(screen.boundsOf("Le Lieu").top < withPhoto - 100)
-        assertFalse("Pas d'initiale", "L" in screen.texts())
-    }
-
-    @Test
-    fun `en grand texte, un long nom prend deux lignes sur la fiche`() {
-        RuntimeEnvironment.setFontScale(2f)
-        showCard(place)
-        val short = screen.heightOf("Le Lieu")
-        val name = "Restaurant du Grand Hôtel de la Baie"
-        showCard(place.copy(name = name))
-
-        assertTrue(screen.heightOf(name) > short * 3 / 2)
     }
 
     @Test

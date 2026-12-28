@@ -46,12 +46,12 @@ class PlacesViewModelTest {
         val viewModel = PlacesViewModel(repository)
 
         repository.add(added)
-        viewModel.focus(added.id)
+        viewModel.select(added.id)
 
         assertEquals(listOf(added), viewModel.uiState.value.places)
-        assertEquals(added.id, viewModel.uiState.value.focusedId)
-        viewModel.onFocused()
-        assertNull(viewModel.uiState.value.focusedId)
+        assertEquals(added, viewModel.uiState.value.selected)
+        viewModel.select(null)
+        assertNull(viewModel.uiState.value.selected)
     }
 
     @Test

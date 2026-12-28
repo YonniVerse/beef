@@ -2,73 +2,75 @@ package mg.beef.app.feature.map.ui
 
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.pager.rememberPagerState
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Rect
-import androidx.compose.ui.res.stringResource
-import mg.beef.app.R
-import mg.beef.app.core.ui.isShortWindow
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.unit.dp
+import kotlinx.coroutines.launch
+import mg.beef.app.core.ui.PanelStop
+import mg.beef.app.feature.choose.ui.ChooseUiState
 import mg.beef.app.feature.place.domain.Place
 import mg.beef.app.feature.place.ui.PlacesUiState
 import mg.beef.app.feature.session.domain.Crew
 
+/** Le repère monte d'autant au-dessus de son point. */
+private val PinHeight = 80.dp
+
+/** [choose] porte la position et les filtres de l'accueil. */
+class MapContent(
+    val crew: Crew,
+    val places: PlacesUiState,
+    val choose: ChooseUiState = ChooseUiState(),
+    val status: CrewStatus = CrewStatus()
+)
+
+/** [onSelect] reçoit le lieu dont montrer la fiche, ou rien pour la fermer. */
 class MapActions(
-    val onSelect: (String) -> Unit,
-    val onFocus: (String) -> Unit,
-    val onFocused: () -> Unit,
+    val onSelect: (String?) -> Unit,
     val onOpen: (Place, Rect?) -> Unit,
     val onFavorite: (Place) -> Unit,
+    val location: LocationActions,
+    val panel: PlacesPanelActions,
     val top: TopActions
 )
 
-class TopActions(
-    val onOpenCrew: () -> Unit,
-    val onOpenNotifications: () -> Unit,
-    val onSearch: () -> Unit,
-    val onAdd: () -> Unit
-)
+/** [onAnswer] dit si la personne donne accès à sa position. [onListOpened] ne la demande jamais. */
+class LocationActions(val onAnswer: (Boolean) -> Unit, val onListOpened: () -> Unit)
 
-/** [dock] est la barre du bas, commune aux onglets : sa hauteur compte dans la zone cachée du plan. */
+/** Le plan, et par-dessus la recherche, le panneau des lieux et [dock], la barre commune aux onglets. */
 @Composable
-fun MapScreen(
-    crew: Crew,
-    uiState: PlacesUiState,
-    status: CrewStatus,
-    actions: MapActions,
-    dock: @Composable () -> Unit,
-    modifier: Modifier = Modifier
-) {
+fun MapScreen(content: MapContent, actions: MapActions, dock: @Composable () -> Unit, modifier: Modifier = Modifier) {
     val camera = remember { MapCamera() }
-    var cover by remember { mutableStateOf(MapCover()) }
-    LaunchedEffect(camera.map, cover) { camera.keepClear(cover) }
-
+    val sheets = rememberMapSheets()
+    val scope = rememberCoroutineScope()
+    val focusManager = LocalFocusManager.current
+    val events = PlaceMapEvents(
+        onTouch = { touched ->
+            focusManager.clearFocus()
+            actions.onSelect(sheets.touch(touched))
+        },
+        onMovedByHand = {
+            if (sheets.panel.stop == PanelStop.HALF) scope.launch { sheets.panel.goTo(PanelStop.SUMMARY) }
+        }
+    )
+    ShowSelected(camera, sheets.cover, content.places.selected)
     Box(modifier.fillMaxSize()) {
-        PlaceMap(camera, uiState, actions.onFocus, Modifier.fillMaxSize())
-        MapControls(
-            onCover = { change -> cover = change(cover) },
-            top = { TopControls(crew, status, actions.top, it) },
-            cards = {
-                if (uiState.places.isNotEmpty()) LinkedCards(camera, crew, uiState, actions)
-                if (uiState.isLoaded && uiState.places.isEmpty()) {
-                    MapPanel { Text(stringResource(R.string.places_waiting)) }
-                }
-            },
-            dock = dock
-        )
+        PlaceMap(camera, content.places, content.choose.point, events, Modifier.fillMaxSize())
+        MapHome(content, sheets, camera, actions, dock)
     }
 }
 
+/** Les marges d'abord : les poser arrêterait un mouvement déjà lancé vers le lieu. */
 @Composable
-private fun LinkedCards(camera: MapCamera, crew: Crew, uiState: PlacesUiState, actions: MapActions) {
-    val places = uiState.places
-    val pager = rememberPagerState { places.size }
-    LinkCardsToMap(pager, camera, places, uiState.focusedId, actions.onSelect, actions.onFocused)
-    PlaceCards(pager, places, crew, isCompact = isShortWindow(), actions.onOpen, actions.onFavorite)
+private fun ShowSelected(camera: MapCamera, cover: MapCover, selected: Place?) {
+    val pinHeight = with(LocalDensity.current) { PinHeight.toPx() }
+    LaunchedEffect(camera.map, cover, selected?.id) {
+        camera.keepClear(cover)
+        selected?.let { camera.reveal(it.position, cover, pinHeight) }
+    }
 }

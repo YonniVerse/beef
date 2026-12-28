@@ -32,7 +32,15 @@ private const val TITLE = "title"
 private const val PLACE = "place"
 
 /** Lignes prêtes à montrer. [isBrowsing] : ni recherche ni filtre, les idées passent d'abord. */
-class PlaceLines(val ideas: PlaceIdeas, val found: List<FoundPlace>, val isBrowsing: Boolean) {
+class PlaceLines(
+    val ideas: PlaceIdeas,
+    val found: List<FoundPlace>,
+    val isBrowsing: Boolean,
+    private val isNamed: Boolean = false
+) {
+    /** La liste vide propose déjà d'ajouter le nom cherché. */
+    val offersNamedPlace: Boolean get() = found.isEmpty() && isNamed
+
     /** Rang des filtres, où commence la liste entière : après les idées, leurs titres et les deux boutons. */
     val allIndex: Int
         get() = if (isBrowsing) ideas.toResume.size + titled(ideas.toStart) + titled(ideas.wanted) + 1 else 0
@@ -46,7 +54,7 @@ fun rememberPlaceLines(content: PlacesPanelContent): PlaceLines {
     val ideas = remember(search) { search.find("").map { it.place }.findIdeas() }
     return remember(search, content.typed, content.filter) {
         val isBrowsing = content.typed.isBlank() && content.filter.isEmpty
-        PlaceLines(ideas, search.find(content.typed, content.filter), isBrowsing)
+        PlaceLines(ideas, search.find(content.typed, content.filter), isBrowsing, content.typed.isNotBlank())
     }
 }
 
@@ -56,9 +64,11 @@ fun PlaceLinesList(
     content: PlacesPanelContent,
     actions: PlacesPanelActions,
     state: LazyListState,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    header: (@Composable () -> Unit)? = null
 ) {
     LazyColumn(modifier, state, ListPadding) {
+        if (header != null) item(key = "header", contentType = "header") { header() }
         if (lines.isBrowsing) {
             ideas(lines.ideas, content, actions)
             item(key = "ways", contentType = "ways") {

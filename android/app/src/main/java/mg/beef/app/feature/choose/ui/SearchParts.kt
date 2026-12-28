@@ -13,12 +13,14 @@ import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
@@ -31,6 +33,9 @@ import mg.beef.app.core.ui.ChoiceChip
 import mg.beef.app.core.ui.ColorPair
 import mg.beef.app.core.ui.pressable
 import mg.beef.app.feature.choose.domain.PlaceFilter
+import mg.beef.app.feature.choose.domain.PlaceSearch
+import mg.beef.app.feature.place.domain.GeoPoint
+import mg.beef.app.feature.place.domain.Place
 import mg.beef.app.feature.place.domain.PlaceType
 import mg.beef.app.feature.place.ui.label
 
@@ -96,7 +101,8 @@ fun NothingFound(typed: String, filter: PlaceFilter, onFilter: (PlaceFilter) -> 
 }
 
 @Composable
-fun placeCount(count: Int): String = pluralStringResource(R.plurals.place_count, count, count)
+fun placeCount(count: Int): String =
+    if (count == 0) stringResource(R.string.place_none) else pluralStringResource(R.plurals.place_count, count, count)
 
 /** Choisir sans chercher : autour de soi, ou en laissant faire le hasard. */
 @Composable
@@ -106,3 +112,23 @@ fun OtherWays(onAround: () -> Unit, onDraw: () -> Unit, modifier: Modifier = Mod
         QuietAction(stringResource(R.string.draw_action), onDraw, Modifier.weight(1f))
     }
 }
+
+/** Du plus proche au plus loin quand la position est connue, sinon dans l'ordre reçu. */
+@Composable
+fun rememberSearch(places: List<Place>, here: GeoPoint?): PlaceSearch {
+    val typeNames = PlaceType.entries.associateWith { stringResource(it.label) }
+    val pizzeria = stringResource(R.string.type_pizzeria)
+    return remember(places, here, typeNames, pizzeria) {
+        val ordered = here?.let { center -> places.sortedBy { center.metersTo(it.position) } } ?: places
+        PlaceSearch(ordered) { place ->
+            listOfNotNull(typeNames[place.type], pizzeria.takeIf { place.servesPizza })
+        }
+    }
+}
+
+@Composable
+fun SectionTitle(text: String, modifier: Modifier = Modifier) = Text(
+    text = text,
+    modifier = modifier.padding(top = 18.dp, bottom = 6.dp).semantics { heading() },
+    style = BeefText.cardTitle
+)

@@ -134,9 +134,21 @@ class PlacesPanelTest {
         content = content.copy(typed = "Chez Bema")
         show()
         screen.tap("Liste")
+        assertTrue(screen.isShown("Aucun lieu"))
+        assertFalse("Un seul bouton d'ajout", ADD in screen.texts())
         screen.tap("Ajouter « Chez Bema »")
 
         assertEquals(listOf("ajout Chez Bema"), events)
+    }
+
+    @Test
+    fun `sans résultat à cause des seuls filtres, le bouton fixe reste`() {
+        content = content.copy(places = PanelSamples.untouched, filter = PlaceFilter(isFavorite = true))
+        show()
+        screen.tap("Liste")
+
+        assertTrue(screen.isShown("Aucun lieu"))
+        assertTrue(screen.isShown(ADD))
     }
 
     @Test

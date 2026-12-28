@@ -1,6 +1,7 @@
 package mg.beef.app.feature.map.ui
 
 import android.graphics.Bitmap
+import mg.beef.app.feature.place.domain.GeoPoint
 import mg.beef.app.feature.place.domain.Place
 import org.maplibre.android.maps.Style
 import org.maplibre.android.style.expressions.Expression.get
@@ -30,6 +31,7 @@ class PlaceLayers(private val style: Style, fontScale: Float, private val nameOf
     private val names = checkNotNull(style.getLayerAs<SymbolLayer>("place-names"))
     private val places = checkNotNull(style.getSourceAs<GeoJsonSource>("places"))
     private val selected = checkNotNull(style.getSourceAs<GeoJsonSource>("selected-place"))
+    private val here = style.getSourceAs<GeoJsonSource>("here")
     private val leaving = style.getSourceAs<GeoJsonSource>("leaving-place")
     private val selectedLayer = style.getLayerAs<SymbolLayer>("selected-place")
     private val leavingLayer = style.getLayerAs<SymbolLayer>("leaving-place")
@@ -49,17 +51,33 @@ class PlaceLayers(private val style: Style, fontScale: Float, private val nameOf
     fun showSelected(place: Place, pin: Bitmap): Boolean {
         val previous = currentPlace
         val isSwitch = previous != null && previous.id != place.id
-        if (isSwitch) {
-            clearLeaving()
-            leavingId = previous.id
-            leaving?.setGeoJson(featureOf(previous))
-        }
+        if (isSwitch) letGo(previous)
         currentPlace = place
         style.addImage(pinNameOf(place.id), pin)
         selected.setGeoJson(featureOf(place))
         // Son nom est déjà écrit sous la photo.
         names.setFilter(neq(get("id"), literal(place.id)))
         return isSwitch
+    }
+
+    /** Plus aucun lieu choisi : le dernier repart en point. */
+    fun clearSelected() {
+        currentPlace?.let(::letGo)
+        currentPlace = null
+        selected.setGeoJson(FeatureCollection.fromFeatures(emptyList()))
+        names.setFilter(literal(true))
+    }
+
+    private fun letGo(place: Place) {
+        clearLeaving()
+        leavingId = place.id
+        leaving?.setGeoJson(featureOf(place))
+    }
+
+    /** [point] : où est la personne, si elle l'a demandé. */
+    fun showHere(point: GeoPoint?) {
+        val shown = listOfNotNull(point).map { Feature.fromGeometry(Point.fromLngLat(it.longitude, it.latitude)) }
+        here?.setGeoJson(FeatureCollection.fromFeatures(shown))
     }
 
     fun setSelectedLook(scale: Float, alpha: Float) {

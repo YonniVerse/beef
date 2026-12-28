@@ -21,6 +21,7 @@ import mg.beef.app.core.ui.BeefMotion
 import mg.beef.app.core.ui.LightSystemIcons
 import mg.beef.app.feature.choose.ui.ChooseViewModel
 import mg.beef.app.feature.crew.ui.CrewActions
+import mg.beef.app.feature.meal.ui.AddedPlace
 import mg.beef.app.feature.meal.ui.MealExits
 import mg.beef.app.feature.meal.ui.MealScreen
 import mg.beef.app.feature.meal.ui.PlannedMeal
@@ -65,9 +66,6 @@ data class OutingKey(val outingId: String) : NavKey
 /** Pages de « Choisir où manger » : elles partagent la position, oubliée quand la dernière se ferme. */
 sealed interface ChooseKey : NavKey
 
-@Serializable
-data object SearchKey : ChooseKey
-
 /** [startsPicking] : ouverte par le tirage, pour choisir un point seulement. */
 @Serializable
 data class AroundKey(val startsPicking: Boolean = false) : ChooseKey
@@ -110,7 +108,8 @@ class PlaceLinks(
     val onFavorite: (Place) -> Unit,
     val onAdd: (String) -> Unit,
     val onCorrect: (before: Place, after: Place) -> Unit = { _, _ -> },
-    val hiddenPlaces: List<Place> = emptyList()
+    val hiddenPlaces: List<Place> = emptyList(),
+    val added: AddedPlace? = null
 )
 
 /** Pages posées au-dessus des onglets. */
@@ -199,9 +198,10 @@ private fun RecordMealPage(key: RecordMealKey, pages: NavBackStack<NavKey>, cont
             pages.removeAll { it is OutingKey && it.outingId == key.planned?.outingId }
             pages.add(MealKey(mealId, startsWithRating = true))
         },
-        onAddDish = { placeId -> pages.add(DishKey(placeId)) }
+        onAddDish = { placeId -> pages.add(DishKey(placeId)) },
+        onAddPlace = context.placeLinks.onAdd
     )
     val memberIds = context.crew.members.map { it.id }.toSet()
     val start = RecordStart(key.placeId, key.isChosen, memberIds, key.orderId, key.planned)
-    RecordMealScreen(start, context.knownPlaces, context.crew, exits)
+    RecordMealScreen(start, context.knownPlaces, context.crew, exits, added = context.placeLinks.added)
 }

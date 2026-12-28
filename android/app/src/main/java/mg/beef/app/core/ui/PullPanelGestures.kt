@@ -28,7 +28,13 @@ internal fun Modifier.pullsPanel(state: PullPanelState): Modifier {
     val density = LocalDensity.current
     val fling = remember(state, density) { PanelFling(state, density) }
     // Démarrer dès l'appui volerait son clic à un bouton touché en plein mouvement : [catchesPanel] arrête le ressort.
-    return anchoredDraggable(state.drag, Orientation.Vertical, startDragImmediately = false, flingBehavior = fling)
+    return anchoredDraggable(
+        state = state.drag,
+        orientation = Orientation.Vertical,
+        overscrollEffect = state.give,
+        startDragImmediately = false,
+        flingBehavior = fling
+    )
 }
 
 @Composable

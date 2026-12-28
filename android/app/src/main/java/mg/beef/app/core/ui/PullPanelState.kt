@@ -8,8 +8,11 @@ import androidx.compose.foundation.gestures.AnchoredDraggableState
 import androidx.compose.foundation.gestures.DraggableAnchors
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Stable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.Saver
 import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
 import kotlin.math.abs
@@ -30,12 +33,30 @@ internal data class PanelSizes(val area: Int = 0, val header: Int = 0, val foote
 @Stable
 class PullPanelState(initial: PanelStop = PanelStop.SUMMARY) {
     internal val drag = AnchoredDraggableState(initial)
-    private var sizes = PanelSizes()
+    internal val give = PanelGive()
+    private var sizes by mutableStateOf(PanelSizes())
     private var moveCount = 0
 
     /** Dernier arrêt atteint : il ne change pas tant que le doigt ou le ressort bouge. */
     val stop: PanelStop get() = drag.settledValue
+
+    /** Faux tant que le panneau n'a pas été posé : il ne sait pas encore où s'arrêter. */
+    val isReady: Boolean get() = sizes.area > 0 && sizes.header > 0
+
+    /** Hauteur du résumé, seul visible quand le panneau est replié, en pixels. */
+    val summaryHeight: Int get() = sizes.header
+
+    /** Hauteur où le panneau peut monter, en pixels. */
+    val areaHeight: Int get() = sizes.area
+
+    /** Ce que le panneau couvre, en pixels. Change à chaque image : à lire au dessin seulement. */
+    val visibleHeight: Float get() = if (!isReady) 0f else sizes.area - shownOffset
+
+    /** Place libre au-dessus du panneau à moitié ouvert ; nulle s'il ne s'y arrête pas. */
+    val halfOffset: Float?
+        get() = drag.anchors.takeIf { it.hasPositionFor(PanelStop.HALF) }?.positionOf(PanelStop.HALF)
     internal val isMoving: Boolean get() = moveCount > 0
+    internal val shownOffset: Float get() = offset + give.offset
     internal val offset: Float get() = drag.offset.takeUnless { it.isNaN() } ?: 0f
 
     /** De 0, pied entier, à 1, pied sorti par le bas quand il ne reste que le résumé. */
@@ -50,6 +71,7 @@ class PullPanelState(initial: PanelStop = PanelStop.SUMMARY) {
 
     /** Va à [stop], ou s'ouvre en entier quand la hauteur manque pour s'arrêter à moitié. */
     suspend fun goTo(stop: PanelStop) {
+        if (!isReady) return
         val target = if (drag.anchors.hasPositionFor(stop)) stop else PanelStop.FULL
         moveTo(target, velocity = 0f)
     }
@@ -63,11 +85,13 @@ class PullPanelState(initial: PanelStop = PanelStop.SUMMARY) {
     internal fun fit(change: (PanelSizes) -> PanelSizes) {
         val fitted = change(sizes)
         if (fitted == sizes) return
+        if (fitted.area > 0 && fitted.header > 0) {
+            val anchors = anchorsOf(fitted)
+            val target = drag.targetValue
+            drag.updateAnchors(anchors, if (anchors.hasPositionFor(target)) target else PanelStop.FULL)
+        }
+        // En dernier : qui attend [isReady] doit trouver des arrêts déjà posés.
         sizes = fitted
-        if (fitted.area == 0 || fitted.header == 0) return
-        val anchors = anchorsOf(fitted)
-        val target = drag.targetValue
-        drag.updateAnchors(anchors, if (anchors.hasPositionFor(target)) target else PanelStop.FULL)
     }
 
     /** Une commande arrêtée par une autre se termine après le début de la suivante : on les compte. */

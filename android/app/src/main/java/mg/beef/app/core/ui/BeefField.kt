@@ -92,7 +92,7 @@ fun BeefField(
 }
 
 @Composable
-private fun ClearButton(onClear: () -> Unit) {
+internal fun ClearButton(onClear: () -> Unit) {
     Box(
         contentAlignment = Alignment.Center,
         modifier = Modifier.size(48.dp).clip(CircleShape).clickable(role = Role.Button, onClick = onClear)

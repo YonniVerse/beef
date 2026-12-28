@@ -16,16 +16,14 @@ import mg.beef.app.core.domain.Refusal
 import mg.beef.app.feature.place.domain.CityArea
 import mg.beef.app.feature.place.domain.Place
 import mg.beef.app.feature.place.domain.PlaceRepository
-import mg.beef.app.feature.place.domain.orderedFrom
 
-/** [focusedId] est un lieu à montrer sur le plan, demandé hors des fiches : appui sur un point, lieu ajouté. */
+/** [selectedId] est le lieu dont la fiche est posée sur le plan : touché, ou tout juste ajouté. */
 @Immutable
 data class PlacesUiState(
     val places: List<Place> = emptyList(),
     /** Masqués par l'administration : ouverts depuis un ancien repas seulement. */
     val hiddenPlaces: List<Place> = emptyList(),
     val selectedId: String? = null,
-    val focusedId: String? = null,
     val isLoaded: Boolean = false,
     val refusal: Refusal? = null
 ) {
@@ -42,7 +40,7 @@ class PlacesViewModel(private val repository: PlaceRepository) : ViewModel() {
         viewModelScope.launch {
             repository.places.collect { places ->
                 val (hidden, shown) = places.partition { it.isHidden }
-                val ordered = shown.orderedFrom(CityArea.center)
+                val ordered = shown.sortedBy { CityArea.center.metersTo(it.position) }
                 mutableUiState.update { it.copy(places = ordered, hiddenPlaces = hidden, isLoaded = true) }
             }
         }
@@ -59,12 +57,8 @@ class PlacesViewModel(private val repository: PlaceRepository) : ViewModel() {
         viewModelScope.launch { repository.setFavorite(place.id, !place.isFavorite) }
     }
 
-    /** La fiche au centre a changé. */
-    fun select(id: String) = mutableUiState.update { it.copy(selectedId = id) }
-
-    fun focus(id: String) = mutableUiState.update { it.copy(focusedId = id) }
-
-    fun onFocused() = mutableUiState.update { it.copy(focusedId = null) }
+    /** Nul : la fiche se ferme. */
+    fun select(id: String?) = mutableUiState.update { it.copy(selectedId = id) }
 
     /** Le serveur a le dernier mot : un refus rend les anciennes valeurs, avec un message. */
     fun correct(before: Place, after: Place) {

@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.rememberLazyListState
@@ -74,7 +75,9 @@ fun PlacesPanel(
 ) {
     val lazyList = rememberLazyListState()
     val lines = rememberPlaceLines(content)
-    val list = @Composable { PlaceLinesList(lines, content, actions, lazyList) }
+    val list = @Composable { header: (@Composable () -> Unit)? ->
+        PlaceLinesList(lines, content, actions, lazyList, Modifier.imePadding(), header)
+    }
     LaunchedEffect(content.typed, content.filter) { if (!lines.isBrowsing) lazyList.scrollToItem(0) }
     if (isWideWindow()) {
         PlacesColumn(lines, actions, modifier, list)
@@ -94,8 +97,8 @@ fun PlacesPanel(
                     scope.launch { lazyList.showFrom(lines.allIndex) }
                 })
             },
-            footer = { AddPlaceFooter { actions.onAddPlace("") } },
-            list = list
+            footer = { if (!lines.offersNamedPlace) AddPlaceFooter { actions.onAddPlace("") } },
+            list = { list(null) }
         ),
         modifier = modifier
     )
@@ -104,45 +107,51 @@ fun PlacesPanel(
 private suspend fun LazyListState.showFrom(index: Int) =
     if (BeefMotion.isAllowed()) animateScrollToItem(index) else scrollToItem(index)
 
-/** Couché, la hauteur manque : l'ajout remonte à côté du titre au lieu de prendre une ligne en bas. */
+/** Couché, la hauteur manque : l'ajout est à côté du titre. En grand texte, les deux défilent avec la liste. */
 @Composable
 private fun PlacesColumn(
     lines: PlaceLines,
     actions: PlacesPanelActions,
     modifier: Modifier,
-    list: @Composable () -> Unit
+    list: @Composable (header: (@Composable () -> Unit)?) -> Unit
 ) {
     Column(modifier.fillMaxSize().background(ColorPair.BODY.background)) {
-        val placed = Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 8.dp)
-        val add = @Composable { QuietAction(stringResource(R.string.add_place_title), { actions.onAddPlace("") }) }
         if (isLargeText()) {
-            Column(placed, Arrangement.spacedBy(8.dp)) {
-                PanelTitle(lines, hasDetail = false)
-                add()
+            list {
+                Column(Modifier.padding(vertical = 8.dp), Arrangement.spacedBy(8.dp)) {
+                    PanelTitle(lines, hasDetail = false)
+                    ColumnAdd(lines, actions)
+                }
             }
         } else {
+            val placed = Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 8.dp).heightIn(min = 52.dp)
             Row(placed, Arrangement.spacedBy(12.dp), Alignment.CenterVertically) {
                 PanelTitle(lines, Modifier.weight(1f), hasDetail = false)
-                add()
+                ColumnAdd(lines, actions)
             }
+            Box(Modifier.weight(1f)) { list(null) }
         }
-        Box(Modifier.weight(1f)) { list() }
     }
 }
 
-/** Les boutons font tout ce que fait le doigt. En grand texte, ils passent dessous. */
+@Composable
+private fun ColumnAdd(lines: PlaceLines, actions: PlacesPanelActions) {
+    if (!lines.offersNamedPlace) QuietAction(stringResource(R.string.add_place_title), { actions.onAddPlace("") })
+}
+
+/** Les boutons font tout ce que fait le doigt. En grand texte, à deux, ils passent dessous. */
 @Composable
 private fun PanelHeader(lines: PlaceLines, stop: PanelStop, goTo: (PanelStop) -> Unit, onSeeAll: () -> Unit) {
     val placed = Modifier.fillMaxWidth().padding(start = 20.dp, end = 20.dp, bottom = 12.dp)
-    if (isLargeText()) {
+    if (isLargeText() && stop != PanelStop.SUMMARY) {
         Column(placed, Arrangement.spacedBy(8.dp)) {
-            PanelTitle(lines, hasDetail = true)
+            PanelTitle(lines, hasDetail = false)
             StopButtons(stop, goTo, onSeeAll)
         }
     } else {
         Row(placed.heightIn(min = 52.dp), Arrangement.spacedBy(8.dp), Alignment.CenterVertically) {
-            // À moitié, deux boutons : le détail n'a plus la place, et la liste le répète juste dessous.
-            PanelTitle(lines, Modifier.weight(1f), hasDetail = stop != PanelStop.HALF)
+            // Le détail cède sa place aux deux boutons ou, en grand texte, au plan : la liste commence par lui.
+            PanelTitle(lines, Modifier.weight(1f), hasDetail = stop != PanelStop.HALF && !isLargeText())
             StopButtons(stop, goTo, onSeeAll)
         }
     }

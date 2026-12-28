@@ -15,12 +15,17 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import mg.beef.app.R
 import mg.beef.app.core.domain.toSearchText
+import mg.beef.app.core.ui.BeefButton
 import mg.beef.app.core.ui.BeefField
 import mg.beef.app.core.ui.BeefText
+import mg.beef.app.core.ui.ButtonStyle
 import mg.beef.app.core.ui.ColorPair
 import mg.beef.app.core.ui.PageFrame
 import mg.beef.app.feature.place.domain.GeoPoint
@@ -32,14 +37,27 @@ private const val METERS_PER_STEP = 10
 
 private class Candidate(val id: String, val name: String, val meters: Int?, val searchText: String)
 
+/** [onAdd] reçoit le nom cherché quand aucun lieu ne le porte, sinon un texte vide. */
 @Composable
-fun PlacePicker(places: List<Place>, here: GeoPoint?, onClose: () -> Unit, onPick: (String) -> Unit) {
+fun PlacePicker(
+    places: List<Place>,
+    here: GeoPoint?,
+    onClose: () -> Unit,
+    onAdd: (String) -> Unit,
+    onPick: (String) -> Unit
+) {
     val candidates = remember(places, here) {
         places.filterNot { it.isHidden }
             .map { Candidate(it.id, it.name, it.position.roundedMetersTo(here), it.name.toSearchText()) }
             .nearestFirst()
     }
-    NearbyPicker(stringResource(R.string.pick_place_title), candidates, onClose, onPick)
+    NearbyPicker(stringResource(R.string.pick_place_title), candidates, onClose, onPick) { unknownName ->
+        val label = when (unknownName) {
+            null -> stringResource(R.string.add_place_title)
+            else -> stringResource(R.string.add_place_named, unknownName)
+        }
+        BeefButton(label, { onAdd(unknownName.orEmpty()) }, style = ButtonStyle.QUIET)
+    }
 }
 
 /** Le téléphone cherche lui-même l'endroit le plus proche : seule la réponse choisie sera envoyée. */
@@ -59,11 +77,23 @@ private fun GeoPoint.roundedMetersTo(here: GeoPoint?): Int? =
 
 private fun List<Candidate>.nearestFirst() = sortedWith(compareBy({ it.meters }, { it.searchText }))
 
+/** [action] se pose en bas. Elle reçoit le nom tapé si personne ne le porte. */
 @Composable
-private fun NearbyPicker(title: String, candidates: List<Candidate>, onClose: () -> Unit, onPick: (String) -> Unit) {
+private fun NearbyPicker(
+    title: String,
+    candidates: List<Candidate>,
+    onClose: () -> Unit,
+    onPick: (String) -> Unit,
+    action: @Composable (unknownName: String?) -> Unit = { }
+) {
     val search = rememberTextFieldState()
-    val query = search.text.toString().toSearchText()
-    PageFrame(title, onClose) {
+    val typed = search.text.toString().trim()
+    val found = remember(candidates, typed) {
+        val query = typed.toSearchText()
+        candidates.filter { query in it.searchText }
+    }
+    val unknownName = typed.takeIf { it.isNotEmpty() && found.isEmpty() }
+    PageFrame(title, onClose, action = { action(unknownName) }) {
         Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
             BeefField(
                 state = search,
@@ -74,13 +104,23 @@ private fun NearbyPicker(title: String, candidates: List<Candidate>, onClose: ()
                 isSearch = true
             )
             LazyColumn(contentPadding = PaddingValues(horizontal = 20.dp)) {
-                items(candidates.filter { query in it.searchText }, key = { it.id }) { candidate ->
+                if (unknownName != null) {
+                    item(key = "none", contentType = "none") { NoneNamed(unknownName) }
+                }
+                items(found, key = { it.id }, contentType = { "candidate" }) { candidate ->
                     CandidateRow(candidate) { onPick(candidate.id) }
                 }
             }
         }
     }
 }
+
+@Composable
+private fun NoneNamed(name: String) = Text(
+    text = stringResource(R.string.pick_none, name),
+    modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
+    style = BeefText.action
+)
 
 @Composable
 private fun CandidateRow(candidate: Candidate, onPick: () -> Unit) {

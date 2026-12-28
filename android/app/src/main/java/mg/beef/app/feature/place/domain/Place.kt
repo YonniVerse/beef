@@ -67,17 +67,3 @@ data class PlaceContact(val phone: String? = null, val openingHours: String? = n
 
 /** Endroit où l'on mange ce qu'on a emporté ou fait livrer : ni carte, ni commande. */
 data class Spot(val id: String, val name: String, val aliases: List<String>, val position: GeoPoint)
-
-/** Range les lieux de proche en proche, pour que deux fiches voisines soient aussi voisines sur le plan. */
-fun List<Place>.orderedFrom(start: GeoPoint): List<Place> {
-    val remaining = toMutableList()
-    var here = start
-    return buildList {
-        while (remaining.isNotEmpty()) {
-            val nearest = remaining.minBy { here.metersTo(it.position) }
-            remaining.remove(nearest)
-            add(nearest)
-            here = nearest.position
-        }
-    }
-}

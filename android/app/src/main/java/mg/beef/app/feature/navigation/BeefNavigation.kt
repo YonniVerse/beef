@@ -9,9 +9,6 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -25,18 +22,19 @@ import androidx.navigation3.runtime.rememberSaveableStateHolderNavEntryDecorator
 import androidx.navigation3.ui.NavDisplay
 import kotlinx.serialization.Serializable
 import mg.beef.app.R
-import mg.beef.app.feature.addplace.ui.AddPlaceSheet
 import mg.beef.app.feature.album.ui.AlbumViewModel
 import mg.beef.app.feature.choose.ui.ChooseViewModel
 import mg.beef.app.feature.crew.ui.CrewActions
 import mg.beef.app.feature.crew.ui.WaitingStrip
+import mg.beef.app.feature.map.ui.LocationActions
 import mg.beef.app.feature.map.ui.MapActions
+import mg.beef.app.feature.map.ui.MapContent
 import mg.beef.app.feature.map.ui.MapScreen
+import mg.beef.app.feature.map.ui.PlacesPanelActions
 import mg.beef.app.feature.map.ui.TopActions
 import mg.beef.app.feature.outing.ui.OutingsExits
 import mg.beef.app.feature.outing.ui.OutingsScreen
 import mg.beef.app.feature.outing.ui.OutingsViewModel
-import mg.beef.app.feature.place.domain.CityArea
 import mg.beef.app.feature.place.domain.Place
 import mg.beef.app.feature.place.ui.PlaceActions
 import mg.beef.app.feature.place.ui.PlaceOpening
@@ -77,14 +75,12 @@ fun BeefNavigation(crew: Crew, session: SessionUiState, crewActions: CrewActions
     val choose: ChooseViewModel = viewModel(factory = ChooseViewModel.Factory)
     val waiting = rememberWaiting(crew)
     val orderLinks = rememberOrderLinks(pages, waiting.gate)
-    // Nom du lieu à ajouter, vide si on part de la carte. Nul : le panneau est fermé.
-    var addedName by rememberSaveable { mutableStateOf<String?>(null) }
+    val adding = rememberPlaceAdding()
     ForgetPositionWhenDone(pages, choose)
-    val tabs = rememberNavBackStack(MapKey)
 
     Box(modifier.fillMaxSize()) {
         Box(if (hasPage || waiting.uiState.hasArrival) Modifier.clearAndSetSemantics { } else Modifier) {
-            Home(crew, viewModel, uiState, opening, pages, tabs, orderLinks, waiting, onAdd = { addedName = "" })
+            Home(crew, viewModel, uiState, opening, pages, orderLinks, waiting, adding::open)
         }
         Pages(
             pages = pages,
@@ -96,27 +92,21 @@ fun BeefNavigation(crew: Crew, session: SessionUiState, crewActions: CrewActions
                 placeLinks = PlaceLinks(
                     onOpen = { opening.open(it, null) },
                     onFavorite = viewModel::toggleFavorite,
-                    onAdd = { addedName = it },
+                    onAdd = adding::open,
                     onCorrect = viewModel::correct,
-                    hiddenPlaces = uiState.hiddenPlaces
+                    hiddenPlaces = uiState.hiddenPlaces,
+                    added = adding.forMeal
                 ),
                 orderLinks = orderLinks
             ),
             choose = choose
         )
     }
-    addedName?.let { AddPlace(it, uiState, viewModel, onClose = { addedName = null }) }
-    WaitingLayers(waiting, session, crewActions, canCelebrate = !hasPage && addedName == null)
+    adding.Sheet(uiState, pages, onShow = viewModel::select)
+    WaitingLayers(waiting, session, crewActions, canCelebrate = !hasPage && !adding.isOpen)
     // Un refus reçu pendant une saisie attend qu'elle soit finie.
     if (!hasPage) uiState.refusal?.let { RefusalDialog(it, onDismiss = { viewModel.dismissRefusal(it.id) }) }
 }
-
-@Composable
-private fun AddPlace(name: String, uiState: PlacesUiState, viewModel: PlacesViewModel, onClose: () -> Unit) =
-    AddPlaceSheet(uiState.selected?.position ?: CityArea.center, name, onDismiss = onClose, onAdded = {
-        onClose()
-        viewModel.focus(it)
-    })
 
 /** La position ne sert qu'aux pages de choix. */
 @Composable
@@ -132,11 +122,11 @@ private fun Home(
     uiState: PlacesUiState,
     opening: PlaceOpening,
     pages: MutableList<NavKey>,
-    backStack: NavBackStack<NavKey>,
     orderLinks: OrderLinks,
     waiting: Waiting,
-    onAdd: () -> Unit
+    onAdd: (String) -> Unit
 ) {
+    val backStack = rememberNavBackStack(MapKey)
     val dock: @Composable () -> Unit = {
         val strip: @Composable () -> Unit = { WaitingStrip(waiting.uiState.sign, waiting.viewModel::invite) }
         HomeDock(orderLinks.orders, orderLinks::openStrip, strip.takeUnless { crew.isReady }) { placed ->
@@ -153,8 +143,9 @@ private fun Home(
     Tabs(
         backStack = backStack,
         mapScreen = {
-            val actions = mapActions(viewModel, opening, pages, onAdd)
-            MapScreen(crew, uiState, rememberCrewStatus(), actions, dock)
+            // À part : l'accueil garde sa position et ses filtres quand une page de choix se ferme.
+            val choose: ChooseViewModel = viewModel(factory = ChooseViewModel.Factory)
+            MapTab(crew, uiState, choose, mapActions(viewModel, choose, opening, pages, onAdd), dock)
         },
         outingsScreen = {
             OutingsTab(crew, uiState.places + uiState.hiddenPlaces, pages, waiting.gate, dock)
@@ -178,22 +169,42 @@ private fun Home(
 
 private fun mapActions(
     viewModel: PlacesViewModel,
+    choose: ChooseViewModel,
     opening: PlaceOpening,
     pages: MutableList<NavKey>,
-    onAdd: () -> Unit
+    onAdd: (String) -> Unit
 ) = MapActions(
     onSelect = viewModel::select,
-    onFocus = viewModel::focus,
-    onFocused = viewModel::onFocused,
     onOpen = { place, from -> opening.open(place.id, from) },
     onFavorite = viewModel::toggleFavorite,
+    location = LocationActions(
+        onAnswer = { isAllowed -> if (isAllowed) choose.locate() else choose.onLocationRefused() },
+        onListOpened = choose::locateIfUnknown
+    ),
+    panel = PlacesPanelActions(
+        onOpenPlace = { opening.open(it, null) },
+        onFilter = choose::filter,
+        onAddPlace = onAdd,
+        onAround = { pages.add(AroundKey()) },
+        onDraw = { pages.add(DrawKey) }
+    ),
     top = TopActions(
         onOpenCrew = { pages.add(CrewKey) },
-        onOpenNotifications = { pages.add(NotificationsKey) },
-        onSearch = { pages.add(SearchKey) },
-        onAdd = onAdd
+        onOpenNotifications = { pages.add(NotificationsKey) }
     )
 )
+
+@Composable
+private fun MapTab(
+    crew: Crew,
+    uiState: PlacesUiState,
+    choose: ChooseViewModel,
+    actions: MapActions,
+    dock: @Composable () -> Unit
+) {
+    val chosen by choose.uiState.collectAsStateWithLifecycle()
+    MapScreen(MapContent(crew, uiState, chosen, rememberCrewStatus()), actions, dock)
+}
 
 @Composable
 private fun Tabs(

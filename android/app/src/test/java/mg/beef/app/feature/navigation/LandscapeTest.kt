@@ -1,24 +1,14 @@
 package mg.beef.app.feature.navigation
 
 import android.app.Application
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.pager.rememberPagerState
-import androidx.compose.ui.Modifier
 import mg.beef.app.core.ui.ScreenRule
+import mg.beef.app.feature.map.HomeStage
+import mg.beef.app.feature.map.PanelSamples
 import mg.beef.app.feature.map.ui.CrewChips
 import mg.beef.app.feature.map.ui.CrewStatus
-import mg.beef.app.feature.map.ui.MapControls
-import mg.beef.app.feature.map.ui.MapCover
-import mg.beef.app.feature.map.ui.PlaceCards
-import mg.beef.app.feature.map.ui.TopActions
-import mg.beef.app.feature.map.ui.TopControls
 import mg.beef.app.feature.meal.domain.MealMode
 import mg.beef.app.feature.order.domain.Order
 import mg.beef.app.feature.outing.ui.OutingsHeader
-import mg.beef.app.feature.place.domain.CityArea
-import mg.beef.app.feature.place.domain.Place
-import mg.beef.app.feature.place.domain.PlaceType
 import mg.beef.app.feature.session.domain.Crew
 import mg.beef.app.feature.session.domain.CrewMember
 import mg.beef.app.feature.session.domain.InviteCode
@@ -29,10 +19,11 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
+import org.robolectric.RuntimeEnvironment
 import org.robolectric.annotation.Config
 
 private const val MAP_MENTION = "© OpenStreetMap, Protomaps"
-private const val SEARCH = "Chercher où manger"
+private const val SEARCH = "Un lieu, un plat ou un type"
 
 /** Téléphone couché, avec une commande en cours : le cas où la hauteur manque le plus. */
 @RunWith(RobolectricTestRunner::class)
@@ -43,44 +34,63 @@ class LandscapeTest {
     private val members = listOf(CrewMember("ana", "Ana"))
     private val crew = Crew("c1", "Bande", checkNotNull(InviteCode.parse("BEEF2345")), true, members, "ana")
     private val order = Order("o1", "ana", "Ana", "p1", "Le Lieu", MealMode.DELIVERY, startedAt = 0, isStopped = true)
-    private var cover = MapCover()
-
-    private fun showMap() = screen.show {
-        val places = listOf(Place("p2", "La Table", PlaceType.BAR, CityArea.center))
-        Box(Modifier.fillMaxSize()) {
-            MapControls(
-                onCover = { change -> cover = change(cover) },
-                top = { TopControls(crew, CrewStatus(), TopActions({ }, { }, { }, { }), it) },
-                cards = { PlaceCards(rememberPagerState { 1 }, places, crew, true, { _, _ -> }, { }) },
-                dock = { HomeDock(listOf(order), { }) { BeefDock(MapKey, { }, { }, it) } }
-            )
-        }
-    }
+    private val home = HomeStage(screen).apply { orders = listOf(order) }
 
     @Test
-    fun `la mention du plan et la fiche laissent voir la recherche`() {
-        showMap()
+    fun `la recherche et les lieux tiennent dans la colonne, la mention reste sur le plan`() {
+        home.show()
 
         val search = screen.boundsOf(SEARCH)
-        assertTrue(search.bottom < screen.boundsOf(MAP_MENTION).top)
-        assertTrue(search.bottom < screen.boundsOf("La Table").top)
-        assertEquals("Sur une ligne", screen.boundsOf("Bande").center.y, search.center.y, 1f)
+        val column = home.sheets.cover.left
+        assertTrue(search.right <= column && screen.boundsOf("Chez Tovo").right <= column)
+        assertTrue(search.bottom < screen.boundsOf("Chez Tovo").top)
+        assertTrue(screen.boundsOf(MAP_MENTION).left >= column)
+        assertTrue(screen.boundsOf("Revenir à moi").left >= column)
     }
 
     @Test
-    fun `le plan garde plus de la moitié de la hauteur à côté de la fiche`() {
-        showMap()
+    fun `le plan garde plus de la moitié de l'écran à côté de la colonne`() {
+        home.show()
 
+        val cover = home.sheets.cover
         assertTrue(cover.toString(), 393 - cover.top - cover.bottom > 393 / 2)
-        assertTrue(cover.toString(), cover.left in 1..786 * 3 / 5)
+        assertTrue(cover.toString(), 786 - cover.left > 786 / 2)
+    }
+
+    @Test
+    fun `la fiche se pose dans la colonne, et retour vide la recherche`() {
+        home.show()
+        home.touch(PanelSamples.places[2])
+        assertTrue(screen.boundsOf("Fermer la fiche").right <= home.sheets.cover.left)
+
+        screen.tap(SEARCH)
+        screen.type(SEARCH, "Mora")
+        assertTrue(screen.isShown("1 lieu"))
+        screen.pressBack()
+        assertTrue(screen.isShown("À reprendre"))
     }
 
     @Test
     fun `la commande en cours tient à côté de la barre`() {
-        showMap()
+        home.show()
 
-        assertTrue(screen.boundsOf("Le Lieu").right < screen.boundsOf("Plan").left)
-        assertTrue(screen.boundsOf("Le Lieu").bottom > screen.boundsOf("Plan").top)
+        val order = screen.texts().first { it.startsWith("Le Lieu") }
+        assertTrue(screen.boundsOf(order).right < screen.boundsOf("Plan").left)
+        assertTrue(screen.boundsOf(order).bottom > screen.boundsOf("Plan").top)
+    }
+
+    @Test
+    fun `en très grand texte, l'attente et une commande laissent la liste défiler`() {
+        RuntimeEnvironment.setFontScale(2f)
+        home.isWaiting = true
+        home.show()
+        assertTrue(screen.isShown("À reprendre"))
+
+        screen.scrollToEnd()
+
+        val room = screen.boundsOf("Plan").top - screen.boundsOf(SEARCH).bottom
+        assertTrue("$room", room >= 72)
+        assertFalse("Le titre défile avec la liste", screen.isShown("À reprendre"))
     }
 
     @Test

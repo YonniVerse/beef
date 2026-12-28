@@ -330,6 +330,7 @@
     <string name="mode_takeaway">À emporter</string>
     <string name="mode_delivery">Livré</string>
     <string name="pick_place_title">Choisir le lieu</string>
+    <string name="pick_none">Aucun nom ne ressemble à « %1$s ».</string>
     <string name="pick_search_label">Chercher un nom</string>
     <string name="pick_distance">À %1$d m</string>
     <string name="extras_wait_label">Attente</string>
@@ -505,11 +506,9 @@
     <string name="refusal_not_present">Tu n\'es pas, ou plus, dans ce repas.</string>
     <string name="refusal_in_future">L\'heure choisie n\'est pas encore passée.</string>
 
-    <string name="search_action">Chercher où manger</string>
     <string name="search_title">Où manger ?</string>
     <string name="search_label">Un lieu, un plat ou un type</string>
     <string name="search_wanted">Les envies de la bande</string>
-    <string name="search_near">Tout près</string>
     <string name="search_all">Tous les lieux</string>
     <string name="search_dish">%1$s à la carte</string>
     <string name="search_none">Aucun lieu trouvé pour « %1$s ».</string>
@@ -521,6 +520,7 @@
     <string name="filter_untested">Jamais testés</string>
     <string name="filter_unfinished">Carte à finir</string>
     <string name="filter_clear">Retirer les filtres</string>
+    <string name="place_none">Aucun lieu</string>
     <plurals name="place_count">
         <item quantity="one">%1$d lieu</item>
         <item quantity="many">%1$d lieux</item>
@@ -529,6 +529,12 @@
     <string name="distance_meters">%1$d m</string>
     <string name="distance_kilometers">%1$.1f km</string>
 
+    <string name="map_zoom_in">Agrandir le plan</string>
+    <string name="map_zoom_out">Réduire le plan</string>
+    <string name="locate_action">Revenir à moi</string>
+    <string name="locate_refused">Beef n\'a pas accès à ta position. Le plan et la liste marchent sans elle. Si tu donnes l\'accès, ta position reste sur ton téléphone.</string>
+    <string name="locate_not_found">Ta position est introuvable pour l\'instant. Près d\'une fenêtre ou dehors, elle se trouve mieux.</string>
+    <string name="locate_out_of_city">Tu es hors de Diego Suarez, et le plan s\'arrête à la ville.</string>
     <string name="panel_name">Panneau des lieux</string>
     <string name="panel_at_summary">Replié</string>
     <string name="panel_at_half">À moitié ouvert</string>
@@ -654,6 +660,8 @@
     <string name="order_tell_wait">Indiquer la durée</string>
     <string name="order_to_finish">Repas à ajouter</string>
     <string name="order_still_running">Le chrono tourne encore</string>
+    <string name="order_to_finish_at">%1$s, repas à ajouter</string>
+    <string name="order_still_running_at">%1$s, le chrono tourne encore</string>
     <string name="order_rate">Ajouter</string>
     <string name="order_check">Vérifier</string>
     <string name="order_see">Voir</string>
