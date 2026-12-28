@@ -31,7 +31,7 @@ android {
         minSdk = 26
         targetSdk = 36
         versionCode = 1
-        versionName = "0.1.0"
+        versionName = "1.0.0"
         // Identifiant public du client Web. Absent, comme en CI, l'app se compile et la connexion le dit.
         buildConfigField("String", "GOOGLE_CLIENT_ID", "\"${buildSetting("beef.googleClientId").orEmpty()}\"")
     }
