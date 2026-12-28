@@ -26,8 +26,8 @@ final class MenuItemController extends Controller
         return MenuItemResource::collection($items)->response()->setStatusCode($isNew ? 201 : 200);
     }
 
-    public function update(UpdateMenuItemRequest $request, string $menuItem, UpdateMenuItem $update): MenuItemResource
+    public function update(UpdateMenuItemRequest $request, string $menuItem, UpdateMenuItem $update, #[CurrentUser] User $user): MenuItemResource
     {
-        return MenuItemResource::make($update->handle($menuItem, $request->changes()));
+        return MenuItemResource::make($update->handle($menuItem, $request->changes(), $user));
     }
 }

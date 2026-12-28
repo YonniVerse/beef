@@ -6,6 +6,7 @@ import type { AdminProps } from '../types';
 const pages = {
     cards: 'Cartes',
     places: 'Lieux',
+    community: 'Communauté',
     accounts: 'Comptes',
     crews: 'Bandes',
 };
@@ -17,6 +18,7 @@ const navigationClassName = [
 export function AdminLayout({ page, children }: { page: string; children: ReactNode }) {
     const { props } = usePage<AdminProps>();
     const title = pages[page as keyof typeof pages] ?? 'Admin';
+    const pendingCount = props.pendingCount ?? 0;
 
     return (
         <>
@@ -43,7 +45,7 @@ export function AdminLayout({ page, children }: { page: string; children: ReactN
                                 page === key ? 'bg-stone-900 text-white' : 'text-stone-700 hover:bg-stone-100'
                             }`}
                         >
-                            {label}
+                            {key === 'community' ? `${label} (${pendingCount})` : label}
                         </Link>
                     ))}
                 </nav>

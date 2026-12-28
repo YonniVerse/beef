@@ -48,7 +48,7 @@ final class RecordMeal
             $memberIds = $crew->members()->pluck('user_id')->all();
             $this->checkParticipants($memberIds, $author, $input->participantIds());
             $this->checkCircumstances($input);
-            Place::lockEatery($input->placeId);
+            Place::lockEateryForCrew($input->placeId, $crew->id);
             $order = $this->findOrder($crew->id, $input);
 
             return $this->announceGoals->handle($author, $crew->id, fn (): Meal => $this->open($crew, $author, $input, $memberIds, $order));

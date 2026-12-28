@@ -4,6 +4,7 @@ import { createRoot } from 'react-dom/client';
 import AdminLogin from './pages/AdminLogin';
 import AccountsPage from './pages/AccountsPage';
 import CardsPage from './pages/CardsPage';
+import CommunityPage from './pages/CommunityPage';
 import CrewsPage from './pages/CrewsPage';
 import PlacesPage from './pages/PlacesPage';
 
@@ -12,6 +13,7 @@ const pages = {
     Admin: CardsPage,
     Cards: CardsPage,
     Places: PlacesPage,
+    Community: CommunityPage,
     Accounts: AccountsPage,
     Crews: CrewsPage,
 };

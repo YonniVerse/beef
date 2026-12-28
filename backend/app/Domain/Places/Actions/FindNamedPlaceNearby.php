@@ -16,6 +16,8 @@ final class FindNamedPlaceNearby
     public function handle(string $name, float $latitude, float $longitude, float $radiusKm): ?Place
     {
         return Place::query()
+            ->where('is_hidden', false)
+            ->where('is_pending', false)
             ->whereBetween('latitude', [$latitude - self::SEARCH_DEGREES, $latitude + self::SEARCH_DEGREES])
             ->whereBetween('longitude', [$longitude - self::SEARCH_DEGREES, $longitude + self::SEARCH_DEGREES])
             ->orderBy('id')->get()

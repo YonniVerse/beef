@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers;
 
+use App\Domain\Accounts\Models\User;
 use App\Domain\Menu\Actions\ImportMenu;
 use App\Domain\Menu\Actions\PlanMenuImport;
 use App\Domain\Menu\Actions\UpdateMenuItem;
@@ -60,16 +61,23 @@ final class AdminCardController extends Controller
             abort(422, 'La carte doit être un JSON valide.');
         }
         abort_unless(is_array($payload), 422, 'La carte est invalide.');
-        $import->handle($request->string('placeId')->toString(), MenuCard::fromArray($payload));
+        $import->handle($request->string('placeId')->toString(), MenuCard::fromArray($payload), $this->admin($request));
 
         return to_route('admin.cards')->with('success', 'Carte enregistrée.');
     }
 
     public function updateMenuItem(UpdateMenuItemRequest $request, string $menuItem, UpdateMenuItem $update): RedirectResponse
     {
-        $update->handle($menuItem, $request->changes());
+        $update->handleAsAdmin($menuItem, $request->changes(), $this->admin($request));
 
         return back()->with('success', 'Prix modifié.');
+    }
+
+    private function admin(Request $request): ?User
+    {
+        $admin = $request->user('web');
+
+        return $admin instanceof User ? $admin : null;
     }
 
     /** @return array<string, mixed> le lieu choisi reste affiché, avec sa carte, avant et après l'aperçu */

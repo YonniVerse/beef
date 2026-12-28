@@ -22,8 +22,9 @@ use Laravel\Sanctum\HasApiTokens;
  * @property string|null $email
  * @property string|null $avatar_url
  * @property Carbon|null $deleted_at
+ * @property bool $is_adding_blocked
  */
-#[Fillable(['google_id', 'name', 'email', 'avatar_url', 'deleted_at'])]
+#[Fillable(['google_id', 'name', 'email', 'avatar_url', 'deleted_at', 'is_adding_blocked'])]
 #[UseFactory(UserFactory::class)]
 final class User extends Authenticatable
 {
@@ -35,7 +36,7 @@ final class User extends Authenticatable
     /** @return array<string, string> */
     protected function casts(): array
     {
-        return ['deleted_at' => 'datetime'];
+        return ['deleted_at' => 'datetime', 'is_adding_blocked' => 'boolean'];
     }
 
     /** @return HasOne<CrewMember, $this> */

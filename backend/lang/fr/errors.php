@@ -32,6 +32,8 @@ return [
     'rating_locked' => 'Les notes sont révélées, la tienne ne change plus.',
     'invalid_criteria' => 'Les critères ne correspondent pas à ce type de repas.',
     'place_already_exists' => 'Ce lieu est déjà enregistré tout près.',
+    'not_place_author' => 'Seule la personne qui a ajouté ce lieu peut le modifier.',
+    'place_verified' => 'Ce lieu est vérifié, il ne se modifie plus depuis l\'application.',
     'place_is_spot' => 'On vient manger ici, mais on n\'y commande rien.',
     'place_in_use' => 'Ce lieu a déjà une carte, un repas, un favori ou un objectif. Son type ne peut pas devenir « endroit ».',
     'place_not_found' => 'Ce lieu est introuvable.',
@@ -58,4 +60,7 @@ return [
     'invalid_goal' => 'Cet objectif est incomplet ou mélange deux types.',
     'notification_not_found' => 'Cette notification est introuvable.',
     'invalid_cursor' => 'La synchronisation doit reprendre depuis le début.',
+    'contribution_not_found' => 'Cette contribution est introuvable.',
+    'contribution_already_cancelled' => 'Cette contribution est déjà annulée.',
+    'contribution_conflict' => 'La valeur a changé depuis, l\'annulation est impossible.',
 ];

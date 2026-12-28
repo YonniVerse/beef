@@ -36,7 +36,7 @@ final class StartOrder
             }
 
             Order::checkTime($startedAt);
-            Place::lockEatery($placeId);
+            Place::lockEateryForCrew($placeId, $crew->id);
             $order = Order::where('crew_id', $crew->id)->where('place_id', $placeId)->where('mode', $mode->value)
                 ->whereNull('meal_id')->orderBy('started_at')->orderBy('id')->get()
                 ->first(fn (Order $candidate): bool => $candidate->started_at->diffInSeconds($startedAt, true) < self::MERGE_HOURS * 3600

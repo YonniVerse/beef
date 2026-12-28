@@ -76,8 +76,8 @@ final class PullChanges
         // Une ligne de plus que la page : elle dit s'il en reste.
         $limits = array_map(fn (int $size): int => $size + 1, self::PER_PAGE);
         $found = [
-            'places' => $this->read->places($cursor, $limits['places']),
-            'menuItems' => $this->read->menuItems($cursor, $limits['menuItems']),
+            'places' => $this->read->places($cursor, $limits['places'], $crew?->id),
+            'menuItems' => $this->read->menuItems($cursor, $limits['menuItems'], $crew?->id),
             'meals' => $this->read->meals($cursor, $crew, $limits['meals']),
             'outings' => $this->read->outings($cursor, $crew, $limits['outings']),
             'orders' => $this->read->orders($cursor, $crew, $limits['orders']),

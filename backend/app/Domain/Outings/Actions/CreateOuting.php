@@ -11,6 +11,7 @@ use App\Domain\Notifications\Actions\NotifyMembers;
 use App\Domain\Notifications\Data\CrewEvent;
 use App\Domain\Notifications\Enums\NotificationType;
 use App\Domain\Outings\Models\Outing;
+use App\Domain\Places\Models\Place;
 use Illuminate\Support\Facades\DB;
 
 final class CreateOuting
@@ -37,6 +38,9 @@ final class CreateOuting
                 throw new CrewNotReady;
             }
 
+            if (isset($details['place_id']) && is_string($details['place_id'])) {
+                Place::lockAccessible($details['place_id'], $crew->id);
+            }
             $outing = new Outing([...$details, 'id' => $outingId, 'crew_id' => $crew->id, 'author_id' => $author->id]);
             $this->checkUpcomingLimit->handle($outing);
             $outing->save();

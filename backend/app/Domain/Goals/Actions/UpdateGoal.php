@@ -22,14 +22,15 @@ final class UpdateGoal
     public function handle(User $user, string $goalId, array $changes): Goal
     {
         return DB::transaction(function () use ($user, $goalId, $changes): Goal {
-            $goal = $this->findCrewGoal->handle($this->lockCurrentCrew->handle($user)->id, $goalId)->fill($changes);
+            $crew = $this->lockCurrentCrew->handle($user);
+            $goal = $this->findCrewGoal->handle($crew->id, $goalId)->fill($changes);
 
             if (! $goal->isConsistent()) {
                 throw new InvalidGoal;
             }
 
             if ($goal->place_id !== null) {
-                Place::lockEatery($goal->place_id);
+                Place::lockEateryForCrew($goal->place_id, $crew->id);
             }
 
             $goal->save();

@@ -15,7 +15,8 @@ beforeEach(function (): void {
     [$this->user, $this->mate] = User::factory()->count(2)->create()->all();
     $this->crew = crewOf($this->user, $this->mate);
     $this->spot = Place::where('name', 'Place Joffre')->sole();
-    $this->restaurant = Place::factory()->create();
+    $this->spot->update(['author_id' => $this->user->id]);
+    $this->restaurant = Place::factory()->create(['author_id' => $this->user->id]);
     Sanctum::actingAs($this->user);
 });
 

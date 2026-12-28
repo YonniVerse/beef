@@ -40,6 +40,7 @@ final class DeleteAccount
             ]);
             // Après la mise à jour, dont le verrou arrête un ajout de favori en cours.
             DB::table('favorites')->where('user_id', $user->id)->delete();
+            DB::table('contributions')->where('author_id', $user->id)->update(['author_id' => null]);
         }, self::DEADLOCK_ATTEMPTS);
     }
 

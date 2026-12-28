@@ -279,8 +279,9 @@ paths:
         '200': {description: 'Lieu corrigé', content: {application/json: {schema: {$ref: '#/components/schemas/PlaceEnvelope'}}}}
         '429': {$ref: '#/components/responses/TooManyAttempts'}
         '401': {$ref: '#/components/responses/Unauthenticated'}
+        '403': {description: 'not_place_author', content: {application/json: {schema: {$ref: '#/components/schemas/Error'}}}}
         '404': {description: 'place_not_found', content: {application/json: {schema: {$ref: '#/components/schemas/Error'}}}}
-        '409': {description: 'place_in_use : un lieu qui a une carte, un repas, un favori ou un objectif ne devient pas un spot', content: {application/json: {schema: {$ref: '#/components/schemas/Error'}}}}
+        '409': {description: 'place_verified ou place_in_use : un lieu vérifié ne se modifie plus, un lieu utilisé ne devient pas un spot', content: {application/json: {schema: {$ref: '#/components/schemas/Error'}}}}
         '422': {description: 'place_out_of_city ou saisie invalide', content: {application/json: {schema: {oneOf: [{$ref: '#/components/schemas/Error'}, {$ref: '#/components/schemas/ValidationError'}]}}}}
   /places/{place}/favorite:
     put:
@@ -912,7 +913,7 @@ components:
     Place:
       type: object
       additionalProperties: false
-      required: [id, name, address, type, aliases, latitude, longitude, phone, openingHours, isClosed, photoUrl, photoThumbnailUrl, photoCredit]
+      required: [id, name, address, type, aliases, latitude, longitude, phone, openingHours, isClosed, photoUrl, photoThumbnailUrl, photoCredit, isFromCommunity, isVerified, isHidden, isPending]
       properties:
         id: {type: string, format: uuid}
         name: {type: string}
@@ -927,6 +928,10 @@ components:
         photoUrl: {type: string, format: uri, nullable: true}
         photoThumbnailUrl: {type: string, format: uri, nullable: true}
         photoCredit: {type: string, maxLength: 300, nullable: true}
+        isFromCommunity: {type: boolean, description: 'Ajouté par un membre, jamais par un import ou l admin'}
+        isVerified: {type: boolean, description: 'Vérifié par l admin : plus modifiable par un membre'}
+        isHidden: {type: boolean, description: 'Masqué de la carte, encore envoyé par la synchronisation'}
+        isPending: {type: boolean, description: 'En attente d accord, visible par la bande de son auteur seulement'}
     PlaceEnvelope:
       type: object
       additionalProperties: false
@@ -1001,7 +1006,7 @@ components:
     MenuItem:
       type: object
       additionalProperties: false
-      required: [id, placeId, name, category, sizes, ingredients, section, position, tags, note, isCounted, isRetired]
+      required: [id, placeId, name, category, sizes, ingredients, section, position, tags, note, isCounted, isRetired, isFromCommunity, priceChangedAt]
       properties:
         id: {type: string, format: uuid}
         placeId: {type: string, format: uuid}
@@ -1015,6 +1020,8 @@ components:
         note: {type: string, nullable: true, description: 'Remarque courte'}
         isCounted: {type: boolean, description: 'Compte dans la progression. Décidé par le serveur'}
         isRetired: {type: boolean}
+        isFromCommunity: {type: boolean, description: 'Ajouté par un membre, jamais par un import ou l admin'}
+        priceChangedAt: {type: string, format: date-time, nullable: true, description: 'Dernier changement de prix par un membre ou l admin, nul pour un import'}
     MenuSize:
       type: object
       additionalProperties: false
@@ -1163,8 +1170,8 @@ components:
         hasMore: {type: boolean}
         nextCursor: {type: string}
         crew: {type: object, nullable: true, allOf: [{$ref: '#/components/schemas/Crew'}]}
-        places: {type: array, items: {$ref: '#/components/schemas/Place'}}
-        menuItems: {type: array, items: {$ref: '#/components/schemas/MenuItem'}}
+        places: {type: array, description: 'Un lieu masqué reste envoyé pour être retiré de la carte ; un lieu en attente n est envoyé qu à la bande de son auteur', items: {$ref: '#/components/schemas/Place'}}
+        menuItems: {type: array, description: 'Les plats d un lieu en attente ne sont envoyés qu à la bande de son auteur', items: {$ref: '#/components/schemas/MenuItem'}}
         meals: {type: array, items: {$ref: '#/components/schemas/Meal'}}
         outings: {type: array, items: {$ref: '#/components/schemas/Outing'}}
         orders: {type: array, items: {$ref: '#/components/schemas/Order'}}

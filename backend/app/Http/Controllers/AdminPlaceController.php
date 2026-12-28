@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers;
 
+use App\Domain\Accounts\Models\User;
 use App\Domain\Photos\Exceptions\PhotoStorageUnavailable;
 use App\Domain\Places\Actions\UpdatePlace;
 use App\Domain\Places\Actions\UpdatePlacePhoto;
@@ -18,10 +19,12 @@ final class AdminPlaceController extends Controller
         UpdatePlace $update,
         UpdatePlacePhoto $updatePhoto,
     ): RedirectResponse {
-        $update->handle($place, $request->changes());
+        $admin = $request->user('web');
+        $actor = $admin instanceof User ? $admin : null;
+        $update->handleAsAdmin($place, $request->changes(), $actor);
         if (($photo = $request->photoChange()) !== null) {
             try {
-                $updatePhoto->handle($place, $photo);
+                $updatePhoto->handle($place, $photo, $actor);
             } catch (PhotoStorageUnavailable) {
                 return back()->withErrors(['photo' => __('errors.place_photo_not_saved')]);
             }

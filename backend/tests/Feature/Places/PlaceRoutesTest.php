@@ -83,7 +83,6 @@ it('reports a place of the same name nearby', function (string $name, float $off
 
 it('corrects a place', function (): void {
     $this->postJson('/api/v1/places', $this->place);
-    Sanctum::actingAs(User::factory()->create());
     $change = ['name' => ' Chez  Nirina Be ', 'address' => '85 rue Colbert', 'type' => 'cafe', 'latitude' => -12.28, 'longitude' => 49.29];
 
     $response = $this->patchJson("/api/v1/places/{$this->place['id']}", $change)->assertOk()

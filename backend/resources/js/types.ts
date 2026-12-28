@@ -37,8 +37,42 @@ export type Preview = {
 };
 export type Account = { id: string; name: string; email: string; created_at: string };
 export type Crew = { id: string; name: string; members_count: number };
+export type ContributionAuthor = { id: string; name: string; isBlocked: boolean };
+export type ContributionPlace = {
+    id: string;
+    name: string;
+    isPending: boolean;
+    isHidden: boolean;
+    isVerified: boolean;
+};
+export type ContributionMenuItem = { id: string; name: string; isRetired: boolean; placeName: string | null };
+export type Contribution = {
+    id: string;
+    kind: string;
+    subjectType: string;
+    subjectId: string;
+    subjectName: string;
+    before: Record<string, unknown> | null;
+    after: Record<string, unknown> | null;
+    createdAt: string;
+    cancelledAt: string | null;
+    author: ContributionAuthor | null;
+    authorLabel: string;
+    place: ContributionPlace | null;
+    menuItem: ContributionMenuItem | null;
+};
+export type ContributionPage = {
+    data: Contribution[];
+    current_page: number;
+    last_page: number;
+    total: number;
+    per_page: number;
+};
 export type AdminProps = {
     page?: string;
+    pendingCount?: number;
+    filter?: string;
+    contributions?: ContributionPage | null;
     places?: Place[];
     menuItems?: MenuItem[];
     accounts?: Account[];

@@ -31,6 +31,10 @@ final class PlaceResource extends JsonResource
             'photoUrl' => $photo['url'],
             'photoThumbnailUrl' => $photo['thumbnail'],
             'photoCredit' => $this->photo_credit,
+            'isFromCommunity' => $this->is_from_community,
+            'isVerified' => $this->is_verified,
+            'isHidden' => $this->is_hidden,
+            'isPending' => $this->is_pending,
         ];
     }
 

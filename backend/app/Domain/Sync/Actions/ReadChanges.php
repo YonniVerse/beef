@@ -30,15 +30,17 @@ final class ReadChanges
     ];
 
     /** @return Collection<int, Place> */
-    public function places(SyncCursor $cursor, int $limit): Collection
+    public function places(SyncCursor $cursor, int $limit, ?string $crewId): Collection
     {
-        return $this->changed(Place::query(), $cursor, 'places')->limit($limit)->get();
+        return $this->changed(Place::query()->accessibleToCrew($crewId), $cursor, 'places')->limit($limit)->get();
     }
 
     /** @return Collection<int, MenuItem> */
-    public function menuItems(SyncCursor $cursor, int $limit): Collection
+    public function menuItems(SyncCursor $cursor, int $limit, ?string $crewId): Collection
     {
-        return $this->changed(MenuItem::query(), $cursor, 'menuItems')->limit($limit)->get();
+        $placeIds = Place::query()->accessibleToCrew($crewId)->select('id');
+
+        return $this->changed(MenuItem::query()->whereIn('place_id', $placeIds), $cursor, 'menuItems')->limit($limit)->get();
     }
 
     /** @return Collection<int, Meal> */

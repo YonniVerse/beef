@@ -10,6 +10,7 @@ use App\Domain\Notifications\Actions\NotifyMembers;
 use App\Domain\Notifications\Data\CrewEvent;
 use App\Domain\Notifications\Enums\NotificationType;
 use App\Domain\Outings\Models\Outing;
+use App\Domain\Places\Models\Place;
 use Illuminate\Support\Facades\DB;
 
 final class UpdateOuting
@@ -27,6 +28,9 @@ final class UpdateOuting
         return DB::transaction(function () use ($user, $outingId, $changes): Outing {
             $crew = $this->lockCurrentCrew->handle($user);
             $outing = $this->findOpenOuting->handle($crew->id, $outingId);
+            if (isset($changes['place_id']) && is_string($changes['place_id'])) {
+                Place::lockAccessible($changes['place_id'], $crew->id);
+            }
             $this->checkUpcomingLimit->handle($outing->fill($changes));
             $outing->save();
 

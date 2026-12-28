@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Http\Controllers\Api\V1;
 
 use App\Domain\Accounts\Models\User;
+use App\Domain\Crews\Models\CrewMember;
 use App\Domain\Places\Actions\AddFavorite;
 use App\Domain\Places\Actions\AddPlace;
 use App\Domain\Places\Actions\RemoveFavorite;
@@ -26,11 +27,14 @@ final class PlaceController extends Controller
 {
     private const PAGE_SIZE = 50;
 
-    public function index(Request $request): JsonResponse
+    public function index(Request $request, #[CurrentUser] User $user): JsonResponse
     {
         $cursor = PageCursor::from($request, ['id' => PageCursor::ID]);
+        $crewId = CrewMember::where('user_id', $user->id)->value('crew_id');
+        $query = Place::query()->accessibleToCrew(is_string($crewId) ? $crewId : null)
+            ->where('is_hidden', false)->orderBy('id');
 
-        return CursorPage::respond(PlaceResource::class, Place::orderBy('id')->cursorPaginate(self::PAGE_SIZE, cursor: $cursor));
+        return CursorPage::respond(PlaceResource::class, $query->cursorPaginate(self::PAGE_SIZE, cursor: $cursor));
     }
 
     public function store(AddPlaceRequest $request, AddPlace $add, #[CurrentUser] User $user): PlaceResource
@@ -38,9 +42,9 @@ final class PlaceController extends Controller
         return PlaceResource::make($add->handle($user, $request->place()));
     }
 
-    public function update(UpdatePlaceRequest $request, string $place, UpdatePlace $update): PlaceResource
+    public function update(UpdatePlaceRequest $request, string $place, UpdatePlace $update, #[CurrentUser] User $user): PlaceResource
     {
-        return PlaceResource::make($update->handle($place, $request->validated()));
+        return PlaceResource::make($update->handle($user, $place, $request->validated()));
     }
 
     public function addFavorite(string $place, AddFavorite $add, #[CurrentUser] User $user): Response

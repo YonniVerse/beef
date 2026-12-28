@@ -13,7 +13,7 @@ it('requires an admin session on every admin page', function (string $url): void
 
     Sanctum::actingAs($user);
     $this->get($url)->assertRedirect('/admin/login');
-})->with(['/admin/cards', '/admin/places', '/admin/accounts', '/admin/crews']);
+})->with(['/admin/cards', '/admin/places', '/admin/community', '/admin/accounts', '/admin/crews']);
 
 it('checks the allowlist again after a session was opened', function (): void {
     $admin = User::factory()->create(['email' => 'admin@example.com']);
