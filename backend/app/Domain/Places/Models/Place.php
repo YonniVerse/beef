@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Domain\Places\Models;
 
+use App\Domain\Menu\Models\MenuItem;
 use App\Domain\Places\Enums\PlaceType;
 use App\Domain\Places\Exceptions\PlaceIsSpot;
 use App\Domain\Shared\NameKey;
@@ -14,6 +15,7 @@ use Illuminate\Database\Eloquent\Attributes\UseFactory;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 /**
  * @property string $id
@@ -37,6 +39,12 @@ final class Place extends Model
     use HasFactory, HasUuids;
 
     protected $attributes = ['address' => null, 'aliases' => '[]'];
+
+    /** @return HasMany<MenuItem, $this> */
+    public function menuItems(): HasMany
+    {
+        return $this->hasMany(MenuItem::class);
+    }
 
     /** À appeler dans une transaction : le verrou empêche le lieu de devenir un simple endroit avant l'écriture. */
     public static function lockEatery(string $placeId): void

@@ -70,6 +70,7 @@ final class AppServiceProvider extends ServiceProvider
         });
 
         RateLimiter::for('sign-in', fn (Request $request): Limit => Limit::perMinute(10)->by((string) $request->ip()));
+        RateLimiter::for('admin-login', fn (Request $request): Limit => Limit::perMinute(5)->by((string) $request->ip()));
 
         RateLimiter::for('join-crew', fn (Request $request): array => [
             Limit::perMinute(5)->by('minute:'.$request->user()?->getAuthIdentifier()),

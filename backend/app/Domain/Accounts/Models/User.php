@@ -30,6 +30,8 @@ final class User extends Authenticatable
     /** @use HasFactory<UserFactory> */
     use HasApiTokens, HasFactory, HasUuids;
 
+    protected $rememberTokenName = null;
+
     /** @return array<string, string> */
     protected function casts(): array
     {

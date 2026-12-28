@@ -11,5 +11,6 @@ final readonly class GoogleIdentity
         public string $email,
         public string $name,
         public ?string $avatarUrl,
+        public bool $isEmailVerified = true,
     ) {}
 }
