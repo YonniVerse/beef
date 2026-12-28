@@ -19,14 +19,15 @@ check_backend() {
     step "Démarrage de la pile" docker compose up -d --wait --quiet-pull
     step "Style PHP (Pint)" app ./vendor/bin/pint --test
     step "Analyse statique (Larastan)" app ./vendor/bin/phpstan analyse --no-progress --memory-limit=512M
+    # Les tests de l'admin lisent les pages construites.
+    step "Dépendances admin (npm)" admin npm ci --no-fund --no-audit
+    step "Construction admin" admin npm run build
     step "Tests (Pest)" app ./vendor/bin/pest
     step "Failles connues (Composer)" app composer audit
-    step "Dépendances admin (npm)" admin npm ci --no-fund --no-audit
     step "Failles connues admin (npm)" admin npm audit
     step "Types admin" admin npm run types
     step "Tests admin (Vitest)" admin npm test
     step "Lint admin" admin npm run lint
-    step "Construction admin" admin npm run build
 }
 
 check_android() {
