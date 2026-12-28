@@ -14,6 +14,7 @@ import mg.beef.app.core.data.dishJson
 import mg.beef.app.core.data.goalJson
 import mg.beef.app.core.data.mealJson
 import mg.beef.app.core.data.placeJson
+import mg.beef.app.core.domain.RefusalReason
 import mg.beef.app.feature.outing.data.RoomOutingRepository
 import mg.beef.app.feature.place.data.RoomPlaceRepository
 import mg.beef.app.feature.place.domain.CityArea
@@ -275,7 +276,7 @@ class SynchronizerTest {
 
         assertEquals(listOf("Neuf"), placeNames())
         val refusal = runBlocking { places.refusal.first() }
-        assertEquals("Doublon" to true, refusal?.label to refusal?.isDuplicate)
+        assertEquals("Doublon" to RefusalReason.DUPLICATE, refusal?.label to refusal?.reason)
     }
 
     @Test

@@ -1,7 +1,43 @@
 package mg.beef.app.core.domain
 
 /** Saisies qui partent au serveur. Leur nom est gardé dans la base. */
-enum class EntryKind { ADD_PLACE, ADD_DISH, CORRECT_DISH, RECORD_MEAL, ADD_PHOTO, RATE_MEAL }
+enum class EntryKind {
+    ADD_PLACE,
+    ADD_DISH,
+    CORRECT_DISH,
+    RECORD_MEAL,
+    JOIN_MEAL,
+    LEAVE_MEAL,
+    FILL_SHARE,
+    CORRECT_MEAL,
+    ADD_PHOTO,
+    RATE_MEAL,
+    DELETE_MEAL
+}
 
 /** Saisie que le serveur a refusée pour de bon, à annoncer une fois. [label] nomme le lieu ou le plat. */
-data class Refusal(val id: Long, val kind: EntryKind, val label: String, val isDuplicate: Boolean = false)
+data class Refusal(
+    val id: Long,
+    val kind: EntryKind,
+    val label: String,
+    val reason: RefusalReason = RefusalReason.OTHER
+)
+
+/** Ce que la personne peut comprendre d'un refus. [codes] sont ceux du serveur. */
+enum class RefusalReason(vararg val codes: String) {
+    DUPLICATE("place_already_exists", "menu_item_already_exists"),
+    MEAL_GONE("meal_not_found"),
+    REVEALED("meal_revealed", "rating_locked"),
+    ALREADY_RATED("share_rated"),
+    ALREADY_FILLED("share_filled"),
+    TOO_FEW_PEOPLE("too_few_participants"),
+    NOT_AUTHOR("not_meal_author"),
+    FILLED_BY_OTHERS("meal_shared"),
+    NOT_PRESENT("not_a_participant"),
+    IN_FUTURE("meal_in_future"),
+    OTHER;
+
+    companion object {
+        fun of(code: String): RefusalReason = entries.find { code in it.codes } ?: OTHER
+    }
+}

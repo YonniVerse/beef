@@ -18,6 +18,7 @@ import kotlinx.serialization.Serializable
 import mg.beef.app.core.ui.BeefMotion
 import mg.beef.app.feature.crew.ui.CrewActions
 import mg.beef.app.feature.crew.ui.CrewPage
+import mg.beef.app.feature.meal.ui.MealExits
 import mg.beef.app.feature.meal.ui.MealScreen
 import mg.beef.app.feature.meal.ui.RecordMealExits
 import mg.beef.app.feature.meal.ui.RecordMealScreen
@@ -81,15 +82,15 @@ fun Pages(pages: NavBackStack<NavKey>, context: PageContext, modifier: Modifier 
             }
             entry<RecordMealKey> { key -> RecordMealPage(key, pages, context) }
             entry<MealKey> { key ->
-                MealScreen(
-                    mealId = key.mealId,
-                    startsWithRating = key.startsWithRating,
+                val exits = MealExits(
                     onClose = { pages.closePage(key) },
                     onOpenPlace = { id ->
                         pages.closePage(key)
                         context.onOpenPlace(id)
-                    }
+                    },
+                    onAddDish = { placeId -> pages.add(DishKey(placeId)) }
                 )
+                MealScreen(key.mealId, key.startsWithRating, context.places, exits)
             }
             entry<DishKey> { key ->
                 val menu = context.places.find { it.id == key.placeId }?.dishes.orEmpty()

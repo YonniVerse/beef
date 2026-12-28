@@ -68,7 +68,7 @@
     <string name="refusal_photo_title">Une photo du repas à « %1$s » n\'est pas partie</string>
     <string name="refusal_photo">Le repas a peut-être déjà ses 20 photos, ou la photo est illisible.</string>
     <string name="refusal_rating_title">Ta note du repas à « %1$s » n\'a pas été gardée</string>
-    <string name="refusal_rating">Les notes étaient déjà révélées, ou tu n\'es pas dans ce repas.</string>
+    <string name="refusal_rating">Tes plats ont peut-être changé. Ouvre le repas pour la refaire.</string>
     <string name="refusal_dismiss">J\'ai compris</string>
     <string name="map_attribution">© OpenStreetMap, Protomaps</string>
     <string name="map_attribution_action">Ouvrir la licence des données</string>
@@ -170,11 +170,10 @@
     <string name="record_day_label">Jour</string>
     <string name="record_hour_label">Heure</string>
     <string name="record_people_label">Qui était là</string>
-    <string name="record_dishes_title">Qui a mangé quoi</string>
-    <string name="record_eater_label">Choisis une personne, puis coche ses plats</string>
+    <string name="record_dishes_title">Tes plats</string>
+    <string name="record_eater_label">Les plats de qui ?</string>
     <string name="record_eater">%1$s, %2$d</string>
     <string name="record_size">Taille</string>
-    <string name="record_size_shared">Taille, la même pour tous ceux qui l\'ont mangé</string>
     <string name="record_proof_title">La preuve</string>
     <string name="mode_on_site">Sur place</string>
     <string name="mode_takeaway">À emporter</string>
@@ -214,7 +213,6 @@
     <string name="error_meal_place">Choisis d\'abord le lieu.</string>
     <string name="error_meal_future">Ce moment n\'est pas encore passé. Corrige le jour ou l\'heure.</string>
     <string name="error_meal_people">Un repas se note à deux au moins. Coche ceux qui étaient là.</string>
-    <string name="error_meal_dishes">Chaque personne présente doit avoir au moins un plat.</string>
     <string name="error_meal_proof">Il manque une preuve : ta position sur place, ou une photo du repas.</string>
 
     <string name="meal_moment">%1$s à %2$s</string>
@@ -252,7 +250,6 @@
     <string name="score_description_text">%1$s : %2$s sur 5</string>
     <string name="score_missing">Pas noté</string>
     <string name="ratings_title">Les notes</string>
-    <string name="ratings_of">Le repas selon %1$s</string>
     <string name="ratings_comment">« %1$s »</string>
     <string name="reveal_open">Voir les notes</string>
     <string name="reveal_back">Revenir au repas</string>
@@ -265,4 +262,53 @@
         <item quantity="many">%1$d personnes ont noté.</item>
         <item quantity="other">%1$d personnes ont noté.</item>
     </plurals>
+
+    <string name="record_dishes_reason">Choisis tes plats, ou fais-le plus tard. Les autres rempliront les leurs.</string>
+    <string name="record_help">Choisir aussi pour un autre</string>
+    <string name="status_to_fill">Choisis tes plats, puis note-les pour voir les notes des autres.</string>
+    <string name="status_to_fill_late">Les notes sont déjà ouvertes. Choisis tes plats, puis note-les pour les voir.</string>
+    <string name="status_to_rate_late">Les notes sont déjà ouvertes. Donne les tiennes pour les voir.</string>
+    <string name="status_to_finish">Tes plats ont changé. Il manque le goût de : %1$s.</string>
+    <string name="rating_finish">Finir ma note</string>
+    <string name="share_open">Choisir mes plats</string>
+    <string name="share_edit">Changer mes plats</string>
+    <string name="share_fill_for">Choisir pour %1$s</string>
+    <string name="share_edit_for">Changer les plats de %1$s</string>
+    <string name="share_title">Tes plats</string>
+    <string name="share_title_for">Les plats de %1$s</string>
+    <string name="share_reason">Toute la table les verra, sans tes notes.</string>
+    <string name="share_reason_for">Pour dépanner. Dès que cette personne remplira ses plats, sa version remplacera la tienne.</string>
+    <string name="share_save">Enregistrer ces plats</string>
+    <string name="share_clear">Retirer tous mes plats</string>
+    <string name="error_share_empty">Choisis au moins un plat.</string>
+    <string name="share_empty">Aucun plat choisi pour l\'instant.</string>
+    <string name="share_filled_by">Plats choisis par %1$s</string>
+    <string name="share_filled_by_me">Plats choisis par toi</string>
+    <string name="share_filled_by_someone">Plats choisis par quelqu\'un d\'autre</string>
+    <string name="share_take_too">Moi aussi</string>
+    <string name="share_take_too_spoken">Moi aussi, j\'ai mangé : %1$s</string>
+    <string name="presence_join">J\'y étais</string>
+    <string name="presence_leave">Je n\'y étais pas</string>
+    <string name="facts_open">Corriger l\'heure ou les détails</string>
+    <string name="facts_title">Le repas</string>
+    <string name="facts_reason">Ces informations sont communes. Ta correction remplace celle des autres.</string>
+    <string name="facts_save">Enregistrer la correction</string>
+    <string name="meal_delete">Supprimer le repas</string>
+    <string name="meal_delete_cancel">Garder le repas</string>
+    <string name="meal_delete_title">Supprimer ce repas ?</string>
+    <string name="meal_delete_reason">Il disparaîtra pour toute la bande, avec tes plats, ta note et tes photos.</string>
+    <string name="refusal_share_title">Les plats choisis à « %1$s » n\'ont pas été gardés</string>
+    <string name="refusal_presence_title">Ta présence à « %1$s » n\'a pas changé</string>
+    <string name="refusal_facts_title">La correction du repas à « %1$s » n\'a pas été gardée</string>
+    <string name="refusal_delete_title">Le repas à « %1$s » n\'a pas été supprimé</string>
+    <string name="refusal_change">Le repas a changé entre-temps. Ouvre-le pour voir où il en est.</string>
+    <string name="refusal_meal_gone">Ce repas a été supprimé.</string>
+    <string name="refusal_revealed">Les notes étaient déjà révélées.</string>
+    <string name="refusal_already_rated">Tu as déjà noté ce repas : garde au moins un plat.</string>
+    <string name="refusal_already_filled">Tu as déjà rempli quelque chose dans ce repas.</string>
+    <string name="refusal_too_few">Il doit rester au moins deux personnes.</string>
+    <string name="refusal_not_author">Seule la personne qui a ouvert le repas peut le supprimer.</string>
+    <string name="refusal_filled_by_others">Quelqu\'un d\'autre a déjà rempli quelque chose.</string>
+    <string name="refusal_not_present">Tu n\'es pas, ou plus, dans ce repas.</string>
+    <string name="refusal_in_future">L\'heure choisie n\'est pas encore passée.</string>
 </resources>

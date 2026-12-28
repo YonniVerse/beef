@@ -35,6 +35,7 @@ class AccountStore(private val database: BeefDatabase) {
         val isSameUser = state.current()?.userId == userId
         if (!isSameUser) {
             if (outbox.count() > 0) return@withTransaction false
+            forgetUnfinished()
             database.clearReceived()
             state.save(SyncStateEntity(userId))
         }
@@ -46,6 +47,7 @@ class AccountStore(private val database: BeefDatabase) {
 
     /** On ne voit plus les repas d'une bande qu'on a quittée. */
     suspend fun leaveCrew() = database.withTransaction {
+        forgetUnfinished()
         database.clearReceived()
         database.mealDrafts().clear()
         state.saveCursor(null)
@@ -56,13 +58,18 @@ class AccountStore(private val database: BeefDatabase) {
     /** Efface tout, sauf si une saisie est arrivée entre-temps : le téléphone attend alors une reconnexion. */
     suspend fun close(): Boolean = database.withTransaction {
         if (hasPendingEntries()) return@withTransaction false
+        forgetUnfinished()
         database.clearReceived()
         database.syncState().clearRefusals()
         database.mealDrafts().clear()
         database.mealDrafts().clearSeenReveals()
+        database.duplicates().clearMealAliases()
         state.clear()
         true
     }
+
+    /** Une note incomplète ne partira jamais seule : elle ne retient ni la déconnexion ni son repas. */
+    private suspend fun forgetUnfinished() = outbox.removeOutside(crewId = null)
 }
 
 private fun CrewWithMembers.toCrew(selfId: String) = Crew(

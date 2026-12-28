@@ -71,7 +71,7 @@ class RecordMealViewModel(
             val kept = drafts.load()?.keepOnly(start.memberIds)
             val draft = when {
                 kept == null -> newDraft(start.placeId)
-                start.isChosen && start.placeId != null && kept.dishes.isEmpty() -> kept.at(start.placeId)
+                start.isChosen && start.placeId != null && kept.shares.isEmpty() -> kept.at(start.placeId)
                 else -> kept
             }
             mutableUiState.update { it.copy(draft = draft) }
@@ -137,7 +137,7 @@ class RecordMealViewModel(
         val draft = state.draft ?: return
         val problem = when (state.step) {
             RecordStep.CIRCUMSTANCES -> draft.findCircumstanceProblem(now())
-            RecordStep.DISHES -> draft.findDishProblem()
+            RecordStep.DISHES -> null
             RecordStep.PROOF -> draft.findProblem(now())
         }
         when {

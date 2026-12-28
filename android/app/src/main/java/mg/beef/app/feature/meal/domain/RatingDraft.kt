@@ -13,7 +13,7 @@ data class RatingDraft(
     val comment: String = ""
 ) {
     fun isComplete(meal: Meal): Boolean =
-        meal.myDishes.all { it.id in tastes } && meal.mode.criteria.all { it in scores }
+        meal.myDishes.isNotEmpty() && meal.myDishes.all { it.id in tastes } && meal.mode.criteria.all { it in scores }
 
     /** Seulement ce que ce repas demande : un plat en trop ferait refuser la note. */
     fun toRating(meal: Meal) = MealRating(

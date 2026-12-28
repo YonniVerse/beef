@@ -12,6 +12,9 @@ private const val INVALID_CURSOR = "invalid_cursor"
 /** Le serveur ne demande jamais plus d'un jour : au-delà, c'est l'heure du téléphone qui a reculé. */
 private val LongestPause = 1.days.inWholeMilliseconds
 
+/** Supprimer un repas efface aussi ses photos. */
+private val PhotoKinds = setOf(EntryKind.ADD_PHOTO, EntryKind.DELETE_MEAL)
+
 enum class SyncOutcome { DONE, RETRY_LATER, SIGNED_OUT }
 
 /** Un passage : tout recevoir, puis envoyer la file dans l'ordre. */
@@ -57,12 +60,12 @@ class Synchronizer(
     }
 
     /**
-     * Rend `null` quand la file est vide, sinon la raison de l'arrêt. Un refus ne bloque pas la suite, ni une photo qui
-     * ne passe pas : le repas et la note comptent davantage.
+     * Rend `null` quand la file est vide, sinon la raison de l'arrêt. Un refus ne bloque pas la suite, ni ce qui dépend
+     * du service de photos : le repas et la note comptent davantage.
      */
     private suspend fun push(): SyncOutcome? {
         var stop: SyncOutcome? = null
-        var isPhotoLeft = false
+        var isSomethingLeft = false
         var lastPosition = 0L
         while (stop == null) {
             val entry = store.nextEntry(lastPosition) ?: break
@@ -73,8 +76,8 @@ class Synchronizer(
                 is ApiResult.Refused -> store.onRefused(entry, result)
 
                 is ApiResult.Unavailable ->
-                    if (entry.kind == EntryKind.ADD_PHOTO && result.retryAfter == null) {
-                        isPhotoLeft = true
+                    if (entry.kind in PhotoKinds && result.retryAfter == null) {
+                        isSomethingLeft = true
                     } else {
                         stop = postpone(result)
                     }
@@ -82,7 +85,7 @@ class Synchronizer(
                 ApiResult.Unauthenticated -> stop = SyncOutcome.SIGNED_OUT
             }
         }
-        return stop ?: SyncOutcome.RETRY_LATER.takeIf { isPhotoLeft }
+        return stop ?: SyncOutcome.RETRY_LATER.takeIf { isSomethingLeft }
     }
 
     private suspend fun postpone(result: ApiResult.Unavailable): SyncOutcome {

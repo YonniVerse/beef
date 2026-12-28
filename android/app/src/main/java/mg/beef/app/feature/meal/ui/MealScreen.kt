@@ -26,71 +26,99 @@ import mg.beef.app.core.ui.ButtonStyle
 import mg.beef.app.core.ui.PageFrame
 import mg.beef.app.feature.meal.domain.Meal
 import mg.beef.app.feature.meal.domain.MealStage
+import mg.beef.app.feature.meal.domain.Reveal
+import mg.beef.app.feature.meal.domain.canCorrectRating
+import mg.beef.app.feature.meal.domain.canFill
+import mg.beef.app.feature.meal.domain.canJoin
+import mg.beef.app.feature.place.domain.Place
 
-/** Ce qui se pose par-dessus la page du repas. */
-private enum class MealPane { RATING, REVEAL }
-
-/** Un repas : ce qu'on a mangé, sa note, puis celles de tous. [startsWithRating] ouvre d'abord la note. */
+/** Un repas : ce que chacun a mangé, sa note, puis celles de tous. [startsWithRating] ouvre d'abord la note. */
 @Composable
 fun MealScreen(
     mealId: String,
     startsWithRating: Boolean,
-    onClose: () -> Unit,
-    onOpenPlace: (String) -> Unit,
+    places: List<Place>,
+    exits: MealExits,
     viewModel: MealViewModel = viewModel(factory = MealViewModel.factory(mealId))
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
-    var pane by rememberSaveable { mutableStateOf(MealPane.RATING.takeIf { startsWithRating }) }
-    var viewedPhotoId by rememberSaveable { mutableStateOf<String?>(null) }
-    LaunchedEffect(uiState) { if (uiState.isLoaded && uiState.meal == null) onClose() }
+    var pane by rememberSaveable(stateSaver = MealPaneSaver) {
+        mutableStateOf(MealPane.Rating.takeIf { startsWithRating })
+    }
+    LaunchedEffect(uiState) { if (uiState.isLoaded && uiState.meal == null) exits.onClose() }
     val meal = uiState.meal ?: return
-    BackHandler(enabled = pane != null) { pane = null }
-    val photoId = viewedPhotoId
-    when {
-        photoId != null && meal.photos.isNotEmpty() ->
-            PhotoViewer(meal.photos, photoId, onClose = { viewedPhotoId = null })
+    // Un repas ouvert sans plat n'a rien à noter : la note ne doit pas surgir plus tard, si l'on m'a dépanné.
+    LaunchedEffect(Unit) { if (pane?.let(meal::accepts) == false) pane = null }
+    val shown = pane?.takeIf { meal.accepts(it) }
+    BackHandler(enabled = shown != null) { pane = null }
+    val close = { pane = null }
+    when (shown) {
+        null -> PageFrame(meal.placeName, exits.onClose, action = { MealAction(meal, viewModel) { pane = it } }) {
+            MealContent(meal, viewModel, exits.onOpenPlace, onOpen = { pane = it })
+        }
 
-        pane == MealPane.RATING -> RatingScreen(meal, onClose = { pane = null }) { draft ->
+        MealPane.Rating -> RatingScreen(meal, close) { draft ->
             viewModel.rate(draft)
             pane = null
         }
 
-        pane == MealPane.REVEAL -> RevealScreen(meal, viewModel::onRevealSeen, onClose = { pane = null })
+        MealPane.Reveal -> RevealScreen(meal, viewModel::onRevealSeen, close)
 
-        else -> PageFrame(
-            title = meal.placeName,
-            onClose = onClose,
-            action = { MealAction(meal, onOpen = { pane = it }) }
-        ) {
-            MealContent(meal, onOpenPlace, onViewPhoto = { viewedPhotoId = it }, viewModel::addPhotos)
+        MealPane.Facts -> FactsScreen(meal, uiState.spots, close) { facts ->
+            viewModel.correct(facts)
+            pane = null
         }
+
+        is MealPane.Share -> {
+            val menu = places.find { it.id == meal.placeId }?.dishes.orEmpty()
+            ShareScreen(meal, shown.personId, menu, close, { exits.onAddDish(meal.placeId) }) { dishes ->
+                viewModel.fillShare(shown.personId, dishes)
+                // Mes plats choisis, il reste à les noter.
+                pane = MealPane.Rating.takeIf { shown.personId == meal.selfId && dishes.isNotEmpty() }
+            }
+        }
+
+        is MealPane.Photo -> PhotoViewer(meal.photos, shown.photoId, close)
     }
+}
+
+/** Le repas a pu changer pendant qu'une page était ouverte : elle se ferme si elle n'a plus de sens. */
+private fun Meal.accepts(pane: MealPane): Boolean = when (pane) {
+    MealPane.Rating -> stage == MealStage.TO_RATE || canCorrectRating
+    MealPane.Reveal -> stage == MealStage.REVEALED
+    MealPane.Facts -> self != null
+    is MealPane.Share -> canFill(pane.personId)
+    is MealPane.Photo -> photos.isNotEmpty()
 }
 
 /** Une seule action à la fois, celle que l'état du repas appelle. */
 @Composable
-private fun MealAction(meal: Meal, onOpen: (MealPane) -> Unit) {
+private fun MealAction(meal: Meal, viewModel: MealViewModel, onOpen: (MealPane) -> Unit) {
     when {
-        meal.stage == MealStage.TO_RATE ->
-            BeefButton(stringResource(R.string.rating_open), onClick = { onOpen(MealPane.RATING) })
+        meal.canJoin -> BeefButton(stringResource(R.string.presence_join), { viewModel.setPresence(isPresent = true) })
+
+        meal.stage == MealStage.TO_FILL ->
+            BeefButton(stringResource(R.string.share_open), { onOpen(MealPane.Share(meal.selfId)) })
+
+        meal.stage == MealStage.TO_RATE -> {
+            val text = if (meal.myRating == null) R.string.rating_open else R.string.rating_finish
+            BeefButton(stringResource(text), { onOpen(MealPane.Rating) })
+        }
 
         meal.stage == MealStage.REVEALED && !meal.isRevealSeen ->
-            BeefButton(stringResource(R.string.reveal_open), onClick = { onOpen(MealPane.REVEAL) })
+            BeefButton(stringResource(R.string.reveal_open), { onOpen(MealPane.Reveal) })
 
-        meal.canCorrectRating -> BeefButton(
-            text = stringResource(R.string.rating_correct),
-            onClick = { onOpen(MealPane.RATING) },
-            style = ButtonStyle.QUIET
-        )
+        meal.canCorrectRating ->
+            BeefButton(stringResource(R.string.rating_correct), { onOpen(MealPane.Rating) }, style = ButtonStyle.QUIET)
     }
 }
 
 @Composable
 private fun MealContent(
     meal: Meal,
+    viewModel: MealViewModel,
     onOpenPlace: (String) -> Unit,
-    onViewPhoto: (String) -> Unit,
-    onAddPhotos: (List<String>) -> Unit
+    onOpen: (MealPane) -> Unit
 ) {
     Column(
         verticalArrangement = Arrangement.spacedBy(22.dp),
@@ -102,13 +130,17 @@ private fun MealContent(
         }
         MealStatus(meal)
         // Les notes attendent d'être retournées, même déjà reçues.
-        if (meal.stage == MealStage.REVEALED && meal.isRevealSeen) RevealedRatings(meal) else MealDishes(meal)
+        if (meal.stage == MealStage.REVEALED && meal.isRevealSeen) {
+            RevealedRatings(meal)
+        } else {
+            PeopleDishes(meal, onFill = { onOpen(MealPane.Share(it)) }, onTakeToo = viewModel::takeToo)
+        }
         Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
             Text(stringResource(R.string.photos_title), style = BeefText.cardTitle)
-            PhotoGrid(meal.photos, stringResource(R.string.photo_open), onClick = { onViewPhoto(it.id) })
+            PhotoGrid(meal.photos, stringResource(R.string.photo_open), onClick = { onOpen(MealPane.Photo(it.id)) })
             if (meal.photos.any { !it.isSent }) Text(stringResource(R.string.photos_pending))
-            if (meal.isMine && meal.photos.size < MAX_PHOTOS) PhotoButtons(onAddPhotos)
+            if (meal.self != null && meal.photos.size < MAX_PHOTOS) PhotoButtons(viewModel::addPhotos)
         }
-        BeefButton(stringResource(R.string.outing_open_place), { onOpenPlace(meal.placeId) }, style = ButtonStyle.QUIET)
+        MealOptions(meal, viewModel, onOpenPlace, onCorrect = { onOpen(MealPane.Facts) })
     }
 }

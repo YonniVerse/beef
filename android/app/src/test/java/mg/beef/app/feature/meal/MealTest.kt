@@ -9,6 +9,7 @@ import mg.beef.app.feature.meal.domain.MealPerson
 import mg.beef.app.feature.meal.domain.MealRating
 import mg.beef.app.feature.meal.domain.MealStage
 import mg.beef.app.feature.meal.domain.RatingDraft
+import mg.beef.app.feature.meal.domain.canCorrectRating
 import mg.beef.app.feature.meal.domain.toReveal
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -17,20 +18,24 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class MealTest {
-    private val people = listOf("ana", "ben", "chloé").map { MealPerson(it, it, hasRated = true) }
+    private val reine = MealDish("reine", "Reine")
+    private val royale = MealDish("royale", "Royale")
+    private val people = listOf(
+        MealPerson("ana", "ana", hasRated = true, filledById = "ana", dishes = listOf(reine, royale)),
+        MealPerson("ben", "ben", hasRated = true, filledById = "ben", dishes = listOf(reine)),
+        MealPerson("chloé", "chloé", hasRated = true, filledById = "chloé", dishes = listOf(royale))
+    )
     private val meal = Meal(
         id = "m1",
+        authorId = "ana",
         placeId = "p1",
         placeName = "Su e Giù",
         eatenAt = LocalDateTime.of(2026, 12, 12, 19, 30),
         mode = MealMode.ON_SITE,
         selfId = "ana",
-        people = people,
-        dishes = listOf(
-            MealDish("reine", "Reine", null, null, listOf("ana", "ben")),
-            MealDish("royale", "Royale", null, null, listOf("ana", "chloé"))
-        )
+        people = people
     )
+    private val myRating = MealRating("ana", mapOf("reine" to 4, "royale" to 3), emptyMap())
 
     private fun ratingOf(userId: String, vararg tastes: Int) =
         MealRating(userId, tastes.withIndex().associate { "plat ${it.index}" to it.value }, emptyMap())
@@ -43,7 +48,7 @@ class MealTest {
 
     @Test
     fun `ma note pas encore envoyée fait attendre, même si tous les autres ont noté`() {
-        val pending = meal.copy(pendingRating = ratingOf("ana", 4))
+        val pending = meal.copy(pendingRating = myRating)
         assertEquals(MealStage.WAITING, pending.stage)
         assertEquals(MealStage.WAITING, pending.copy(isRevealed = true).stage)
         assertTrue(pending.canCorrectRating)
@@ -51,9 +56,24 @@ class MealTest {
 
     @Test
     fun `la révélation ferme la correction`() {
-        val revealed = meal.copy(ratings = listOf(ratingOf("ana", 4)), isRevealed = true)
+        val revealed = meal.copy(ratings = listOf(myRating), isRevealed = true)
         assertEquals(MealStage.REVEALED, revealed.stage)
         assertFalse(revealed.canCorrectRating)
+    }
+
+    @Test
+    fun `sans plat je choisis d'abord, même après la révélation`() {
+        val late = meal.copy(people = listOf(MealPerson("ana", "ana")) + people.drop(1))
+        assertEquals(MealStage.TO_FILL, late.stage)
+        assertEquals(MealStage.TO_FILL, late.copy(isRevealed = true).stage)
+    }
+
+    @Test
+    fun `un plat ajouté après ma note ne redemande que son goût`() {
+        val incomplete = meal.copy(ratings = listOf(myRating.copy(tastes = mapOf("reine" to 4))))
+        assertEquals(MealStage.TO_RATE, incomplete.stage)
+        assertEquals(MealStage.TO_RATE, incomplete.copy(isRevealed = true).stage)
+        assertEquals(listOf(royale), incomplete.dishesToRate)
     }
 
     @Test

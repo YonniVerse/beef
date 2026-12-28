@@ -61,9 +61,15 @@ fun CircumstancesStep(
         MomentSteppers(draft.eatenAt.toLocalDateTime()) { moment -> onChange { it.copy(eatenAt = moment.toMillis()) } }
         People(draft, crew) { id -> onChange { it.togglePerson(id) } }
         if (draft.mode != MealMode.ON_SITE) {
-            ExtrasFields(draft, texts.spotName, onChange, onPickSpot = { onPick(Picking.SPOT) })
+            ExtrasFields(
+                mode = draft.mode,
+                extras = draft.extras,
+                spotName = texts.spotName,
+                onChange = { edit -> onChange { it.copy(extras = edit(it.extras)) } },
+                onPickSpot = { onPick(Picking.SPOT) }
+            )
         }
-        if (draft.dishes.isNotEmpty()) {
+        if (draft.shares.isNotEmpty()) {
             BeefButton(stringResource(R.string.record_restart), onRestart, style = ButtonStyle.QUIET)
         }
     }
@@ -83,7 +89,7 @@ fun PickedValue(label: String, value: String?, missing: String, onPick: () -> Un
 }
 
 @Composable
-private fun MomentSteppers(moment: LocalDateTime, onChange: (LocalDateTime) -> Unit) {
+fun MomentSteppers(moment: LocalDateTime, onChange: (LocalDateTime) -> Unit) {
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
         Stepper(
             label = stringResource(R.string.record_day_label),

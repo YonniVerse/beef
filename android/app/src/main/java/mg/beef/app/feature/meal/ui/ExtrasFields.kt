@@ -20,7 +20,6 @@ import mg.beef.app.R
 import mg.beef.app.core.ui.BeefField
 import mg.beef.app.core.ui.ColorPair
 import mg.beef.app.core.ui.Stepper
-import mg.beef.app.feature.meal.domain.MealDraft
 import mg.beef.app.feature.meal.domain.MealExtras
 import mg.beef.app.feature.meal.domain.MealMode
 import mg.beef.app.feature.menu.domain.parsePrice
@@ -32,13 +31,12 @@ private const val AMOUNT_LENGTH = 11
 /** Attente, frais et endroit : tout est facultatif. */
 @Composable
 fun ExtrasFields(
-    draft: MealDraft,
+    mode: MealMode,
+    extras: MealExtras,
     spotName: String?,
-    onChange: ((MealDraft) -> MealDraft) -> Unit,
+    onChange: ((MealExtras) -> MealExtras) -> Unit,
     onPickSpot: () -> Unit
 ) {
-    val extras = draft.extras
-    val change = { edit: (MealExtras) -> MealExtras -> onChange { it.copy(extras = edit(it.extras)) } }
     Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
         Stepper(
             label = stringResource(R.string.extras_wait_label),
@@ -46,19 +44,19 @@ fun ExtrasFields(
                 ?: stringResource(R.string.extras_unknown),
             // Sous zéro, on revient à « je ne sais pas ».
             onLess = {
-                change { it.copy(waitMinutes = it.waitMinutes?.minus(WAIT_STEP)?.takeIf { left -> left >= 0 }) }
+                onChange { it.copy(waitMinutes = it.waitMinutes?.minus(WAIT_STEP)?.takeIf { left -> left >= 0 }) }
             },
             onMore = {
-                change { it.copy(waitMinutes = ((it.waitMinutes ?: 0) + WAIT_STEP).coerceAtMost(MAX_WAIT)) }
+                onChange { it.copy(waitMinutes = ((it.waitMinutes ?: 0) + WAIT_STEP).coerceAtMost(MAX_WAIT)) }
             }
         )
         Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             AmountField(extras.packagingFee, R.string.extras_packaging_label, Modifier.weight(1f)) { fee ->
-                change { it.copy(packagingFee = fee) }
+                onChange { it.copy(packagingFee = fee) }
             }
-            if (draft.mode == MealMode.DELIVERY) {
+            if (mode == MealMode.DELIVERY) {
                 AmountField(extras.deliveryFee, R.string.extras_delivery_label, Modifier.weight(1f)) { fee ->
-                    change { it.copy(deliveryFee = fee) }
+                    onChange { it.copy(deliveryFee = fee) }
                 }
             }
         }

@@ -35,7 +35,7 @@ class RecordMealExits(
     val onAddDish: (placeId: String) -> Unit
 )
 
-/** Où et avec qui, puis les plats de chacun, puis la preuve. [placeId] est le lieu proposé, ou imposé. */
+/** Où et avec qui, puis mes plats si je veux, puis la preuve. [placeId] est le lieu proposé, ou imposé. */
 @Composable
 fun RecordMealScreen(
     placeId: String?,
@@ -131,11 +131,10 @@ private val RecordStep.title: Int
 private val RecordStep.action: Int
     get() = if (this == RecordStep.PROOF) R.string.record_save else R.string.record_continue
 
-private val MealProblem.message: Int
+val MealProblem.message: Int
     get() = when (this) {
         MealProblem.NO_PLACE -> R.string.error_meal_place
         MealProblem.IN_FUTURE -> R.string.error_meal_future
         MealProblem.NOT_ENOUGH_PEOPLE -> R.string.error_meal_people
-        MealProblem.PERSON_WITHOUT_DISH -> R.string.error_meal_dishes
         MealProblem.NO_PROOF -> R.string.error_meal_proof
     }

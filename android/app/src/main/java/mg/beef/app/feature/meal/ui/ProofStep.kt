@@ -45,7 +45,7 @@ fun ProofStep(
             PhotoGrid(
                 photos = draft.photoIds.map { id ->
                     val address = files.fileOf(id).toURI().toString()
-                    MealPhoto(id, address, address, isSent = false)
+                    MealPhoto(id, address, address, draft.authorId, isSent = false)
                 },
                 clickLabel = stringResource(R.string.photo_remove),
                 onClick = { photo -> onChange { it.copy(photoIds = it.photoIds - photo.id) } }

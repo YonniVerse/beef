@@ -1,11 +1,14 @@
 package mg.beef.app.feature.meal
 
+import mg.beef.app.feature.meal.domain.DishChoice
 import mg.beef.app.feature.meal.domain.MealDraft
 import mg.beef.app.feature.meal.domain.MealExtras
 import mg.beef.app.feature.meal.domain.MealMode
 import mg.beef.app.feature.meal.domain.MealProblem
 import mg.beef.app.feature.meal.domain.ProofType
 import mg.beef.app.feature.meal.domain.isAtPlace
+import mg.beef.app.feature.meal.domain.toggle
+import mg.beef.app.feature.meal.domain.withSize
 import mg.beef.app.feature.place.domain.GeoPoint
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -18,14 +21,12 @@ private const val NOW = 1_000L
 class MealDraftTest {
     private val empty = MealDraft("m1", authorId = "ana", eatenAt = NOW, placeId = "p1")
 
-    /** Ana et Ben ont chacun une pizza, sur place. */
+    /** Ana et Ben, sur place. Personne n'a encore choisi de plat. */
     private val complete = empty.togglePerson("ben")
-        .toggleDish("reine", "ana", null)
-        .toggleDish("royale", "ben", null)
         .copy(provenPlaceId = "p1")
 
     @Test
-    fun `un repas complet n'a pas d'obstacle`() = assertNull(complete.findProblem(NOW))
+    fun `un repas s'ouvre sans aucun plat`() = assertNull(complete.findProblem(NOW))
 
     @Test
     fun `chaque oubli est signalé dans l'ordre de la saisie`() {
@@ -33,7 +34,6 @@ class MealDraftTest {
             complete.copy(placeId = null),
             complete.copy(eatenAt = NOW + 1),
             complete.togglePerson("ben"),
-            complete.toggleDish("royale", "ben", null),
             complete.copy(provenPlaceId = null)
         ).map { it.findProblem(NOW) }
 
@@ -44,11 +44,19 @@ class MealDraftTest {
     fun `l'auteur du repas y est toujours`() = assertEquals(setOf("ana"), empty.togglePerson("ana").participantIds)
 
     @Test
-    fun `retirer une personne retire ses plats, sauf ceux qu'elle a partagés`() {
-        val shared = complete.toggleDish("reine", "ben", null).togglePerson("ben")
+    fun `retirer une personne retire ses plats, et seulement les siens`() {
+        val shared = complete.withShare("ana", listOf(DishChoice("reine", "M")))
+            .withShare("ben", listOf(DishChoice("reine", "L")))
 
-        assertEquals(listOf("reine"), shared.dishes.map { it.dishId })
-        assertEquals(setOf("ana"), shared.dishes.single().eaterIds)
+        assertEquals(mapOf("ana" to listOf(DishChoice("reine", "M"))), shared.togglePerson("ben").shares)
+    }
+
+    @Test
+    fun `chacun a sa taille du même plat, et un second appui le retire`() {
+        val chosen = emptyList<DishChoice>().toggle(DishChoice("reine", "M")).withSize("reine", "L")
+
+        assertEquals(listOf(DishChoice("reine", "L")), chosen)
+        assertTrue(chosen.toggle(DishChoice("reine", "M")).isEmpty())
     }
 
     @Test
@@ -59,9 +67,9 @@ class MealDraftTest {
 
     @Test
     fun `changer de lieu oublie les plats et la position`() {
-        val moved = complete.at("p2")
+        val moved = complete.withShare("ana", listOf(DishChoice("reine"))).at("p2")
 
-        assertTrue(moved.dishes.isEmpty())
+        assertTrue(moved.shares.isEmpty())
         assertFalse(moved.isPositionProven)
         assertEquals(complete, complete.at("p1"))
     }

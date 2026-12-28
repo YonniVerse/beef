@@ -15,6 +15,7 @@ import mg.beef.app.core.data.database.OutboxEntity
 import mg.beef.app.core.data.database.PlaceEntity
 import mg.beef.app.core.domain.EntryKind
 import mg.beef.app.core.domain.Refusal
+import mg.beef.app.core.domain.RefusalReason
 import mg.beef.app.core.sync.SyncScheduler
 import mg.beef.app.feature.menu.data.toDish
 import mg.beef.app.feature.place.domain.GeoPoint
@@ -25,7 +26,6 @@ import mg.beef.app.feature.place.domain.Spot
 
 private const val PIZZA = "pizza"
 private const val SPOT = "spot"
-private val DuplicateCodes = setOf("place_already_exists", "menu_item_already_exists")
 
 class RoomPlaceRepository(
     private val database: BeefDatabase,
@@ -47,7 +47,7 @@ class RoomPlaceRepository(
     }.distinctUntilChanged().flowOn(computeDispatcher)
 
     override val refusal: Flow<Refusal?> = database.syncState().observeFirstRefusal().map { refusal ->
-        refusal?.let { Refusal(it.id, it.kind, it.label, isDuplicate = it.code in DuplicateCodes) }
+        refusal?.let { Refusal(it.id, it.kind, it.label, RefusalReason.of(it.code)) }
     }
 
     override suspend fun add(place: Place) {

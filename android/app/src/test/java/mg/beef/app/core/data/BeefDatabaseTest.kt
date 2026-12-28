@@ -26,7 +26,9 @@ class BeefDatabaseTest {
     fun `la première base publiée s'ouvre avec la version actuelle, saisies en attente comprises`() {
         helper.createDatabase(BeefDatabase.NAME, 1).use {
             it.execSQL("INSERT INTO places VALUES ('p1', 'Un', NULL, 'bar', '[]', -12.28, 49.29)")
-            it.execSQL("INSERT INTO outbox (crewId, kind, subjectId, body) VALUES (NULL, 'ADD_PLACE', 'p1', '{}')")
+            it.execSQL(
+                "INSERT INTO outbox (crewId, kind, subjectId, body, isReady) VALUES (NULL, 'ADD_PLACE', 'p1', '{}', 1)"
+            )
         }
         val context: Context = RuntimeEnvironment.getApplication()
 

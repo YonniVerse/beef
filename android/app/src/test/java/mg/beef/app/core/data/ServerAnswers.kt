@@ -19,18 +19,33 @@ fun dishJson(id: String, name: String = id, isRetired: Boolean = false, isCounte
     "ingredients":null,"section":"Pizzas","position":0,"tags":["no_pork","futur"],"note":null,
     "isCounted":$isCounted,"isRetired":$isRetired}"""
 
-/** Repas à emporter où chacun a mangé le plat `d1`, avec une seule note visible : 4. */
-fun mealJson(id: String, photoIds: List<String> = emptyList()) = """{"id":"$id","placeId":"p1",
+/** Une personne du repas. Sans [filledById], elle n'a rien rempli. */
+fun personJson(id: String, name: String, filledById: String? = id, dishIds: List<String> = listOf("d1")): String {
+    val dishes = dishIds.joinToString { """{"menuItemId":"$it","sizeLabel":null,"price":32000}""" }
+    val filler = filledById?.let { "\"$it\"" }
+    return """{"id":"$id","name":"$name","avatarUrl":null,"filledById":$filler,"dishes":[$dishes]}"""
+}
+
+val EveryoneAte = listOf(personJson(USER_ID, "Ana"), personJson("u2", "Ben"))
+
+/** Repas à emporter ouvert par Ana, où chacun a mangé le plat `d1`, avec une seule note visible : 4. */
+fun mealJson(
+    id: String,
+    photoIds: List<String> = emptyList(),
+    people: List<String> = EveryoneAte,
+    isRated: Boolean = true
+) = """{"id":"$id","authorId":"$USER_ID","placeId":"p1",
     "eatenAt":"2026-12-12T19:30:00+03:00","mode":"takeaway","proofType":"photo","waitMinutes":25,
-    "packagingFee":1000,"deliveryFee":null,
-    "participants":[{"id":"$USER_ID","name":"Ana","avatarUrl":null},{"id":"u2","name":"Ben","avatarUrl":null}],
-    "dishes":[{"menuItemId":"d1","sizeLabel":null,"price":32000,"eaterIds":["$USER_ID","u2"]}],
-    "isRevealed":false,"revealsAt":"2026-12-14T19:30:00+03:00","ratedUserIds":["$USER_ID","u2"],
-    "ratings":[{"userId":"$USER_ID","tastes":[{"menuItemId":"d1","score":4}],"quantity":3,"price":4,
-    "ambiance":null,"welcome":null,"service":5,"comment":null}],
+    "packagingFee":1000,"deliveryFee":null,"participants":[${people.joinToString()}],
+    "isRevealed":false,"revealsAt":"2026-12-14T19:30:00+03:00",
+    "ratedUserIds":[${if (isRated) "\"$USER_ID\",\"u2\"" else ""}],
+    "ratings":[${if (isRated) RATING else ""}],
     "photos":[${photoIds.joinToString {
     """{"id":"$it","authorId":"u2","thumbnailUrl":"https://x/$it","url":"https://x/o"}"""
 }}]}"""
+
+private const val RATING = """{"userId":"$USER_ID","tastes":[{"menuItemId":"d1","score":4}],"quantity":3,"price":4,
+    "ambiance":null,"welcome":null,"service":5,"comment":null}"""
 
 /** Page de `/sync` ; chaque liste est du JSON déjà écrit. */
 data class PageJson(
@@ -40,13 +55,15 @@ data class PageJson(
     val crew: String? = crewJson(),
     val lists: Map<String, List<String>> = emptyMap(),
     val deletedPhotoIds: List<String> = emptyList(),
-    val cancelledOutingIds: List<String> = emptyList()
+    val cancelledOutingIds: List<String> = emptyList(),
+    val deletedMealIds: List<String> = emptyList()
 ) {
     override fun toString(): String {
         val names = listOf("places", "menuItems", "meals", "outings", "goals", "favorites", "notifications")
         val written = names.joinToString { """"$it":[${lists[it].orEmpty().joinToString()}]""" }
         return """{"reset":$reset,"hasMore":$hasMore,"nextCursor":"$cursor","crew":$crew,$written,
-            "deletions":{"photoIds":${deletedPhotoIds.quoted()},"outingIds":${cancelledOutingIds.quoted()}}}"""
+            "deletions":{"photoIds":${deletedPhotoIds.quoted()},"outingIds":${cancelledOutingIds.quoted()},
+            "mealIds":${deletedMealIds.quoted()}}}"""
     }
 
     private fun List<String>.quoted() = joinToString(prefix = "[", postfix = "]") { "\"$it\"" }

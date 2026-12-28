@@ -43,11 +43,12 @@ class SyncStore(private val database: BeefDatabase) {
         database.crews().replace(page.crew?.toRows())
         database.places().savePlaces(page.places.map { it.toRow() })
         database.menu().save(page.menuItems.map { it.toRow() })
-        page.meals.forEach { database.meals().replace(it.toRows()) }
+        page.meals.forEach { database.receiveMeal(it) }
         page.outings.forEach { database.plans().replaceOuting(it.toRow(), it.toAnswerRows()) }
         database.plans().replaceGoals(page.goals.map { it.toRow() })
         database.places().replaceFavorites(page.favorites.flatMap { it.toRows() })
         database.meals().deletePhotos(page.deletions.photoIds)
+        page.deletions.mealIds.forEach { database.forgetMeal(it) }
         database.plans().deleteOutings(page.deletions.outingIds)
     }
 
@@ -55,22 +56,24 @@ class SyncStore(private val database: BeefDatabase) {
     suspend fun nextEntry(after: Long = 0): OutboxEntity? = outbox.next(after)
 
     suspend fun saveProgress(entry: OutboxEntity, progress: PhotoProgress) =
-        outbox.saveProgress(entry.position, BeefJson.encodeToString(progress))
+        outbox.rewrite(entry.position, BeefJson.encodeToString(progress))
 
     suspend fun onSent(entry: OutboxEntity, received: Received) = database.withTransaction {
+        outbox.remove(entry.position)
         when (received) {
             is Received.Place -> database.places().savePlaces(listOf(received.place.toRow()))
 
             is Received.Dishes -> database.menu().save(received.dishes.map { it.toRow() })
 
-            is Received.Meal -> database.meals().replace(received.meal.toRows())
+            is Received.Meal -> database.receiveAnswer(entry.parentId ?: entry.subjectId, received.meal)
+
+            is Received.MealDeleted -> database.meals().delete(received.mealId)
 
             // Un changement de bande pendant l'envoi a pu retirer le repas.
             is Received.Photo -> if (database.meals().count(received.mealId) > 0) {
                 database.meals().savePhoto(received.photo.toRow(received.mealId))
             }
         }
-        outbox.remove(entry.position)
     }
 
     /**
@@ -84,6 +87,10 @@ class SyncStore(private val database: BeefDatabase) {
         if (isAddition && refusal.existingId != null) database.useExisting(entry, refusal.existingId)
         val isMerged = entry.kind == EntryKind.ADD_DISH && refusal.existingId != null
         if (!isMerged) database.syncState().addRefusal(RefusalEntity(entry.kind, label, refusal.code))
+        val mealId = entry.parentId ?: return@withTransaction
+        // Un seul avis suffit pour tout ce qui attendait un repas disparu.
+        if (refusal.code == MEAL_NOT_FOUND) database.outbox().removeDependents(mealId)
+        if (refusal.code == MEAL_NOT_FOUND) database.meals().delete(mealId) else database.alignRating(mealId)
     }
 }
 

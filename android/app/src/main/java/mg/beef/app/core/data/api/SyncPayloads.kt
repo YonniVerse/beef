@@ -1,6 +1,9 @@
 package mg.beef.app.core.data.api
 
+import java.time.Instant
 import java.time.OffsetDateTime
+import java.time.ZoneId
+import java.time.format.DateTimeFormatter
 import kotlinx.serialization.Serializable
 import mg.beef.app.core.data.database.FavoriteEntity
 import mg.beef.app.core.data.database.GoalEntity
@@ -26,7 +29,7 @@ data class SyncPayload(
 )
 
 @Serializable
-data class DeletionsPayload(val photoIds: List<String>, val outingIds: List<String>)
+data class DeletionsPayload(val photoIds: List<String>, val outingIds: List<String>, val mealIds: List<String>)
 
 /** Lieux favoris d'une personne de la bande. */
 @Serializable
@@ -124,6 +127,11 @@ data class GoalPayload(
         periodEndsAt?.toEpochMillis()
     )
 }
+
+private val WireDate = DateTimeFormatter.ofPattern("yyyy-MM-dd'T'HH:mm:ssxxx")
+
+/** Format du contrat : décalage en `+03:00`, sans fraction de seconde. */
+fun Long.toWireDate(): String = Instant.ofEpochMilli(this).atZone(ZoneId.systemDefault()).format(WireDate)
 
 /** Dates du serveur en ISO 8601, avec leur décalage. */
 fun String.toEpochMillis(): Long = OffsetDateTime.parse(this).toInstant().toEpochMilli()

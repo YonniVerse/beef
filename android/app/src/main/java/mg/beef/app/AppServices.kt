@@ -18,8 +18,10 @@ import mg.beef.app.core.sync.Synchronizer
 import mg.beef.app.core.sync.WorkSyncScheduler
 import mg.beef.app.core.ui.PhotoLoader
 import mg.beef.app.feature.meal.data.RoomMealDraftRepository
+import mg.beef.app.feature.meal.data.RoomMealEditRepository
 import mg.beef.app.feature.meal.data.RoomMealRepository
 import mg.beef.app.feature.meal.domain.MealDraftRepository
+import mg.beef.app.feature.meal.domain.MealEditRepository
 import mg.beef.app.feature.meal.domain.MealRepository
 import mg.beef.app.feature.menu.data.RoomMenuRepository
 import mg.beef.app.feature.menu.domain.MenuRepository
@@ -73,7 +75,8 @@ class AppServices(context: Context) {
     val placeRepository: PlaceRepository = RoomPlaceRepository(database, syncScheduler, Dispatchers.Default)
     val menuRepository: MenuRepository = RoomMenuRepository(database, syncScheduler)
     val mealDraftRepository: MealDraftRepository = RoomMealDraftRepository(database, photoFiles, syncScheduler)
-    val mealRepository: MealRepository = RoomMealRepository(database, entryApi, photoFiles, syncScheduler)
+    val mealRepository: MealRepository = RoomMealRepository(database, entryApi.meals, photoFiles, syncScheduler)
+    val mealEditRepository: MealEditRepository = RoomMealEditRepository(database, syncScheduler)
     val outingRepository: OutingRepository = RoomOutingRepository(database.meals())
     val photoLoader = PhotoLoader(
         client.newBuilder().cache(Cache(File(context.cacheDir, "photos"), PHOTO_CACHE_BYTES)).build(),

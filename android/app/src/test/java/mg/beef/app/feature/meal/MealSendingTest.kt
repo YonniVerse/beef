@@ -17,6 +17,7 @@ import mg.beef.app.core.sync.SyncOutcome
 import mg.beef.app.feature.meal.data.RoomMealDraftRepository
 import mg.beef.app.feature.meal.data.RoomMealRepository
 import mg.beef.app.feature.meal.domain.Criterion
+import mg.beef.app.feature.meal.domain.DishChoice
 import mg.beef.app.feature.meal.domain.Meal
 import mg.beef.app.feature.meal.domain.MealDraft
 import mg.beef.app.feature.meal.domain.MealRating
@@ -46,13 +47,14 @@ class MealSendingTest {
     @get:Rule
     val phone = ServerRule()
     private val drafts by lazy { RoomMealDraftRepository(phone.database, phone.photos, phone.scheduler) }
-    private val meals by lazy { RoomMealRepository(phone.database, phone.entryApi, phone.photos, phone.scheduler) }
+    private val meals by lazy {
+        RoomMealRepository(phone.database, phone.entryApi.meals, phone.photos, phone.scheduler)
+    }
     private val menu by lazy { RoomMenuRepository(phone.database, phone.scheduler) }
     private val synchronizer by lazy { phone.synchronizer { 0 } }
     private val draft = MealDraft("m1", USER_ID, eatenAt = 1_000_000, placeId = "p1", provenPlaceId = "p1")
         .togglePerson("u2")
-        .toggleDish("d1", USER_ID, null)
-        .toggleDish("d1", "u2", null)
+        .withShare(USER_ID, listOf(DishChoice("d1")))
 
     @Before
     fun receivePlace() {
@@ -85,11 +87,11 @@ class MealSendingTest {
 
     private fun addPhotoFile(id: String) = phone.photos.fileOf(id).apply { parentFile?.mkdirs() }.writeText("jpeg")
 
-    private fun rate(taste: Int = 4) = runBlocking {
+    private fun rate(vararg tastes: Pair<String, Int> = arrayOf("d1" to 4)) = runBlocking {
         val scores = listOf(Criterion.QUANTITY, Criterion.PRICE, Criterion.AMBIANCE, Criterion.WELCOME).associateWith {
             3
         }
-        meals.rate("m1", MealRating(USER_ID, mapOf("d1" to taste), scores))
+        meals.rate("m1", MealRating(USER_ID, tastes.toMap(), scores))
     }
 
     private fun answerTicket() = phone.answer(
@@ -104,9 +106,11 @@ class MealSendingTest {
         addPhotoFile("f1")
         runBlocking {
             menu.add("p1", Dish("d2", "Calzone"))
-            drafts.record(draft.toggleDish("d2", USER_ID, null).copy(photoIds = listOf("f1")))
+            drafts.record(
+                draft.withShare(USER_ID, listOf(DishChoice("d1"), DishChoice("d2"))).copy(photoIds = listOf("f1"))
+            )
         }
-        rate()
+        rate("d1" to 4, "d2" to 5)
         assertFalse(checkNotNull(meal()).isSent)
         assertEquals(MealStage.WAITING, checkNotNull(meal()).stage)
 
@@ -197,7 +201,7 @@ class MealSendingTest {
     fun `un plat déjà ajouté par un autre ne fait pas perdre le repas`() {
         runBlocking {
             menu.add("p1", Dish("local", "Calzone"))
-            drafts.record(draft.toggleDish("local", USER_ID, null))
+            drafts.record(draft.withShare(USER_ID, listOf(DishChoice("d1"), DishChoice("local"))))
         }
         answerPage("k1", mapOf("menuItems" to listOf(dishJson("serveur", "Calzone"))))
         phone.answer(409, """{"code":"menu_item_already_exists","message":"","menuItemId":"serveur"}""")
@@ -206,7 +210,7 @@ class MealSendingTest {
 
         val body = requests().last().body?.utf8().orEmpty()
         assertTrue("\"serveur\"" in body && "\"local\"" !in body)
-        assertEquals(listOf("d1", "serveur"), checkNotNull(meal()).dishes.map { it.id }.sorted())
+        assertEquals(listOf("d1", "serveur"), checkNotNull(meal()).myDishes.map { it.id }.sorted())
         assertNull(refusal())
     }
 
@@ -236,7 +240,7 @@ class MealSendingTest {
         phone.answer(503)
         assertEquals(SyncOutcome.RETRY_LATER, sync())
 
-        assertEquals("d1", meal()?.dishes?.single()?.id)
+        assertEquals("d1", meal()?.myDishes?.single()?.id)
         assertEquals("Calzone", runBlocking { phone.database.menu().dish("d2") }?.name)
     }
 
@@ -247,8 +251,8 @@ class MealSendingTest {
         answerMeal(201)
         sync()
         requests()
-        rate(taste = 2)
-        rate(taste = 5)
+        rate("d1" to 2)
+        rate("d1" to 5)
         answerPage("k2", mapOf("meals" to listOf(mealJson("m1"))))
         phone.answer(503)
         sync()

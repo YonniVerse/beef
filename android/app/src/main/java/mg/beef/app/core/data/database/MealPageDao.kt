@@ -10,20 +10,17 @@ interface MealPageDao {
     @Transaction
     @Query(
         """
-        SELECT meal.*, place.name AS placeName, spot.name AS spotName
+        SELECT meal.*, place.name AS placeName
         FROM meals AS meal INNER JOIN places AS place ON place.id = meal.placeId
-            LEFT JOIN places AS spot ON spot.id = meal.eatenAtPlaceId
         WHERE meal.id = :id
         """
     )
     suspend fun details(id: String): MealDetails?
 
-    @Query(
-        """
-        SELECT dish.*, item.name
-        FROM meal_dishes AS dish INNER JOIN menu_items AS item ON item.id = dish.menuItemId
-        WHERE dish.mealId = :mealId ORDER BY item.position, item.name
-        """
-    )
-    suspend fun dishes(mealId: String): List<NamedMealDish>
+    /** Dans l'ordre de la carte. Un plat choisi ici peut ne pas être encore dans le repas reçu. */
+    @Query("SELECT id, name FROM menu_items WHERE placeId = :placeId ORDER BY position, name")
+    suspend fun dishNames(placeId: String): List<DishName>
+
+    @Query("SELECT menuItemId FROM meal_dish_eaters WHERE mealId = :mealId AND userId = :userId")
+    suspend fun dishIdsOf(mealId: String, userId: String): List<String>
 }

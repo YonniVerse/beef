@@ -18,8 +18,7 @@ import mg.beef.app.R
 import mg.beef.app.core.ui.BeefText
 import mg.beef.app.core.ui.ColorPair
 import mg.beef.app.feature.meal.domain.Meal
-import mg.beef.app.feature.meal.domain.MealDish
-import mg.beef.app.feature.meal.domain.MealRating
+import mg.beef.app.feature.meal.domain.MealPerson
 import mg.beef.app.feature.meal.domain.MealStage
 import mg.beef.app.feature.meal.domain.criteria
 import mg.beef.app.feature.menu.ui.ariary
@@ -28,10 +27,10 @@ import mg.beef.app.feature.menu.ui.formatScore
 /** Mode, attente, frais et endroit : des faits, visibles tout de suite. */
 @Composable
 fun MealFactLines(meal: Meal) {
-    val facts = meal.facts
+    val facts = meal.extras
     val lines = listOfNotNull(
         stringResource(meal.mode.label),
-        facts.spotName?.let { stringResource(R.string.fact_spot, it) },
+        meal.spotName?.let { stringResource(R.string.fact_spot, it) },
         facts.waitMinutes?.let { stringResource(R.string.fact_wait, it) },
         facts.packagingFee?.let { stringResource(R.string.fact_packaging, ariary(it)) },
         facts.deliveryFee?.let { stringResource(R.string.fact_delivery, ariary(it)) }
@@ -45,55 +44,54 @@ fun MealStatus(meal: Meal) {
     val missing = meal.missingRaters.joinToString { it.name }
     val deadline = meal.revealsAt?.let { stringResource(R.string.meal_moment, it.dayInSentence(), it.hourText()) }
     val text = when {
-        meal.stage == MealStage.TO_RATE -> stringResource(R.string.status_to_rate)
+        meal.stage == MealStage.TO_FILL ->
+            stringResource(if (meal.isRevealed) R.string.status_to_fill_late else R.string.status_to_fill)
+
+        meal.stage == MealStage.TO_RATE -> toRateText(meal)
+
         meal.stage == MealStage.REVEALED && meal.isRevealSeen -> return
+
         meal.stage == MealStage.REVEALED -> stringResource(R.string.status_revealed)
+
         !meal.isSent -> stringResource(R.string.status_meal_pending)
+
         meal.pendingRating != null -> stringResource(R.string.status_rating_pending)
+
         missing.isEmpty() || deadline == null -> stringResource(R.string.status_waiting_server)
+
         else -> pluralStringResource(R.plurals.status_waiting, meal.missingRaters.size, missing, deadline)
     }
     Text(text, Modifier.semantics { liveRegion = LiveRegionMode.Polite }, style = BeefText.action)
 }
 
+/** Une note commencée dont un plat a changé depuis ne demande que ce qui manque. */
 @Composable
-fun MealDishes(meal: Meal) {
-    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        Text(stringResource(R.string.meal_dishes_title), style = BeefText.cardTitle)
-        meal.dishes.forEach { dish ->
-            Column {
-                Text(dish.title(), style = BeefText.label)
-                Text(meal.namesOf(dish.eaterIds), color = ColorPair.SECONDARY.foreground)
-            }
-        }
+private fun toRateText(meal: Meal): String {
+    val missing = meal.dishesToRate.joinToString { it.name }
+    return when {
+        meal.myRating != null -> stringResource(R.string.status_to_finish, missing)
+        meal.isRevealed -> stringResource(R.string.status_to_rate_late)
+        else -> stringResource(R.string.status_to_rate)
     }
 }
 
-/** Le goût de chacun par plat, puis les autres critères et les avis. */
+/** Par personne : ses plats avec leur goût, le reste du repas et son avis. */
 @Composable
 fun RevealedRatings(meal: Meal) {
     Column(verticalArrangement = Arrangement.spacedBy(18.dp)) {
         Text(stringResource(R.string.ratings_title), style = BeefText.cardTitle)
-        meal.dishes.forEach { dish ->
-            Column {
-                Text(dish.title(), style = BeefText.label)
-                dish.eaterIds.forEach { eaterId ->
-                    val taste = meal.ratings.find { it.userId == eaterId }?.tastes?.get(dish.id)
-                    ScoreLine(meal.namesOf(listOf(eaterId)), taste)
-                }
-            }
-        }
-        meal.people.forEach { person ->
-            val rating = meal.ratings.find { it.userId == person.id }
-            if (rating != null) PersonRating(person.name, rating, meal)
-        }
+        meal.people.forEach { person -> PersonRating(person, meal) }
     }
 }
 
 @Composable
-private fun PersonRating(name: String, rating: MealRating, meal: Meal) {
+private fun PersonRating(person: MealPerson, meal: Meal) {
+    val rating = meal.ratings.find { it.userId == person.id }
     Column {
-        Text(stringResource(R.string.ratings_of, name), style = BeefText.label)
+        Text(person.name, style = BeefText.action)
+        if (person.dishes.isEmpty()) Text(stringResource(R.string.share_empty), color = ColorPair.SECONDARY.foreground)
+        person.dishes.forEach { ScoreLine(it.title(), rating?.tastes?.get(it.id)) }
+        if (rating == null) return@Column
         meal.mode.criteria.forEach { ScoreLine(stringResource(it.label), rating.scores[it]) }
         if (rating.comment.isNotEmpty()) Text(stringResource(R.string.ratings_comment, rating.comment))
     }
@@ -109,8 +107,3 @@ private fun ScoreLine(label: String, score: Int?) {
         )
     }
 }
-
-@Composable
-private fun MealDish.title(): String = listOfNotNull(name, sizeLabel, price?.let { ariary(it) }).joinToString()
-
-private fun Meal.namesOf(ids: List<String>): String = people.filter { it.id in ids }.joinToString { it.name }

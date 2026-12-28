@@ -2,7 +2,6 @@ package mg.beef.app.core.data.api
 
 import kotlinx.serialization.Serializable
 import mg.beef.app.core.data.database.MealDishEaterEntity
-import mg.beef.app.core.data.database.MealDishEntity
 import mg.beef.app.core.data.database.MealEntity
 import mg.beef.app.core.data.database.MealParticipantEntity
 import mg.beef.app.core.data.database.MealRows
@@ -12,6 +11,7 @@ import mg.beef.app.core.data.database.RatingEntity
 @Serializable
 data class MealPayload(
     val id: String,
+    val authorId: String,
     val placeId: String,
     val eatenAt: String,
     val mode: String,
@@ -20,8 +20,7 @@ data class MealPayload(
     val packagingFee: Long? = null,
     val deliveryFee: Long? = null,
     val eatenAtPlaceId: String? = null,
-    val participants: List<PersonPayload>,
-    val dishes: List<MealDishPayload>,
+    val participants: List<ParticipantPayload>,
     val isRevealed: Boolean,
     val revealsAt: String,
     val ratedUserIds: List<String>,
@@ -31,6 +30,7 @@ data class MealPayload(
     fun toRows() = MealRows(
         meal = MealEntity(
             id,
+            authorId,
             placeId,
             eatenAt.toEpochMillis(),
             mode,
@@ -43,11 +43,13 @@ data class MealPayload(
             revealsAt.toEpochMillis()
         ),
         participants = participants.map {
-            MealParticipantEntity(id, it.id, it.name, it.avatarUrl, hasRated = it.id in ratedUserIds)
+            MealParticipantEntity(id, it.id, it.name, it.avatarUrl, hasRated = it.id in ratedUserIds, it.filledById)
         },
-        dishes = dishes.map { MealDishEntity(id, it.menuItemId, it.sizeLabel, it.price) },
-        eaters = dishes.flatMap { dish ->
-            dish.eaterIds.map { MealDishEaterEntity(id, dish.menuItemId, it, tasteOf(dish.menuItemId, it)) }
+        eaters = participants.flatMap { person ->
+            person.dishes.map { dish ->
+                val taste = tasteOf(dish.menuItemId, person.id)
+                MealDishEaterEntity(id, dish.menuItemId, person.id, dish.sizeLabel, dish.price, taste)
+            }
         },
         ratings = ratings.map { it.toRow(id) },
         photos = photos.map { it.toRow(id) }
@@ -57,12 +59,14 @@ data class MealPayload(
         ratings.find { it.userId == userId }?.tastes?.find { it.menuItemId == menuItemId }?.score
 }
 
+/** [filledById] a saisi ses plats : personne si nul, elle-même si sa part est confirmée. */
 @Serializable
-data class MealDishPayload(
-    val menuItemId: String,
-    val sizeLabel: String? = null,
-    val price: Long? = null,
-    val eaterIds: List<String>
+data class ParticipantPayload(
+    val id: String,
+    val name: String,
+    val avatarUrl: String? = null,
+    val filledById: String? = null,
+    val dishes: List<DishChoicePayload>
 )
 
 @Serializable

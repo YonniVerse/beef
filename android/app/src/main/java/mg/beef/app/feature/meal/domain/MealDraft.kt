@@ -36,13 +36,12 @@ data class MealExtras(
     }
 }
 
-/** Plat du repas. Le serveur garde une seule taille par plat, commune à ceux qui l'ont mangé. */
-@Serializable
-data class DraftDish(val dishId: String, val sizeLabel: String?, val eaterIds: Set<String>)
+enum class MealProblem { NO_PLACE, IN_FUTURE, NOT_ENOUGH_PEOPLE, NO_PROOF }
 
-enum class MealProblem { NO_PLACE, IN_FUTURE, NOT_ENOUGH_PEOPLE, PERSON_WITHOUT_DISH, NO_PROOF }
-
-/** Repas en cours de saisie. [provenPlaceId] est le lieu où la position a été vérifiée ; elle-même n'est pas gardée. */
+/**
+ * Repas en cours de saisie. [shares] donne les plats par personne : les miens si je veux, un autre pour dépanner.
+ * [provenPlaceId] est le lieu où la position a été vérifiée ; elle-même n'est pas gardée.
+ */
 @Serializable
 data class MealDraft(
     val id: String,
@@ -51,7 +50,7 @@ data class MealDraft(
     val placeId: String? = null,
     val mode: MealMode = MealMode.ON_SITE,
     val participantIds: Set<String> = setOf(authorId),
-    val dishes: List<DraftDish> = emptyList(),
+    val shares: Map<String, List<DishChoice>> = emptyMap(),
     val extras: MealExtras = MealExtras(),
     val provenPlaceId: String? = null,
     val photoIds: List<String> = emptyList()
@@ -67,26 +66,18 @@ data class MealDraft(
         }
 
     /** Les plats choisis appartiennent à la carte du lieu : ils partent avec lui. */
-    fun at(newPlaceId: String) = if (newPlaceId == placeId) this else copy(placeId = newPlaceId, dishes = emptyList())
+    fun at(newPlaceId: String) = if (newPlaceId == placeId) this else copy(placeId = newPlaceId, shares = emptyMap())
 
     fun togglePerson(id: String): MealDraft = when (id) {
         authorId -> this
-        in participantIds -> copy(participantIds = participantIds - id, dishes = dishes.withoutEater(id))
+        in participantIds -> copy(participantIds = participantIds - id, shares = shares - id)
         else -> copy(participantIds = participantIds + id)
     }
 
-    fun toggleDish(dishId: String, eaterId: String, defaultSize: String?): MealDraft {
-        val known = dishes.find { it.dishId == dishId }
-        val changed = when {
-            known == null -> dishes + DraftDish(dishId, defaultSize, setOf(eaterId))
-            eaterId in known.eaterIds -> dishes.withoutEater(eaterId, dishId)
-            else -> dishes.map { if (it == known) it.copy(eaterIds = it.eaterIds + eaterId) else it }
-        }
-        return copy(dishes = changed)
-    }
+    fun shareOf(personId: String): List<DishChoice> = shares[personId].orEmpty()
 
-    fun withSize(dishId: String, label: String?) =
-        copy(dishes = dishes.map { if (it.dishId == dishId) it.copy(sizeLabel = label) else it })
+    fun withShare(personId: String, dishes: List<DishChoice>) =
+        copy(shares = if (dishes.isEmpty()) shares - personId else shares + (personId to dishes))
 
     /** Où, quand et avec qui. */
     fun findCircumstanceProblem(now: Long): MealProblem? = when {
@@ -96,23 +87,16 @@ data class MealDraft(
         else -> null
     }
 
-    fun findDishProblem(): MealProblem? =
-        MealProblem.PERSON_WITHOUT_DISH.takeIf { participantIds.any { id -> dishes.none { id in it.eaterIds } } }
-
     /** Premier obstacle à l'enregistrement, dans l'ordre de la saisie. */
     fun findProblem(now: Long): MealProblem? =
-        findCircumstanceProblem(now) ?: findDishProblem() ?: MealProblem.NO_PROOF.takeIf { proof == null }
+        findCircumstanceProblem(now) ?: MealProblem.NO_PROOF.takeIf { proof == null }
 
-    /** Un membre a pu partir, ou un plat être retiré, depuis que le brouillon est gardé. */
+    /** Un membre a pu partir depuis que le brouillon est gardé. */
     fun keepOnly(memberIds: Set<String>): MealDraft {
         val gone = participantIds - memberIds - authorId
         return gone.fold(this) { draft, id -> draft.togglePerson(id) }
     }
 }
-
-private fun List<DraftDish>.withoutEater(id: String, dishId: String? = null): List<DraftDish> =
-    map { if (dishId == null || it.dishId == dishId) it.copy(eaterIds = it.eaterIds - id) else it }
-        .filter { it.eaterIds.isNotEmpty() }
 
 /** La position trouvée tombe-t-elle sur [place], en comptant l'erreur du téléphone ? */
 fun isAtPlace(position: GeoPoint, accuracyMeters: Int, place: GeoPoint): Boolean =

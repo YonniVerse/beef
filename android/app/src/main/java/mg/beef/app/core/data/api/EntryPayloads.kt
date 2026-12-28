@@ -31,9 +31,19 @@ data class NewMealPayload(
     val packagingFee: Long? = null,
     val deliveryFee: Long? = null,
     val eatenAtPlaceId: String? = null,
-    val participantIds: List<String>,
-    val dishes: List<MealDishPayload>
+    val participants: List<NewParticipantPayload>
 )
+
+@Serializable
+data class NewParticipantPayload(val id: String, val dishes: List<DishChoicePayload>)
+
+/** Plat d'une personne, avec sa taille et le prix vu au moment du repas. */
+@Serializable
+data class DishChoicePayload(val menuItemId: String, val sizeLabel: String? = null, val price: Long? = null)
+
+/** Tous les plats d'une personne. Sans [userId], les miens. */
+@Serializable
+data class SharePayload(val dishes: List<DishChoicePayload>, val userId: String? = null)
 
 @Serializable
 data class NewRatingPayload(

@@ -11,24 +11,28 @@ val MealMode.criteria: List<Criterion>
         MealMode.TAKEAWAY, MealMode.DELIVERY -> listOf(Criterion.QUANTITY, Criterion.PRICE, Criterion.SERVICE)
     }
 
-data class MealPerson(val id: String, val name: String, val hasRated: Boolean)
+data class MealDish(val id: String, val name: String, val sizeLabel: String? = null, val price: Long? = null)
 
-data class MealDish(
+/**
+ * [filledById] a saisi ses plats : personne si nul, elle-même si sa part est confirmée.
+ * [isSharePending] : ses plats viennent d'être choisis ici et ne sont pas encore partis.
+ */
+data class MealPerson(
     val id: String,
     val name: String,
-    val sizeLabel: String?,
-    val price: Long?,
-    val eaterIds: List<String>
+    val hasRated: Boolean = false,
+    val filledById: String? = null,
+    val dishes: List<MealDish> = emptyList(),
+    val isSharePending: Boolean = false
 )
 
 /** [full] est une adresse qui expire ; [thumbnail] reste valable. Les deux désignent la copie locale avant l'envoi. */
-data class MealPhoto(val id: String, val thumbnail: String, val full: String, val isSent: Boolean)
-
-data class MealFacts(
-    val waitMinutes: Int? = null,
-    val packagingFee: Long? = null,
-    val deliveryFee: Long? = null,
-    val spotName: String? = null
+data class MealPhoto(
+    val id: String,
+    val thumbnail: String,
+    val full: String,
+    val authorId: String,
+    val isSent: Boolean = true
 )
 
 /** Note d'une personne : le goût par plat, le reste pour le repas. */
@@ -39,19 +43,21 @@ data class MealRating(
     val comment: String = ""
 )
 
-enum class MealStage { TO_RATE, WAITING, REVEALED }
+/** Ce qui m'attend dans un repas. Je choisis mes plats, puis je note, et alors seulement je vois les autres notes. */
+enum class MealStage { TO_FILL, TO_RATE, WAITING, REVEALED }
 
-/** [ratings] ne contient que ce que le serveur accepte de montrer, plus [pendingRating], ma note pas encore envoyée. */
+/** [ratings] ne contient que ce que le serveur accepte de montrer. [pendingRating] est ma note pas encore envoyée. */
 data class Meal(
     val id: String,
+    val authorId: String,
     val placeId: String,
     val placeName: String,
     val eatenAt: LocalDateTime,
     val mode: MealMode,
     val selfId: String,
     val people: List<MealPerson>,
-    val dishes: List<MealDish>,
-    val facts: MealFacts = MealFacts(),
+    val extras: MealExtras = MealExtras(),
+    val spotName: String? = null,
     val ratings: List<MealRating> = emptyList(),
     val pendingRating: MealRating? = null,
     val photos: List<MealPhoto> = emptyList(),
@@ -60,20 +66,21 @@ data class Meal(
     val revealsAt: LocalDateTime? = null,
     val isRevealSeen: Boolean = false
 ) {
-    val isMine: Boolean get() = people.any { it.id == selfId }
+    val self: MealPerson? get() = people.find { it.id == selfId }
+    val myDishes: List<MealDish> get() = self?.dishes.orEmpty()
     val myRating: MealRating? get() = pendingRating ?: ratings.find { it.userId == selfId }
-    val myDishes: List<MealDish> get() = dishes.filter { selfId in it.eaterIds }
 
-    /** Le serveur ne montre rien à qui n'a pas noté, et ma note doit lui être parvenue. */
+    /** Mes plats dont le goût manque encore. */
+    val dishesToRate: List<MealDish> get() = myDishes.filter { it.id !in myRating?.tastes.orEmpty() }
+
+    /** Le serveur ne montre rien à qui n'a pas tout noté, et ma note doit lui être parvenue. */
     val stage: MealStage
         get() = when {
-            isMine && myRating == null -> MealStage.TO_RATE
+            self != null && myDishes.isEmpty() -> MealStage.TO_FILL
+            self != null && dishesToRate.isNotEmpty() -> MealStage.TO_RATE
             isRevealed && pendingRating == null -> MealStage.REVEALED
             else -> MealStage.WAITING
         }
-
-    /** Une note se corrige jusqu'à la révélation. */
-    val canCorrectRating: Boolean get() = isMine && myRating != null && !isRevealed
 
     val missingRaters: List<MealPerson> get() = people.filter { !it.hasRated && it.id != selfId }
 }

@@ -6,6 +6,7 @@ import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.setMain
 import mg.beef.app.feature.addplace.domain.Fix
+import mg.beef.app.feature.meal.domain.DishChoice
 import mg.beef.app.feature.meal.domain.MealDraft
 import mg.beef.app.feature.meal.domain.MealDraftRepository
 import mg.beef.app.feature.meal.domain.MealMode
@@ -84,7 +85,7 @@ class RecordMealViewModelTest {
 
     @Test
     fun `le brouillon d'une livraison se reprend sans chercher la position`() {
-        drafts.kept = MealDraft("m1", "ana", NOW, "ici", MealMode.DELIVERY).toggleDish("d1", "ana", null)
+        drafts.kept = MealDraft("m1", "ana", NOW, "ici", MealMode.DELIVERY).withShare("ana", listOf(DishChoice("d1")))
 
         val viewModel = open("loin", isChosen = true)
 
@@ -101,7 +102,6 @@ class RecordMealViewModelTest {
         viewModel.change { it.togglePerson("ben") }
         viewModel.next()
         assertEquals(RecordStep.DISHES, viewModel.uiState.value.step)
-        viewModel.change { it.toggleDish("d1", "ana", null).toggleDish("d1", "ben", null) }
         repeat(3) { viewModel.next() }
 
         assertEquals(1, drafts.recordCount)

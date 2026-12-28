@@ -21,7 +21,7 @@ data class SyncStateEntity(
 
 /**
  * Saisie à envoyer, dans l'ordre de [position]. Elle ne part que si la bande du moment est [crewId].
- * [parentId] est ce dont elle dépend : le lieu d'un plat, le repas d'une photo ou d'une note.
+ * [parentId] est ce dont elle dépend : le lieu d'un plat, ou le repas pour tout ce qui le concerne.
  */
 @Entity(tableName = "outbox")
 data class OutboxEntity(
@@ -30,6 +30,8 @@ data class OutboxEntity(
     val subjectId: String,
     val body: String,
     val parentId: String? = null,
+    /** Une note à qui il manque un goût attend ici sans partir : le serveur la refuserait. */
+    val isReady: Boolean = true,
     @PrimaryKey(autoGenerate = true) val position: Long = 0
 )
 
@@ -83,7 +85,7 @@ interface OutboxDao {
     /** La plus ancienne saisie de la bande du moment, au-delà de [after]. */
     @Query(
         """
-        SELECT * FROM outbox WHERE crewId IS (SELECT id FROM crews) AND position > :after
+        SELECT * FROM outbox WHERE crewId IS (SELECT id FROM crews) AND position > :after AND isReady = 1
         ORDER BY position LIMIT 1
         """
     )
@@ -92,9 +94,9 @@ interface OutboxDao {
     @Query("SELECT * FROM outbox WHERE parentId = :parentId ORDER BY position")
     suspend fun dependents(parentId: String): List<OutboxEntity>
 
-    /** Où en est l'envoi d'une photo, pour reprendre là après une coupure. */
-    @Query("UPDATE outbox SET body = :body WHERE position = :position")
-    suspend fun saveProgress(position: Long, body: String)
+    /** Pour une photo, où en est son envoi : on reprend là après une coupure. */
+    @Query("UPDATE outbox SET body = :body, isReady = :isReady WHERE position = :position")
+    suspend fun rewrite(position: Long, body: String, isReady: Boolean = true)
 
     @Query(
         """
@@ -107,10 +109,10 @@ interface OutboxDao {
     @Query("DELETE FROM outbox WHERE parentId = :parentId")
     suspend fun removeDependents(parentId: String)
 
-    @Query("DELETE FROM outbox WHERE kind = :kind AND subjectId = :subjectId")
-    suspend fun removeEntry(kind: EntryKind, subjectId: String)
+    @Query("DELETE FROM outbox WHERE kind = :kind AND subjectId = :subjectId AND parentId IS :parentId")
+    suspend fun removeEntry(kind: EntryKind, subjectId: String, parentId: String?)
 
-    @Query("SELECT COUNT(*) FROM outbox")
+    @Query("SELECT COUNT(*) FROM outbox WHERE isReady = 1")
     suspend fun count(): Int
 
     @Query("DELETE FROM outbox WHERE position = :position")

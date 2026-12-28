@@ -4,7 +4,7 @@ import mg.beef.app.core.data.database.BeefDatabase
 import mg.beef.app.core.data.database.OutboxEntity
 import mg.beef.app.core.domain.EntryKind
 
-/** Rend le nom à donner à la personne. */
+/** Rend le nom à donner à la personne. Un changement de repas s'efface seul : il n'était que dans la file. */
 suspend fun BeefDatabase.withdraw(entry: OutboxEntity): String = when (entry.kind) {
     EntryKind.ADD_PLACE -> places().nameOf(entry.subjectId).also {
         places().delete(entry.subjectId)
@@ -22,7 +22,12 @@ suspend fun BeefDatabase.withdraw(entry: OutboxEntity): String = when (entry.kin
         meals().delete(entry.subjectId)
     }
 
-    EntryKind.ADD_PHOTO, EntryKind.RATE_MEAL -> entry.parentId?.let { meals().placeNameOf(it) }
+    // Jamais reçu sous ce nom, et son ouverture n'est plus dans la file : cette copie resterait seule pour toujours.
+    EntryKind.DELETE_MEAL -> meals().placeNameOf(entry.subjectId).also {
+        if (mealPages().details(entry.subjectId)?.meal?.revealsAt == null) meals().delete(entry.subjectId)
+    }
+
+    else -> entry.parentId?.let { meals().placeNameOf(it) }
 }.orEmpty()
 
 /** La suite de la file, le brouillon et les repas prennent l'identifiant du serveur. */
@@ -34,7 +39,6 @@ suspend fun BeefDatabase.useExisting(entry: OutboxEntity, existingId: String) {
         duplicates().moveMenu(oldId, existingId)
         duplicates().moveToPlace(oldId, existingId)
     } else {
-        duplicates().changeDish(oldId, existingId)
         duplicates().changeEatenDish(oldId, existingId)
     }
 }

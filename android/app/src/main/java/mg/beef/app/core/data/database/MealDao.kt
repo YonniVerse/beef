@@ -9,12 +9,16 @@ import kotlinx.coroutines.flow.Flow
 
 @Dao
 interface MealDao {
-    /** Du plus récent au plus ancien. Un repas dont le lieu n'est pas encore arrivé attend la page suivante. */
+    /**
+     * Du plus récent au plus ancien. Un repas dont le lieu n'est pas encore arrivé attend la page suivante,
+     * et celui qu'on vient de supprimer ne se montre plus.
+     */
     @Transaction
     @Query(
         """
         SELECT meal.*, place.name AS placeName
         FROM meals AS meal INNER JOIN places AS place ON place.id = meal.placeId
+        WHERE meal.id NOT IN (SELECT subjectId FROM outbox WHERE kind = 'DELETE_MEAL')
         ORDER BY meal.eatenAt DESC
         """
     )
@@ -25,7 +29,7 @@ interface MealDao {
     suspend fun replace(rows: MealRows) {
         delete(rows.meal.id)
         insert(rows.meal)
-        insertContent(rows.participants, rows.dishes, rows.eaters, rows.ratings, rows.photos)
+        insertContent(rows.participants, rows.eaters, rows.ratings, rows.photos)
     }
 
     @Query("DELETE FROM meals WHERE id = :id")
@@ -37,7 +41,6 @@ interface MealDao {
     @Insert
     suspend fun insertContent(
         participants: List<MealParticipantEntity>,
-        dishes: List<MealDishEntity>,
         eaters: List<MealDishEaterEntity>,
         ratings: List<RatingEntity>,
         photos: List<PhotoEntity>

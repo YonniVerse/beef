@@ -26,6 +26,8 @@ sealed interface Received {
 
     data class Meal(val meal: MealPayload) : Received
 
+    data class MealDeleted(val mealId: String) : Received
+
     data class Photo(val mealId: String, val photo: PhotoPayload) : Received
 }
 
@@ -48,11 +50,29 @@ class EntrySender(
         EntryKind.CORRECT_DISH ->
             api.correctDish(entry.subjectId, entry.body).map { Received.Dishes(listOf(it)) }
 
-        EntryKind.RECORD_MEAL -> api.recordMeal(entry.body).map(Received::Meal)
+        EntryKind.RECORD_MEAL -> api.meals.record(entry.body).map(Received::Meal)
 
-        EntryKind.RATE_MEAL -> api.rateMeal(entry.parent(), entry.body).map(Received::Meal)
+        EntryKind.JOIN_MEAL -> api.meals.setPresence(entry.parent(), isPresent = true).map(Received::Meal)
+
+        EntryKind.LEAVE_MEAL -> api.meals.setPresence(entry.parent(), isPresent = false).map(Received::Meal)
+
+        EntryKind.FILL_SHARE -> api.meals.fillShare(entry.parent(), entry.body).map(Received::Meal)
+
+        EntryKind.CORRECT_MEAL -> api.meals.correct(entry.parent(), entry.body).map(Received::Meal)
+
+        EntryKind.RATE_MEAL -> api.meals.rate(entry.parent(), entry.body).map(Received::Meal)
+
+        EntryKind.DELETE_MEAL -> deleteMeal(entry.parent())
 
         EntryKind.ADD_PHOTO -> sendPhoto(entry)
+    }
+
+    /** Un repas supprimé avant d'avoir été envoyé est inconnu du serveur : il n'y a plus rien à faire. */
+    private suspend fun deleteMeal(mealId: String): ApiResult<Received> {
+        val result = api.meals.delete(mealId)
+        val isUnknown = result is ApiResult.Refused && result.code == MEAL_NOT_FOUND
+        val deleted = Received.MealDeleted(mealId)
+        return if (isUnknown) ApiResult.Success(deleted) else result.map { deleted }
     }
 
     private suspend fun sendPhoto(entry: OutboxEntity): ApiResult<Received> {

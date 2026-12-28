@@ -34,7 +34,7 @@ class SizeListConverter {
     entities = [
         CrewEntity::class, CrewMemberEntity::class, PlaceEntity::class, MenuItemEntity::class, FavoriteEntity::class,
         MealEntity::class,
-        MealParticipantEntity::class, MealDishEntity::class, MealDishEaterEntity::class, RatingEntity::class,
+        MealParticipantEntity::class, MealAliasEntity::class, MealDishEaterEntity::class, RatingEntity::class,
         PhotoEntity::class, OutingEntity::class, OutingAnswerEntity::class, GoalEntity::class, SyncStateEntity::class,
         OutboxEntity::class, RefusalEntity::class, MealDraftEntity::class, SeenRevealEntity::class
     ]
