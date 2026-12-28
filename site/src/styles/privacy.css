@@ -1,0 +1,25 @@
+.privacy {
+    max-width: 720px;
+    margin-inline: auto;
+    padding: 32px var(--gutter) 96px;
+}
+
+.privacy > a {
+    display: inline-block;
+    padding: 12px 0;
+    color: inherit;
+}
+
+.privacy h1 {
+    margin: 32px 0 16px;
+    font-size: clamp(36px, 8vw, 56px);
+}
+
+.privacy h2 {
+    margin: 48px 0 12px;
+    font-size: 26px;
+}
+
+.privacy section p + p {
+    margin-top: 12px;
+}
