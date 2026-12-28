@@ -243,7 +243,7 @@ it('records a meal without a link when its order was abandoned', function (): vo
     expect(Meal::sole()->id)->toBe($meal['id']);
 });
 
-it('records a meal without a link when its order differs', function (): void {
+it('links the order when the meal corrects its mode, without merging a different meal', function (): void {
     $order = orderInput($this->place->id);
     $this->postJson('/api/v1/orders', $order)->assertCreated();
     $meal = [
@@ -254,7 +254,12 @@ it('records a meal without a link when its order differs', function (): void {
 
     $this->postJson('/api/v1/meals', $meal)->assertCreated();
 
-    expect(Meal::sole()->id)->toBe($meal['id'])->and(Order::sole()->meal_id)->toBeNull();
+    expect(Meal::sole()->id)->toBe($meal['id'])->and(Order::sole()->meal_id)->toBe($meal['id']);
+
+    $other = [...$meal, 'id' => (string) Str::uuid7(), 'placeId' => Place::factory()->create()->id];
+    $this->postJson('/api/v1/meals', $other)->assertCreated();
+
+    expect(Meal::count())->toBe(2)->and(Order::sole()->meal_id)->toBe($meal['id']);
 });
 
 it('keeps the first order when two linked meals are merged', function (): void {

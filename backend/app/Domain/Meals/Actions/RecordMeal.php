@@ -93,11 +93,12 @@ final class RecordMeal
         } catch (OrderNotFound) {
             return null;
         }
-        if ($order->place_id !== $input->placeId || $order->mode->value !== $input->mode->value) {
-            return null;
-        }
+        // Un lieu ou un mode corrigé garde le lien, sinon la commande resterait à finir. Mais deux repas différents ne se
+        // réunissent pas parce qu'ils viennent de la même commande.
+        $isOtherMeal = $order->meal_id !== null && Meal::whereKey($order->meal_id)
+            ->where('place_id', $input->placeId)->where('mode', $input->mode)->doesntExist();
 
-        return $order;
+        return $isOtherMeal ? null : $order;
     }
 
     private function linkOrder(?Order $order, Meal $meal): void
