@@ -20,6 +20,7 @@ export const reveal: Scene = (section) => {
         cards.forEach((card, index) => {
             const turn = moveThrough(progress, FLIPS[index] ?? [0, 1]);
             const lift = 1 + 0.09 * Math.sin(Math.PI * turn);
+            card.classList.toggle('is-hidden', turn < 0.5);
             card.style.transform = `scale(${lift}) rotateY(${180 - 180 * turn}deg)`;
         });
         const told = settleIn(progress, [0.84, 0.95]);
