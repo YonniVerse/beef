@@ -18,13 +18,13 @@ function nameAndroid(apiLevel: string): string {
 }
 
 export const release = {
-    // Passe à true avec la première version publiée : la page affiche alors le téléchargement et l'installation.
-    isPublished: false,
+    // À false, la page annonce l'app sans proposer de téléchargement.
+    isPublished: true,
     repository: REPOSITORY,
     // GitHub redirige vers la dernière version publiée. Le fichier joint doit toujours s'appeler beef.apk.
     downloadUrl: `${REPOSITORY}/releases/latest/download/beef.apk`,
     version: readGradle(/versionName\s*=\s*"([^"]+)"/),
     minimumAndroid: nameAndroid(readGradle(/minSdk\s*=\s*(\d+)/)),
-    // Mesuré sur l'APK de version non signé du 28 décembre 2026, à relever à chaque publication.
+    // Taille de l'APK 1.0.0, à relever à chaque publication.
     sizeInMegabytes: 27,
 };
