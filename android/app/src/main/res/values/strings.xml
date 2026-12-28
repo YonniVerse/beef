@@ -110,6 +110,50 @@
     <string name="calendar_outing">sortie prévue, %1$s</string>
     <string name="calendar_more">+%1$d</string>
     <string name="album_empty">Les photos des repas de la bande apparaîtront ici.</string>
+    <string name="photos_add">Ajouter des photos</string>
+    <string name="photos_add_to_meal">Ajouter des photos à ce repas</string>
+    <string name="album_no_meal">Une photo va toujours avec un repas. Ajoute ton premier repas, ses photos apparaîtront ici.</string>
+    <string name="album_not_there">Seules les personnes présentes à un repas peuvent y ajouter des photos.</string>
+    <string name="photos_which_meal">À quel repas ?</string>
+    <string name="photos_older_meals">Voir des repas plus anciens</string>
+    <string name="photos_no_room_title">Ce repas n\'a plus de place</string>
+    <string name="photos_no_room_reason">Il a déjà ses 20 photos, ou il n\'est plus dans l\'album. Tes photos restent dans ton téléphone.</string>
+    <string name="photos_keep_reason">Un repas garde 20 photos au plus. Touche une photo pour la garder ou la laisser de côté.</string>
+    <string name="photos_keep_none">Choisis au moins une photo.</string>
+    <string name="photo_waiting">Photo %1$d sur %2$d, en attente d\'envoi</string>
+    <string name="photo_switch">Garder ou laisser de côté</string>
+    <string name="gallery_title">Garder aussi la photo dans ta galerie ?</string>
+    <string name="gallery_reason">Beef peut y copier chaque photo que tu prends dans l\'app. Tu pourras changer d\'avis dans les réglages.</string>
+    <string name="gallery_keep">Garder dans la galerie</string>
+    <string name="gallery_skip">Non merci</string>
+    <string name="gallery_failed">La photo est dans Beef, mais pas dans ta galerie. Vérifie la place libre de ton téléphone.</string>
+    <string name="gallery_setting">Copier dans la galerie</string>
+    <string name="gallery_setting_reason">Les photos prises depuis Beef.</string>
+    <plurals name="photos_waiting">
+        <item quantity="one">%1$d photo en attente d\'envoi</item>
+        <item quantity="many">%1$d photos en attente d\'envoi</item>
+        <item quantity="other">%1$d photos en attente d\'envoi</item>
+    </plurals>
+    <plurals name="photos_room">
+        <item quantity="one">Il reste %1$d place</item>
+        <item quantity="many">Il reste %1$d places</item>
+        <item quantity="other">Il reste %1$d places</item>
+    </plurals>
+    <plurals name="photos_too_many">
+        <item quantity="one">Il y a %1$d photo de trop.</item>
+        <item quantity="many">Il y a %1$d photos de trop.</item>
+        <item quantity="other">Il y a %1$d photos de trop.</item>
+    </plurals>
+    <plurals name="photos_kept">
+        <item quantity="one">%1$d photo gardée.</item>
+        <item quantity="many">%1$d photos gardées.</item>
+        <item quantity="other">%1$d photos gardées.</item>
+    </plurals>
+    <plurals name="photos_add_count">
+        <item quantity="one">Ajouter %1$d photo</item>
+        <item quantity="many">Ajouter %1$d photos</item>
+        <item quantity="other">Ajouter %1$d photos</item>
+    </plurals>
     <string name="photo_position">Photo %1$d sur %2$d</string>
     <string name="photo_position_more">%1$s, et %2$d autres</string>
     <string name="photo_added_by">%1$s, ajoutée par %2$s</string>
@@ -775,7 +819,7 @@
     <string name="refusal_name_title">Ton nom n\'a pas changé</string>
     <string name="refusal_topic_title">Ce réglage n\'a pas changé</string>
     <string name="crew_settings">Réglages</string>
-    <string name="crew_settings_detail">Apparence, notifications et compte</string>
+    <string name="crew_settings_detail">Apparence, photos, notifications et compte</string>
     <string name="crew_offline">Hors ligne</string>
     <string name="crew_open_profile">Voir ton profil</string>
     <string name="crew_invite_code">Code %1$s</string>

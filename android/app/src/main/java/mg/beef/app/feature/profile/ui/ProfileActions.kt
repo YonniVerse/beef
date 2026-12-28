@@ -5,13 +5,17 @@ import mg.beef.app.core.ui.theme.ColorTheme
 import mg.beef.app.feature.profile.domain.NotificationTopic
 import mg.beef.app.feature.profile.domain.PersonName
 
-class DisplayActions(val onTheme: (ThemeChoice) -> Unit, val onColors: (ColorTheme) -> Unit)
-
 class ProfileActions(
     val onClose: () -> Unit,
     val onRename: (PersonName) -> Unit,
-    val onSwitch: (NotificationTopic, Boolean) -> Unit,
-    val display: DisplayActions,
+    val settings: SettingsActions,
     val onOpenCrew: () -> Unit,
     val onOpenCredits: () -> Unit
+)
+
+class SettingsActions(
+    val onSwitch: (NotificationTopic, Boolean) -> Unit,
+    val onTheme: (ThemeChoice) -> Unit,
+    val onColors: (ColorTheme) -> Unit,
+    val onCopyToGallery: (Boolean) -> Unit
 )

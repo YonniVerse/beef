@@ -13,6 +13,8 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import mg.beef.app.BeefApplication
 import mg.beef.app.core.data.display.ThemeStore
+import mg.beef.app.core.data.photo.GalleryStore
+import mg.beef.app.core.domain.GalleryCopies
 import mg.beef.app.core.domain.ThemeChoice
 import mg.beef.app.core.ui.theme.ColorTheme
 import mg.beef.app.feature.profile.domain.NotificationTopic
@@ -26,19 +28,31 @@ data class ProfileUiState(
     val figures: PersonFigures? = null,
     val mutedTopics: Set<NotificationTopic>? = null,
     val theme: ThemeChoice = ThemeChoice.PHONE,
-    val colors: ColorTheme = ColorTheme.DEFAULT
+    val colors: ColorTheme = ColorTheme.DEFAULT,
+    val galleryCopies: GalleryCopies = GalleryCopies.UNAVAILABLE
 )
 
 class ProfileViewModel(
     private val selfId: String,
     private val repository: ProfileRepository,
-    private val themes: ThemeStore
+    private val themes: ThemeStore,
+    private val gallery: GalleryStore
 ) : ViewModel() {
     val uiState: StateFlow<ProfileUiState> =
-        combine(repository.figuresOf(selfId), repository.mutedTopics, themes.theme, themes.colors, ::ProfileUiState)
-            .stateIn(viewModelScope, SharingStarted.Eagerly, initialState())
+        combine(
+            repository.figuresOf(selfId),
+            repository.mutedTopics,
+            themes.theme,
+            themes.colors,
+            gallery.copies,
+            ::ProfileUiState
+        ).stateIn(viewModelScope, SharingStarted.Eagerly, initialState())
 
-    private fun initialState() = ProfileUiState(theme = themes.theme.value, colors = themes.colors.value)
+    private fun initialState() = ProfileUiState(
+        theme = themes.theme.value,
+        colors = themes.colors.value,
+        galleryCopies = gallery.copies.value
+    )
 
     init {
         viewModelScope.launch { repository.refresh() }
@@ -56,11 +70,14 @@ class ProfileViewModel(
 
     fun chooseColors(colors: ColorTheme) = themes.chooseColors(colors)
 
+    fun copyToGallery(isKept: Boolean) = gallery.choose(isKept)
+
     companion object {
         fun factory(selfId: String) = viewModelFactory {
             initializer {
                 val application = this[APPLICATION_KEY] as BeefApplication
-                ProfileViewModel(selfId, application.services.profileRepository, application.themeStore)
+                val services = application.services
+                ProfileViewModel(selfId, services.profileRepository, application.themeStore, services.galleryStore)
             }
         }
     }

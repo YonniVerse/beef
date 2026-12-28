@@ -13,6 +13,7 @@ import mg.beef.app.core.data.api.BeefApi
 import mg.beef.app.core.data.api.EntryApi
 import mg.beef.app.core.data.database.BeefDatabase
 import mg.beef.app.core.data.network.PhoneNetwork
+import mg.beef.app.core.data.photo.GalleryStore
 import mg.beef.app.core.data.photo.PhotoFiles
 import mg.beef.app.core.data.photo.PhotoUploader
 import mg.beef.app.core.data.session.KeystoreCipher
@@ -22,18 +23,21 @@ import mg.beef.app.core.sync.SyncStore
 import mg.beef.app.core.sync.Synchronizer
 import mg.beef.app.core.sync.WorkSyncScheduler
 import mg.beef.app.core.ui.PhotoLoader
+import mg.beef.app.feature.album.data.DevicePhotoExporter
 import mg.beef.app.feature.album.data.RoomAlbumRepository
 import mg.beef.app.feature.album.domain.AlbumRepository
 import mg.beef.app.feature.crew.data.PreferencesWaitingMemory
 import mg.beef.app.feature.crew.domain.WaitingMemory
 import mg.beef.app.feature.goal.data.RoomGoalRepository
 import mg.beef.app.feature.goal.domain.GoalRepository
+import mg.beef.app.feature.meal.data.DevicePhotoImports
 import mg.beef.app.feature.meal.data.RoomMealDraftRepository
 import mg.beef.app.feature.meal.data.RoomMealEditRepository
 import mg.beef.app.feature.meal.data.RoomMealRepository
 import mg.beef.app.feature.meal.domain.MealDraftRepository
 import mg.beef.app.feature.meal.domain.MealEditRepository
 import mg.beef.app.feature.meal.domain.MealRepository
+import mg.beef.app.feature.meal.domain.PhotoImports
 import mg.beef.app.feature.menu.data.RoomMenuRepository
 import mg.beef.app.feature.menu.domain.MenuRepository
 import mg.beef.app.feature.notification.data.RoomNotificationRepository
@@ -77,6 +81,9 @@ class AppServices(context: Context) {
     private val syncStore = SyncStore(database)
 
     val photoFiles = PhotoFiles(File(context.filesDir, "photos"), Dispatchers.IO)
+    val galleryStore = GalleryStore(context)
+    val photoImports: PhotoImports =
+        DevicePhotoImports(context, photoFiles, DevicePhotoExporter(context), galleryStore)
     val syncScheduler = WorkSyncScheduler(context)
     val synchronizer = Synchronizer(
         api = api,
@@ -109,7 +116,7 @@ class AppServices(context: Context) {
     /** Commande touchée dans une notification, jusqu'à ce que l'app l'ouvre. */
     val orderLink = MutableStateFlow<OrderLink?>(null)
     val outingRepository: OutingRepository = RoomOutingRepository(database, syncScheduler)
-    val albumRepository: AlbumRepository = RoomAlbumRepository(database, mealRepository, syncScheduler)
+    val albumRepository: AlbumRepository = RoomAlbumRepository(database, mealRepository, photoFiles, syncScheduler)
     val photoLoader = PhotoLoader(
         client.newBuilder().cache(Cache(File(context.cacheDir, "photos"), PHOTO_CACHE_BYTES)).build(),
         Dispatchers.IO

@@ -8,6 +8,7 @@ import mg.beef.app.core.data.database.BeefDatabase
 import mg.beef.app.core.data.database.OutboxEntity
 import mg.beef.app.core.data.database.RefusalEntity
 import mg.beef.app.core.data.database.SyncStateEntity
+import mg.beef.app.core.data.database.requeue
 import mg.beef.app.core.domain.EntryFamily
 import mg.beef.app.core.domain.EntryKind
 
@@ -70,8 +71,12 @@ class SyncStore(private val database: BeefDatabase) {
         outbox.rewrite(entry.position, BeefJson.encodeToString(progress))
 
     suspend fun onSent(entry: OutboxEntity, received: Received) = database.withTransaction {
-        outbox.remove(entry.position)
+        val isStillWanted = outbox.remove(entry.position) > 0
         ReceivedApplier(database).apply(entry, received)
+        // Retirée pendant son envoi : le serveur l'a quand même reçue, il faut lui dire de l'oublier.
+        if (!isStillWanted && received is Received.Photo && database.meals().count(received.mealId) > 0) {
+            database.requeue(EntryKind.DELETE_PHOTO, received.photo.id, body = "", received.mealId)
+        }
     }
 
     /**
@@ -81,7 +86,8 @@ class SyncStore(private val database: BeefDatabase) {
     suspend fun onRefused(entry: OutboxEntity, refusal: ApiResult.Refused) = database.withTransaction {
         val isStillWanted = outbox.remove(entry.position) > 0
         // Annulée ou changée pendant son envoi : la suite de la file dira ce qu'il en est.
-        if (!isStillWanted && entry.kind.family in OverlaidFamilies) return@withTransaction
+        val isUnseen = entry.kind.family in OverlaidFamilies || entry.kind == EntryKind.ADD_PHOTO
+        if (!isStillWanted && isUnseen) return@withTransaction
         val label = database.withdraw(entry)
         val isAddition = entry.kind == EntryKind.ADD_PLACE || entry.kind == EntryKind.ADD_DISH
         if (isAddition && refusal.existingId != null) database.useExisting(entry, refusal.existingId)

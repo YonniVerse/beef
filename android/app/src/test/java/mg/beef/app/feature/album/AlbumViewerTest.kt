@@ -9,7 +9,7 @@ import java.time.LocalDateTime
 import mg.beef.app.core.ui.ScreenRule
 import mg.beef.app.core.ui.contrast
 import mg.beef.app.feature.album.domain.AlbumPhoto
-import mg.beef.app.feature.album.domain.byMeal
+import mg.beef.app.feature.album.domain.MealPhotos
 import mg.beef.app.feature.album.ui.AlbumViewer
 import mg.beef.app.feature.album.ui.ExportState
 import mg.beef.app.feature.album.ui.PhotoActions
@@ -52,12 +52,13 @@ class AlbumViewerTest {
     fun `la légende et l'erreur se lisent sur une photo blanche`() {
         val photo = whitePhoto()
         val eatenAt = LocalDateTime.of(2026, 12, 12, 19, 30)
-        val meal = listOf(AlbumPhoto("f1", "m1", "Le Lieu", eatenAt, "ana", photo, photo, isMine = true)).byMeal()
+        val meal =
+            MealPhotos("m1", "Le Lieu", eatenAt, listOf(AlbumPhoto("f1", "m1", "ana", photo, photo, isMine = true)))
         val actions = PhotoActions(onSave = { }, onDelete = { }, exportOf = { ExportState.FAILED })
         screen.show {
             val opening = rememberPhotoOpening()
             LaunchedEffect(Unit) { opening.open("f1") }
-            AlbumViewer(meal.single(), crew, opening, actions)
+            AlbumViewer(meal, crew, opening, actions)
         }
         val drawn = screen.draw()
 

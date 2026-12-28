@@ -1,16 +1,11 @@
 package mg.beef.app.feature.album
 
-import java.time.LocalDateTime
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
-import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.setMain
-import mg.beef.app.feature.album.domain.AlbumPhoto
-import mg.beef.app.feature.album.domain.AlbumRepository
 import mg.beef.app.feature.album.domain.ExportResult
 import mg.beef.app.feature.album.domain.PhotoExporter
 import mg.beef.app.feature.album.ui.AlbumViewModel
@@ -30,21 +25,13 @@ class AlbumViewModelTest {
     private val exporter = MemoryExporter()
     private val online = mutableMapOf<String, ByteArray>()
     private val viewModel by lazy { AlbumViewModel(repository, exporter) { online[it] } }
-    private val photo get() = repository.photos.value.first()
+    private val photo get() = repository.meals.value.first().photos.first()
 
     @Before
     fun setUp() = Dispatchers.setMain(UnconfinedTestDispatcher())
 
     @After
     fun tearDown() = Dispatchers.resetMain()
-
-    @Test
-    fun `les photos se rangent par repas, dans l'ordre reçu`() {
-        val meals = viewModel.uiState.value.meals.orEmpty().associate { meal ->
-            meal.mealId to meal.photos.map { it.id }
-        }
-        assertEquals(listOf("m2" to listOf("f1", "f2"), "m1" to listOf("f3")), meals.toList())
-    }
 
     @Test
     fun `l'original s'enregistre tel quel, même si son adresse avait expiré`() {
@@ -94,31 +81,6 @@ class AlbumViewModelTest {
         assertFalse("Le doigt repart vers le haut", closes(dragged = 200f, velocity = -1_000f))
         assertFalse(closes(dragged = 0f, velocity = 2_000f))
     }
-}
-
-private class MemoryAlbum : AlbumRepository {
-    val photos = MutableStateFlow(listOf(photo("f1", "m2"), photo("f2", "m2"), photo("f3", "m1")))
-    val refreshed = mutableListOf<String>()
-
-    override fun photos() = photos
-
-    override suspend fun refresh(mealId: String) {
-        refreshed += mealId
-        photos.update { all -> all.map { if (it.mealId == mealId) it.copy(full = "${it.full}/neuf") else it } }
-    }
-
-    override suspend fun delete(photo: AlbumPhoto) = photos.update { it - photo }
-
-    private fun photo(id: String, mealId: String) = AlbumPhoto(
-        id = id,
-        mealId = mealId,
-        placeName = "La Bouffe",
-        eatenAt = LocalDateTime.of(2026, 12, 12, 20, 0),
-        authorId = "u1",
-        thumbnail = "https://x/$id/petite",
-        full = "https://x/$id",
-        isMine = true
-    )
 }
 
 private class MemoryExporter : PhotoExporter {

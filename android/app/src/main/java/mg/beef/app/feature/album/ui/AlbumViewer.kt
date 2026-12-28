@@ -129,7 +129,8 @@ private fun PhotoFooter(meal: MealPhotos, page: Int, crew: Crew, actions: PhotoA
     ) {
         Column(Modifier.semantics(mergeDescendants = true) { }) {
             Text(meal.placeName, color = TintedPage.text, style = BeefText.label)
-            val position = stringResource(R.string.photo_position, page + 1, meal.photos.size)
+            val state = if (photo.isSent) R.string.photo_position else R.string.photo_waiting
+            val position = stringResource(state, page + 1, meal.photos.size)
             Text(stringResource(R.string.photo_added_by, position, crew.authorOf(photo)), color = TintedPage.text)
         }
         if (export == ExportState.FAILED) {

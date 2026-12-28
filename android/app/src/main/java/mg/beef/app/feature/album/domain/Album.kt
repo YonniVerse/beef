@@ -1,31 +1,34 @@
 package mg.beef.app.feature.album.domain
 
-import java.time.LocalDate
 import java.time.LocalDateTime
 import kotlinx.coroutines.flow.Flow
 
-/** [full], l'original, est une adresse qui expire ; [thumbnail] reste valable. */
+/** [full], l'original, est une adresse qui expire ; [thumbnail] reste valable. Avant l'envoi, la copie locale. */
 data class AlbumPhoto(
     val id: String,
     val mealId: String,
-    val placeName: String,
-    val eatenAt: LocalDateTime,
     val authorId: String,
     val thumbnail: String,
     val full: String,
-    val isMine: Boolean
+    val isMine: Boolean,
+    val isSent: Boolean = true
 )
 
-/** Photos d'un même repas, dans l'ordre où elles s'affichent. */
-data class MealPhotos(val mealId: String, val placeName: String, val day: LocalDate, val photos: List<AlbumPhoto>)
-
-/** Garde l'ordre reçu : le repas le plus récent d'abord. */
-fun List<AlbumPhoto>.byMeal(): List<MealPhotos> = groupBy { it.mealId }.map { (mealId, photos) ->
-    MealPhotos(mealId, photos.first().placeName, photos.first().eatenAt.toLocalDate(), photos)
-}
+/** Un repas et ses photos, dans l'ordre où elles s'affichent. [photoRoom] : ce que je peux encore y ajouter. */
+data class MealPhotos(
+    val mealId: String,
+    val placeName: String,
+    val eatenAt: LocalDateTime,
+    val photos: List<AlbumPhoto>,
+    val photoRoom: Int = 0
+)
 
 interface AlbumRepository {
-    fun photos(): Flow<List<AlbumPhoto>>
+    /** Du plus récent au plus ancien, repas sans photo compris. */
+    fun meals(): Flow<List<MealPhotos>>
+
+    /** Visibles tout de suite, envoyées dès que possible. */
+    suspend fun add(mealId: String, photoIds: List<String>)
 
     /** Demande au serveur des adresses encore valables pour les photos d'un repas. Sans effet hors ligne. */
     suspend fun refresh(mealId: String)

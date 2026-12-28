@@ -1,89 +1,121 @@
 package mg.beef.app.feature.meal.ui
 
-import android.content.Context
-import android.net.Uri
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts.PickMultipleVisualMedia
 import androidx.activity.result.contract.ActivityResultContracts.PickVisualMedia
 import androidx.activity.result.contract.ActivityResultContracts.TakePicture
+import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
-import androidx.core.content.FileProvider
-import java.io.File
-import kotlinx.coroutines.launch
-import mg.beef.app.BeefApplication
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.viewmodel.compose.viewModel
 import mg.beef.app.R
+import mg.beef.app.core.data.photo.CaptureFile
 import mg.beef.app.core.ui.BeefButton
+import mg.beef.app.core.ui.BottomSheet
 import mg.beef.app.core.ui.ButtonStyle
+import mg.beef.app.core.ui.DialogChoice
 import mg.beef.app.core.ui.ErrorMessage
+import mg.beef.app.core.ui.NoticeDialog
+import mg.beef.app.feature.meal.domain.MAX_PHOTOS
 
-/** Limite du serveur pour un repas. */
-const val MAX_PHOTOS = 20
-
-/** Prend une photo avec l'appareil du téléphone, ou en choisit. [onAdded] reçoit les copies réduites, sans position. */
+/** Ouvre le sélecteur du téléphone, plusieurs photos à la fois. */
 @Composable
-fun PhotoButtons(onAdded: (List<String>) -> Unit, modifier: Modifier = Modifier) {
+fun rememberGallery(onChosen: (List<String>) -> Unit): () -> Unit {
+    val gallery = rememberLauncherForActivityResult(PickMultipleVisualMedia(MAX_PHOTOS)) { uris ->
+        if (uris.isNotEmpty()) onChosen(uris.map { it.toString() })
+    }
+    return { gallery.launch(PickVisualMediaRequest(PickVisualMedia.ImageOnly)) }
+}
+
+@Composable
+private fun rememberCamera(onTaken: () -> Unit): () -> Unit {
     val context = LocalContext.current
-    val scope = rememberCoroutineScope()
-    var isImporting by remember { mutableStateOf(false) }
-    var hasFailed by remember { mutableStateOf(false) }
-    val import = { uris: List<Uri> ->
-        scope.launch {
-            isImporting = true
-            val ids = uris.mapNotNull { context.importPhoto(it) }
-            hasFailed = ids.size < uris.size
-            isImporting = false
-            if (ids.isNotEmpty()) onAdded(ids)
-        }
-        Unit
-    }
-    val gallery =
-        rememberLauncherForActivityResult(PickMultipleVisualMedia(MAX_PHOTOS)) { if (it.isNotEmpty()) import(it) }
-    val camera = rememberLauncherForActivityResult(TakePicture()) { isTaken ->
-        if (isTaken) import(listOf(context.captureAddress()))
-    }
+    val capture = remember(context) { CaptureFile(context) }
+    val camera = rememberLauncherForActivityResult(TakePicture()) { isTaken -> if (isTaken) onTaken() }
+    return { camera.launch(capture.address()) }
+}
+
+/**
+ * Prend une photo avec l'appareil du téléphone, ou en choisit. [onAdded] reçoit au plus [room] copies réduites, sans
+ * position. Sans place, il ne reste que la question sur la galerie, si elle attend une réponse.
+ */
+@Composable
+fun PhotoButtons(
+    room: Int,
+    onAdded: (List<String>) -> Unit,
+    modifier: Modifier = Modifier,
+    imports: PhotoImportViewModel = viewModel(factory = PhotoImportViewModel.Factory)
+) {
+    val uiState by imports.uiState.collectAsStateWithLifecycle()
+    val choose = rememberGallery(imports::import)
+    val take = rememberCamera(imports::importCapture)
+    AddOrTrim(uiState.picked, room, imports, onAdded)
+    if (uiState.isAskingToKeep) GalleryQuestion(imports::answerKeeping)
     Column(modifier, verticalArrangement = Arrangement.spacedBy(10.dp)) {
-        Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-            val button = Modifier.weight(1f)
-            val takeText = stringResource(if (isImporting) R.string.photo_importing else R.string.photo_take)
-            PhotoButton(takeText, !isImporting, button) { camera.launch(context.captureAddress()) }
-            PhotoButton(stringResource(R.string.photo_choose), !isImporting, button) {
-                gallery.launch(PickVisualMediaRequest(PickVisualMedia.ImageOnly))
+        if (room > 0) {
+            Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                val button = Modifier.weight(1f)
+                val takeText = if (uiState.isImporting) R.string.photo_importing else R.string.photo_take
+                PhotoButton(takeText, !uiState.isImporting, button, take)
+                PhotoButton(R.string.photo_choose, !uiState.isImporting, button, choose)
             }
         }
-        if (hasFailed) ErrorMessage(stringResource(R.string.photo_unreadable))
+        uiState.problem?.let { ErrorMessage(stringResource(it.message)) }
     }
 }
 
 @Composable
-private fun PhotoButton(text: String, isEnabled: Boolean, modifier: Modifier, onClick: () -> Unit) {
-    BeefButton(text, onClick, modifier, isEnabled = isEnabled, style = ButtonStyle.QUIET)
+private fun AddOrTrim(picked: List<String>, room: Int, imports: PhotoImportViewModel, onAdded: (List<String>) -> Unit) {
+    if (picked.isEmpty()) return
+    when {
+        room == 0 -> NoRoomNotice(imports::cancel)
+
+        picked.size > room ->
+            BottomSheet(imports::cancel) { PhotoTrim(picked, room, imports.addressOf, imports::keepOnly) }
+
+        else -> LaunchedEffect(picked) {
+            onAdded(picked)
+            imports.clear()
+        }
+    }
 }
 
-/** Un seul fichier, au même endroit : il reste connu si Android ferme l'app pendant la prise de vue. */
-private fun Context.captureFile() = File(cacheDir, "captures/capture.jpg")
+@Composable
+fun NoRoomNotice(onDismiss: () -> Unit) = NoticeDialog(
+    title = stringResource(R.string.photos_no_room_title),
+    reason = stringResource(R.string.photos_no_room_reason),
+    onDismiss = onDismiss
+)
 
-private fun Context.captureAddress(): Uri {
-    val file = captureFile().apply { parentFile?.mkdirs() }
-    return FileProvider.getUriForFile(this, "$packageName.photos", file)
+/** Posée à la première photo prise. Fermer vaut un refus : le réglage reste dans le profil. */
+@Composable
+private fun GalleryQuestion(onAnswer: (Boolean) -> Unit) = NoticeDialog(
+    title = stringResource(R.string.gallery_title),
+    reason = stringResource(R.string.gallery_reason),
+    onDismiss = { onAnswer(false) },
+    dismissText = R.string.gallery_skip,
+    action = DialogChoice(R.string.gallery_keep) { onAnswer(true) }
+)
+
+@Composable
+private fun PhotoButton(@StringRes text: Int, isEnabled: Boolean, modifier: Modifier, onClick: () -> Unit) {
+    BeefButton(stringResource(text), onClick, modifier, isEnabled = isEnabled, style = ButtonStyle.QUIET)
 }
 
-private suspend fun Context.importPhoto(uri: Uri): String? {
-    val files = (applicationContext as BeefApplication).services.photoFiles
-    val id = files.import { contentResolver.openInputStream(uri) }
-    // L'original pris par l'app porte encore sa position : il ne reste pas.
-    if (uri == captureAddress()) captureFile().delete()
-    return id
-}
+@get:StringRes
+val ImportProblem.message: Int
+    get() = when (this) {
+        ImportProblem.UNREADABLE -> R.string.photo_unreadable
+        ImportProblem.NOT_IN_GALLERY -> R.string.gallery_failed
+    }

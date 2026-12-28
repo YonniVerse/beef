@@ -31,7 +31,7 @@ class AlbumSendingTest {
     @get:Rule
     val rule = ServerRule()
     private val phone by lazy { MealPhone(rule) }
-    private val album by lazy { RoomAlbumRepository(rule.database, phone.meals, rule.scheduler) }
+    private val album by lazy { RoomAlbumRepository(rule.database, phone.meals, rule.photos, rule.scheduler) }
     private val outings by lazy { RoomOutingRepository(rule.database, rule.scheduler) }
     private val places by lazy { RoomPlaceRepository(rule.database, rule.scheduler, Dispatchers.Unconfined) }
     private val mine = mealJson("m1", photoIds = listOf("f1")).replace(""""id":"f1","authorId":"u2"""", MY_PHOTO)
@@ -39,16 +39,18 @@ class AlbumSendingTest {
     @Before
     fun receivePhoto() = phone.start(mine)
 
+    private suspend fun photo() = album.meals().first().single().photos.singleOrNull()
+
     private fun shown(): List<String?> = runBlocking {
         listOf(
-            album.photos().first().singleOrNull()?.thumbnail,
+            photo()?.thumbnail,
             outings.calendarMeals().first().single().thumbnailUrl,
             places.places.first().single().photo,
             phone.meal("m1").photos.singleOrNull()?.thumbnail
         )
     }
 
-    private fun delete() = runBlocking { album.delete(album.photos().first().single()) }
+    private fun delete() = runBlocking { album.delete(checkNotNull(photo())) }
 
     @Test
     fun `ma photo disparaît partout et une réception ne la ramène pas`() {

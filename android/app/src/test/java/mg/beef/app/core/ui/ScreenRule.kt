@@ -3,6 +3,7 @@ package mg.beef.app.core.ui
 import android.content.ComponentName
 import android.graphics.Bitmap
 import android.graphics.Canvas
+import android.os.Bundle
 import android.os.Looper
 import android.os.SystemClock
 import android.view.MotionEvent
@@ -51,6 +52,7 @@ class ScreenRule : ExternalResource() {
     private val recomposer = Recomposer(scope.coroutineContext)
     private val photoLoader = PhotoLoader(OkHttpClient(), Dispatchers.Unconfined)
     private var frameCount = 0L
+    private var shown: @Composable () -> Unit = { }
     private var controller: ActivityController<ComponentActivity>? = null
     private val activity: ComponentActivity get() = checkNotNull(controller) { "Rien n'est montré" }.get()
 
@@ -70,10 +72,23 @@ class ScreenRule : ExternalResource() {
         val name = ComponentName(application, ComponentActivity::class.java)
         shadowOf(application.packageManager).addActivityIfNotPresent(name)
         controller = Robolectric.buildActivity(ComponentActivity::class.java).setup()
+        setContent(content)
+    }
+
+    private fun setContent(content: @Composable () -> Unit) {
+        shown = content
         activity.setContent(recomposer) {
             CompositionLocalProvider(LocalPhotoLoader provides photoLoader) { BeefTheme(content = content) }
         }
         settle()
+    }
+
+    /** Android a arrêté l'app en arrière-plan : seul reste ce que l'écran avait enregistré. */
+    fun reopenAfterKill() {
+        val kept = Bundle()
+        controller?.pause()?.stop()?.saveInstanceState(kept)?.destroy()
+        controller = Robolectric.buildActivity(ComponentActivity::class.java).setup(kept)
+        setContent(shown)
     }
 
     /** Laisse finir les mouvements et les lectures en cours. */
@@ -131,6 +146,15 @@ class ScreenRule : ExternalResource() {
             val range = page.config[SemanticsProperties.VerticalScrollAxisRange]
             page.config[SemanticsActions.ScrollBy].action?.invoke(0f, range.maxValue() - range.value())
         }
+        settle()
+    }
+
+    /** Fait défiler la page jusqu'à ce texte. */
+    fun scrollTo(text: String) {
+        val target = nodeOf(text)
+        val page = generateSequence(target.parent) { it.parent }.first { SemanticsActions.ScrollBy in it.config }
+        val distance = target.positionInRoot.y - page.positionInRoot.y
+        page.config[SemanticsActions.ScrollBy].action?.invoke(0f, distance)
         settle()
     }
 

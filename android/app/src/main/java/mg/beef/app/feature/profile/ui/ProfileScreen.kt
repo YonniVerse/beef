@@ -27,6 +27,7 @@ import androidx.compose.ui.unit.dp
 import kotlin.math.roundToInt
 import mg.beef.app.BuildConfig
 import mg.beef.app.R
+import mg.beef.app.core.domain.GalleryCopies
 import mg.beef.app.core.ui.BeefButton
 import mg.beef.app.core.ui.BeefText
 import mg.beef.app.core.ui.ButtonStyle
@@ -74,10 +75,11 @@ fun ProfileScreen(
             Identity(crew, actions.onRename)
             uiState.figures?.let { Figures(it) }
             Column(placeOf(ProfilePart.SETTINGS)) {
-                ThemeChoices(uiState.theme, actions.display.onTheme)
-                ColorChoices(uiState.colors, actions.display.onColors, Modifier.padding(top = 20.dp))
+                ThemeChoices(uiState.theme, actions.settings.onTheme)
+                ColorChoices(uiState.colors, actions.settings.onColors, Modifier.padding(top = 20.dp))
             }
-            TopicSwitches(uiState.mutedTopics, actions.onSwitch, placeOf(ProfilePart.NOTIFICATIONS))
+            GallerySwitch(uiState.galleryCopies, actions.settings.onCopyToGallery)
+            TopicSwitches(uiState.mutedTopics, actions.settings.onSwitch, placeOf(ProfilePart.NOTIFICATIONS))
             Section(stringResource(R.string.profile_crew)) {
                 val members = pluralStringResource(R.plurals.profile_crew_size, crew.members.size, crew.members.size)
                 LinkRow(crew.name, members, actions.onOpenCrew)
@@ -122,6 +124,19 @@ private fun Figures(figures: PersonFigures) = Section(stringResource(R.string.pr
     FigureRow(figures.dishCount, R.plurals.profile_dishes)
     RowDivider()
     FigureRow(figures.photoCount, R.plurals.profile_photos)
+}
+
+@Composable
+private fun GallerySwitch(copies: GalleryCopies, onCopy: (Boolean) -> Unit) {
+    if (copies == GalleryCopies.UNAVAILABLE) return
+    Section(stringResource(R.string.photos_title)) {
+        SwitchRow(
+            label = stringResource(R.string.gallery_setting),
+            isOn = copies == GalleryCopies.KEPT,
+            onChange = onCopy,
+            reason = stringResource(R.string.gallery_setting_reason)
+        )
+    }
 }
 
 /** Un type coupé n'est plus créé par le serveur : il ne vient ni dans la liste, ni dans le compteur. */

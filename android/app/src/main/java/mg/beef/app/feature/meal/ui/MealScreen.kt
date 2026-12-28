@@ -31,6 +31,7 @@ import mg.beef.app.feature.meal.domain.Reveal
 import mg.beef.app.feature.meal.domain.canCorrectRating
 import mg.beef.app.feature.meal.domain.canFill
 import mg.beef.app.feature.meal.domain.canJoin
+import mg.beef.app.feature.meal.domain.photoRoom
 import mg.beef.app.feature.place.domain.Place
 
 /** Un repas : ce que chacun a mangé, sa note, puis celles de tous. [startsWithRating] ouvre d'abord la note. */
@@ -145,7 +146,7 @@ private fun MealContent(
             Text(stringResource(R.string.photos_title), style = BeefText.cardTitle)
             PhotoGrid(meal.photos, stringResource(R.string.photo_open), onClick = { onOpen(MealPane.Photo(it.id)) })
             if (meal.photos.any { !it.isSent }) Text(stringResource(R.string.photos_pending))
-            if (meal.self != null && meal.photos.size < MAX_PHOTOS) PhotoButtons(viewModel::addPhotos)
+            PhotoButtons(meal.photoRoom, viewModel::addPhotos)
         }
         MealOptions(meal, viewModel, onOpenPlace, onCorrect = { onOpen(MealPane.Facts) })
     }

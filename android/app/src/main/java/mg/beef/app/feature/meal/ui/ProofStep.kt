@@ -23,6 +23,7 @@ import mg.beef.app.core.ui.ButtonStyle
 import mg.beef.app.core.ui.ColorPair
 import mg.beef.app.feature.meal.domain.MealDraft
 import mg.beef.app.feature.meal.domain.MealPhoto
+import mg.beef.app.feature.meal.domain.photoRoom
 
 /** Position ou photo. Pour une livraison, la position n'est même pas proposée. */
 @Composable
@@ -53,9 +54,7 @@ fun ProofStep(
             if (draft.photoIds.isNotEmpty()) {
                 Text(stringResource(R.string.photo_remove_hint), color = ColorPair.SECONDARY.foreground)
             }
-            if (draft.photoIds.size < MAX_PHOTOS) {
-                PhotoButtons(onAdded = { ids -> onChange { it.copy(photoIds = (it.photoIds + ids).take(MAX_PHOTOS)) } })
-            }
+            PhotoButtons(draft.photoRoom, onAdded = { ids -> onChange { it.copy(photoIds = it.photoIds + ids) } })
         }
     }
 }

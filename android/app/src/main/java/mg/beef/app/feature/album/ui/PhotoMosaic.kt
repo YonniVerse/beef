@@ -31,6 +31,7 @@ import mg.beef.app.core.ui.PhotoSize
 import mg.beef.app.core.ui.TintedPage
 import mg.beef.app.core.ui.pressable
 import mg.beef.app.feature.album.domain.MealPhotos
+import mg.beef.app.feature.meal.ui.PhotoMark
 
 private const val MAX_TILES = 3
 private const val LARGE_SHARE = 2f
@@ -66,7 +67,8 @@ fun PhotoMosaic(meal: MealPhotos, opening: PhotoOpening, modifier: Modifier = Mo
 private fun Tile(meal: MealPhotos, index: Int, opening: PhotoOpening, modifier: Modifier) {
     val photo = meal.photos[index]
     val hiddenCount = if (index == MAX_TILES - 1) meal.photos.size - MAX_TILES else 0
-    val name = stringResource(R.string.photo_position, index + 1, meal.photos.size)
+    val position = if (photo.isSent) R.string.photo_position else R.string.photo_waiting
+    val name = stringResource(position, index + 1, meal.photos.size)
     val description = if (hiddenCount == 0) name else stringResource(R.string.photo_position_more, name, hiddenCount)
     Box(
         contentAlignment = Alignment.Center,
@@ -76,8 +78,17 @@ private fun Tile(meal: MealPhotos, index: Int, opening: PhotoOpening, modifier: 
             .semantics { contentDescription = description }
     ) {
         // Seule la grande case a besoin de toute la vignette ; réduite, elle y serait floue.
-        val size = if (index == 0 && meal.photos.size != 2) PhotoSize.FULL else PhotoSize.MEDIUM
+        val isLarge = index == 0 && meal.photos.size != 2
+        val size = when {
+            // Une copie locale est deux fois plus grande que la vignette du serveur.
+            !photo.isSent -> if (isLarge) PhotoSize.MEDIUM else PhotoSize.THUMBNAIL
+
+            isLarge -> PhotoSize.FULL
+
+            else -> PhotoSize.MEDIUM
+        }
         PhotoOrInitial(photo.thumbnail, "", ColorPair.FIELD.background, Modifier.fillMaxSize(), size)
+        if (!photo.isSent) PhotoMark(R.drawable.ic_waiting, Modifier.align(Alignment.BottomEnd))
         if (hiddenCount > 0) {
             Box(
                 contentAlignment = Alignment.Center,

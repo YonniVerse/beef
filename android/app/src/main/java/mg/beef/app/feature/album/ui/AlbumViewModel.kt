@@ -19,7 +19,6 @@ import mg.beef.app.feature.album.domain.AlbumRepository
 import mg.beef.app.feature.album.domain.ExportResult
 import mg.beef.app.feature.album.domain.MealPhotos
 import mg.beef.app.feature.album.domain.PhotoExporter
-import mg.beef.app.feature.album.domain.byMeal
 
 enum class ExportState { RUNNING, SAVED, SHARED, FAILED }
 
@@ -35,9 +34,8 @@ class AlbumViewModel(
     private val original: suspend (String) -> ByteArray?
 ) : ViewModel() {
     private val export = MutableStateFlow<PhotoExport?>(null)
-    val uiState: StateFlow<AlbumUiState> = combine(repository.photos(), export) { photos, export ->
-        AlbumUiState(photos.byMeal(), export)
-    }.stateIn(viewModelScope, SharingStarted.Eagerly, AlbumUiState())
+    val uiState: StateFlow<AlbumUiState> = combine(repository.meals(), export, ::AlbumUiState)
+        .stateIn(viewModelScope, SharingStarted.Eagerly, AlbumUiState())
 
     init {
         viewModelScope.launch { exporter.clean() }
@@ -46,6 +44,10 @@ class AlbumViewModel(
     /** L'adresse des originaux expire : sans ça, seule la vignette s'afficherait. */
     fun onPhotoOpened(mealId: String) {
         viewModelScope.launch { repository.refresh(mealId) }
+    }
+
+    fun add(mealId: String, photoIds: List<String>) {
+        viewModelScope.launch { repository.add(mealId, photoIds) }
     }
 
     fun delete(photo: AlbumPhoto) {
@@ -72,7 +74,7 @@ class AlbumViewModel(
         val known = original(photo.full)
         if (known != null) return known
         repository.refresh(photo.mealId)
-        return repository.photos().first().find { it.id == photo.id }?.let { original(it.full) }
+        return repository.meals().first().flatMap { it.photos }.find { it.id == photo.id }?.let { original(it.full) }
     }
 
     companion object {

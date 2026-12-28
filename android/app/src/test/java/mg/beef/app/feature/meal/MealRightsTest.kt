@@ -1,6 +1,7 @@
 package mg.beef.app.feature.meal
 
 import java.time.LocalDateTime
+import mg.beef.app.feature.meal.domain.MAX_PHOTOS
 import mg.beef.app.feature.meal.domain.Meal
 import mg.beef.app.feature.meal.domain.MealMode
 import mg.beef.app.feature.meal.domain.MealPerson
@@ -11,6 +12,7 @@ import mg.beef.app.feature.meal.domain.canDelete
 import mg.beef.app.feature.meal.domain.canFill
 import mg.beef.app.feature.meal.domain.canJoin
 import mg.beef.app.feature.meal.domain.canLeave
+import mg.beef.app.feature.meal.domain.photoRoom
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -50,6 +52,16 @@ class MealRightsTest {
         assertTrue(revealed.canFill("ana"))
         assertFalse(revealed.copy(people = listOf(confirmed, ben)).canFill("ana"))
         assertTrue(revealed.copy(people = listOf(confirmed.copy(isSharePending = true), ben)).canFill("ana"))
+    }
+
+    @Test
+    fun `on ajoute des photos si on y était, jusqu'à vingt`() {
+        val photos = List(MAX_PHOTOS) { MealPhoto("f$it", "", "", "ben") }
+        assertEquals(MAX_PHOTOS, meal.photoRoom)
+        assertEquals(1, meal.copy(photos = photos.drop(1)).photoRoom)
+        assertEquals(0, meal.copy(photos = photos).photoRoom)
+        assertEquals(0, with(ben, chloe).photoRoom)
+        assertEquals("Un ancien repas trop rempli", 0, photoRoom(isPresent = true, photoCount = 21))
     }
 
     @Test

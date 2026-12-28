@@ -197,6 +197,7 @@ class MealScreensTest {
     }
 
     @Test
+    @Config(application = BeefApplication::class)
     fun `la page du repas ouvre la révélation sans promettre déjà les notes`() {
         val rating = MealRating("ana", mapOf("reine" to 4), emptyMap())
         val revealed = meal.copy(ratings = listOf(rating), isRevealed = true)

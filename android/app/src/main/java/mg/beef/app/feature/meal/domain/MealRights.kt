@@ -2,6 +2,18 @@ package mg.beef.app.feature.meal.domain
 
 private const val MINIMUM_PEOPLE = 2
 
+/** Limite du serveur pour un repas. */
+const val MAX_PHOTOS = 20
+
+/** Photos qu'on peut encore ajouter à un repas. Seules les personnes présentes en ajoutent. */
+fun photoRoom(isPresent: Boolean, photoCount: Int): Int =
+    if (isPresent) (MAX_PHOTOS - photoCount).coerceAtLeast(0) else 0
+
+val Meal.photoRoom: Int get() = photoRoom(self != null, photos.size)
+
+/** Qui saisit le repas y était. */
+val MealDraft.photoRoom: Int get() = photoRoom(isPresent = true, photoIds.size)
+
 /**
  * Ce que le serveur accepterait, d'après ce qu'il nous a envoyé. L'app n'en montre pas plus, mais lui seul décide :
  * quelqu'un a pu agir entre-temps.

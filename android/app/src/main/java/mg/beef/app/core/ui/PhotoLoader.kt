@@ -50,7 +50,7 @@ class PhotoLoader(private val client: OkHttpClient, private val ioDispatcher: Co
     /** Les octets tels que reçus, sans réduction ni nouvelle compression. Nul si la photo ne peut pas être lue. */
     suspend fun original(url: String): ByteArray? = withContext(ioDispatcher) {
         try {
-            download(url).takeIf { it.isNotEmpty() }
+            read(url).takeIf { it.isNotEmpty() }
         } catch (_: IOException) {
             null
         }
@@ -60,12 +60,15 @@ class PhotoLoader(private val client: OkHttpClient, private val ioDispatcher: Co
 
     private suspend fun decode(url: String, size: PhotoSize): Bitmap? = try {
         val options = BitmapFactory.Options().apply { inSampleSize = size.sampling }
-        val bytes = if (url.startsWith("file:")) File(URI(url)).readBytes() else download(url)
+        val bytes = read(url)
         // Envoyée d'avance au processeur graphique, pour ne pas ralentir la première image où elle apparaît.
         BitmapFactory.decodeByteArray(bytes, 0, bytes.size, options)?.apply { prepareToDraw() }
     } catch (_: IOException) {
         null
     }
+
+    private suspend fun read(url: String): ByteArray =
+        if (url.startsWith("file:")) File(URI(url)).readBytes() else download(url)
 
     private suspend fun download(url: String): ByteArray =
         client.newCall(Request.Builder().url(url).build()).executeAsync()

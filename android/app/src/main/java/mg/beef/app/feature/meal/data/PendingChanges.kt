@@ -55,16 +55,20 @@ fun MealDetails.peopleWith(context: MealContext): List<MealPerson> {
 }
 
 private fun List<MealPerson>.withPresence(context: MealContext): List<MealPerson> {
-    val kinds = context.pending.map { it.kind }
-    val others = filter { it.id != context.selfId }
+    val wasPresent = any { it.id == context.selfId }
+    val isPresent = context.pending.presenceOr(wasPresent)
     return when {
-        EntryKind.LEAVE_MEAL in kinds -> others
-
-        EntryKind.JOIN_MEAL in kinds && others.size == size ->
-            this + MealPerson(context.selfId, context.memberNames[context.selfId].orEmpty())
-
-        else -> this
+        isPresent == wasPresent -> this
+        isPresent -> this + MealPerson(context.selfId, context.memberNames[context.selfId].orEmpty())
+        else -> filter { it.id != context.selfId }
     }
+}
+
+/** Ma présence au repas, d'après ce qui attend, sinon celle que le serveur connaît. */
+fun List<OutboxEntity>.presenceOr(received: Boolean): Boolean = when {
+    any { it.kind == EntryKind.LEAVE_MEAL } -> false
+    any { it.kind == EntryKind.JOIN_MEAL } -> true
+    else -> received
 }
 
 private fun MealPerson.withShare(entry: OutboxEntity, context: MealContext): MealPerson {

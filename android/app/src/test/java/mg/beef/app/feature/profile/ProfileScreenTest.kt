@@ -4,27 +4,31 @@ import android.app.Application
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import mg.beef.app.core.domain.GalleryCopies
 import mg.beef.app.core.domain.ThemeChoice
 import mg.beef.app.core.ui.ScreenRule
 import mg.beef.app.core.ui.theme.ColorTheme
 import mg.beef.app.feature.crew.ui.CrewActions
-import mg.beef.app.feature.profile.ui.DisplayActions
 import mg.beef.app.feature.profile.ui.ProfileActions
 import mg.beef.app.feature.profile.ui.ProfilePart
 import mg.beef.app.feature.profile.ui.ProfileScreen
 import mg.beef.app.feature.profile.ui.ProfileUiState
+import mg.beef.app.feature.profile.ui.SettingsActions
 import mg.beef.app.feature.session.domain.Crew
 import mg.beef.app.feature.session.domain.CrewMember
 import mg.beef.app.feature.session.domain.InviteCode
 import mg.beef.app.feature.session.domain.Session
 import mg.beef.app.feature.session.ui.SessionUiState
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
+
+private const val COPY = "Copier dans la galerie"
 
 @RunWith(RobolectricTestRunner::class)
 @Config(application = Application::class, sdk = [36], qualifiers = "w393dp-h600dp")
@@ -37,9 +41,13 @@ class ProfileScreenTest {
 
     private fun show(start: ProfilePart) {
         val crewActions = CrewActions({ }, { }, { }, { })
+        val onCopy = { isKept: Boolean ->
+            uiState = uiState.copy(galleryCopies = if (isKept) GalleryCopies.KEPT else GalleryCopies.SKIPPED)
+        }
         val onTheme = { theme: ThemeChoice -> uiState = uiState.copy(theme = theme) }
         val onColors = { colors: ColorTheme -> uiState = uiState.copy(colors = colors) }
-        val actions = ProfileActions({ }, { }, { _, _ -> }, DisplayActions(onTheme, onColors), { }, { })
+        val settings = SettingsActions({ _, _ -> }, onTheme, onColors, onCopy)
+        val actions = ProfileActions({ }, { }, settings, { }, { })
         screen.show { ProfileScreen(crew, SessionUiState(Session.InCrew(crew)), uiState, crewActions, actions, start) }
         // Comme dans l'app, les réglages arrivent une fois la page affichée : elle défile alors.
         uiState = uiState.copy(mutedTopics = emptySet())
@@ -69,6 +77,20 @@ class ProfileScreenTest {
 
             assertEquals(listOf("Comme le téléphone", theme.label), screen.selectedTexts())
         }
+    }
+
+    @Test
+    fun `la copie dans la galerie se change, et ne se propose que si le téléphone le permet`() {
+        show(ProfilePart.SETTINGS)
+        assertFalse(COPY in screen.texts())
+
+        uiState = uiState.copy(galleryCopies = GalleryCopies.UNDECIDED)
+        screen.settle()
+        screen.scrollTo(COPY)
+        screen.tap(COPY)
+        assertEquals(GalleryCopies.KEPT, uiState.galleryCopies)
+        screen.tap(COPY)
+        assertEquals(GalleryCopies.SKIPPED, uiState.galleryCopies)
     }
 
     @Test
