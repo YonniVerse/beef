@@ -9,6 +9,27 @@
     <string name="sign_out_running">Déconnexion en cours</string>
     <string name="sign_in_action">Continuer avec Google</string>
     <string name="sign_in_running">Connexion en cours</string>
+    <string name="sign_in_done">Connecté</string>
+    <string name="photo_credits_action">Crédits des photos</string>
+    <string name="photo_credits_title">Crédits des photos</string>
+    <string name="photo_credits_intro">Photos d\'illustration, recadrées et allégées. Aucune ne montre un restaurant de Diego.</string>
+    <string name="photo_credits_source">Voir sur Wikimedia Commons</string>
+    <string name="credit_license_cc0">CC0</string>
+    <string name="credit_license_cc_by_2">CC BY 2.0</string>
+    <string name="credit_license_cc_by_4">CC BY 4.0</string>
+    <string name="credit_license_public_domain">Domaine public</string>
+    <string name="credit_dish_pizza1">Pizza rouge</string>
+    <string name="credit_dish_pizza2">Pizza blanche</string>
+    <string name="credit_dish_pizza3">Pizza, vue de près</string>
+    <string name="credit_dish_burger1">Burger au sésame et frites</string>
+    <string name="credit_dish_burger2">Burger au fromage</string>
+    <string name="credit_dish_brochettes1">Brochettes au poivron</string>
+    <string name="credit_dish_brochettes2">Brochettes sur la braise</string>
+    <string name="credit_dish_langoustes">Fruits de mer grillés</string>
+    <string name="credit_dish_brochettes3">Brochettes de bœuf haché</string>
+    <string name="credit_dish_samosas">Samosas</string>
+    <string name="credit_dish_curry">Curry et pois chiches</string>
+    <string name="credit_dish_pates">Pâtes à la viande</string>
 
     <string name="crew_title">Ma bande</string>
     <string name="crew_reason">On goûte et on note à plusieurs. Crée ta bande ou entre dans celle d\'un pote.</string>

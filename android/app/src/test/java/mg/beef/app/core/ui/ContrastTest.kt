@@ -77,6 +77,14 @@ class ContrastTest {
         MemberColors.forEach { assertReadable(it, TEXT) }
     }
 
+    @Test
+    fun `le voile de l'accueil est plus clair en bas que la maquette et reste lisible sur du blanc`() {
+        assertTrue(HomeVeil.BOTTOM_ALPHA < HomeVeil.MOCKUP_BOTTOM_ALPHA)
+        assertReadable(HomeVeil.scrim.copy(alpha = HomeVeil.MID_ALPHA).compositeOver(Color.White), TEXT)
+        assertReadable(HomeVeil.scrim.copy(alpha = HomeVeil.BOTTOM_ALPHA).compositeOver(Color.White), TEXT)
+        assertTrue(contrast(HomeVeil.mark, HomeVeil.backdrop) >= GRAPHIC)
+    }
+
     private fun assertReadable(background: Color, minimum: Float) {
         val ratio = contrast(TintedPage.text, background)
         assertTrue("${background.toHex()} : $ratio", ratio >= minimum)

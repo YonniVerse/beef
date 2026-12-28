@@ -93,5 +93,19 @@ object PlaceTones {
     val all = listOf(restaurant, fastFood, cafe, bar, streetFood)
 }
 
+/**
+ * Fond sombre, logo rouge et voile de l'accueil. Le voile est éclairci en bas par rapport à la maquette tout en
+ * gardant au moins 4,5 de contraste sur du blanc pur.
+ */
+object HomeVeil {
+    val backdrop = Color(0xFF0B0B0C)
+    val scrim = Color(0xFF08080A)
+    val mark = DarkPalette.red
+    const val TOP_ALPHA = 0.44f
+    const val MID_ALPHA = 0.56f
+    const val BOTTOM_ALPHA = 0.62f
+    const val MOCKUP_BOTTOM_ALPHA = 0.90f
+}
+
 /** Fonds des initiales des membres, dans l'ordre d'arrivée. */
 val MemberColors = listOf(Color(0xFF23508F), Color(0xFF7B3B83), Color(0xFF2D6A43), Color(0xFF7A4A12))

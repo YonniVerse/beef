@@ -12,6 +12,7 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.util.lerp
+import mg.beef.app.core.ui.BeefMotion
 
 private const val FADE_SHARE = 0.2f
 
@@ -19,6 +20,10 @@ private const val FADE_SHARE = 0.2f
 fun Modifier.growFrom(opening: PlaceOpening): Modifier = graphicsLayer {
     val progress = opening.progress.coerceIn(0f, 1f)
     if (progress == 1f) return@graphicsLayer
+    if (!BeefMotion.isAllowed()) {
+        alpha = progress
+        return@graphicsLayer
+    }
     val origin = opening.origin ?: bottomCard(size)
     val scale = lerp(origin.width / size.width, 1f, progress)
     transformOrigin = TransformOrigin(0f, 0f)

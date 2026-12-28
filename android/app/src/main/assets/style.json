@@ -20,6 +20,13 @@
         "type": "FeatureCollection",
         "features": []
       }
+    },
+    "leaving-place": {
+      "type": "geojson",
+      "data": {
+        "type": "FeatureCollection",
+        "features": []
+      }
     }
   },
   "layers": [
@@ -416,6 +423,38 @@
           0,
           1
         ]
+      },
+      "paint": {
+        "text-color": "{{ink}}",
+        "text-halo-color": "{{land}}",
+        "text-halo-width": 1.8
+      }
+    },
+    {
+      "id": "leaving-place",
+      "type": "symbol",
+      "source": "leaving-place",
+      "layout": {
+        "text-font": [
+          "noto-sans-medium"
+        ],
+        "text-field": [
+          "get",
+          "name"
+        ],
+        "text-size": 14,
+        "text-max-width": 9,
+        "icon-image": "leaving-pin",
+        "icon-anchor": "bottom",
+        "icon-allow-overlap": true,
+        "icon-ignore-placement": true,
+        "text-anchor": "top",
+        "text-offset": [
+          0,
+          0.8
+        ],
+        "text-allow-overlap": true,
+        "text-ignore-placement": true
       },
       "paint": {
         "text-color": "{{ink}}",

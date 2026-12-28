@@ -1,16 +1,30 @@
 package mg.beef.app
 
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.EnterTransition
+import androidx.compose.animation.ExitTransition
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideInVertically
+import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
+import mg.beef.app.core.ui.BeefMotion
 import mg.beef.app.core.ui.ColorPair
+import mg.beef.app.core.ui.confirm
 import mg.beef.app.feature.crew.ui.CrewActions
 import mg.beef.app.feature.crew.ui.CrewScreen
 import mg.beef.app.feature.crew.ui.InvitePanel
@@ -31,13 +45,57 @@ import mg.beef.app.feature.signin.ui.SignInScreen
 @Composable
 fun BeefApp(invitedCode: String, viewModel: SessionViewModel = viewModel(factory = SessionViewModel.Factory)) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
-    when (val session = uiState.session) {
+    val haptics = LocalHapticFeedback.current
+    var previousSession by remember { mutableStateOf(uiState.session) }
+    LaunchedEffect(uiState.session) {
+        val current = uiState.session
+        if (previousSession is Session.SignedOut && (current is Session.WithoutCrew || current is Session.InCrew)) {
+            haptics.confirm()
+        }
+        previousSession = current
+    }
+    AnimatedContent(
+        targetState = uiState.session,
+        contentKey = ::sessionScreenKey,
+        transitionSpec = {
+            when {
+                initialState is Session.SignedOut && targetState is Session.WithoutCrew ->
+                    enterCrewOverHome() togetherWith ExitTransition.None
+
+                initialState is Session.SignedOut && targetState is Session.InCrew ->
+                    fadeIn(BeefMotion.surface()) togetherWith fadeOut(BeefMotion.surface())
+
+                else -> EnterTransition.None togetherWith ExitTransition.None
+            }
+        },
+        label = "SessionScreen"
+    ) { session ->
+        SessionScreen(session, uiState, invitedCode, viewModel)
+    }
+}
+
+private fun sessionScreenKey(session: Session): Any = when (session) {
+    is Session.InCrew -> session.crew.isReady
+    else -> session::class
+}
+
+private fun enterCrewOverHome() =
+    if (BeefMotion.isAllowed()) slideInVertically(BeefMotion.surface()) { it } else fadeIn(BeefMotion.fade())
+
+@Composable
+private fun SessionScreen(session: Session, uiState: SessionUiState, invitedCode: String, viewModel: SessionViewModel) {
+    when (session) {
         Session.Loading -> Box(Modifier.fillMaxSize().background(ColorPair.BODY.background))
 
         is Session.SignedOut -> {
             // Google s'affiche au-dessus de l'activité : le contexte de l'application ne suffit pas.
             val context = LocalContext.current
-            SignInScreen(uiState, session.isExpired, onSignIn = { viewModel.signIn { pickGoogleAccount(context) } })
+            SignInScreen(
+                uiState = uiState,
+                isExpired = session.isExpired,
+                onSignIn = { viewModel.signIn { pickGoogleAccount(context) } },
+                isSignedIn = uiState.session !is Session.SignedOut
+            )
         }
 
         Session.WithoutCrew ->

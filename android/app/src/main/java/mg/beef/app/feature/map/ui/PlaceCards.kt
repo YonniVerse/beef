@@ -17,6 +17,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
+import mg.beef.app.core.ui.BeefMotion
 import mg.beef.app.feature.map.domain.CardFollow
 import mg.beef.app.feature.place.domain.Place
 import mg.beef.app.feature.place.ui.PlaceCard
@@ -76,15 +77,22 @@ fun LinkCardsToMap(
         }
     }
     LaunchedEffect(pager, places) {
-        snapshotFlow { pager.currentPage }.collect { page -> places.getOrNull(page)?.let { currentOnSelect(it.id) } }
+        snapshotFlow { pager.currentPage.takeIf { !isFocusing } }.collect { page ->
+            if (page != null) places.getOrNull(page)?.let { currentOnSelect(it.id) }
+        }
     }
     LaunchedEffect(focusedId, places, camera.map) {
         val page = places.indexOfFirst { it.id == focusedId }
         if (page < 0 || camera.map == null) return@LaunchedEffect
         isFocusing = true
+        currentOnSelect(places[page].id)
         try {
             camera.glideTo(places[page].position)
-            pager.scrollToPage(page)
+            if (BeefMotion.isAllowed()) {
+                pager.animateScrollToPage(page, animationSpec = BeefMotion.surface())
+            } else {
+                pager.scrollToPage(page)
+            }
         } finally {
             isFocusing = false
         }

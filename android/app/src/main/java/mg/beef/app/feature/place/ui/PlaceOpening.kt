@@ -44,7 +44,7 @@ class PlaceOpening(private val scope: CoroutineScope, openId: String? = null) {
         isOpen = true
         scope.launch {
             // La première image de la page coûte cher : le mouvement part après elle, sinon il en saute le début.
-            repeat(FRAMES_TO_COMPOSE) { withFrameNanos { } }
+            if (animation.value == 0f) repeat(FRAMES_TO_COMPOSE) { withFrameNanos { } }
             if (isOpen) animation.animateTo(1f, BeefMotion.surface())
         }
     }
@@ -53,7 +53,7 @@ class PlaceOpening(private val scope: CoroutineScope, openId: String? = null) {
         isOpen = false
         scope.launch {
             animation.animateTo(0f, BeefMotion.close())
-            placeId = null
+            if (!isOpen) placeId = null
         }
     }
 

@@ -1,12 +1,26 @@
 package mg.beef.app.core.ui
 
 import android.animation.ValueAnimator
+import androidx.compose.animation.core.Easing
+import androidx.compose.animation.core.InfiniteRepeatableSpec
+import androidx.compose.animation.core.LinearEasing
+import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.SpringSpec
+import androidx.compose.animation.core.TweenSpec
+import androidx.compose.animation.core.infiniteRepeatable
 import androidx.compose.animation.core.spring
+import androidx.compose.animation.core.tween
+import androidx.compose.ui.hapticfeedback.HapticFeedback
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 
-/** Les six ressorts de l'app, réglés avec la maquette de l'accueil. Aucun mouvement n'écrit les siens. */
+/** Les six ressorts, deux fondus et vibrations de l'app, réglés avec la maquette de l'accueil. */
 object BeefMotion {
+    const val SURFACE_MILLIS = 370
+    const val WAIT_INDICATOR_DELAY_MILLIS = 300L
+    const val ENTRY_PROMISE_DELAY_MILLIS = 70L
+    const val ENTRY_ACTION_DELAY_MILLIS = 120L
+
     /** Doigt posé. */
     fun <T> press(): SpringSpec<T> = spring(Spring.DampingRatioNoBouncy, stiffness = 2000f)
 
@@ -25,8 +39,34 @@ object BeefMotion {
     /** Révélation seulement. */
     fun <T> moment(): SpringSpec<T> = spring(LIVELY, stiffness = 180f)
 
+    /** Effacement rapide ou départ d'un texte remplacé. */
+    fun <T> quick(): TweenSpec<T> = tween(QUICK_MILLIS, easing = EaseOutQuad)
+
+    /** Apparition douce, image ou page en mouvement réduit. */
+    fun <T> fade(): TweenSpec<T> = tween(FADE_MILLIS, easing = EaseOutQuad)
+
+    /** Rotation régulière de l'indicateur d'attente. */
+    fun waitSpin(): InfiniteRepeatableSpec<Float> =
+        infiniteRepeatable(tween(WAIT_SPIN_MILLIS, easing = LinearEasing), RepeatMode.Restart)
+
     /** Faux si le téléphone supprime les animations. */
     fun isAllowed(): Boolean = ValueAnimator.areAnimatorsEnabled()
 }
 
+/** Vibration légère : favori, coche, note, repère. */
+fun HapticFeedback.tick() = performHapticFeedback(HapticFeedbackType.SegmentTick)
+
+/** Confirmation : connexion, attente réussie, révélation. */
+fun HapticFeedback.confirm() = performHapticFeedback(HapticFeedbackType.Confirm)
+
+/** Refus : échec d'une action demandée. */
+fun HapticFeedback.reject() = performHapticFeedback(HapticFeedbackType.Reject)
+
 private const val LIVELY = 0.8f
+private const val QUICK_MILLIS = 120
+private const val FADE_MILLIS = 200
+private const val WAIT_SPIN_MILLIS = 900
+private val EaseOutQuad = Easing { fraction ->
+    val rest = 1f - fraction
+    1f - rest * rest
+}

@@ -1,6 +1,5 @@
 package mg.beef.app.feature.outing.ui
 
-import android.animation.ValueAnimator
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -29,6 +28,7 @@ import androidx.compose.ui.unit.dp
 import kotlin.math.abs
 import mg.beef.app.R
 import mg.beef.app.core.ui.BeefButton
+import mg.beef.app.core.ui.BeefMotion
 import mg.beef.app.core.ui.BeefText
 import mg.beef.app.core.ui.ButtonStyle
 import mg.beef.app.core.ui.ColorPair
@@ -112,7 +112,7 @@ private fun PagerState.blend(tints: List<Color>): Color {
 /** Une photo qui s'éloigne penche et recule un peu. Rien ne bouge si le téléphone réduit les animations. */
 @Composable
 private fun Modifier.leanAway(pager: PagerState, page: Int): Modifier {
-    val isMotionAllowed = remember { ValueAnimator.areAnimatorsEnabled() }
+    val isMotionAllowed = remember { BeefMotion.isAllowed() }
     if (!isMotionAllowed) return this
     return graphicsLayer {
         val distance = (page - pager.currentPage - pager.currentPageOffsetFraction).coerceIn(-1f, 1f)

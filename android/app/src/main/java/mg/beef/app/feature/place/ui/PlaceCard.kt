@@ -32,6 +32,7 @@ import mg.beef.app.core.ui.pressable
 import mg.beef.app.feature.place.domain.Place
 
 val CardRadius = 30.dp
+private const val CARD_PRESSED_SCALE = 0.985f
 
 /** Position d'une fiche, lue seulement au moment de l'appui : la suivre redessinerait à chaque image du défilement. */
 class CardBounds {
@@ -47,7 +48,7 @@ fun PlaceCard(place: Place, isCompact: Boolean, onOpen: (Rect?) -> Unit, modifie
     val surface = modifier
         .fillMaxWidth()
         .onPlaced { bounds.coordinates = it }
-        .pressable(onClick = { onOpen(bounds.current()) })
+        .pressable(onClick = { onOpen(bounds.current()) }, pressedScale = CARD_PRESSED_SCALE)
         .shadow(10.dp, RoundedCornerShape(CardRadius))
         .background(ColorPair.BODY.background)
     if (isCompact) {

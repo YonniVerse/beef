@@ -6,6 +6,9 @@ import org.maplibre.android.maps.Style
 import org.maplibre.android.style.expressions.Expression.get
 import org.maplibre.android.style.expressions.Expression.literal
 import org.maplibre.android.style.expressions.Expression.neq
+import org.maplibre.android.style.layers.PropertyFactory.iconOpacity
+import org.maplibre.android.style.layers.PropertyFactory.iconSize
+import org.maplibre.android.style.layers.PropertyFactory.textOpacity
 import org.maplibre.android.style.layers.PropertyFactory.textSize
 import org.maplibre.android.style.layers.SymbolLayer
 import org.maplibre.android.style.sources.GeoJsonSource
@@ -24,20 +27,49 @@ class PlaceLayers(private val style: Style, fontScale: Float) {
     private val names = checkNotNull(style.getLayerAs<SymbolLayer>("place-names"))
     private val places = checkNotNull(style.getSourceAs<GeoJsonSource>("places"))
     private val selected = checkNotNull(style.getSourceAs<GeoJsonSource>("selected-place"))
+    private val leaving = style.getSourceAs<GeoJsonSource>("leaving-place")
+    private val selectedLayer = style.getLayerAs<SymbolLayer>("selected-place")
+    private val leavingLayer = style.getLayerAs<SymbolLayer>("leaving-place")
+    private var currentPlace: Place? = null
+    private var currentPin: Bitmap? = null
 
     init {
         val scale = fontScale.coerceAtMost(MAX_NAME_SCALE)
         names.setProperties(textSize(NAME_SIZE * scale))
-        style.getLayer("selected-place")?.setProperties(textSize(SELECTED_NAME_SIZE * scale))
+        selectedLayer?.setProperties(textSize(SELECTED_NAME_SIZE * scale))
+        leavingLayer?.setProperties(textSize(SELECTED_NAME_SIZE * scale))
     }
 
     fun showPlaces(shown: List<Place>) = places.setGeoJson(FeatureCollection.fromFeatures(shown.map(::featureOf)))
 
-    fun showSelected(place: Place, pin: Bitmap) {
+    /** Affiche [place] avec [pin] et garde l'ancien lieu pour le laisser repartir en point. */
+    fun showSelected(place: Place, pin: Bitmap): Boolean {
+        val previous = currentPlace
+        val previousPin = currentPin
+        val isSwitch = previous != null && previous.id != place.id
+        if (isSwitch && previousPin != null) {
+            style.addImage("leaving-pin", previousPin)
+            leaving?.setGeoJson(featureOf(previous))
+        }
+        currentPlace = place
+        currentPin = pin
         style.addImage("selected-pin", pin)
         selected.setGeoJson(featureOf(place))
         // Son nom est déjà écrit sous la photo.
         names.setFilter(neq(get("id"), literal(place.id)))
+        return isSwitch
+    }
+
+    fun setSelectedLook(scale: Float, alpha: Float) {
+        selectedLayer?.setProperties(iconSize(scale), iconOpacity(alpha), textOpacity(alpha))
+    }
+
+    fun setLeavingLook(scale: Float, alpha: Float) {
+        leavingLayer?.setProperties(iconSize(scale), iconOpacity(alpha), textOpacity(alpha))
+    }
+
+    fun clearLeaving() {
+        leaving?.setGeoJson(FeatureCollection.fromFeatures(emptyList()))
     }
 
     private fun featureOf(place: Place): Feature =

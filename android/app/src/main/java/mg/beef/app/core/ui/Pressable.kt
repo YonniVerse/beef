@@ -18,15 +18,24 @@ private const val PRESSED_SCALE = 0.97f
 fun Modifier.pressable(
     onClick: () -> Unit,
     isEnabled: Boolean = true,
-    interactions: MutableInteractionSource = remember { MutableInteractionSource() }
+    interactions: MutableInteractionSource = remember { MutableInteractionSource() },
+    pressedScale: Float = PRESSED_SCALE
 ): Modifier {
+    val clickable = clickable(
+        interactionSource = interactions,
+        indication = null,
+        enabled = isEnabled,
+        role = Role.Button,
+        onClick = onClick
+    )
+    if (!BeefMotion.isAllowed()) return clickable
     val isPressed by interactions.collectIsPressedAsState()
     val scale = animateFloatAsState(
-        targetValue = if (isPressed) PRESSED_SCALE else 1f,
+        targetValue = if (isPressed) pressedScale else 1f,
         animationSpec = if (isPressed) BeefMotion.press() else BeefMotion.release()
     )
     return graphicsLayer {
         scaleX = scale.value
         scaleY = scale.value
-    }.clickable(interactions, indication = null, enabled = isEnabled, role = Role.Button, onClick = onClick)
+    }.then(clickable)
 }

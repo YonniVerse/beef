@@ -1,28 +1,55 @@
 package mg.beef.app.core.ui
 
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.rememberInfiniteTransition
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideInVertically
+import androidx.compose.animation.slideOutVertically
+import androidx.compose.animation.togetherWith
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsFocusedAsState
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import kotlinx.coroutines.delay
+import mg.beef.app.R
 
 private val ButtonShape = RoundedCornerShape(29.dp)
+private val LabelShift = 6.dp
+private const val ARC_SWEEP = 270f
+private const val FULL_TURN = 360f
 
 /** Un seul bouton [MAIN] par écran. [ON_TINT] et [QUIET_ON_TINT] servent sur une page teintée par une photo. */
 enum class ButtonStyle { MAIN, QUIET, ON_TINT, QUIET_ON_TINT }
+
+enum class ButtonState { READY, WAITING, DONE }
 
 /** Le bouton garde ses couleurs pendant l'attente : c'est son texte qui dit ce qui se passe. */
 @Composable
@@ -31,7 +58,8 @@ fun BeefButton(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
     isEnabled: Boolean = true,
-    style: ButtonStyle = ButtonStyle.MAIN
+    style: ButtonStyle = ButtonStyle.MAIN,
+    state: ButtonState = ButtonState.READY
 ) {
     val interactions = remember { MutableInteractionSource() }
     val isFocused by interactions.collectIsFocusedAsState()
@@ -47,7 +75,65 @@ fun BeefButton(
             .heightIn(min = 58.dp)
             .padding(horizontal = 16.dp, vertical = 12.dp)
     ) {
-        Text(text, color = textColor, style = BeefText.action, textAlign = TextAlign.Center)
+        ButtonLabel(text, state, textColor)
+    }
+}
+
+@Composable
+private fun ButtonLabel(text: String, state: ButtonState, color: Color) {
+    val shiftPx = with(LocalDensity.current) { LabelShift.roundToPx() }
+    val isMotionAllowed = BeefMotion.isAllowed()
+    AnimatedContent(
+        targetState = text to state,
+        transitionSpec = {
+            if (isMotionAllowed) {
+                (slideInVertically(BeefMotion.state()) { shiftPx } + fadeIn(BeefMotion.state())) togetherWith
+                    (slideOutVertically(BeefMotion.quick()) { -shiftPx } + fadeOut(BeefMotion.quick()))
+            } else {
+                fadeIn(BeefMotion.fade()) togetherWith fadeOut(BeefMotion.quick())
+            }
+        },
+        label = "ButtonLabel"
+    ) { (shownText, shownState) ->
+        Row(
+            horizontalArrangement = Arrangement.spacedBy(10.dp, Alignment.CenterHorizontally),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            when (shownState) {
+                ButtonState.WAITING -> WaitingArc(color)
+                ButtonState.DONE -> Icon(painterResource(R.drawable.ic_check), null, tint = color)
+                ButtonState.READY -> Unit
+            }
+            Text(shownText, color = color, style = BeefText.action, textAlign = TextAlign.Center)
+        }
+    }
+}
+
+@Composable
+private fun WaitingArc(color: Color) {
+    val shown = remember { Animatable(0f) }
+    LaunchedEffect(Unit) {
+        delay(BeefMotion.WAIT_INDICATOR_DELAY_MILLIS)
+        shown.animateTo(1f, BeefMotion.fade())
+    }
+    val rotation = if (BeefMotion.isAllowed()) {
+        val transition = rememberInfiniteTransition(label = "WaitingArc")
+        transition.animateFloat(
+            initialValue = 0f,
+            targetValue = FULL_TURN,
+            animationSpec = BeefMotion.waitSpin(),
+            label = "WaitingArcAngle"
+        ).value
+    } else {
+        0f
+    }
+    Canvas(
+        Modifier.size(18.dp).graphicsLayer {
+            alpha = shown.value
+            rotationZ = rotation
+        }
+    ) {
+        drawArc(color, 0f, ARC_SWEEP, useCenter = false, style = Stroke(2.5.dp.toPx(), cap = StrokeCap.Round))
     }
 }
 

@@ -1,19 +1,17 @@
 package mg.beef.app.feature.map.ui
 
-import android.animation.ValueAnimator
 import android.graphics.PointF
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import kotlin.math.hypot
+import mg.beef.app.core.ui.BeefMotion
 import mg.beef.app.feature.place.domain.GeoPoint
 import mg.beef.app.feature.place.domain.Place
 import org.maplibre.android.camera.CameraUpdateFactory
 import org.maplibre.android.geometry.LatLng
 import org.maplibre.android.maps.MapLibreMap
-
-private const val MOVE_MILLIS = 300
 
 /** Ce que l'écran peut demander au plan. Rien ne se passe tant que la carte n'est pas prête. */
 @Stable
@@ -28,7 +26,7 @@ class MapCamera {
 
     fun glideTo(point: GeoPoint) {
         val update = CameraUpdateFactory.newLatLng(point.toLatLng())
-        if (ValueAnimator.areAnimatorsEnabled()) map?.easeCamera(update, MOVE_MILLIS) else map?.moveCamera(update)
+        if (BeefMotion.isAllowed()) map?.easeCamera(update, BeefMotion.SURFACE_MILLIS) else map?.moveCamera(update)
     }
 
     /** Pixels cachés par les commandes en haut et les fiches en bas : le centre du plan est au milieu du reste. */
