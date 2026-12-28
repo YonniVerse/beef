@@ -23,6 +23,7 @@ import mg.beef.app.feature.menu.data.toDish
 import mg.beef.app.feature.place.domain.GeoPoint
 import mg.beef.app.feature.place.domain.MealExtrasRecord
 import mg.beef.app.feature.place.domain.Place
+import mg.beef.app.feature.place.domain.PlaceContact
 import mg.beef.app.feature.place.domain.PlaceRepository
 import mg.beef.app.feature.place.domain.PlaceType
 import mg.beef.app.feature.place.domain.Spot
@@ -48,8 +49,11 @@ class RoomPlaceRepository(
         val menuByPlace = menu.groupBy { it.item.placeId }
         val photosByPlace = photos.groupBy({ it.placeId }, { it.thumbnailUrl })
         places.mapNotNull { row ->
-            // La photo du repas le plus récent : elle vient en premier.
-            row.toPlace(menuByPlace[row.id].orEmpty(), photosByPlace[row.id]?.first())?.with(habits)
+            // Celle de l'administration, sinon celle du repas le plus récent, qui vient en premier.
+            row.toPlace(
+                menuByPlace[row.id].orEmpty(),
+                row.photoThumbnailUrl ?: photosByPlace[row.id]?.first()
+            )?.with(habits)
         }
     }.distinctUntilChanged().flowOn(computeDispatcher)
 
@@ -125,6 +129,10 @@ private fun PlaceEntity.toPlace(menu: List<MenuItemProgress>, photo: String?): P
         address = address,
         photo = photo,
         dishes = menu.map { it.toDish() },
-        aliases = aliases
+        aliases = aliases,
+        contact = PlaceContact(phone, openingHours),
+        isClosed = isClosed,
+        photoCredit = photoCredit.takeIf { photoThumbnailUrl != null },
+        largePhoto = photoUrl
     )
 }

@@ -46,7 +46,7 @@ private const val PHOTO =
 class MealSendingTest {
     @get:Rule
     val phone = ServerRule()
-    private val drafts by lazy { RoomMealDraftRepository(phone.database, phone.photos, phone.scheduler) }
+    private val drafts by lazy { RoomMealDraftRepository(phone.database, phone.photos, phone.scheduler) { 0 } }
     private val meals by lazy {
         RoomMealRepository(phone.database, phone.entryApi.meals, phone.photos, phone.scheduler)
     }

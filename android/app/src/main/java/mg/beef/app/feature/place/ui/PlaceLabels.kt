@@ -29,10 +29,11 @@ val Place.tone: Color
         PlaceType.STREET_FOOD -> PlaceTones.streetFood
     }
 
-/** « Pizzeria, 85 rue Colbert », ou le type seul si l'adresse manque. */
+/** « Pizzeria, 85 rue Colbert », ou le type seul si l'adresse manque. Un lieu fermé le dit d'abord. */
 @Composable
 fun Place.subtitle(): String {
-    val kind = stringResource(if (servesPizza) R.string.type_pizzeria else type.label)
+    val type = stringResource(if (servesPizza) R.string.type_pizzeria else type.label)
+    val kind = if (isClosed) stringResource(R.string.place_closed, type) else type
     return address?.let { stringResource(R.string.place_kind_and_address, kind, it) } ?: kind
 }
 

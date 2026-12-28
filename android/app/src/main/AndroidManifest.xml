@@ -3,6 +3,10 @@
     xmlns:tools="http://schemas.android.com/tools">
 
     <uses-permission android:name="android.permission.INTERNET" />
+    <!-- Demandée au premier chrono, qui marche aussi sans elle. -->
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <!-- Un redémarrage efface la notification du chrono. -->
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
     <!-- Demandée par MapLibre, inutile ici : la carte vient de l'APK. -->
     <uses-permission android:name="android.permission.ACCESS_WIFI_STATE" tools:node="remove" />
 
@@ -39,6 +43,13 @@
                 <data android:scheme="beef" android:host="rejoindre" />
             </intent-filter>
         </activity>
+
+        <receiver android:name=".feature.order.data.OrderNoticeReceiver" android:exported="false">
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
+            </intent-filter>
+        </receiver>
 
         <!-- L'appareil photo du téléphone écrit ici, et nulle part ailleurs. -->
         <provider

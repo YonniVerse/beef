@@ -24,6 +24,7 @@ import mg.beef.app.feature.meal.ui.MealExits
 import mg.beef.app.feature.meal.ui.MealScreen
 import mg.beef.app.feature.meal.ui.RecordMealExits
 import mg.beef.app.feature.meal.ui.RecordMealScreen
+import mg.beef.app.feature.meal.ui.RecordStart
 import mg.beef.app.feature.menu.ui.DishScreen
 import mg.beef.app.feature.place.domain.Place
 import mg.beef.app.feature.place.ui.PlaceActions
@@ -38,9 +39,9 @@ data object NoPageKey : NavKey
 @Serializable
 data object CrewKey : NavKey
 
-/** [isChosen] : la saisie part de la page du lieu, qui s'impose alors. */
+/** [isChosen] : la saisie part de la page du lieu, qui s'impose alors. [orderId] : elle suit une commande servie. */
 @Serializable
-data class RecordMealKey(val placeId: String?, val isChosen: Boolean) : NavKey
+data class RecordMealKey(val placeId: String?, val isChosen: Boolean, val orderId: String? = null) : NavKey
 
 @Serializable
 data class MealKey(val mealId: String, val startsWithRating: Boolean = false) : NavKey
@@ -76,7 +77,8 @@ class PageContext(
     val session: SessionUiState,
     val crewActions: CrewActions,
     val places: List<Place>,
-    val placeLinks: PlaceLinks
+    val placeLinks: PlaceLinks,
+    val orderLinks: OrderLinks
 )
 
 /** [onOpen] et [onAdd] se passent sur la carte, sous les pages. [onAdd] reçoit le nom déjà tapé. */
@@ -107,6 +109,7 @@ fun Pages(pages: NavBackStack<NavKey>, context: PageContext, choose: ChooseViewM
             entry<RecordMealKey> { key -> RecordMealPage(key, pages, context) }
             entry<MealKey> { key -> MealPage(key, pages, context) }
             chooseEntries(pages, context, choose)
+            orderEntries(pages, context.orderLinks)
             entry<PlaceKey> { key -> PlacePage(key, pages, context) }
             entry<DishKey> { key ->
                 val menu = context.places.find { it.id == key.placeId }?.dishes.orEmpty()
@@ -138,9 +141,11 @@ private fun PlacePage(key: PlaceKey, pages: NavBackStack<NavKey>, context: PageC
         onClose = { pages.closePage(key) },
         onRecordMeal = { pages.add(RecordMealKey(place.id, isChosen = true)) },
         onEditDish = { dish -> pages.add(DishKey(place.id, dish?.id)) },
-        onFavorite = { context.placeLinks.onFavorite(place) }
+        onFavorite = { context.placeLinks.onFavorite(place) },
+        onStartOrder = { mode -> context.orderLinks.start(place.id, mode) },
+        onOpenOrder = { context.orderLinks.at(place.id)?.let(context.orderLinks::open) }
     )
-    PlaceScreen(place, context.crew, actions)
+    PlaceScreen(place, context.crew, hasOrder = context.orderLinks.at(place.id) != null, actions)
 }
 
 @Composable
@@ -153,5 +158,7 @@ private fun RecordMealPage(key: RecordMealKey, pages: NavBackStack<NavKey>, cont
         },
         onAddDish = { placeId -> pages.add(DishKey(placeId)) }
     )
-    RecordMealScreen(key.placeId, key.isChosen, context.places, context.crew, exits)
+    val memberIds = context.crew.members.map { it.id }.toSet()
+    val start = RecordStart(key.placeId, key.isChosen, memberIds, key.orderId)
+    RecordMealScreen(start, context.places, context.crew, exits)
 }

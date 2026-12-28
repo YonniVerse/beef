@@ -51,6 +51,8 @@ class SyncStore(private val database: BeefDatabase) {
         database.meals().deletePhotos(page.deletions.photoIds)
         page.deletions.mealIds.forEach { database.forgetMeal(it) }
         database.plans().deleteOutings(page.deletions.outingIds)
+        database.orders.save(page.orders.map { it.toRow() })
+        page.deletions.orderIds.forEach { database.forgetOrder(it) }
     }
 
     /** Première saisie de la bande du moment, au-delà de [after]. */
@@ -72,7 +74,14 @@ class SyncStore(private val database: BeefDatabase) {
 
             is Received.Dishes -> database.menu().save(received.dishes.map { it.toRow() })
 
-            is Received.Meal -> database.receiveAnswer(entry.parentId ?: entry.subjectId, received.meal)
+            is Received.Meal -> {
+                database.receiveAnswer(entry.parentId ?: entry.subjectId, received.meal)
+                database.closeOrderOf(entry, received.meal)
+            }
+
+            is Received.Order -> database.receiveOrder(entry.subjectId, received.order)
+
+            is Received.OrderGone -> database.forgetOrder(received.orderId)
 
             is Received.MealDeleted -> database.meals().delete(received.mealId)
 
@@ -110,4 +119,5 @@ suspend fun BeefDatabase.clearReceived() {
     meals().clearReceived()
     plans().clearOutings()
     plans().clearGoals()
+    orders.clearReceived()
 }

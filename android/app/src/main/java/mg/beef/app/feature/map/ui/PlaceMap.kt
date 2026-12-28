@@ -14,10 +14,12 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.util.lerp
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
+import mg.beef.app.R
 import mg.beef.app.core.ui.BeefMotion
 import mg.beef.app.core.ui.ColorPair
 import mg.beef.app.core.ui.LocalPhotoLoader
@@ -35,6 +37,10 @@ fun PlaceMap(camera: MapCamera, uiState: PlacesUiState, onSelect: (String) -> Un
     val touchRadius = with(LocalDensity.current) { TouchRadius.toPx() }
     val fontScale = LocalDensity.current.fontScale
     val haptics = LocalHapticFeedback.current
+    val resources = LocalResources.current
+    val nameOf = { place: Place ->
+        if (place.isClosed) resources.getString(R.string.place_closed_name, place.name) else place.name
+    }
     var layers by remember { mutableStateOf<PlaceLayers?>(null) }
     CityMap(
         camera = camera,
@@ -48,7 +54,7 @@ fun PlaceMap(camera: MapCamera, uiState: PlacesUiState, onSelect: (String) -> Un
                         onSelect(it.id)
                     }
             },
-            onStyleReady = { layers = PlaceLayers(it, fontScale) }
+            onStyleReady = { layers = PlaceLayers(it, fontScale, nameOf) }
         ),
         modifier = modifier
     )

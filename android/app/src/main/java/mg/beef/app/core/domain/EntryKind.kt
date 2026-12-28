@@ -14,7 +14,11 @@ enum class EntryKind {
     CORRECT_MEAL,
     ADD_PHOTO,
     RATE_MEAL,
-    DELETE_MEAL
+    DELETE_MEAL,
+    START_ORDER,
+    STOP_ORDER,
+    CORRECT_ORDER,
+    ABANDON_ORDER
 }
 
 /** Saisie que le serveur a refusée pour de bon, à annoncer une fois. [label] nomme le lieu ou le plat. */

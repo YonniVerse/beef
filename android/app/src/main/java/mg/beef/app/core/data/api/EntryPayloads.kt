@@ -31,7 +31,8 @@ data class NewMealPayload(
     val packagingFee: Long? = null,
     val deliveryFee: Long? = null,
     val eatenAtPlaceId: String? = null,
-    val participants: List<NewParticipantPayload>
+    val participants: List<NewParticipantPayload>,
+    val orderId: String? = null
 )
 
 @Serializable

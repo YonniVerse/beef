@@ -15,6 +15,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import mg.beef.app.core.ui.BeefTheme
 import mg.beef.app.core.ui.LocalPhotoLoader
+import mg.beef.app.feature.order.data.readOrderLink
 import mg.beef.app.feature.session.domain.InviteCode
 import org.maplibre.android.MapLibre
 
@@ -37,6 +38,8 @@ class MainActivity : ComponentActivity() {
         enableEdgeToEdge(statusBarStyle = barStyle, navigationBarStyle = barStyle)
         MapLibre.getInstance(this)
         readInvitation(intent)
+        // Recréée, l'activité garde l'ancienne demande : elle ne se suit qu'une fois.
+        if (savedInstanceState == null) readOrder(intent)
         val photoLoader = (application as BeefApplication).services.photoLoader
         setContent {
             CompositionLocalProvider(LocalPhotoLoader provides photoLoader) { BeefTheme { BeefApp(invitedCode) } }
@@ -46,6 +49,11 @@ class MainActivity : ComponentActivity() {
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
         readInvitation(intent)
+        readOrder(intent)
+    }
+
+    private fun readOrder(intent: Intent) {
+        intent.readOrderLink()?.let { (application as BeefApplication).services.orderLink.value = it }
     }
 
     /** Le lien vient de l'extérieur : seul un code bien formé en est gardé, et la personne le confirme. */

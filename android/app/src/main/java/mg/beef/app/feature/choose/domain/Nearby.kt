@@ -13,8 +13,8 @@ enum class Radius(val meters: Int?) {
 
 data class NearbyPlace(val place: Place, val meters: Double)
 
-/** Du plus proche au plus loin. */
+/** Du plus proche au plus loin, sans les lieux fermés pour de bon. */
 fun List<Place>.around(center: GeoPoint, radius: Radius): List<NearbyPlace> =
-    map { NearbyPlace(it, center.metersTo(it.position)) }
+    filterNot { it.isClosed }.map { NearbyPlace(it, center.metersTo(it.position)) }
         .filter { radius.meters == null || it.meters <= radius.meters }
         .sortedBy { it.meters }

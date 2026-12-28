@@ -9,9 +9,12 @@ import mg.beef.app.core.data.ServerRule
 import mg.beef.app.core.data.USER_ID
 import mg.beef.app.core.data.crewJson
 import mg.beef.app.core.data.database.OutboxEntity
+import mg.beef.app.core.data.database.RatingDraftEntity
 import mg.beef.app.core.data.mealJson
 import mg.beef.app.core.data.placeJson
 import mg.beef.app.core.domain.EntryKind
+import mg.beef.app.feature.meal.data.RoomMealDraftRepository
+import mg.beef.app.feature.meal.domain.MealDraft
 import mg.beef.app.feature.place.data.RoomPlaceRepository
 import mg.beef.app.feature.place.domain.CityArea
 import mg.beef.app.feature.place.domain.Place
@@ -114,11 +117,100 @@ class AccountRepositoryTest {
         assertNull(runBlocking { phone.tokens.current() })
     }
 
-    private fun signInAsOther(): SessionResult {
+    private fun signInAsOther(losesUnfinished: Boolean = false): SessionResult {
         phone.answer(200, """{"token":"autre","user":{"id":"u9","name":"Zoé","email":"","avatarUrl":null}}""")
         phone.answer(404, NO_CREW)
+        // Fermée tout de suite si la connexion est retenue.
+        if (!losesUnfinished) phone.answer(204)
+        return runBlocking { repository.signIn("google", losesUnfinished) }
+    }
+
+    private fun startRating() = runBlocking {
+        phone.answer(200, PageJson("k1", lists = mapOf("meals" to listOf(mealJson("m1")))).toString())
+        phone.synchronizer { 0 }.run()
+        phone.database.ratingDrafts.save(RatingDraftEntity("m1", "{}"))
+    }
+
+    @Test
+    fun `un autre compte n'efface la note commencée du premier qu'après l'avoir accepté`() {
+        listOf(::startRating, ::keepUnfinishedRating).forEach { leaveRating ->
+            signIn()
+            leaveRating()
+            expire()
+
+            assertEquals(SessionResult.Failed(SessionError.UNFINISHED_ENTRY), signInAsOther())
+            assertEquals(Session.SignedOut(isExpired = true), session())
+            assertEquals(SessionResult.Done, signIn())
+            expire()
+
+            assertEquals(SessionResult.Done, signInAsOther(losesUnfinished = true))
+            assertEquals(0, unfinishedCount() + runBlocking { phone.database.ratingDrafts.count() })
+            runBlocking { phone.tokens.forget("autre") }
+        }
+    }
+
+    private val mealDrafts by lazy {
+        RoomMealDraftRepository(phone.database, phone.photos, phone.scheduler) { 0 }
+    }
+
+    private fun startMeal() = runBlocking { mealDrafts.save(MealDraft("m1", USER_ID, eatenAt = 1, placeId = "p1")) }
+
+    private fun startedMeal() = runBlocking { mealDrafts.load() }?.id
+
+    @Test
+    fun `le repas commencé reste à son auteur, jusqu'à ce qu'un autre compte de la bande accepte de le perdre`() {
+        signIn()
+        startMeal()
+        expire()
+
+        assertEquals(SessionResult.Failed(SessionError.UNFINISHED_ENTRY), signInAsMate())
+        assertEquals(SessionResult.Done, signIn())
+        assertEquals("m1", startedMeal())
+        expire()
+
+        assertEquals(SessionResult.Done, signInAsMate(losesUnfinished = true))
+        assertNull(startedMeal())
+        assertTrue("Il ne revient pas", runBlocking { phone.database.mealDrafts().ofCrew("c1") }.isEmpty())
+    }
+
+    /** Ben est dans la même bande : rien d'autre que son compte ne le distingue. */
+    private fun signInAsMate(losesUnfinished: Boolean = false): SessionResult {
+        phone.answer(200, """{"token":"autre","user":{"id":"u2","name":"Ben","email":"","avatarUrl":null}}""")
+        phone.answer(200, """{"data":${crewJson()}}""")
+        if (!losesUnfinished) phone.answer(204)
+        return runBlocking { repository.signIn("google", losesUnfinished) }
+    }
+
+    @Test
+    fun `un brouillon laissé par une version précédente ne se montre pas à une autre personne`() {
+        signIn()
+        runBlocking { mealDrafts.save(MealDraft("m1", "u2", eatenAt = 1)) }
+
+        assertNull(startedMeal())
+    }
+
+    @Test
+    fun `un repas commencé retient la déconnexion et le départ de la bande`() {
+        signIn()
+        startMeal()
+        val refused = SessionResult.Failed(SessionError.UNFINISHED_ENTRY)
+
+        assertEquals(refused, runBlocking { repository.signOut() })
+        assertEquals(refused, runBlocking { repository.leaveCrew() })
+        assertEquals("m1", startedMeal())
+        phone.receivedRequests()
+
         phone.answer(204)
-        return runBlocking { repository.signIn("google") }
+        assertEquals(SessionResult.Done, runBlocking { repository.signOut(losesUnfinished = true) })
+        assertTrue(runBlocking { phone.database.mealDrafts().ofCrew("c1") }.isEmpty())
+    }
+
+    @Test
+    fun `une note commencée retient aussi la déconnexion`() {
+        signIn()
+        startRating()
+
+        assertEquals(SessionResult.Failed(SessionError.UNFINISHED_ENTRY), runBlocking { repository.signOut() })
     }
 
     @Test
@@ -183,12 +275,12 @@ class AccountRepositoryTest {
         keepUnfinishedRating()
         phone.receivedRequests()
 
-        assertEquals(SessionResult.Failed(SessionError.UNFINISHED_RATING), runBlocking { repository.signOut() })
+        assertEquals(SessionResult.Failed(SessionError.UNFINISHED_ENTRY), runBlocking { repository.signOut() })
         assertTrue(phone.receivedRequests().isEmpty())
         assertEquals(1, unfinishedCount())
 
         phone.answer(204)
-        assertEquals(SessionResult.Done, runBlocking { repository.signOut(losesRatings = true) })
+        assertEquals(SessionResult.Done, runBlocking { repository.signOut(losesUnfinished = true) })
         assertEquals(0, unfinishedCount())
     }
 
@@ -198,12 +290,12 @@ class AccountRepositoryTest {
         keepUnfinishedRating()
         phone.receivedRequests()
 
-        assertEquals(SessionResult.Failed(SessionError.UNFINISHED_RATING), runBlocking { repository.leaveCrew() })
+        assertEquals(SessionResult.Failed(SessionError.UNFINISHED_ENTRY), runBlocking { repository.leaveCrew() })
         assertTrue(phone.receivedRequests().isEmpty())
         assertTrue(session() is Session.InCrew)
 
         phone.answer(204)
-        assertEquals(SessionResult.Done, runBlocking { repository.leaveCrew(losesRatings = true) })
+        assertEquals(SessionResult.Done, runBlocking { repository.leaveCrew(losesUnfinished = true) })
         assertEquals(0, unfinishedCount())
     }
 

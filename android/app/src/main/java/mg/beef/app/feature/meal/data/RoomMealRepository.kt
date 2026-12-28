@@ -12,6 +12,7 @@ import mg.beef.app.core.data.api.TastePayload
 import mg.beef.app.core.data.database.BeefDatabase
 import mg.beef.app.core.data.database.MealDetails
 import mg.beef.app.core.data.database.OutboxEntity
+import mg.beef.app.core.data.database.RatingDraftEntity
 import mg.beef.app.core.data.database.SeenRevealEntity
 import mg.beef.app.core.data.database.queue
 import mg.beef.app.core.data.database.requeue
@@ -24,6 +25,7 @@ import mg.beef.app.feature.meal.domain.Criterion
 import mg.beef.app.feature.meal.domain.Meal
 import mg.beef.app.feature.meal.domain.MealRating
 import mg.beef.app.feature.meal.domain.MealRepository
+import mg.beef.app.feature.meal.domain.RatingDraft
 
 /** Une photo reprend de zéro : voir `PhotoProgress`. */
 const val EMPTY_PROGRESS = "{}"
@@ -80,8 +82,21 @@ class RoomMealRepository(
             val id = database.currentMealId(mealId)
             database.requeue(EntryKind.RATE_MEAL, id, body, id)
             database.alignRating(id)
+            database.ratingDrafts.remove(id)
         }
         scheduler.request()
+    }
+
+    override suspend fun ratingDraft(mealId: String): RatingDraft? =
+        database.ratingDrafts.body(database.currentMealId(mealId))?.let { BeefJson.decodeFromString<RatingDraft>(it) }
+
+    override suspend fun keepRatingDraft(mealId: String, draft: RatingDraft?) = database.withTransaction {
+        val id = database.currentMealId(mealId)
+        if (draft == null) {
+            database.ratingDrafts.remove(id)
+        } else {
+            database.ratingDrafts.save(RatingDraftEntity(id, BeefJson.encodeToString(draft)))
+        }
     }
 
     override suspend fun addPhotos(mealId: String, photoIds: List<String>) {

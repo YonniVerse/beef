@@ -26,6 +26,7 @@ import mg.beef.app.core.ui.ButtonStyle
 import mg.beef.app.core.ui.PageFrame
 import mg.beef.app.feature.meal.domain.Meal
 import mg.beef.app.feature.meal.domain.MealStage
+import mg.beef.app.feature.meal.domain.RatingDraft
 import mg.beef.app.feature.meal.domain.Reveal
 import mg.beef.app.feature.meal.domain.canCorrectRating
 import mg.beef.app.feature.meal.domain.canFill
@@ -57,9 +58,13 @@ fun MealScreen(
             MealContent(meal, viewModel, exits.onOpenPlace, onOpen = { pane = it })
         }
 
-        MealPane.Rating -> RatingScreen(meal, close) { draft ->
-            viewModel.rate(draft)
-            pane = null
+        MealPane.Rating -> {
+            val start = viewModel.ratingDraft ?: RatingDraft.of(meal.myRating)
+            val save = { draft: RatingDraft ->
+                viewModel.rate(draft)
+                pane = null
+            }
+            RatingScreen(meal, RatingEntry(start, viewModel::keepRating, save), close)
         }
 
         MealPane.Reveal -> RevealScreen(meal, viewModel::onRevealSeen, close)
@@ -101,7 +106,8 @@ private fun MealAction(meal: Meal, viewModel: MealViewModel, onOpen: (MealPane) 
             BeefButton(stringResource(R.string.share_open), { onOpen(MealPane.Share(meal.selfId)) })
 
         meal.stage == MealStage.TO_RATE -> {
-            val text = if (meal.myRating == null) R.string.rating_open else R.string.rating_finish
+            val isStarted = meal.myRating != null || viewModel.ratingDraft != null
+            val text = if (!isStarted) R.string.rating_open else R.string.rating_finish
             BeefButton(stringResource(text), { onOpen(MealPane.Rating) })
         }
 

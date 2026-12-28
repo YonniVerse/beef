@@ -95,15 +95,30 @@ class SessionViewModelTest {
     @Test
     fun `une note incomplète se garde en renonçant, ou se perd en confirmant`() {
         val viewModel = SessionViewModel(repository)
-        repository.answer.complete(SessionResult.Failed(SessionError.UNFINISHED_RATING))
+        repository.answer.complete(SessionResult.Failed(SessionError.UNFINISHED_ENTRY))
 
         viewModel.signOut()
-        assertEquals(SessionError.UNFINISHED_RATING, viewModel.uiState.value.errorOf(SessionAction.SIGN_OUT))
+        assertEquals(SessionError.UNFINISHED_ENTRY, viewModel.uiState.value.errorOf(SessionAction.SIGN_OUT))
         viewModel.dismissError()
         assertNull(viewModel.uiState.value.status)
 
-        viewModel.signOut(losesRatings = true)
+        viewModel.signOut(losesUnfinished = true)
         assertEquals(listOf(false, true), repository.acceptedLosses)
+    }
+
+    @Test
+    fun `la note d'un autre compte retient la connexion, sans redemander le compte ensuite`() {
+        val viewModel = SessionViewModel(repository)
+        repository.answer.complete(SessionResult.Failed(SessionError.UNFINISHED_ENTRY))
+        viewModel.signIn { GoogleAnswer.Chosen("jeton") }
+        viewModel.signInAnyway()
+
+        assertEquals(listOf("jeton" to false, "jeton" to true), repository.signIns)
+
+        viewModel.signIn { GoogleAnswer.Chosen("jeton") }
+        viewModel.dismissError()
+        viewModel.signInAnyway()
+        assertEquals(3, repository.callCount)
     }
 }
 
@@ -112,10 +127,12 @@ private class ControlledRepository : SessionRepository {
     val answer = CompletableDeferred<SessionResult>()
     var callCount = 0
     val acceptedLosses = mutableListOf<Boolean>()
+    val signIns = mutableListOf<Pair<String, Boolean>>()
 
-    override suspend fun signIn(idToken: String) = call()
+    override suspend fun signIn(idToken: String, losesUnfinished: Boolean) =
+        call().also { signIns += idToken to losesUnfinished }
 
-    override suspend fun signOut(losesRatings: Boolean) = call().also { acceptedLosses += losesRatings }
+    override suspend fun signOut(losesUnfinished: Boolean) = call().also { acceptedLosses += losesUnfinished }
 
     override suspend fun createCrew(name: CrewName) = call()
 
@@ -123,7 +140,7 @@ private class ControlledRepository : SessionRepository {
 
     override suspend fun refreshCrew() = call()
 
-    override suspend fun leaveCrew(losesRatings: Boolean) = call().also { acceptedLosses += losesRatings }
+    override suspend fun leaveCrew(losesUnfinished: Boolean) = call().also { acceptedLosses += losesUnfinished }
 
     private suspend fun call(): SessionResult {
         callCount++

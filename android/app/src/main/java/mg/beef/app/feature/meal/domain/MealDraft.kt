@@ -4,6 +4,10 @@ import kotlinx.serialization.Serializable
 import mg.beef.app.feature.place.domain.GeoPoint
 
 private const val MINIMUM_PEOPLE = 2
+
+/** Au-delà, le serveur refuse l'attente. */
+const val MAX_WAIT_MINUTES = 600
+
 private const val AT_PLACE_METERS = 150.0
 
 /** Au-delà, une position approximative ne prouve plus rien. */
@@ -53,7 +57,9 @@ data class MealDraft(
     val shares: Map<String, List<DishChoice>> = emptyMap(),
     val extras: MealExtras = MealExtras(),
     val provenPlaceId: String? = null,
-    val photoIds: List<String> = emptyList()
+    val photoIds: List<String> = emptyList(),
+    /** Commande dont le repas prend la suite. */
+    val orderId: String? = null
 ) {
     val isPositionProven: Boolean get() = mode.acceptsPosition && placeId != null && provenPlaceId == placeId
 

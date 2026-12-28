@@ -5,6 +5,7 @@ import androidx.lifecycle.ViewModelProvider.AndroidViewModelFactory.Companion.AP
 import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
+import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -12,6 +13,9 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.onStart
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
+import kotlinx.coroutines.withContext
 import mg.beef.app.BeefApplication
 import mg.beef.app.feature.meal.domain.DishChoice
 import mg.beef.app.feature.meal.domain.Meal
@@ -31,8 +35,14 @@ class MealViewModel(
     private val edits: MealEditRepository,
     spots: Flow<List<Spot>>
 ) : ViewModel() {
+    private val oneWriteAtATime = Mutex()
+
+    /** Lu avant le repas : la note s'ouvre avec ce qui avait été commencé. */
+    var ratingDraft: RatingDraft? = null
+        private set
+
     val uiState: StateFlow<MealUiState> = combine(
-        repository.observe(mealId),
+        repository.observe(mealId).onStart { ratingDraft = repository.ratingDraft(mealId) },
         spots.onStart {
             emit(emptyList())
         }
@@ -46,7 +56,19 @@ class MealViewModel(
 
     fun rate(draft: RatingDraft) {
         val meal = uiState.value.meal?.takeIf(draft::isComplete) ?: return
-        viewModelScope.launch { repository.rate(mealId, draft.toRating(meal)) }
+        ratingDraft = null
+        viewModelScope.launch { oneWriteAtATime.withLock { repository.rate(mealId, draft.toRating(meal)) } }
+    }
+
+    /** Garde la note à chaque changement. Fermer la page aussitôt après n'interrompt pas l'écriture. */
+    fun keepRating(draft: RatingDraft) {
+        val kept = draft.takeIf { it != RatingDraft.of(uiState.value.meal?.myRating) }
+        ratingDraft = kept
+        viewModelScope.launch {
+            withContext(NonCancellable) {
+                oneWriteAtATime.withLock { repository.keepRatingDraft(mealId, kept) }
+            }
+        }
     }
 
     fun addPhotos(photoIds: List<String>) {

@@ -5,7 +5,7 @@ import kotlinx.serialization.Serializable
 const val MAX_SCORE = 5
 const val MAX_COMMENT = 1000
 
-/** Note en cours de saisie, gardée par l'écran. */
+/** Note en cours de saisie, gardée à chaque changement jusqu'à son enregistrement. */
 @Serializable
 data class RatingDraft(
     val tastes: Map<String, Int> = emptyMap(),

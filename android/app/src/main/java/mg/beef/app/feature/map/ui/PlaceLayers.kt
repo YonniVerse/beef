@@ -25,8 +25,8 @@ private const val MAX_NAME_SCALE = 1.4f
 /** Une image par lieu : sa photo et sa position changent ainsi dans la même image du plan. */
 private fun pinNameOf(placeId: String) = "pin-$placeId"
 
-/** Lieux posés sur le plan. Les couches et leurs couleurs sont dans `style.json`. */
-class PlaceLayers(private val style: Style, fontScale: Float) {
+/** Lieux posés sur le plan, sous le nom que rend [nameOf]. Les couches et leurs couleurs sont dans `style.json`. */
+class PlaceLayers(private val style: Style, fontScale: Float, private val nameOf: (Place) -> String) {
     private val names = checkNotNull(style.getLayerAs<SymbolLayer>("place-names"))
     private val places = checkNotNull(style.getSourceAs<GeoJsonSource>("places"))
     private val selected = checkNotNull(style.getSourceAs<GeoJsonSource>("selected-place"))
@@ -80,7 +80,7 @@ class PlaceLayers(private val style: Style, fontScale: Float) {
     private fun featureOf(place: Place): Feature =
         Feature.fromGeometry(Point.fromLngLat(place.position.longitude, place.position.latitude)).apply {
             addStringProperty("id", place.id)
-            addStringProperty("name", place.name)
+            addStringProperty("name", nameOf(place))
             addStringProperty("pin", pinNameOf(place.id))
             addBooleanProperty("isTasted", place.isTasted)
         }

@@ -95,7 +95,7 @@ private fun DrawAction(candidates: List<Place>, onDraw: () -> Unit, onOpenPlace:
 
 private fun List<Place>.named(typed: String): List<Place> {
     val query = typed.toSearchText()
-    return filter { query in it.name.toSearchText() }
+    return filter { !it.isClosed && query in it.name.toSearchText() }
 }
 
 private fun LazyListScope.checkRows(shown: List<Place>, uiState: ChooseUiState, onAsk: (DrawRequest) -> Unit) =

@@ -1,5 +1,6 @@
 package mg.beef.app.core.data.database
 
+import androidx.room.ColumnInfo
 import androidx.room.Dao
 import androidx.room.Delete
 import androidx.room.Embedded
@@ -24,7 +25,13 @@ data class PlaceEntity(
     /** Autres noms, pour la recherche. */
     val aliases: List<String>,
     val latitude: Double,
-    val longitude: Double
+    val longitude: Double,
+    val phone: String? = null,
+    val openingHours: String? = null,
+    @ColumnInfo(defaultValue = "0") val isClosed: Boolean = false,
+    val photoUrl: String? = null,
+    val photoThumbnailUrl: String? = null,
+    val photoCredit: String? = null
 )
 
 /** Pas de clé étrangère vers le lieu : un plat peut arriver une page avant lui. */

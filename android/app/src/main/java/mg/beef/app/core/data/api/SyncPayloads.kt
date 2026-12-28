@@ -25,11 +25,17 @@ data class SyncPayload(
     val outings: List<OutingPayload>,
     val goals: List<GoalPayload>,
     val favorites: List<FavoritesPayload> = emptyList(),
+    val orders: List<OrderPayload> = emptyList(),
     val deletions: DeletionsPayload
 )
 
 @Serializable
-data class DeletionsPayload(val photoIds: List<String>, val outingIds: List<String>, val mealIds: List<String>)
+data class DeletionsPayload(
+    val photoIds: List<String>,
+    val outingIds: List<String>,
+    val mealIds: List<String>,
+    val orderIds: List<String> = emptyList()
+)
 
 /** Lieux favoris d'une personne de la bande. */
 @Serializable
@@ -37,7 +43,7 @@ data class FavoritesPayload(val userId: String, val placeIds: List<String>) {
     fun toRows() = placeIds.map { FavoriteEntity(userId, it) }
 }
 
-/** Sert à la réception et à l'ajout d'un lieu. */
+/** Sert à la réception et à l'ajout d'un lieu. Ce qui suit `aliases` vient de l'admin et ne s'envoie jamais. */
 @Serializable
 data class PlacePayload(
     val id: String,
@@ -46,9 +52,29 @@ data class PlacePayload(
     val type: String,
     val latitude: Double,
     val longitude: Double,
-    val aliases: List<String> = emptyList()
+    val aliases: List<String> = emptyList(),
+    val phone: String? = null,
+    val openingHours: String? = null,
+    val isClosed: Boolean = false,
+    val photoUrl: String? = null,
+    val photoThumbnailUrl: String? = null,
+    val photoCredit: String? = null
 ) {
-    fun toRow() = PlaceEntity(id, name, address, type, aliases, latitude, longitude)
+    fun toRow() = PlaceEntity(
+        id = id,
+        name = name,
+        address = address,
+        type = type,
+        aliases = aliases,
+        latitude = latitude,
+        longitude = longitude,
+        phone = phone,
+        openingHours = openingHours,
+        isClosed = isClosed,
+        photoUrl = photoUrl,
+        photoThumbnailUrl = photoThumbnailUrl,
+        photoCredit = photoCredit
+    )
 }
 
 @Serializable

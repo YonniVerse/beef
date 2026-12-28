@@ -43,7 +43,10 @@ class WorkSyncScheduler(private val context: Context) : SyncScheduler {
 class SyncWorker(context: Context, parameters: WorkerParameters) : CoroutineWorker(context, parameters) {
     override suspend fun doWork(): Result {
         val services = (applicationContext as BeefApplication).services
-        return when (services.synchronizer.run()) {
+        val outcome = services.synchronizer.run()
+        // Quelqu'un a pu arrêter une commande : la notification s'éteint avant que ce processus se ferme.
+        services.orderNotices.refresh()
+        return when (outcome) {
             SyncOutcome.RETRY_LATER -> Result.retry()
 
             SyncOutcome.DONE -> {

@@ -5,6 +5,7 @@ import androidx.compose.animation.EnterTransition
 import androidx.compose.animation.ExitTransition
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -31,11 +32,11 @@ import mg.beef.app.feature.crew.ui.CrewActions
 import mg.beef.app.feature.map.ui.MapActions
 import mg.beef.app.feature.map.ui.MapScreen
 import mg.beef.app.feature.map.ui.TopActions
+import mg.beef.app.feature.order.ui.OrderStrip
 import mg.beef.app.feature.outing.ui.EmptyOutingsScreen
 import mg.beef.app.feature.outing.ui.OutingsScreen
 import mg.beef.app.feature.outing.ui.OutingsViewModel
 import mg.beef.app.feature.place.domain.CityArea
-import mg.beef.app.feature.place.domain.Place
 import mg.beef.app.feature.place.ui.PlaceActions
 import mg.beef.app.feature.place.ui.PlaceOpening
 import mg.beef.app.feature.place.ui.PlaceOverlay
@@ -73,14 +74,14 @@ fun BeefNavigation(crew: Crew, session: SessionUiState, crewActions: CrewActions
     val pages = rememberNavBackStack(NoPageKey)
     val hasPage = pages.size > 1
     val choose: ChooseViewModel = viewModel(factory = ChooseViewModel.Factory)
+    val orderLinks = rememberOrderLinks(pages)
     // Nom du lieu à ajouter, vide si on part de la carte. Nul : le panneau est fermé.
     var addedName by rememberSaveable { mutableStateOf<String?>(null) }
-    val isChoosing = pages.any { it is ChooseKey }
-    LaunchedEffect(isChoosing) { if (!isChoosing) choose.forget() }
+    ForgetPositionWhenDone(pages, choose)
 
     Box(modifier.fillMaxSize()) {
         Box(if (hasPage) Modifier.clearAndSetSemantics { } else Modifier) {
-            Home(crew, viewModel, uiState, opening, pages, onAdd = { addedName = "" })
+            Home(crew, viewModel, uiState, opening, pages, orderLinks, onAdd = { addedName = "" })
         }
         Pages(
             pages = pages,
@@ -93,7 +94,8 @@ fun BeefNavigation(crew: Crew, session: SessionUiState, crewActions: CrewActions
                     onOpen = { opening.open(it, null) },
                     onFavorite = viewModel::toggleFavorite,
                     onAdd = { addedName = it }
-                )
+                ),
+                orderLinks = orderLinks
             ),
             choose = choose
         )
@@ -108,6 +110,13 @@ fun BeefNavigation(crew: Crew, session: SessionUiState, crewActions: CrewActions
     if (!hasPage) uiState.refusal?.let { RefusalDialog(it, onDismiss = { viewModel.dismissRefusal(it.id) }) }
 }
 
+/** La position ne sert qu'aux pages de choix. */
+@Composable
+private fun ForgetPositionWhenDone(pages: List<NavKey>, choose: ChooseViewModel) {
+    val isChoosing = pages.any { it is ChooseKey }
+    LaunchedEffect(isChoosing) { if (!isChoosing) choose.forget() }
+}
+
 @Composable
 private fun Home(
     crew: Crew,
@@ -115,16 +124,20 @@ private fun Home(
     uiState: PlacesUiState,
     opening: PlaceOpening,
     pages: MutableList<NavKey>,
+    orderLinks: OrderLinks,
     onAdd: () -> Unit
 ) {
     val backStack = rememberNavBackStack(MapKey)
     val dock: @Composable (Boolean) -> Unit = { isOnTint ->
-        BeefDock(
-            current = backStack.last(),
-            onSelect = { backStack.switchTo(it) },
-            onRateMeal = { pages.add(RecordMealKey(uiState.selected?.id, isChosen = false)) },
-            isOnTint = isOnTint
-        )
+        Column {
+            OrderStrip(orderLinks.orders, orderLinks::openStrip, isOnTint = isOnTint)
+            BeefDock(
+                current = backStack.last(),
+                onSelect = { backStack.switchTo(it) },
+                onRateMeal = { pages.add(RecordMealKey(uiState.selected?.id, isChosen = false)) },
+                isOnTint = isOnTint
+            )
+        }
     }
     Tabs(
         backStack = backStack,
@@ -139,18 +152,18 @@ private fun Home(
         modifier = if (opening.isOpen) Modifier.clearAndSetSemantics { } else Modifier
     )
     uiState.places.find { it.id == opening.placeId }?.let { place ->
-        val actions = placeActions(place, viewModel, opening, pages)
-        PlaceOverlay(opening, place, crew, actions, isOnTop = pages.size == 1)
+        val actions = PlaceActions(
+            onClose = opening::close,
+            onRecordMeal = { pages.add(RecordMealKey(place.id, isChosen = true)) },
+            onEditDish = { dish -> pages.add(DishKey(place.id, dish?.id)) },
+            onFavorite = { viewModel.toggleFavorite(place) },
+            onStartOrder = { mode -> orderLinks.start(place.id, mode) },
+            onOpenOrder = { orderLinks.at(place.id)?.let(orderLinks::open) }
+        )
+        val hasOrder = orderLinks.at(place.id) != null
+        PlaceOverlay(opening, place, crew, hasOrder, actions, isOnTop = pages.size == 1)
     }
 }
-
-private fun placeActions(place: Place, viewModel: PlacesViewModel, opening: PlaceOpening, pages: MutableList<NavKey>) =
-    PlaceActions(
-        onClose = opening::close,
-        onRecordMeal = { pages.add(RecordMealKey(place.id, isChosen = true)) },
-        onEditDish = { dish -> pages.add(DishKey(place.id, dish?.id)) },
-        onFavorite = { viewModel.toggleFavorite(place) }
-    )
 
 private fun mapActions(
     viewModel: PlacesViewModel,

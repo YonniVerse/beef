@@ -60,7 +60,7 @@ fun SignOutAction(uiState: SessionUiState, actions: CrewActions, modifier: Modif
         )
         ActionError(uiState, SessionAction.SIGN_OUT)
     }
-    UnfinishedRatingDialog(uiState, SessionAction.SIGN_OUT, { actions.onSignOut(true) }, actions.onKeepRating)
+    UnfinishedEntryDialog(uiState, SessionAction.SIGN_OUT, { actions.onSignOut(true) }, actions.onKeepRating)
 }
 
 private class FormTexts(val title: Int, val label: Int, val submit: Int, val running: Int)

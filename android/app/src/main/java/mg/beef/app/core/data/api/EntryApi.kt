@@ -8,6 +8,7 @@ import okhttp3.Request
  */
 class EntryApi(private val client: ApiClient) {
     val meals = MealApi(client)
+    val orders = OrderApi(client)
 
     suspend fun addPlace(body: String): ApiResult<PlacePayload> = client.sendSignedIn(post("places", body), ::readData)
 

@@ -73,7 +73,7 @@ fun LeaveAction(uiState: SessionUiState, actions: CrewActions) {
         style = ButtonStyle.QUIET
     )
     ActionError(uiState, SessionAction.LEAVE_CREW)
-    UnfinishedRatingDialog(uiState, SessionAction.LEAVE_CREW, { actions.onLeave(true) }, actions.onKeepRating)
+    UnfinishedEntryDialog(uiState, SessionAction.LEAVE_CREW, { actions.onLeave(true) }, actions.onKeepRating)
     if (!isAsking) return
     val confirm = {
         isAsking = false
@@ -91,6 +91,6 @@ fun LeaveAction(uiState: SessionUiState, actions: CrewActions) {
 /** La note incomplète a sa propre question : elle ne s'écrit pas aussi en erreur. */
 @Composable
 fun ActionError(uiState: SessionUiState, action: SessionAction) {
-    val error = uiState.errorOf(action)?.takeIf { it != SessionError.UNFINISHED_RATING } ?: return
+    val error = uiState.errorOf(action)?.takeIf { it != SessionError.UNFINISHED_ENTRY } ?: return
     ErrorMessage(stringResource(error.message))
 }

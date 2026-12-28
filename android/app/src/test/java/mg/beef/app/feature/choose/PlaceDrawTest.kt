@@ -56,6 +56,17 @@ class PlaceDrawTest {
     }
 
     @Test
+    fun `un lieu fermé pour de bon n'est plus proposé, même coché`() {
+        val known = places.map { if (it.id == "p1") it.copy(isClosed = true, fanIds = listOf("ben")) else it }
+
+        assertEquals("p2", known.around(start, Radius.CITY).first().place.id)
+        DrawSource.entries.forEach { source ->
+            val request = DrawRequest(source, Radius.CITY, selectedIds = setOf("p1"))
+            assertTrue(known.askedBy(request, start).none { it.isClosed })
+        }
+    }
+
+    @Test
     fun `relancer ne redonne jamais le lieu qui vient de sortir`() {
         var previousId: String? = null
         repeat(200) { seed ->

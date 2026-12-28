@@ -3,7 +3,11 @@ package mg.beef.app
 import android.content.Context
 import java.io.File
 import java.util.concurrent.TimeUnit
+import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.launch
 import mg.beef.app.core.data.api.ApiClient
 import mg.beef.app.core.data.api.BeefApi
 import mg.beef.app.core.data.api.EntryApi
@@ -25,6 +29,10 @@ import mg.beef.app.feature.meal.domain.MealEditRepository
 import mg.beef.app.feature.meal.domain.MealRepository
 import mg.beef.app.feature.menu.data.RoomMenuRepository
 import mg.beef.app.feature.menu.domain.MenuRepository
+import mg.beef.app.feature.order.data.OrderNotices
+import mg.beef.app.feature.order.data.RoomOrderRepository
+import mg.beef.app.feature.order.domain.OrderLink
+import mg.beef.app.feature.order.domain.OrderRepository
 import mg.beef.app.feature.outing.data.RoomOutingRepository
 import mg.beef.app.feature.outing.domain.OutingRepository
 import mg.beef.app.feature.place.data.RoomPlaceRepository
@@ -74,14 +82,24 @@ class AppServices(context: Context) {
     )
     val placeRepository: PlaceRepository = RoomPlaceRepository(database, syncScheduler, Dispatchers.Default)
     val menuRepository: MenuRepository = RoomMenuRepository(database, syncScheduler)
-    val mealDraftRepository: MealDraftRepository = RoomMealDraftRepository(database, photoFiles, syncScheduler)
+    val mealDraftRepository: MealDraftRepository =
+        RoomMealDraftRepository(database, photoFiles, syncScheduler, System::currentTimeMillis)
     val mealRepository: MealRepository = RoomMealRepository(database, entryApi.meals, photoFiles, syncScheduler)
     val mealEditRepository: MealEditRepository = RoomMealEditRepository(database, syncScheduler)
+    val orderRepository: OrderRepository = RoomOrderRepository(database, syncScheduler)
+    val orderNotices = OrderNotices(context, orderRepository, System::currentTimeMillis)
+
+    /** Commande touchée dans une notification, jusqu'à ce que l'app l'ouvre. */
+    val orderLink = MutableStateFlow<OrderLink?>(null)
     val outingRepository: OutingRepository = RoomOutingRepository(database.meals())
     val photoLoader = PhotoLoader(
         client.newBuilder().cache(Cache(File(context.cacheDir, "photos"), PHOTO_CACHE_BYTES)).build(),
         Dispatchers.IO
     )
+
+    init {
+        CoroutineScope(SupervisorJob() + Dispatchers.Default).launch { orderNotices.follow() }
+    }
 
     /** Une fois par passage réussi, rien ne presse. */
     suspend fun deleteOrphanPhotos() =

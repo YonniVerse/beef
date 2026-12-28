@@ -15,11 +15,11 @@ data class DrawRequest(
     val selectedIds: Set<String> = emptySet()
 )
 
-/** Les lieux demandés, bars compris, du plus proche au plus loin si [here] est connu. */
+/** Les lieux demandés, bars compris mais jamais fermés pour de bon, du plus proche au plus loin si [here] est connu. */
 fun List<Place>.askedBy(request: DrawRequest, here: GeoPoint?): List<Place> = when (request.source) {
-    DrawSource.FAVORITES -> filter { it.fanIds.isNotEmpty() }
+    DrawSource.FAVORITES -> filter { it.fanIds.isNotEmpty() && !it.isClosed }
     DrawSource.AROUND -> here?.let { center -> around(center, request.radius).map { it.place } }.orEmpty()
-    DrawSource.SELECTION -> filter { it.id in request.selectedIds }
+    DrawSource.SELECTION -> filter { it.id in request.selectedIds && !it.isClosed }
 }
 
 /** Les bars sortent du tirage, sauf demande. Un bar coché à la main a été voulu : il reste. */

@@ -44,8 +44,8 @@ private const val SEARCH_LENGTH = 60
 /** En dessous, la carte se lit d'un coup d'œil. */
 private const val SEARCHABLE_COUNT = 10
 
-/** La dernière ligne reste au-dessus du bouton fixe. */
-private val FixedButtonHeight = 106.dp
+/** La dernière ligne reste au-dessus des deux boutons fixes. */
+private val FixedButtonHeight = 174.dp
 
 /** Carte du lieu, une ligne par élément pour défiler sans saccade. [heading] vient avant, dans la même liste. */
 @Composable

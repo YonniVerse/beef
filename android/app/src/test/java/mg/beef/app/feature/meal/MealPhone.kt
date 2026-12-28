@@ -22,7 +22,8 @@ import mockwebserver3.RecordedRequest
 
 /** Le téléphone d'Ana, qui connaît le lieu `p1` et les plats `d1` et `d2`. */
 class MealPhone(private val rule: ServerRule) {
-    val drafts = RoomMealDraftRepository(rule.database, rule.photos, rule.scheduler)
+    var now = 0L
+    val drafts = RoomMealDraftRepository(rule.database, rule.photos, rule.scheduler) { now }
     val meals = RoomMealRepository(rule.database, rule.entryApi.meals, rule.photos, rule.scheduler)
     val edits = RoomMealEditRepository(rule.database, rule.scheduler)
     val draft = MealDraft("m1", USER_ID, eatenAt = 1_000_000, placeId = "p1", provenPlaceId = "p1").togglePerson("u2")

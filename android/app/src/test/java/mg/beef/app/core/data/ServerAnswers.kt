@@ -47,6 +47,16 @@ fun mealJson(
 private const val RATING = """{"userId":"$USER_ID","tastes":[{"menuItemId":"d1","score":4}],"quantity":3,"price":4,
     "ambiance":null,"welcome":null,"service":5,"comment":null}"""
 
+/** Commande à emporter lancée par Ben au lieu `p1`, à 19 h 00. */
+fun orderJson(
+    id: String,
+    authorId: String = "u2",
+    startedAt: String = "2026-12-12T19:00:00+03:00",
+    isStopped: Boolean = false,
+    stoppedAt: String? = null
+) = """{"id":"$id","authorId":"$authorId","placeId":"p1","mode":"takeaway","startedAt":"$startedAt",
+    "stoppedAt":${stoppedAt?.let { "\"$it\"" }},"isStopped":$isStopped}"""
+
 /** Page de `/sync` ; chaque liste est du JSON déjà écrit. */
 data class PageJson(
     val cursor: String,
@@ -56,14 +66,15 @@ data class PageJson(
     val lists: Map<String, List<String>> = emptyMap(),
     val deletedPhotoIds: List<String> = emptyList(),
     val cancelledOutingIds: List<String> = emptyList(),
-    val deletedMealIds: List<String> = emptyList()
+    val deletedMealIds: List<String> = emptyList(),
+    val deletedOrderIds: List<String> = emptyList()
 ) {
     override fun toString(): String {
-        val names = listOf("places", "menuItems", "meals", "outings", "goals", "favorites", "notifications")
+        val names = listOf("places", "menuItems", "meals", "outings", "goals", "favorites", "notifications", "orders")
         val written = names.joinToString { """"$it":[${lists[it].orEmpty().joinToString()}]""" }
         return """{"reset":$reset,"hasMore":$hasMore,"nextCursor":"$cursor","crew":$crew,$written,
             "deletions":{"photoIds":${deletedPhotoIds.quoted()},"outingIds":${cancelledOutingIds.quoted()},
-            "mealIds":${deletedMealIds.quoted()}}}"""
+            "mealIds":${deletedMealIds.quoted()},"orderIds":${deletedOrderIds.quoted()}}}"""
     }
 
     private fun List<String>.quoted() = joinToString(prefix = "[", postfix = "]") { "\"$it\"" }

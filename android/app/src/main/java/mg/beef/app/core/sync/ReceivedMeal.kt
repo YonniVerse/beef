@@ -10,6 +10,8 @@ import mg.beef.app.core.domain.EntryKind
 suspend fun BeefDatabase.receiveMeal(meal: MealPayload) {
     meals().replace(meal.toRows())
     alignRating(meal.id)
+    // Ma note est ouverte à tous : un brouillon de correction ne pourrait plus partir.
+    if (meal.isRevealed && syncState().current()?.userId in meal.ratedUserIds) ratingDrafts.remove(meal.id)
 }
 
 /**
@@ -21,6 +23,7 @@ suspend fun BeefDatabase.receiveAnswer(askedId: String, meal: MealPayload) {
         meals().delete(askedId)
         outbox().replaceId(askedId, meal.id)
         duplicates().moveSeenReveal(askedId, meal.id)
+        ratingDrafts.move(askedId, meal.id)
         duplicates().saveMealAlias(MealAliasEntity(askedId, meal.id))
     }
     receiveMeal(meal)

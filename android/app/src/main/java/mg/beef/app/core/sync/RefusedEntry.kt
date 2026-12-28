@@ -26,8 +26,17 @@ suspend fun BeefDatabase.withdraw(entry: OutboxEntity): String = when (entry.kin
 
     EntryKind.DELETE_MEAL -> meals().placeNameOf(entry.subjectId).also { forgetUnknownMeal(entry.subjectId) }
 
-    else -> entry.parentId?.let { meals().placeNameOf(it) }
+    EntryKind.START_ORDER -> withdrawOrder(entry.subjectId)
+
+    else -> placeNameOfParent(entry)
 }.orEmpty()
+
+private suspend fun BeefDatabase.withdrawOrder(orderId: String): String? =
+    orders.placeNameOf(orderId).also { forgetOrder(orderId) }
+
+/** Un changement dépend d'un repas ou d'une commande. */
+private suspend fun BeefDatabase.placeNameOfParent(entry: OutboxEntity): String? =
+    entry.parentId?.let { meals().placeNameOf(it) ?: orders.placeNameOf(it) }
 
 /** Jamais reçu sous ce nom, et son ouverture n'est plus dans la file : cette copie resterait seule pour toujours. */
 private suspend fun BeefDatabase.forgetUnknownMeal(mealId: String) {
@@ -42,7 +51,9 @@ suspend fun BeefDatabase.useExisting(entry: OutboxEntity, existingId: String) {
     if (entry.kind == EntryKind.ADD_PLACE) {
         duplicates().moveMenu(oldId, existingId)
         duplicates().moveToPlace(oldId, existingId)
+        orders.moveToPlace(oldId, existingId)
     } else {
         duplicates().changeEatenDish(oldId, existingId)
+        ratingDrafts.replaceId(oldId, existingId)
     }
 }

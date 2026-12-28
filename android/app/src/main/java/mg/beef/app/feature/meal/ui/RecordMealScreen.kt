@@ -35,11 +35,10 @@ class RecordMealExits(
     val onAddDish: (placeId: String) -> Unit
 )
 
-/** Où et avec qui, puis mes plats si je veux, puis la preuve. [placeId] est le lieu proposé, ou imposé. */
+/** Où et avec qui, puis mes plats si je veux, puis la preuve. */
 @Composable
 fun RecordMealScreen(
-    placeId: String?,
-    isChosen: Boolean,
+    start: RecordStart,
     places: List<Place>,
     crew: Crew,
     exits: RecordMealExits,
@@ -49,8 +48,7 @@ fun RecordMealScreen(
     val context = LocalContext.current
     var picking by rememberSaveable { mutableStateOf<Picking?>(null) }
     LaunchedEffect(Unit) {
-        val memberIds = crew.members.map { it.id }.toSet()
-        viewModel.start(RecordStart(placeId, isChosen, memberIds), context.canLocate())
+        viewModel.start(start, context.canLocate())
     }
     LaunchedEffect(uiState.recordedId) { uiState.recordedId?.let(exits.onRecorded) }
     val draft = uiState.draft ?: return

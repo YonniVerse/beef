@@ -61,6 +61,7 @@ import mg.beef.app.core.ui.PhotoCreditsScreen
 import mg.beef.app.core.ui.TintedPage
 import mg.beef.app.core.ui.pressable
 import mg.beef.app.core.ui.reject
+import mg.beef.app.feature.session.domain.SessionError
 import mg.beef.app.feature.session.ui.SessionAction
 import mg.beef.app.feature.session.ui.SessionUiState
 import mg.beef.app.feature.session.ui.message
@@ -180,7 +181,8 @@ private fun SignInActions(
     modifier: Modifier = Modifier
 ) {
     Column(modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
-        val error = uiState.errorOf(SessionAction.SIGN_IN)
+        // La note de l'autre compte a sa propre question.
+        val error = uiState.errorOf(SessionAction.SIGN_IN)?.takeIf { it != SessionError.UNFINISHED_ENTRY }
         val messageRes = error?.message ?: if (isExpired) R.string.sign_in_expired else R.string.sign_in_reason
         SignInReason(stringResource(messageRes), isError = error != null)
         Spacer(Modifier.height(16.dp))

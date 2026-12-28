@@ -22,7 +22,7 @@ enum class SessionError {
     SIGN_IN_REFUSED,
     OTHER_ACCOUNT_PENDING,
     ENTRIES_PENDING,
-    UNFINISHED_RATING,
+    UNFINISHED_ENTRY,
     INVALID_CREW_NAME,
     INVALID_INVITE_CODE,
     UNKNOWN_INVITE_CODE,
@@ -49,13 +49,14 @@ sealed interface GoogleAnswer {
 interface SessionRepository {
     val session: Flow<Session>
 
-    suspend fun signIn(idToken: String): SessionResult
+    /** La note ou le repas commencé par un autre compte retient la connexion, sauf si la personne accepte sa perte. */
+    suspend fun signIn(idToken: String, losesUnfinished: Boolean = false): SessionResult
 
     /**
-     * Refusée tant que des saisies attendent : elles seraient perdues. Une note incomplète ne partira jamais seule :
-     * elle retient aussi la déconnexion, sauf si la personne accepte de la perdre avec [losesRatings].
+     * Refusée tant que des saisies attendent : elles seraient perdues. Une note ou un repas commencé ne partira jamais
+     * seul : il retient aussi la déconnexion, sauf si la personne accepte de le perdre avec [losesUnfinished].
      */
-    suspend fun signOut(losesRatings: Boolean = false): SessionResult
+    suspend fun signOut(losesUnfinished: Boolean = false): SessionResult
 
     suspend fun createCrew(name: CrewName): SessionResult
 
@@ -63,6 +64,6 @@ interface SessionRepository {
 
     suspend fun refreshCrew(): SessionResult
 
-    /** Envoie d'abord ce qui attend ; refusé si le réseau manque pour le faire, ou pour une note incomplète. */
-    suspend fun leaveCrew(losesRatings: Boolean = false): SessionResult
+    /** Envoie d'abord ce qui attend ; refusé si le réseau manque pour le faire, ou pour une saisie commencée. */
+    suspend fun leaveCrew(losesUnfinished: Boolean = false): SessionResult
 }

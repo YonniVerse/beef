@@ -20,12 +20,12 @@ import mg.beef.app.R
 import mg.beef.app.core.ui.BeefField
 import mg.beef.app.core.ui.ColorPair
 import mg.beef.app.core.ui.Stepper
+import mg.beef.app.feature.meal.domain.MAX_WAIT_MINUTES
 import mg.beef.app.feature.meal.domain.MealExtras
 import mg.beef.app.feature.meal.domain.MealMode
 import mg.beef.app.feature.menu.domain.parsePrice
 
 private const val WAIT_STEP = 5
-private const val MAX_WAIT = 600
 private const val AMOUNT_LENGTH = 11
 
 /** Attente, frais et endroit : tout est facultatif. */
@@ -47,7 +47,7 @@ fun ExtrasFields(
                 onChange { it.copy(waitMinutes = it.waitMinutes?.minus(WAIT_STEP)?.takeIf { left -> left >= 0 }) }
             },
             onMore = {
-                onChange { it.copy(waitMinutes = ((it.waitMinutes ?: 0) + WAIT_STEP).coerceAtMost(MAX_WAIT)) }
+                onChange { it.copy(waitMinutes = ((it.waitMinutes ?: 0) + WAIT_STEP).coerceAtMost(MAX_WAIT_MINUTES)) }
             }
         )
         Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {

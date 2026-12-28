@@ -27,7 +27,14 @@ data class Place(
     val fanIds: List<String> = emptyList(),
     /** Je suis de ceux-là. */
     val isFavorite: Boolean = false,
-    val usual: UsualExtras = UsualExtras()
+    val usual: UsualExtras = UsualExtras(),
+    val contact: PlaceContact = PlaceContact(),
+    /** Fermé pour de bon : ses repas restent, mais il n'est plus proposé. */
+    val isClosed: Boolean = false,
+    /** Auteur de [photo], si elle vient de l'administration. */
+    val photoCredit: String? = null,
+    /** La même photo de l'administration, assez grande pour la page du lieu. */
+    val largePhoto: String? = null
 ) {
     /** Boissons et suppléments ne font pas avancer la carte. */
     val countedCount: Int = dishes.count { it.isCounted }
@@ -39,6 +46,9 @@ data class Place(
     val isFullyTasted: Boolean get() = countedCount > 0 && tastedCount == countedCount
     val tastedShare: Float get() = if (countedCount == 0) 0f else tastedCount.toFloat() / countedCount
 }
+
+/** Ce que l'administration a relevé. [openingHours] est un texte libre, sur plusieurs lignes. */
+data class PlaceContact(val phone: String? = null, val openingHours: String? = null)
 
 /** Endroit où l'on mange ce qu'on a emporté ou fait livrer : ni carte, ni commande. */
 data class Spot(val id: String, val name: String, val aliases: List<String>, val position: GeoPoint)

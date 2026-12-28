@@ -33,34 +33,40 @@ class AccountRepository(
     // Une création sans réponse a pu réussir : la rejouer avec le même identifiant ne crée pas de deuxième bande.
     private var draft: NewCrewPayload? = null
 
-    override suspend fun signIn(idToken: String): SessionResult = when (val result = api.signIn(idToken)) {
-        is ApiResult.Success -> openSession(result.value)
+    override suspend fun signIn(idToken: String, losesUnfinished: Boolean): SessionResult = when (
+        val result = api.signIn(idToken)
+    ) {
+        is ApiResult.Success -> openSession(result.value, losesUnfinished)
         is ApiResult.Refused, ApiResult.Unauthenticated -> failed(SessionError.SIGN_IN_REFUSED)
         is ApiResult.Unavailable -> failed(result.outage.toError())
     }
 
     /** La bande est lue avant d'ouvrir la session, pour ne pas montrer à tort l'écran de création. */
-    suspend fun openSession(opened: SessionPayload): SessionResult {
+    suspend fun openSession(opened: SessionPayload, losesUnfinished: Boolean = false): SessionResult {
         val result = api.currentCrew(opened.token)
         return when {
-            result is ApiResult.Success -> keepSession(opened, result.value.toRows())
-            result.saysNoCrew() -> keepSession(opened, crew = null)
+            result is ApiResult.Success -> keepSession(opened, result.value.toRows(), losesUnfinished)
+            result.saysNoCrew() -> keepSession(opened, crew = null, losesUnfinished)
             else -> result.toFailure()
         }
     }
 
-    private suspend fun keepSession(opened: SessionPayload, crew: CrewWithMembers?): SessionResult {
-        if (!store.open(opened.user.id, crew)) {
+    private suspend fun keepSession(
+        opened: SessionPayload,
+        crew: CrewWithMembers?,
+        losesUnfinished: Boolean
+    ): SessionResult {
+        store.open(opened.user.id, crew, losesUnfinished)?.let { refusal ->
             api.closeSession(opened.token)
-            return failed(SessionError.OTHER_ACCOUNT_PENDING)
+            return failed(refusal)
         }
         tokens.save(opened.token)
         scheduler.request()
         return SessionResult.Done
     }
 
-    override suspend fun signOut(losesRatings: Boolean): SessionResult {
-        refusalToLeave(losesRatings)?.let {
+    override suspend fun signOut(losesUnfinished: Boolean): SessionResult {
+        refusalToLeave(losesUnfinished)?.let {
             if (it == SessionError.ENTRIES_PENDING) scheduler.request()
             return failed(it)
         }
@@ -92,9 +98,9 @@ class AccountRepository(
         return enterCrew(result)
     }
 
-    override suspend fun leaveCrew(losesRatings: Boolean): SessionResult {
+    override suspend fun leaveCrew(losesUnfinished: Boolean): SessionResult {
         if (store.hasPendingEntries()) sendPending()
-        refusalToLeave(losesRatings)?.let { return failed(it) }
+        refusalToLeave(losesUnfinished)?.let { return failed(it) }
         val result = api.leaveCrew()
         if (result is ApiResult.Success) {
             store.leaveCrew()
@@ -103,9 +109,9 @@ class AccountRepository(
         return result.toSessionResult()
     }
 
-    private suspend fun refusalToLeave(losesRatings: Boolean): SessionError? = when {
+    private suspend fun refusalToLeave(losesUnfinished: Boolean): SessionError? = when {
         store.hasPendingEntries() -> SessionError.ENTRIES_PENDING
-        !losesRatings && store.hasUnfinishedRating() -> SessionError.UNFINISHED_RATING
+        !losesUnfinished && store.hasUnfinishedEntry() -> SessionError.UNFINISHED_ENTRY
         else -> null
     }
 

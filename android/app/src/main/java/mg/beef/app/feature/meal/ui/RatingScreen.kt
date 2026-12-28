@@ -12,15 +12,19 @@ import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.Saver
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.unit.dp
+import kotlinx.coroutines.flow.drop
 import kotlinx.serialization.json.Json
 import mg.beef.app.R
 import mg.beef.app.core.ui.BeefButton
@@ -42,15 +46,26 @@ private val DraftSaver = Saver<RatingDraft, String>(
     restore = { Json.decodeFromString<RatingDraft>(it) }
 )
 
+/** [start] est la note déjà commencée ou enregistrée, et [onKeep] reçoit chaque changement. */
+class RatingEntry(val start: RatingDraft, val onKeep: (RatingDraft) -> Unit, val onSave: (RatingDraft) -> Unit)
+
 /** Ma note : le goût de chaque plat que j'ai mangé, puis le reste pour le repas entier. */
 @Composable
-fun RatingScreen(meal: Meal, onClose: () -> Unit, onSave: (RatingDraft) -> Unit) {
-    var draft by rememberSaveable(stateSaver = DraftSaver) { mutableStateOf(RatingDraft.of(meal.myRating)) }
+fun RatingScreen(meal: Meal, entry: RatingEntry, onClose: () -> Unit) {
+    var draft by rememberSaveable(stateSaver = DraftSaver) { mutableStateOf(entry.start) }
     var isMissingShown by rememberSaveable { mutableStateOf(false) }
     val comment = rememberTextFieldState(draft.comment)
+    val change = { changed: RatingDraft ->
+        draft = changed
+        entry.onKeep(changed)
+    }
+    val currentChange by rememberUpdatedState { text: String -> change(draft.copy(comment = text)) }
+    LaunchedEffect(comment) {
+        snapshotFlow { comment.text.toString() }.drop(1).collect { currentChange(it) }
+    }
     val save = {
         isMissingShown = true
-        if (draft.isComplete(meal)) onSave(draft.copy(comment = comment.text.toString()))
+        if (draft.isComplete(meal)) entry.onSave(draft.copy(comment = comment.text.toString()))
     }
     PageFrame(
         title = stringResource(R.string.rating_title),
@@ -66,7 +81,7 @@ fun RatingScreen(meal: Meal, onClose: () -> Unit, onSave: (RatingDraft) -> Unit)
             modifier = Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(horizontal = 20.dp)
         ) {
             Text(stringResource(R.string.rating_reason), color = ColorPair.SECONDARY.foreground)
-            RatingChoices(meal, draft, onChange = { draft = it })
+            RatingChoices(meal, draft, onChange = change)
             CommentField(comment)
         }
     }

@@ -6,6 +6,7 @@ import mg.beef.app.core.data.api.BeefJson
 import mg.beef.app.core.data.api.EntryApi
 import mg.beef.app.core.data.api.MealPayload
 import mg.beef.app.core.data.api.MenuItemPayload
+import mg.beef.app.core.data.api.OrderPayload
 import mg.beef.app.core.data.api.PhotoPayload
 import mg.beef.app.core.data.api.PlacePayload
 import mg.beef.app.core.data.api.UploadReceipt
@@ -29,6 +30,10 @@ sealed interface Received {
     data class Favorite(val placeId: String, val isFavorite: Boolean) : Received
 
     data class MealDeleted(val mealId: String) : Received
+
+    data class Order(val order: OrderPayload) : Received
+
+    data class OrderGone(val orderId: String) : Received
 
     data class Photo(val mealId: String, val photo: PhotoPayload) : Received
 }
@@ -72,6 +77,9 @@ class EntrySender(
         EntryKind.DELETE_MEAL -> deleteMeal(entry.parent())
 
         EntryKind.ADD_PHOTO -> sendPhoto(entry)
+
+        EntryKind.START_ORDER, EntryKind.STOP_ORDER, EntryKind.CORRECT_ORDER, EntryKind.ABANDON_ORDER ->
+            api.orders.send(entry)
     }
 
     /** Un repas supprimé avant d'avoir été envoyé est inconnu du serveur : il n'y a plus rien à faire. */
@@ -110,9 +118,9 @@ class EntrySender(
 
 private fun OutboxEntity.parent(): String = checkNotNull(parentId) { "Saisie sans parent : $kind" }
 
-private inline fun <T, R> ApiResult<T>.map(change: (T) -> R): ApiResult<R> = then { ApiResult.Success(change(it)) }
+inline fun <T, R> ApiResult<T>.map(change: (T) -> R): ApiResult<R> = then { ApiResult.Success(change(it)) }
 
-private inline fun <T, R> ApiResult<T>.then(next: (T) -> ApiResult<R>): ApiResult<R> = when (this) {
+inline fun <T, R> ApiResult<T>.then(next: (T) -> ApiResult<R>): ApiResult<R> = when (this) {
     is ApiResult.Success -> next(value)
     is ApiResult.Refused -> this
     is ApiResult.Unavailable -> this

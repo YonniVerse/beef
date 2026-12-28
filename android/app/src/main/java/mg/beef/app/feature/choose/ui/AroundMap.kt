@@ -86,7 +86,7 @@ fun AroundMap(camera: MapCamera, look: AroundMapLook, near: List<Place>) {
         CityMap(
             camera = camera,
             options = remember { CityMapOptions(look.center ?: CityArea.center, isLayered = true) },
-            events = CityMapEvents(onStyleReady = { layers = PlaceLayers(it, fontScale) }),
+            events = CityMapEvents(onStyleReady = { layers = PlaceLayers(it, fontScale, Place::name) }),
             modifier = Modifier.fillMaxSize()
         )
         // Hors du choix d'un point, le plan ne bouge pas : il resterait centré ailleurs que le cercle.

@@ -1,5 +1,6 @@
 package mg.beef.app.core.data.database
 
+import androidx.room.ColumnInfo
 import androidx.room.Embedded
 import androidx.room.Entity
 import androidx.room.ForeignKey
@@ -124,9 +125,13 @@ data class MealDetails(
 
 data class DishName(val id: String, val name: String)
 
-/** Repas en cours de saisie, un seul par bande. [body] est le brouillon en JSON. */
-@Entity(tableName = "meal_drafts")
-data class MealDraftEntity(@PrimaryKey val crewId: String, val body: String)
+/** Repas en cours de saisie : un par commande, et un sans commande, où [orderId] est vide. [body] est en JSON. */
+@Entity(tableName = "meal_drafts", primaryKeys = ["crewId", "orderId"])
+data class MealDraftEntity(
+    val crewId: String,
+    val body: String,
+    @ColumnInfo(defaultValue = "") val orderId: String = ""
+)
 
 /** Repas dont la révélation a déjà été jouée sur ce téléphone. */
 @Entity(tableName = "seen_reveals")

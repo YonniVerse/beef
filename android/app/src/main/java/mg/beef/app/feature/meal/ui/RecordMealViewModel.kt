@@ -24,6 +24,8 @@ import mg.beef.app.feature.meal.domain.MealDraft
 import mg.beef.app.feature.meal.domain.MealDraftRepository
 import mg.beef.app.feature.meal.domain.MealProblem
 import mg.beef.app.feature.meal.domain.isAtPlace
+import mg.beef.app.feature.order.domain.OrderRepository
+import mg.beef.app.feature.order.domain.toMealDraft
 import mg.beef.app.feature.place.domain.GeoPoint
 import mg.beef.app.feature.place.domain.Place
 import mg.beef.app.feature.place.domain.PlaceRepository
@@ -46,12 +48,24 @@ data class RecordMealUiState(
     val recordedId: String? = null
 )
 
-/** D'où part la saisie. [placeId] s'impose si [isChosen] ; sinon le lieu le plus proche passe devant lui. */
-data class RecordStart(val placeId: String?, val isChosen: Boolean, val memberIds: Set<String>)
+/**
+ * D'où part la saisie. [placeId] s'impose si [isChosen] ; sinon le lieu le plus proche passe devant lui.
+ * [orderId] est la commande qui vient d'être servie : elle remplit déjà le lieu, le mode, l'heure et l'attente.
+ */
+data class RecordStart(
+    val placeId: String?,
+    val isChosen: Boolean,
+    val memberIds: Set<String>,
+    val orderId: String? = null
+) {
+    /** Le brouillon d'une commande garde le lieu corrigé par la personne. */
+    val imposedPlaceId: String? get() = placeId.takeIf { isChosen && orderId == null }
+}
 
 class RecordMealViewModel(
     private val drafts: MealDraftRepository,
     private val places: PlaceRepository,
+    private val orders: OrderRepository,
     private val locator: Locator,
     private val now: () -> Long
 ) : ViewModel() {
@@ -59,6 +73,9 @@ class RecordMealViewModel(
     val uiState: StateFlow<RecordMealUiState> = mutableUiState.asStateFlow()
     private val oneWriteAtATime = Mutex()
     private var recording: Job? = null
+
+    /** Ouvrir la page ne commence pas un repas : rien n'est gardé avant la première saisie. */
+    private var isStarted = false
 
     init {
         viewModelScope.launch { places.spots.collect { spots -> mutableUiState.update { it.copy(spots = spots) } } }
@@ -68,10 +85,11 @@ class RecordMealViewModel(
     fun start(start: RecordStart, canLocate: Boolean) {
         if (uiState.value.draft != null) return
         viewModelScope.launch {
-            val kept = drafts.load()?.keepOnly(start.memberIds)
+            val kept = drafts.load(start.orderId)?.keepOnly(start.memberIds)
+            isStarted = kept != null
             val draft = when {
-                kept == null -> newDraft(start.placeId)
-                start.isChosen && start.placeId != null && kept.shares.isEmpty() -> kept.at(start.placeId)
+                kept == null -> newDraft(start.placeId, start.orderId)
+                kept.shares.isEmpty() -> start.imposedPlaceId?.let(kept::at) ?: kept
                 else -> kept
             }
             mutableUiState.update { it.copy(draft = draft) }
@@ -79,19 +97,23 @@ class RecordMealViewModel(
         }
     }
 
-    private suspend fun newDraft(placeId: String?) = MealDraft(newId(), drafts.selfId(), now(), placeId)
+    private suspend fun newDraft(placeId: String?, orderId: String?): MealDraft =
+        orderId?.let { orders.find(it) }?.toMealDraft(newId(), drafts.selfId())
+            ?: MealDraft(newId(), drafts.selfId(), now(), placeId)
 
-    /** Recommence un repas à zéro, au même lieu. */
+    /** Recommence un repas à zéro, au même lieu ou pour la même commande. */
     fun restart() {
         val old = uiState.value.draft ?: return
         viewModelScope.launch {
             oneWriteAtATime.withLock { drafts.discard(old) }
-            val fresh = newDraft(old.placeId)
+            isStarted = false
+            val fresh = newDraft(old.placeId, old.orderId)
             mutableUiState.update { it.copy(draft = fresh, step = RecordStep.CIRCUMSTANCES, problem = null) }
         }
     }
 
     fun change(edit: (MealDraft) -> MealDraft) {
+        isStarted = true
         mutableUiState.update { it.copy(draft = it.draft?.let(edit), problem = null) }
         viewModelScope.launch {
             // Écrit toujours le dernier état : deux appuis rapides ne se doublent pas dans le désordre.
@@ -117,12 +139,15 @@ class RecordMealViewModel(
 
     private suspend fun prove(fix: Fix, isPlaceProposed: Boolean) {
         val known = places.places.first()
-        val nearest = known.minByOrNull { it.position.metersTo(fix.position) }
+        val open = known.filterNot { it.isClosed }
+        val nearest = open.minByOrNull { it.position.metersTo(fix.position) }
         val chosen = known.find { it.id == uiState.value.draft?.placeId }
         val candidate = if (isPlaceProposed && nearest?.isAround(fix) == true) nearest else chosen
         val isThere = candidate?.isAround(fix) == true
         mutableUiState.update { it.copy(position = if (isThere) PositionStatus.NOT_ASKED else PositionStatus.FAR) }
-        if (isThere) change { it.at(candidate.id).copy(provenPlaceId = candidate.id) }
+        if (!isThere) return
+        val proven = { draft: MealDraft -> draft.at(candidate.id).copy(provenPlaceId = candidate.id) }
+        if (isStarted) change(proven) else mutableUiState.update { it.copy(draft = it.draft?.let(proven)) }
     }
 
     fun onPositionRefused() = mutableUiState.update { it.copy(position = PositionStatus.REFUSED) }
@@ -164,6 +189,7 @@ class RecordMealViewModel(
                 RecordMealViewModel(
                     drafts = application.services.mealDraftRepository,
                     places = application.services.placeRepository,
+                    orders = application.services.orderRepository,
                     locator = GpsLocator(application),
                     now = System::currentTimeMillis
                 )

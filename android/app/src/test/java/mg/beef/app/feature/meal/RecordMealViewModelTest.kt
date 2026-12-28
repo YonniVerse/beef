@@ -2,6 +2,7 @@ package mg.beef.app.feature.meal
 
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.setMain
@@ -15,6 +16,7 @@ import mg.beef.app.feature.meal.ui.PositionStatus
 import mg.beef.app.feature.meal.ui.RecordMealViewModel
 import mg.beef.app.feature.meal.ui.RecordStart
 import mg.beef.app.feature.meal.ui.RecordStep
+import mg.beef.app.feature.order.MemoryOrders
 import mg.beef.app.feature.place.MemoryPlaces
 import mg.beef.app.feature.place.domain.GeoPoint
 import mg.beef.app.feature.place.domain.Place
@@ -22,6 +24,7 @@ import mg.beef.app.feature.place.domain.PlaceType
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
@@ -32,6 +35,7 @@ private const val NOW = 5_000L
 class RecordMealViewModelTest {
     private val places = MemoryPlaces()
     private val drafts = MemoryDrafts()
+    private val orders = MemoryOrders()
     private var fix: Fix? = Fix(GeoPoint(49.0, 0.0), accuracyMeters = 10)
     private var locateCount = 0
     private val members = setOf("ana", "ben")
@@ -48,13 +52,18 @@ class RecordMealViewModelTest {
     @After
     fun tearDown() = Dispatchers.resetMain()
 
-    private fun open(placeId: String?, isChosen: Boolean, canLocate: Boolean = true): RecordMealViewModel {
+    private fun open(
+        placeId: String?,
+        isChosen: Boolean,
+        canLocate: Boolean = true,
+        orderId: String? = null
+    ): RecordMealViewModel {
         val locator = {
             locateCount++
             fix
         }
-        return RecordMealViewModel(drafts, places, { locator() }) { NOW }
-            .apply { start(RecordStart(placeId, isChosen, members), canLocate) }
+        return RecordMealViewModel(drafts, places, orders, { locator() }) { NOW }
+            .apply { start(RecordStart(placeId, isChosen, members, orderId), canLocate) }
     }
 
     private val RecordMealViewModel.draft get() = checkNotNull(uiState.value.draft)
@@ -65,7 +74,16 @@ class RecordMealViewModelTest {
 
         assertEquals("ici" to NOW, draft.placeId to draft.eatenAt)
         assertTrue(draft.isPositionProven)
-        assertEquals(draft, drafts.kept)
+        assertNull("Ouvrir la page ne commence pas un repas", drafts.kept)
+    }
+
+    @Test
+    fun `la preuve trouvée seule se garde dès la première saisie`() {
+        val viewModel = open("loin", isChosen = false)
+        viewModel.change { it.togglePerson("ben") }
+
+        assertEquals(viewModel.draft, drafts.kept)
+        assertEquals("ici", drafts.kept?.provenPlaceId)
     }
 
     @Test
@@ -94,6 +112,27 @@ class RecordMealViewModelTest {
     }
 
     @Test
+    fun `une commande servie remplit le repas, et garde le lieu corrigé`() {
+        runBlocking { orders.stop(orders.start("loin", MealMode.TAKEAWAY, startedAt = 0), stoppedAt = 1_200_000) }
+
+        val first = open("loin", isChosen = true, orderId = "o1")
+
+        assertEquals("loin" to MealMode.TAKEAWAY, first.draft.run { placeId to mode })
+        assertEquals(20 to 1_200_000L, first.draft.run { extras.waitMinutes to eatenAt })
+        first.change { it.at("ici") }
+        assertEquals("ici", open("loin", isChosen = true, orderId = "o1").draft.placeId)
+        first.restart()
+        assertEquals("loin" to 20, first.draft.run { placeId to extras.waitMinutes })
+    }
+
+    @Test
+    fun `un lieu fermé pour de bon ne se propose pas`() {
+        places.places.value = places.places.value.map { if (it.id == "ici") it.copy(isClosed = true) else it }
+
+        assertEquals("loin", open("loin", isChosen = false).draft.placeId)
+    }
+
+    @Test
     fun `une étape incomplète retient, puis le repas s'enregistre une seule fois`() {
         val viewModel = open("ici", isChosen = true)
         viewModel.next()
@@ -115,7 +154,7 @@ private class MemoryDrafts : MealDraftRepository {
 
     override suspend fun selfId() = "ana"
 
-    override suspend fun load() = kept
+    override suspend fun load(orderId: String?) = kept.takeIf { it?.orderId == orderId }
 
     override suspend fun save(draft: MealDraft) {
         kept = draft

@@ -8,6 +8,7 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import mg.beef.app.core.data.database.BeefDatabase
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -26,6 +27,8 @@ class BeefDatabaseTest {
     fun `la première base publiée s'ouvre avec la version actuelle, saisies en attente comprises`() {
         helper.createDatabase(BeefDatabase.NAME, 1).use {
             it.execSQL("INSERT INTO places VALUES ('p1', 'Un', NULL, 'bar', '[]', -12.28, 49.29)")
+            it.execSQL("INSERT INTO meal_drafts VALUES ('c1', '{\"id\":\"m1\"}')")
+            it.execSQL("INSERT INTO sync_state VALUES ('u1', 'k1', 0, 1)")
             it.execSQL(
                 "INSERT INTO outbox (crewId, kind, subjectId, body, isReady) VALUES (NULL, 'ADD_PLACE', 'p1', '{}', 1)"
             )
@@ -36,6 +39,8 @@ class BeefDatabaseTest {
 
         runBlocking {
             assertEquals("p1", database.outbox().next()?.subjectId)
+            assertEquals("{\"id\":\"m1\"}", database.mealDrafts().ofCrew("c1").single().body)
+            assertNull("Les commandes déjà ouvertes doivent arriver", database.syncState().current()?.cursor)
             assertEquals("Un", database.places().observePlaces().first().single().name)
         }
         database.close()

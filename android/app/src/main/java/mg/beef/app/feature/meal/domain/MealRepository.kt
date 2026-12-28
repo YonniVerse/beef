@@ -3,12 +3,12 @@ package mg.beef.app.feature.meal.domain
 import kotlinx.coroutines.flow.Flow
 import kotlinx.serialization.Serializable
 
-/** Brouillon du repas en cours, un seul à la fois. Il reste si l'app se ferme. */
+/** Brouillons des repas en cours : un par commande, et un sans commande. Ils restent si l'app se ferme. */
 interface MealDraftRepository {
     /** Personne connectée sur ce téléphone. */
     suspend fun selfId(): String
 
-    suspend fun load(): MealDraft?
+    suspend fun load(orderId: String? = null): MealDraft?
 
     suspend fun save(draft: MealDraft)
 
@@ -25,7 +25,14 @@ interface MealRepository {
     /** Relit le repas chez le serveur : révélation, adresses de photos encore valables. Sans effet hors ligne. */
     suspend fun refresh(mealId: String)
 
+    /** Efface aussi le brouillon de cette note. */
     suspend fun rate(mealId: String, rating: MealRating)
+
+    /** Note commencée puis fermée sans l'enregistrer. Elle n'est que sur ce téléphone. */
+    suspend fun ratingDraft(mealId: String): RatingDraft?
+
+    /** Un brouillon nul s'oublie. */
+    suspend fun keepRatingDraft(mealId: String, draft: RatingDraft?)
 
     suspend fun addPhotos(mealId: String, photoIds: List<String>)
 

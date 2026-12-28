@@ -19,6 +19,7 @@ fun PlaceOverlay(
     opening: PlaceOpening,
     place: Place,
     crew: Crew,
+    hasOrder: Boolean,
     actions: PlaceActions,
     isOnTop: Boolean,
     modifier: Modifier = Modifier
@@ -34,7 +35,7 @@ fun PlaceOverlay(
     }
     if (opening.isOpen && isOnTop) LightSystemIcons()
     Box(modifier.fillMaxSize().growFrom(opening)) {
-        PlaceScreen(place, crew, actions)
+        PlaceScreen(place, crew, hasOrder, actions)
         // Toucher la page pendant qu'elle se referme la rouvre.
         if (!opening.isOpen) ReopenArea(opening::reopen)
     }

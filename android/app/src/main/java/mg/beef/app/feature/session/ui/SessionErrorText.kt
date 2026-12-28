@@ -13,7 +13,7 @@ val SessionError.message: Int
         SessionError.NO_GOOGLE_ACCOUNT -> R.string.error_no_google_account
         SessionError.OTHER_ACCOUNT_PENDING -> R.string.error_other_account_pending
         SessionError.ENTRIES_PENDING -> R.string.error_entries_pending
-        SessionError.UNFINISHED_RATING -> R.string.error_unfinished_rating
+        SessionError.UNFINISHED_ENTRY -> R.string.error_unfinished_rating
         SessionError.SIGN_IN_REFUSED -> R.string.error_sign_in_refused
         SessionError.INVALID_CREW_NAME -> R.string.error_invalid_crew_name
         SessionError.INVALID_INVITE_CODE -> R.string.error_invalid_invite_code

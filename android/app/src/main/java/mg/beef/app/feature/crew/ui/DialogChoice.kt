@@ -37,14 +37,19 @@ fun ConfirmDialog(title: Int, reason: Int, main: DialogChoice, other: DialogChoi
     )
 }
 
-/** Une note incomplète n'existe que sur ce téléphone : la garder est le choix mis en avant. */
+/** Une note ou un repas commencé n'existe que sur ce téléphone : le garder est le choix mis en avant. */
 @Composable
-fun UnfinishedRatingDialog(uiState: SessionUiState, action: SessionAction, onContinue: () -> Unit, onKeep: () -> Unit) {
-    if (uiState.errorOf(action) != SessionError.UNFINISHED_RATING) return
-    val anyway = if (action == SessionAction.SIGN_OUT) R.string.rating_lose_sign_out else R.string.rating_lose_leave
+fun UnfinishedEntryDialog(uiState: SessionUiState, action: SessionAction, onContinue: () -> Unit, onKeep: () -> Unit) {
+    if (uiState.errorOf(action) != SessionError.UNFINISHED_ENTRY) return
+    val anyway = when (action) {
+        SessionAction.SIGN_IN -> R.string.rating_lose_sign_in
+        SessionAction.SIGN_OUT -> R.string.rating_lose_sign_out
+        else -> R.string.rating_lose_leave
+    }
+    val isOtherAccount = action == SessionAction.SIGN_IN
     ConfirmDialog(
         title = R.string.rating_unfinished_title,
-        reason = R.string.error_unfinished_rating,
+        reason = if (isOtherAccount) R.string.rating_of_other_account else R.string.error_unfinished_rating,
         main = DialogChoice(R.string.rating_keep, onKeep),
         other = DialogChoice(anyway, onContinue),
         onDismiss = onKeep

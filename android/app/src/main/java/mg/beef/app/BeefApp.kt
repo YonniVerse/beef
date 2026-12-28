@@ -28,12 +28,14 @@ import mg.beef.app.core.ui.confirm
 import mg.beef.app.feature.crew.ui.CrewActions
 import mg.beef.app.feature.crew.ui.CrewScreen
 import mg.beef.app.feature.crew.ui.InvitePanel
+import mg.beef.app.feature.crew.ui.UnfinishedEntryDialog
 import mg.beef.app.feature.map.ui.ClosedMapScreen
 import mg.beef.app.feature.navigation.BeefNavigation
 import mg.beef.app.feature.place.ui.PlacesViewModel
 import mg.beef.app.feature.session.data.pickGoogleAccount
 import mg.beef.app.feature.session.domain.Crew
 import mg.beef.app.feature.session.domain.Session
+import mg.beef.app.feature.session.ui.SessionAction
 import mg.beef.app.feature.session.ui.SessionUiState
 import mg.beef.app.feature.session.ui.SessionViewModel
 import mg.beef.app.feature.signin.ui.SignInScreen
@@ -96,6 +98,12 @@ private fun SessionScreen(session: Session, uiState: SessionUiState, invitedCode
                 isExpired = session.isExpired,
                 onSignIn = { viewModel.signIn { pickGoogleAccount(context) } },
                 isSignedIn = uiState.session !is Session.SignedOut
+            )
+            UnfinishedEntryDialog(
+                uiState = uiState,
+                action = SessionAction.SIGN_IN,
+                onContinue = viewModel::signInAnyway,
+                onKeep = viewModel::dismissError
             )
         }
 

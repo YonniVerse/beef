@@ -29,15 +29,27 @@ fun RefusalDialog(refusal: Refusal, onDismiss: () -> Unit) {
 private val Refusal.title: Int
     get() = when (kind) {
         EntryKind.ADD_PLACE, EntryKind.ADD_DISH -> R.string.refusal_title
+
         EntryKind.ADD_FAVORITE, EntryKind.REMOVE_FAVORITE -> R.string.refusal_favorite_title
+
         EntryKind.CORRECT_DISH -> R.string.refusal_correction_title
+
         EntryKind.RECORD_MEAL -> R.string.refusal_meal_title
+
         EntryKind.ADD_PHOTO -> R.string.refusal_photo_title
+
         EntryKind.RATE_MEAL -> R.string.refusal_rating_title
+
         EntryKind.DELETE_MEAL -> R.string.refusal_delete_title
+
         EntryKind.JOIN_MEAL, EntryKind.LEAVE_MEAL -> R.string.refusal_presence_title
+
         EntryKind.FILL_SHARE -> R.string.refusal_share_title
+
         EntryKind.CORRECT_MEAL -> R.string.refusal_facts_title
+
+        EntryKind.START_ORDER, EntryKind.STOP_ORDER, EntryKind.CORRECT_ORDER, EntryKind.ABANDON_ORDER ->
+            R.string.refusal_order_title
     }
 
 private val Refusal.explanation: Int
@@ -72,10 +84,19 @@ private val Refusal.explanation: Int
 private val EntryKind.unexplained: Int
     get() = when (this) {
         EntryKind.ADD_PLACE -> R.string.refusal_other
+
         EntryKind.ADD_DISH, EntryKind.CORRECT_DISH -> R.string.refusal_dish
+
         EntryKind.RECORD_MEAL -> R.string.refusal_meal
+
         EntryKind.ADD_FAVORITE, EntryKind.REMOVE_FAVORITE -> R.string.refusal_favorite
+
         EntryKind.ADD_PHOTO -> R.string.refusal_photo
+
         EntryKind.RATE_MEAL -> R.string.refusal_rating
+
+        EntryKind.START_ORDER, EntryKind.STOP_ORDER, EntryKind.CORRECT_ORDER, EntryKind.ABANDON_ORDER ->
+            R.string.refusal_order
+
         else -> R.string.refusal_change
     }

@@ -37,8 +37,6 @@ import mg.beef.app.core.ui.PageFrame
 import mg.beef.app.feature.addplace.data.canLocate
 import mg.beef.app.feature.choose.domain.FoundPlace
 import mg.beef.app.feature.choose.domain.PlaceSearch
-import mg.beef.app.feature.choose.domain.Radius
-import mg.beef.app.feature.choose.domain.around
 import mg.beef.app.feature.place.domain.GeoPoint
 import mg.beef.app.feature.place.domain.Place
 import mg.beef.app.feature.place.domain.PlaceType
@@ -98,7 +96,7 @@ private fun rememberSearch(places: List<Place>, here: GeoPoint?): PlaceSearch {
     val typeNames = PlaceType.entries.associateWith { stringResource(it.label) }
     val pizzeria = stringResource(R.string.type_pizzeria)
     return remember(places, here, typeNames, pizzeria) {
-        val ordered = here?.let { center -> places.around(center, Radius.CITY).map { it.place } } ?: places
+        val ordered = here?.let { center -> places.sortedBy { center.metersTo(it.position) } } ?: places
         PlaceSearch(ordered) { place ->
             listOfNotNull(typeNames[place.type], pizzeria.takeIf { place.servesPizza })
         }

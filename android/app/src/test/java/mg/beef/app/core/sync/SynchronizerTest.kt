@@ -19,6 +19,7 @@ import mg.beef.app.feature.outing.data.RoomOutingRepository
 import mg.beef.app.feature.place.data.RoomPlaceRepository
 import mg.beef.app.feature.place.domain.CityArea
 import mg.beef.app.feature.place.domain.Place
+import mg.beef.app.feature.place.domain.PlaceContact
 import mg.beef.app.feature.place.domain.PlaceType
 import mockwebserver3.MockResponse
 import mockwebserver3.SocketEffect
@@ -111,6 +112,30 @@ class SynchronizerTest {
         assertEquals(25 to 1000L, memory.meal.waitMinutes to memory.meal.packagingFee)
         val outing = runBlocking { RoomOutingRepository(phone.database.meals()).outings().first().single() }
         assertEquals(listOf("Ana", "Ben"), outing.members.map { it.name })
+    }
+
+    @Test
+    fun `les infos de l'administration arrivent, et la photo passe devant celle des repas`() {
+        val facts = """"phone":"032 00","openingHours":"Lundi\nMardi","isClosed":true,"photoUrl":"https://x/g",
+            "photoThumbnailUrl":"https://x/v","photoCredit":"Ana","""
+        val lists = mapOf(
+            "places" to listOf(placeJson("p1").replaceFirst("{", "{$facts")),
+            "meals" to listOf(mealJson("m1", photoIds = listOf("f1")))
+        )
+        answerPage(PageJson("k1", lists = lists))
+        sync()
+
+        val place = runBlocking { places.places.first().single() }
+        assertEquals(PlaceContact("032 00", "Lundi\nMardi"), place.contact)
+        assertEquals("https://x/v" to "https://x/g", place.photo to place.largePhoto)
+        assertEquals("Ana" to true, place.photoCredit to place.isClosed)
+        assertEquals(
+            "Les anciens repas restent",
+            1,
+            runBlocking {
+                phone.database.meals().observeMemories().first()
+            }.size
+        )
     }
 
     @Test
