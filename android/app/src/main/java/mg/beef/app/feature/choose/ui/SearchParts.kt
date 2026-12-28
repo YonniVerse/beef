@@ -90,10 +90,19 @@ fun NothingFound(typed: String, filter: PlaceFilter, onFilter: (PlaceFilter) -> 
         }
         if (typed.isNotEmpty()) {
             val style = if (filter.isEmpty) ButtonStyle.MAIN else ButtonStyle.QUIET
-            BeefButton(stringResource(R.string.add_place_action), onClick = { onAddPlace(typed) }, style = style)
+            BeefButton(stringResource(R.string.add_place_named, typed), onClick = { onAddPlace(typed) }, style = style)
         }
     }
 }
 
 @Composable
 fun placeCount(count: Int): String = pluralStringResource(R.plurals.place_count, count, count)
+
+/** Choisir sans chercher : autour de soi, ou en laissant faire le hasard. */
+@Composable
+fun OtherWays(onAround: () -> Unit, onDraw: () -> Unit, modifier: Modifier = Modifier) {
+    Row(horizontalArrangement = Arrangement.spacedBy(10.dp), modifier = modifier.padding(bottom = 12.dp)) {
+        QuietAction(stringResource(R.string.around_title), onAround, Modifier.weight(1f))
+        QuietAction(stringResource(R.string.draw_action), onDraw, Modifier.weight(1f))
+    }
+}

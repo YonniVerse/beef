@@ -5,8 +5,6 @@ import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.os.Bundle
 import android.os.Looper
-import android.os.SystemClock
-import android.view.MotionEvent
 import android.view.View
 import android.view.ViewGroup
 import android.view.inspector.WindowInspector
@@ -20,6 +18,7 @@ import androidx.compose.runtime.snapshots.Snapshot
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.node.RootForTest
 import androidx.compose.ui.semantics.SemanticsActions
+import androidx.compose.ui.semantics.SemanticsConfiguration
 import androidx.compose.ui.semantics.SemanticsNode
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.getAllSemanticsNodes
@@ -51,7 +50,7 @@ class ScreenRule : ExternalResource() {
     private val scope = CoroutineScope(dispatcher + clock)
     private val recomposer = Recomposer(scope.coroutineContext)
     private val photoLoader = PhotoLoader(OkHttpClient(), Dispatchers.Unconfined)
-    private var frameCount = 0L
+    private var elapsedMillis = 0L
     private var shown: @Composable () -> Unit = { }
     private var controller: ActivityController<ComponentActivity>? = null
     private val activity: ComponentActivity get() = checkNotNull(controller) { "Rien n'est montré" }.get()
@@ -92,12 +91,21 @@ class ScreenRule : ExternalResource() {
     }
 
     /** Laisse finir les mouvements et les lectures en cours. */
-    fun settle() = repeat(FRAMES) {
+    fun settle() = repeat(FRAMES) { frame(FRAME_MILLIS) }
+
+    /** Une seule image, pour regarder un mouvement en cours. */
+    fun frame(millis: Long) {
         Snapshot.sendApplyNotifications()
         // Les attentes écrites avec `delay` suivent la même horloge que les images.
-        dispatcher.scheduler.advanceTimeBy(FRAME_MILLIS)
-        clock.sendFrame(TimeUnit.MILLISECONDS.toNanos(++frameCount * FRAME_MILLIS))
-        shadowOf(Looper.getMainLooper()).idleFor(FRAME_MILLIS, TimeUnit.MILLISECONDS)
+        dispatcher.scheduler.advanceTimeBy(millis)
+        elapsedMillis += millis
+        clock.sendFrame(TimeUnit.MILLISECONDS.toNanos(elapsedMillis))
+        shadowOf(Looper.getMainLooper()).idleFor(millis, TimeUnit.MILLISECONDS)
+    }
+
+    fun pressBack() {
+        activity.onBackPressedDispatcher.onBackPressed()
+        settle()
     }
 
     fun texts(): List<String> = nodes().flatMap { it.texts() }
@@ -121,17 +129,19 @@ class ScreenRule : ExternalResource() {
 
     /** Un vrai doigt : ce qui est posé par-dessus reçoit l'appui. */
     fun tap(text: String) {
-        val node = nodeOf(text)
-        val center = node.boundsInRoot.center
-        val window = node.root as View
-        val start = SystemClock.uptimeMillis()
-        listOf(MotionEvent.ACTION_DOWN, MotionEvent.ACTION_UP).forEach { action ->
-            val event = MotionEvent.obtain(start, SystemClock.uptimeMillis(), action, center.x, center.y, 0)
-            window.dispatchTouchEvent(event)
-            event.recycle()
-        }
+        press(text).lift()
         settle()
     }
+
+    /** Pose le doigt au milieu de ce texte et l'y laisse. */
+    fun press(text: String): Finger {
+        val node = nodeOf(text)
+        return Finger(node.root as View, node.boundsInRoot.center, ::frame)
+    }
+
+    /** Ce que TalkBack annonce et propose sur ce qui porte cette description. */
+    fun semanticsOf(description: String): SemanticsConfiguration =
+        nodes(isMerged = true).first { description in it.descriptions() }.config
 
     /** Écrit dans le champ qui porte ce libellé. */
     fun type(label: String, text: String) {

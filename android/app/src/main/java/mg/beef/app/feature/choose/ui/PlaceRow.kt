@@ -23,12 +23,14 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import mg.beef.app.R
 import mg.beef.app.core.ui.BeefText
 import mg.beef.app.core.ui.ColorPair
 import mg.beef.app.core.ui.PhotoOrInitial
 import mg.beef.app.core.ui.PhotoSize
+import mg.beef.app.core.ui.ProgressBar
 import mg.beef.app.core.ui.TintedPage
 import mg.beef.app.core.ui.initialOf
 import mg.beef.app.core.ui.nameLines
@@ -42,10 +44,21 @@ private const val METERS_PER_KILOMETER = 1000.0
 private val RowShape = RoundedCornerShape(18.dp)
 private val PictureShape = RoundedCornerShape(16.dp)
 
-/** Ligne d'une liste de lieux. [detail] remplace l'adresse quand il dit pourquoi le lieu est là. */
+/**
+ * Ligne d'une liste de lieux. [detail] remplace l'adresse quand il dit pourquoi le lieu est là. [hasProgress] montre où
+ * en est sa carte.
+ */
 @Composable
-fun PlaceRow(place: Place, here: GeoPoint?, onOpen: () -> Unit, modifier: Modifier = Modifier, detail: String? = null) {
-    PlaceLine(place, here, modifier.clip(RowShape).clickable(role = Role.Button, onClick = onOpen), detail)
+fun PlaceRow(
+    place: Place,
+    here: GeoPoint?,
+    onOpen: () -> Unit,
+    modifier: Modifier = Modifier,
+    detail: String? = null,
+    hasProgress: Boolean = false
+) {
+    val surface = modifier.clip(RowShape).clickable(role = Role.Button, onClick = onOpen)
+    PlaceLine(place, here, surface, detail, hasProgress)
 }
 
 /** La même ligne, à cocher. */
@@ -61,6 +74,7 @@ private fun PlaceLine(
     here: GeoPoint?,
     modifier: Modifier,
     detail: String?,
+    hasProgress: Boolean = false,
     trailing: @Composable () -> Unit = {}
 ) {
     Row(
@@ -74,9 +88,10 @@ private fun PlaceLine(
             Text(
                 text = detail ?: place.subtitle(),
                 color = ColorPair.SECONDARY.foreground,
-                maxLines = 1,
+                maxLines = nameLines(),
                 overflow = TextOverflow.Ellipsis
             )
+            if (hasProgress) PlaceProgressBar(place, Modifier.padding(top = 6.dp))
         }
         here?.let { Text(distanceText(it.metersTo(place.position)), color = ColorPair.SECONDARY.foreground) }
         trailing()
@@ -84,8 +99,12 @@ private fun PlaceLine(
 }
 
 @Composable
-private fun PlacePicture(place: Place) {
-    val shape = Modifier.size(52.dp).clip(PictureShape)
+fun PlaceProgressBar(place: Place, modifier: Modifier = Modifier) =
+    ProgressBar(place.tastedShare, ColorPair.PROGRESS.foreground, ColorPair.PROGRESS.background, modifier)
+
+@Composable
+fun PlacePicture(place: Place, modifier: Modifier = Modifier, side: Dp = 52.dp) {
+    val shape = modifier.size(side).clip(PictureShape)
     if (place.photo != null) {
         PhotoOrInitial(place.photo, place.name, place.tone, shape, PhotoSize.THUMBNAIL)
         return

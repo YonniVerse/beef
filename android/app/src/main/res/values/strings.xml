@@ -515,6 +515,7 @@
     <string name="search_none">Aucun lieu trouvé pour « %1$s ».</string>
     <string name="search_none_both">Aucun lieu trouvé pour « %1$s » avec ces filtres.</string>
     <string name="search_none_filters">Aucun lieu ne correspond à ces filtres.</string>
+    <string name="add_place_named">Ajouter « %1$s »</string>
     <string name="search_add_reason">S\'il existe, tu peux l\'ajouter quand tu es sur place.</string>
     <string name="filter_favorites">Favoris</string>
     <string name="filter_untested">Jamais testés</string>
@@ -527,6 +528,41 @@
     </plurals>
     <string name="distance_meters">%1$d m</string>
     <string name="distance_kilometers">%1$.1f km</string>
+
+    <string name="panel_name">Panneau des lieux</string>
+    <string name="panel_at_summary">Replié</string>
+    <string name="panel_at_half">À moitié ouvert</string>
+    <string name="panel_at_full">Ouvert en entier</string>
+    <string name="panel_open_list">Liste</string>
+    <string name="panel_open_all">Tout voir</string>
+    <string name="panel_back_to_map">Plan</string>
+    <string name="panel_back_to_map_spoken">Replier et voir le plan</string>
+    <string name="panel_resume">À reprendre</string>
+    <string name="panel_start">Par où commencer ?</string>
+    <string name="panel_start_reason">Aucune carte entamée</string>
+    <string name="panel_all_near">Tous les lieux, du plus proche au plus loin</string>
+    <string name="panel_ready_menus">Leur carte est déjà relevée</string>
+    <plurals name="dishes_left">
+        <item quantity="one">encore %1$d plat</item>
+        <item quantity="many">encore %1$d plats</item>
+        <item quantity="other">encore %1$d plats</item>
+    </plurals>
+    <plurals name="dishes_left_of">
+        <item quantity="one">Encore %1$d plat sur %2$d</item>
+        <item quantity="many">Encore %1$d plats sur %2$d</item>
+        <item quantity="other">Encore %1$d plats sur %2$d</item>
+    </plurals>
+    <plurals name="dishes_to_taste">
+        <item quantity="one">%1$d plat à goûter</item>
+        <item quantity="many">%1$d plats à goûter</item>
+        <item quantity="other">%1$d plats à goûter</item>
+    </plurals>
+    <string name="peek_close">Fermer la fiche</string>
+    <plurals name="peek_next">
+        <item quantity="one">Voir le suivant, %1$d lieu ici</item>
+        <item quantity="many">Voir le suivant, %1$d lieux ici</item>
+        <item quantity="other">Voir le suivant, %1$d lieux ici</item>
+    </plurals>
 
     <string name="favorite_add">Mettre en favori</string>
     <string name="favorite_remove">Retirer des favoris</string>

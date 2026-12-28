@@ -42,6 +42,7 @@ data class Place(
     /** Boissons et suppléments ne font pas avancer la carte. */
     val countedCount: Int = dishes.count { it.isCounted }
     val tastedCount: Int = dishes.count { it.isCounted && it.isTasted }
+    val leftCount: Int = countedCount - tastedCount
     val isTasted: Boolean = dishes.any { it.isTasted }
 
     /** Commencée par la bande, pas encore finie. */

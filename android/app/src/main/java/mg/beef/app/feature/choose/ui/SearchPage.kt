@@ -75,7 +75,7 @@ fun SearchPage(
         Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
             SearchField(field, Modifier.padding(horizontal = 20.dp))
             LazyColumn(state = list, contentPadding = PaddingValues(horizontal = 20.dp)) {
-                item(key = "ways") { OtherWays(exits) }
+                item(key = "ways") { OtherWays(exits.onAround, exits.onDraw) }
                 item(key = "filters") { FilterChips(uiState.filter, viewModel::filter) }
                 when {
                     typed.isBlank() && uiState.filter.isEmpty -> ideas(found, uiState.point, crew, exits.onOpenPlace)
@@ -91,8 +91,9 @@ fun SearchPage(
     }
 }
 
+/** Du plus proche au plus loin quand la position est connue, sinon dans l'ordre reçu. */
 @Composable
-private fun rememberSearch(places: List<Place>, here: GeoPoint?): PlaceSearch {
+fun rememberSearch(places: List<Place>, here: GeoPoint?): PlaceSearch {
     val typeNames = PlaceType.entries.associateWith { stringResource(it.label) }
     val pizzeria = stringResource(R.string.type_pizzeria)
     return remember(places, here, typeNames, pizzeria) {
@@ -160,11 +161,3 @@ fun SectionTitle(text: String, modifier: Modifier = Modifier) = Text(
     modifier = modifier.padding(top = 18.dp, bottom = 6.dp).semantics { heading() },
     style = BeefText.cardTitle
 )
-
-@Composable
-private fun OtherWays(exits: SearchExits) {
-    Row(horizontalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.padding(bottom = 12.dp)) {
-        QuietAction(stringResource(R.string.around_title), exits.onAround, Modifier.weight(1f))
-        QuietAction(stringResource(R.string.draw_action), exits.onDraw, Modifier.weight(1f))
-    }
-}
