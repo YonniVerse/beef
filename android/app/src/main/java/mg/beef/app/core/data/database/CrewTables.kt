@@ -42,6 +42,10 @@ interface CrewDao {
     @Query("SELECT * FROM crews LIMIT 1")
     fun observe(): Flow<CrewWithMembers?>
 
+    @Transaction
+    @Query("SELECT * FROM crews LIMIT 1")
+    suspend fun current(): CrewWithMembers?
+
     @Query("SELECT id FROM crews LIMIT 1")
     suspend fun currentId(): String?
 

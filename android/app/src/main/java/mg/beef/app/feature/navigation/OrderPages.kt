@@ -40,10 +40,17 @@ data class OrderKey(val orderId: String, val isNew: Boolean = false) : NavKey
 data object OrderListKey : NavKey
 
 /** Les commandes de la bande et les pages qu'elles ouvrent. */
-class OrderLinks(val orders: List<Order>, val viewModel: OrdersViewModel, private val pages: MutableList<NavKey>) {
+class OrderLinks(
+    val orders: List<Order>,
+    val viewModel: OrdersViewModel,
+    private val pages: MutableList<NavKey>,
+    val gate: CrewGate
+) {
     fun at(placeId: String): Order? = orders.find { it.placeId == placeId }
 
-    fun start(placeId: String, mode: MealMode) = viewModel.start(placeId, mode) { push(OrderKey(it, isNew = true)) }
+    fun start(placeId: String, mode: MealMode) = gate.through {
+        viewModel.start(placeId, mode) { push(OrderKey(it, isNew = true)) }
+    }
 
     fun open(order: Order) = push(OrderKey(order.id))
 
@@ -54,7 +61,7 @@ class OrderLinks(val orders: List<Order>, val viewModel: OrdersViewModel, privat
     }
 
     /** Le repas prend la place de la commande : le fermer ne ramène pas à un chrono arrêté. */
-    fun record(order: Order) {
+    fun record(order: Order) = gate.through {
         if (pages.last() is OrderKey) pages.removeAt(pages.lastIndex)
         push(RecordMealKey(order.placeId, isChosen = true, orderId = order.id))
     }
@@ -67,12 +74,12 @@ class OrderLinks(val orders: List<Order>, val viewModel: OrdersViewModel, privat
 
 /** Suit aussi ce qui a été touché dans une notification. */
 @Composable
-fun rememberOrderLinks(pages: MutableList<NavKey>): OrderLinks {
+fun rememberOrderLinks(pages: MutableList<NavKey>, gate: CrewGate): OrderLinks {
     val viewModel: OrdersViewModel = viewModel(factory = OrdersViewModel.Factory)
     val orders by viewModel.orders.collectAsStateWithLifecycle()
     val now = rememberNow()
     val offered by remember(orders) { derivedStateOf { orders.orEmpty().offeredAt(now.value) } }
-    val links = remember(offered, pages) { OrderLinks(offered, viewModel, pages) }
+    val links = remember(offered, pages, gate) { OrderLinks(offered, viewModel, pages, gate) }
     FollowOrderLink(links)
     return links
 }

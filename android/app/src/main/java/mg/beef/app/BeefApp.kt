@@ -10,7 +10,6 @@ import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -28,13 +27,9 @@ import mg.beef.app.core.ui.confirm
 import mg.beef.app.feature.crew.ui.CrewActions
 import mg.beef.app.feature.crew.ui.CrewScreen
 import mg.beef.app.feature.crew.ui.InvitationNotice
-import mg.beef.app.feature.crew.ui.InvitePanel
 import mg.beef.app.feature.crew.ui.UnfinishedEntryDialog
-import mg.beef.app.feature.map.ui.ClosedMapScreen
 import mg.beef.app.feature.navigation.BeefNavigation
-import mg.beef.app.feature.place.ui.PlacesViewModel
 import mg.beef.app.feature.session.data.pickGoogleAccount
-import mg.beef.app.feature.session.domain.Crew
 import mg.beef.app.feature.session.domain.Invitation
 import mg.beef.app.feature.session.domain.Session
 import mg.beef.app.feature.session.ui.SessionAction
@@ -53,20 +48,20 @@ fun BeefApp(invitation: Invitation?, viewModel: SessionViewModel = viewModel(fac
     var previousSession by remember { mutableStateOf(uiState.session) }
     LaunchedEffect(uiState.session) {
         val current = uiState.session
-        if (previousSession is Session.SignedOut && (current is Session.WithoutCrew || current is Session.InCrew)) {
-            haptics.confirm()
-        }
+        val hasSignedIn = previousSession is Session.SignedOut && current is Session.WithoutCrew
+        val hasCrew = previousSession !is Session.Loading && current is Session.InCrew
+        if (previousSession::class != current::class && (hasSignedIn || hasCrew)) haptics.confirm()
         previousSession = current
     }
     AnimatedContent(
         targetState = uiState.session,
-        contentKey = ::sessionScreenKey,
+        contentKey = { it::class },
         transitionSpec = {
             when {
                 initialState is Session.SignedOut && targetState is Session.WithoutCrew ->
                     enterCrewOverHome() togetherWith ExitTransition.None
 
-                initialState is Session.SignedOut && targetState is Session.InCrew ->
+                initialState !is Session.Loading && targetState is Session.InCrew ->
                     fadeIn(BeefMotion.surface()) togetherWith fadeOut(BeefMotion.surface())
 
                 else -> EnterTransition.None togetherWith ExitTransition.None
@@ -77,11 +72,6 @@ fun BeefApp(invitation: Invitation?, viewModel: SessionViewModel = viewModel(fac
         SessionScreen(session, uiState, invitation?.code?.displayed.orEmpty(), viewModel)
     }
     InvitationNotice(invitation, uiState.session)
-}
-
-private fun sessionScreenKey(session: Session): Any = when (session) {
-    is Session.InCrew -> session.crew.isReady
-    else -> session::class
 }
 
 private fun enterCrewOverHome() =
@@ -120,17 +110,6 @@ private fun SessionScreen(session: Session, uiState: SessionUiState, invitedCode
                 invitedCode = invitedCode
             )
 
-        is Session.InCrew -> if (session.crew.isReady) {
-            BeefNavigation(session.crew, uiState, crewActions)
-        } else {
-            WaitingScreen(session.crew, uiState, viewModel::refreshCrew, crewActions)
-        }
+        is Session.InCrew -> BeefNavigation(session.crew, uiState, crewActions)
     }
-}
-
-@Composable
-private fun WaitingScreen(crew: Crew, uiState: SessionUiState, onRefresh: () -> Unit, actions: CrewActions) {
-    val placesViewModel: PlacesViewModel = viewModel(factory = PlacesViewModel.Factory)
-    val placesState by placesViewModel.uiState.collectAsStateWithLifecycle()
-    ClosedMapScreen(placesState) { InvitePanel(crew, uiState, onRefresh, actions, Modifier.navigationBarsPadding()) }
 }

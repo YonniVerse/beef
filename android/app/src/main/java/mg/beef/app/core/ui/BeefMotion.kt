@@ -2,6 +2,7 @@ package mg.beef.app.core.ui
 
 import android.animation.ValueAnimator
 import androidx.compose.animation.core.CubicBezierEasing
+import androidx.compose.animation.core.EaseInOutSine
 import androidx.compose.animation.core.Easing
 import androidx.compose.animation.core.InfiniteRepeatableSpec
 import androidx.compose.animation.core.LinearEasing
@@ -53,6 +54,10 @@ object BeefMotion {
     fun waitSpin(): InfiniteRepeatableSpec<Float> =
         infiniteRepeatable(tween(WAIT_SPIN_MILLIS, easing = LinearEasing), RepeatMode.Restart)
 
+    /** Attente d'une personne : assez lent pour se faire oublier. */
+    val breath: InfiniteRepeatableSpec<Float> =
+        infiniteRepeatable(tween(BREATH_MILLIS, easing = EaseInOutSine), RepeatMode.Reverse)
+
     /** Faux si le téléphone supprime les animations. */
     fun isAllowed(): Boolean = ValueAnimator.areAnimatorsEnabled()
 }
@@ -70,6 +75,7 @@ private const val LIVELY = 0.8f
 private const val QUICK_MILLIS = 120
 private const val FADE_MILLIS = 200
 private const val WAIT_SPIN_MILLIS = 900
+private const val BREATH_MILLIS = 1_600
 private const val REEL_MILLIS = 1_800
 private val EaseOutQuad = Easing { fraction ->
     val rest = 1f - fraction

@@ -29,6 +29,7 @@ import mg.beef.app.feature.addplace.ui.AddPlaceSheet
 import mg.beef.app.feature.album.ui.AlbumViewModel
 import mg.beef.app.feature.choose.ui.ChooseViewModel
 import mg.beef.app.feature.crew.ui.CrewActions
+import mg.beef.app.feature.crew.ui.WaitingStrip
 import mg.beef.app.feature.map.ui.MapActions
 import mg.beef.app.feature.map.ui.MapScreen
 import mg.beef.app.feature.map.ui.TopActions
@@ -74,15 +75,16 @@ fun BeefNavigation(crew: Crew, session: SessionUiState, crewActions: CrewActions
     val pages = rememberNavBackStack(NoPageKey)
     val hasPage = pages.size > 1
     val choose: ChooseViewModel = viewModel(factory = ChooseViewModel.Factory)
-    val orderLinks = rememberOrderLinks(pages)
+    val waiting = rememberWaiting(crew)
+    val orderLinks = rememberOrderLinks(pages, waiting.gate)
     // Nom du lieu à ajouter, vide si on part de la carte. Nul : le panneau est fermé.
     var addedName by rememberSaveable { mutableStateOf<String?>(null) }
     ForgetPositionWhenDone(pages, choose)
     val tabs = rememberNavBackStack(MapKey)
 
     Box(modifier.fillMaxSize()) {
-        Box(if (hasPage) Modifier.clearAndSetSemantics { } else Modifier) {
-            Home(crew, viewModel, uiState, opening, pages, tabs, orderLinks, onAdd = { addedName = "" })
+        Box(if (hasPage || waiting.uiState.hasArrival) Modifier.clearAndSetSemantics { } else Modifier) {
+            Home(crew, viewModel, uiState, opening, pages, tabs, orderLinks, waiting, onAdd = { addedName = "" })
         }
         Pages(
             pages = pages,
@@ -104,6 +106,7 @@ fun BeefNavigation(crew: Crew, session: SessionUiState, crewActions: CrewActions
         )
     }
     addedName?.let { AddPlace(it, uiState, viewModel, onClose = { addedName = null }) }
+    WaitingLayers(waiting, session, crewActions, canCelebrate = !hasPage && addedName == null)
     // Un refus reçu pendant une saisie attend qu'elle soit finie.
     if (!hasPage) uiState.refusal?.let { RefusalDialog(it, onDismiss = { viewModel.dismissRefusal(it.id) }) }
 }
@@ -131,14 +134,18 @@ private fun Home(
     pages: MutableList<NavKey>,
     backStack: NavBackStack<NavKey>,
     orderLinks: OrderLinks,
+    waiting: Waiting,
     onAdd: () -> Unit
 ) {
     val dock: @Composable () -> Unit = {
-        HomeDock(orderLinks.orders, orderLinks::openStrip) { placed ->
+        val strip: @Composable () -> Unit = { WaitingStrip(waiting.uiState.sign, waiting.viewModel::invite) }
+        HomeDock(orderLinks.orders, orderLinks::openStrip, strip.takeUnless { crew.isReady }) { placed ->
             BeefDock(
                 current = backStack.last(),
                 onSelect = { backStack.switchTo(it) },
-                onRateMeal = { pages.add(RecordMealKey(uiState.selected?.id, isChosen = false)) },
+                onRateMeal = {
+                    waiting.gate.through { pages.add(RecordMealKey(uiState.selected?.id, isChosen = false)) }
+                },
                 modifier = placed
             )
         }
@@ -150,7 +157,7 @@ private fun Home(
             MapScreen(crew, uiState, rememberCrewStatus(), actions, dock)
         },
         outingsScreen = {
-            OutingsTab(crew, uiState.places + uiState.hiddenPlaces, pages, dock)
+            OutingsTab(crew, uiState.places + uiState.hiddenPlaces, pages, waiting.gate, dock)
         },
         // Sous un lieu ouvert, TalkBack ne doit lire que le lieu.
         modifier = if (opening.isOpen) Modifier.clearAndSetSemantics { } else Modifier
@@ -158,7 +165,7 @@ private fun Home(
     uiState.find(opening.placeId)?.let { place ->
         val actions = PlaceActions(
             onClose = opening::close,
-            onRecordMeal = { pages.add(RecordMealKey(place.id, isChosen = true)) },
+            onRecordMeal = { waiting.gate.through { pages.add(RecordMealKey(place.id, isChosen = true)) } },
             edits = pages.editsOf(place.id),
             onFavorite = { viewModel.toggleFavorite(place) },
             onStartOrder = { mode -> orderLinks.start(place.id, mode) },
@@ -214,12 +221,19 @@ private fun Tabs(
 }
 
 @Composable
-private fun OutingsTab(crew: Crew, places: List<Place>, pages: MutableList<NavKey>, dock: @Composable () -> Unit) {
+private fun OutingsTab(
+    crew: Crew,
+    places: List<Place>,
+    pages: MutableList<NavKey>,
+    gate: CrewGate,
+    dock: @Composable () -> Unit
+) {
     val exits = OutingsExits(
         onOpenCrew = { pages.add(CrewKey) },
         onOpenNotifications = { pages.add(NotificationsKey) },
         onOpenMeal = { pages.add(MealKey(it)) },
-        onOpenOuting = { pages.add(OutingKey(it)) }
+        onOpenOuting = { pages.add(OutingKey(it)) },
+        onPlan = gate::through
     )
     OutingsScreen(
         crew = crew,

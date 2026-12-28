@@ -62,6 +62,7 @@ interface SessionRepository {
 
     suspend fun joinCrew(code: InviteCode): SessionResult
 
+    /** Relit la bande. Peut se répéter : sans changement, rien d'autre n'est demandé au serveur. */
     suspend fun refreshCrew(): SessionResult
 
     /** Envoie d'abord ce qui attend ; refusé si le réseau manque pour le faire, ou pour une saisie commencée. */

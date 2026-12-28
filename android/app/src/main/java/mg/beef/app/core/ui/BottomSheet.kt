@@ -11,16 +11,26 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 
-/** Panneau du bas, ouvert en entier, dont le contenu défile. */
+/** Panneau du bas, ouvert en entier, dont le contenu défile. [isClosing] le fait descendre avant [onDismiss]. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun BottomSheet(onDismiss: () -> Unit, content: @Composable ColumnScope.() -> Unit) {
+fun BottomSheet(onDismiss: () -> Unit, isClosing: Boolean = false, content: @Composable ColumnScope.() -> Unit) {
+    val state = rememberModalBottomSheetState(skipPartiallyExpanded = true)
+    val currentOnDismiss by rememberUpdatedState(onDismiss)
+    LaunchedEffect(isClosing) {
+        if (!isClosing) return@LaunchedEffect
+        state.hide()
+        currentOnDismiss()
+    }
     ModalBottomSheet(
         onDismissRequest = onDismiss,
-        sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
+        sheetState = state,
         shape = RoundedCornerShape(topStart = 38.dp, topEnd = 38.dp),
         containerColor = ColorPair.BODY.background,
         contentColor = ColorPair.BODY.foreground

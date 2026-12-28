@@ -47,14 +47,24 @@
     <string name="invitation_other_reason">On n\'est que dans une bande à la fois. Pour entrer dans celle du lien, quitte d\'abord « %1$s » : le code sera déjà rempli.</string>
     <string name="invitation_mine_title">Tu es déjà dans cette bande</string>
     <string name="invitation_mine_reason">Ce lien est celui de ta bande. Il sert aux potes qui n\'y sont pas encore.</string>
-    <string name="invite_nobody">Personne n\'est encore arrivé. Renvoie le code à ton pote, puis regarde de nouveau.</string>
+    <string name="waiting_line">En attente de ton pote</string>
+    <string name="waiting_service_down">Beef ne répond pas</string>
+    <string name="waiting_offline_retry">Pas de réseau. Nouvel essai automatique.</string>
+    <string name="waiting_service_down_retry">Beef ne répond pas. Nouvel essai automatique.</string>
+    <string name="waiting_invite">Inviter</string>
+    <string name="waiting_explore">Découvrir les restaurants</string>
+    <string name="arrival_one">%1$s est là</string>
+    <string name="arrival_several">%1$s sont là</string>
+    <string name="arrival_next">La bande est prête pour un repas.</string>
+    <string name="crew_too_small_title">Il faut être deux</string>
+    <string name="crew_too_small_reason">Un repas, une commande ou une sortie se fait à deux au moins. Invite un pote pour commencer.</string>
+    <string name="crew_too_small_later">Plus tard</string>
+    <string name="crew_too_small_goals">Il faut être deux pour choisir un objectif. Invite un pote pour commencer.</string>
     <string name="invite_reason">Il manque au moins un pote pour enregistrer un repas. Envoie-lui ce code.</string>
     <string name="invite_code_description">Code d\'invitation : %1$s</string>
     <string name="invite_share_action">Partager le code</string>
     <string name="invite_copy_action">Copier le code</string>
     <string name="invite_copied">Code copié</string>
-    <string name="invite_refresh_action">Voir si quelqu\'un est arrivé</string>
-    <string name="invite_refresh_running">Vérification en cours</string>
     <string name="invite_message">Rejoins « %1$s » sur Beef avec le code %2$s. Si Beef est installé, tu peux aussi ouvrir %3$s</string>
 
     <string name="member_self">%1$s (toi)</string>

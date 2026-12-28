@@ -62,7 +62,7 @@ fun CrewPage(
     onClose: () -> Unit
 ) {
     // Hors du défilement : le départ se voit sans chercher, et la raison d'un refus n'est jamais coupée.
-    PageFrame(crew.name, onClose, action = { LeaveAction(uiState, actions, isLink = true) }) {
+    PageFrame(crew.name, onClose, action = { LeaveAction(uiState, actions) }) {
         Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(20.dp, 0.dp, 20.dp, 20.dp)) {
             LinkRow(
                 stringResource(R.string.crew_settings),
@@ -75,7 +75,7 @@ fun CrewPage(
                 RowDivider()
             }
             InviteRow(crew)
-            GoalSection(goals, places, goalActions)
+            GoalSection(goals, places, goalActions, canAdd = crew.isReady)
             goals.figures?.let { CrewFigureRows(it) }
         }
     }
@@ -140,15 +140,11 @@ private fun CrewFigureRows(figures: CrewFigures) = Section(stringResource(R.stri
 
 /** Le départ se confirme : les repas et les photos de la bande ne seront plus visibles. */
 @Composable
-fun LeaveAction(uiState: SessionUiState, actions: CrewActions, isLink: Boolean = false) {
+fun LeaveAction(uiState: SessionUiState, actions: CrewActions) {
     var isAsking by rememberSaveable { mutableStateOf(false) }
     val isRunning = uiState.isRunning(SessionAction.LEAVE_CREW)
     val text = stringResource(if (isRunning) R.string.crew_leave_running else R.string.crew_leave_action)
-    if (isLink) {
-        TextLink(text, { isAsking = true }, isEnabled = !uiState.isBusy)
-    } else {
-        BeefButton(text, { isAsking = true }, isEnabled = !uiState.isBusy, style = ButtonStyle.QUIET)
-    }
+    TextLink(text, { isAsking = true }, isEnabled = !uiState.isBusy, color = ColorPair.SECONDARY.foreground)
     ActionError(uiState, SessionAction.LEAVE_CREW)
     UnfinishedEntryDialog(uiState, SessionAction.LEAVE_CREW, { actions.onLeave(true) }, actions.onDismissError)
     if (!isAsking) return

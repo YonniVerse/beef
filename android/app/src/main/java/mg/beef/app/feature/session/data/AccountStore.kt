@@ -46,7 +46,7 @@ class AccountStore(private val database: BeefDatabase) {
             if (!isSameUser) {
                 if (hasPendingEntries()) return@withTransaction SessionError.OTHER_ACCOUNT_PENDING
                 if (!losesUnfinished && hasUnfinishedEntry()) return@withTransaction SessionError.UNFINISHED_ENTRY
-                forgetUnfinished()
+                database.forgetUnfinished()
                 database.profiles.clear()
                 database.clearReceived()
                 state.save(SyncStateEntity(userId))
@@ -55,11 +55,22 @@ class AccountStore(private val database: BeefDatabase) {
             null
         }
 
+    suspend fun currentCrewId(): String? = database.crews().currentId()
+
+    /** Vrai si la bande a changé. Quittée ou remplacée depuis la demande, elle n'est pas touchée. */
+    suspend fun updateCrew(askedId: String?, crew: CrewWithMembers?): Boolean = database.withTransaction {
+        val known = database.crews().current()
+        val isSame = known?.crew == crew?.crew && known?.members?.toSet() == crew?.members?.toSet()
+        if (askedId == null || known?.crew?.id != askedId || isSame) return@withTransaction false
+        database.crews().replace(crew)
+        true
+    }
+
     suspend fun saveCrew(crew: CrewWithMembers?) = database.crews().replace(crew)
 
     /** On ne voit plus les repas d'une bande qu'on a quittée. */
     suspend fun leaveCrew() = database.withTransaction {
-        forgetUnfinished()
+        database.forgetUnfinished()
         database.clearReceived()
         state.saveCursor(null)
     }
@@ -73,32 +84,14 @@ class AccountStore(private val database: BeefDatabase) {
     /** Efface tout, sauf si une saisie est arrivée entre-temps : le téléphone attend alors une reconnexion. */
     suspend fun close(): Boolean = database.withTransaction {
         if (hasPendingEntries()) return@withTransaction false
-        eraseAll()
+        database.eraseAll()
         true
     }
 
     /** Le compte est supprimé : une saisie arrivée entre-temps ne pourrait plus partir. */
     suspend fun erase() = database.withTransaction {
         database.pending.clear()
-        eraseAll()
-    }
-
-    private suspend fun eraseAll() {
-        forgetUnfinished()
-        database.profiles.clear()
-        database.clearReceived()
-        database.syncState().clearRefusals()
-        database.mealDrafts().clearSeenReveals()
-        database.duplicates().clearMealAliases()
-        database.orders.clearAliases()
-        state.clear()
-    }
-
-    /** La personne a été prévenue : une saisie commencée ne partira jamais seule. */
-    private suspend fun forgetUnfinished() {
-        outbox.removeOutside(crewId = null)
-        database.ratingDrafts.clear()
-        database.mealDrafts().clear()
+        database.eraseAll()
     }
 }
 
@@ -119,3 +112,21 @@ private fun CrewWithMembers.toCrew(selfId: String) = Crew(
     members = members.sortedBy { it.rank }.map { CrewMember(it.userId, it.name) },
     selfId = selfId
 )
+
+private suspend fun BeefDatabase.eraseAll() {
+    forgetUnfinished()
+    profiles.clear()
+    clearReceived()
+    syncState().clearRefusals()
+    mealDrafts().clearSeenReveals()
+    duplicates().clearMealAliases()
+    orders.clearAliases()
+    syncState().clear()
+}
+
+/** La personne a été prévenue : une saisie commencée ne partira jamais seule. */
+private suspend fun BeefDatabase.forgetUnfinished() {
+    outbox().removeOutside(crewId = null)
+    ratingDrafts.clear()
+    mealDrafts().clear()
+}

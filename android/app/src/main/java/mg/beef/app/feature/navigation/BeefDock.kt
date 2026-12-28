@@ -78,11 +78,20 @@ fun BeefDock(
     }
 }
 
-/** La commande en cours au-dessus de la barre ; couché, à côté d'elle, pour laisser la hauteur à l'écran. */
+/**
+ * L'attente d'un pote et la commande en cours au-dessus de la barre ; couché, à côté d'elle, pour laisser la hauteur à
+ * l'écran.
+ */
 @Composable
-fun HomeDock(orders: List<Order>, onOpenOrders: () -> Unit, dock: @Composable (Modifier) -> Unit) {
-    if (!isWideWindow() || orders.isEmpty()) {
+fun HomeDock(
+    orders: List<Order>,
+    onOpenOrders: () -> Unit,
+    waiting: (@Composable () -> Unit)? = null,
+    dock: @Composable (Modifier) -> Unit
+) {
+    if (!isWideWindow() || (orders.isEmpty() && waiting == null)) {
         Column {
+            waiting?.invoke()
             OrderStrip(orders, onOpenOrders)
             dock(Modifier)
         }
@@ -90,8 +99,10 @@ fun HomeDock(orders: List<Order>, onOpenOrders: () -> Unit, dock: @Composable (M
     }
     val sides = WindowInsets.systemBars.union(WindowInsets.displayCutout)
     Row(Modifier.background(ColorPair.BODY.background)) {
-        val strip = Modifier.weight(1f).consumeWindowInsets(sides.only(WindowInsetsSides.End))
-        OrderStrip(orders, onOpenOrders, strip)
+        Column(Modifier.weight(1f).consumeWindowInsets(sides.only(WindowInsetsSides.End))) {
+            waiting?.invoke()
+            OrderStrip(orders, onOpenOrders)
+        }
         dock(Modifier.weight(DOCK_SHARE).consumeWindowInsets(sides.only(WindowInsetsSides.Start)))
     }
 }

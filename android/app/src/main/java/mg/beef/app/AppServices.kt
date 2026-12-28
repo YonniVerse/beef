@@ -24,6 +24,8 @@ import mg.beef.app.core.sync.WorkSyncScheduler
 import mg.beef.app.core.ui.PhotoLoader
 import mg.beef.app.feature.album.data.RoomAlbumRepository
 import mg.beef.app.feature.album.domain.AlbumRepository
+import mg.beef.app.feature.crew.data.PreferencesWaitingMemory
+import mg.beef.app.feature.crew.domain.WaitingMemory
 import mg.beef.app.feature.goal.data.RoomGoalRepository
 import mg.beef.app.feature.goal.domain.GoalRepository
 import mg.beef.app.feature.meal.data.RoomMealDraftRepository
@@ -90,6 +92,7 @@ class AppServices(context: Context) {
         sendPending = { synchronizer.run() },
         forgetGoogleAccount = { forgetGoogleAccount(context) }
     )
+    val waitingMemory: WaitingMemory = PreferencesWaitingMemory(context)
     val placeRepository: PlaceRepository = RoomPlaceRepository(database, syncScheduler, Dispatchers.Default)
     val menuRepository: MenuRepository = RoomMenuRepository(database, syncScheduler)
     val mealDraftRepository: MealDraftRepository =

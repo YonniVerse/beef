@@ -93,7 +93,7 @@ class PagesTest {
             setContent(recomposer) {
                 BeefTheme {
                     val links = PlaceLinks(onOpen = { }, onFavorite = { }, onAdd = { })
-                    val orderLinks = OrderLinks(orders, ordersViewModel, pages)
+                    val orderLinks = OrderLinks(orders, ordersViewModel, pages, CrewGate(crew) { })
                     val session = SessionUiState(Session.InCrew(crew))
                     Pages(pages, PageContext(crew, session, actions, places, links, orderLinks), choose)
                 }
@@ -172,7 +172,7 @@ private const val FRAMES = 20
 private const val FRAME_MILLIS = 100L
 private val ana = CrewMember("ana", "Ana")
 
-private object NoAlerts : OrderAlerts {
+object NoAlerts : OrderAlerts {
     override fun shouldAsk() = false
 
     override suspend fun refresh() = Unit

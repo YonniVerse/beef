@@ -69,7 +69,11 @@ fun OutingsScreen(
             )
             if (tab == 0) {
                 val calendar = remember(uiState) { Calendar(uiState.meals, uiState.outings) }
-                val actions = CalendarActions(exits.onOpenMeal, exits.onOpenOuting, onPlan = { plannedDay = it })
+                val actions = CalendarActions(
+                    onOpenMeal = exits.onOpenMeal,
+                    onOpenOuting = exits.onOpenOuting,
+                    onPlan = { day -> exits.onPlan { plannedDay = day } }
+                )
                 CalendarScreen(calendar, places, LocalDate.now(), actions, Modifier.weight(1f))
             } else {
                 AlbumScreen(album, opening, Modifier.weight(1f))

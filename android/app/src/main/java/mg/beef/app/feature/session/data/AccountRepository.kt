@@ -92,13 +92,15 @@ class AccountRepository(
     override suspend fun joinCrew(code: InviteCode): SessionResult = enterCrew(api.joinCrew(code.value))
 
     override suspend fun refreshCrew(): SessionResult {
+        val askedId = store.currentCrewId()
         val result = api.currentCrew()
-        if (result.saysNoCrew()) {
-            store.saveCrew(null)
-            scheduler.request()
-            return SessionResult.Done
+        val crew = when {
+            result is ApiResult.Success -> result.value.toRows()
+            result.saysNoCrew() -> null
+            else -> return result.toFailure()
         }
-        return enterCrew(result)
+        if (store.updateCrew(askedId, crew)) scheduler.request()
+        return SessionResult.Done
     }
 
     override suspend fun leaveCrew(losesUnfinished: Boolean): SessionResult {

@@ -10,7 +10,6 @@ import mg.beef.app.feature.crew.ui.CrewExits
 import mg.beef.app.feature.crew.ui.CrewPage
 import mg.beef.app.feature.crew.ui.CrewScreen
 import mg.beef.app.feature.crew.ui.InvitationNotice
-import mg.beef.app.feature.crew.ui.InvitePanel
 import mg.beef.app.feature.goal.ui.GoalActions
 import mg.beef.app.feature.goal.ui.GoalsUiState
 import mg.beef.app.feature.session.domain.Crew
@@ -34,7 +33,6 @@ import org.robolectric.annotation.Config
 private const val EMPTY_NAME = "Donne un nom à ta bande, 40 caractères au plus."
 private const val PENDING = "Des saisies ne sont pas encore envoyées. Attends d'avoir du réseau, puis réessaie."
 private const val HAS_CREW = "Tu as déjà une bande"
-private const val NOBODY = "Personne n'est encore arrivé. Renvoie le code à ton pote, puis regarde de nouveau."
 
 @RunWith(RobolectricTestRunner::class)
 @Config(application = Application::class, sdk = [36], qualifiers = "w393dp-h420dp")
@@ -103,22 +101,6 @@ class CrewScreensTest {
         screen.settle()
 
         assertEquals(emptyList<String>(), screen.texts())
-    }
-
-    @Test
-    fun `chercher un pote qui n'est pas encore arrivé le dit`() {
-        uiState = SessionUiState(Session.InCrew(crew))
-        val refresh = { uiState = uiState.copy(status = ActionStatus(SessionAction.REFRESH_CREW)) }
-        screen.show { InvitePanel(crew, uiState, refresh, actions) }
-        assertFalse(NOBODY in screen.texts())
-
-        screen.scrollToEnd()
-        screen.tap("Voir si quelqu'un est arrivé")
-        assertFalse("La réponse n'est pas là", NOBODY in screen.texts())
-        uiState = uiState.copy(status = null)
-        screen.settle()
-
-        assertTrue(screen.texts().toString(), NOBODY in screen.texts())
     }
 
     @Test

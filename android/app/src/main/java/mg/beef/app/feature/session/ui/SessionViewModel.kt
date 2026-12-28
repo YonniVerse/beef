@@ -22,7 +22,7 @@ import mg.beef.app.feature.session.domain.SessionError
 import mg.beef.app.feature.session.domain.SessionRepository
 import mg.beef.app.feature.session.domain.SessionResult
 
-enum class SessionAction { SIGN_IN, SIGN_OUT, CREATE_CREW, JOIN_CREW, REFRESH_CREW, LEAVE_CREW, DELETE_ACCOUNT }
+enum class SessionAction { SIGN_IN, SIGN_OUT, CREATE_CREW, JOIN_CREW, LEAVE_CREW, DELETE_ACCOUNT }
 
 /** Dernière action lancée : en cours si [error] est nul, refusée sinon. */
 @Immutable
@@ -85,8 +85,6 @@ class SessionViewModel(private val repository: SessionRepository) : ViewModel() 
         InviteCode.parse(typedCode)?.let { repository.joinCrew(it) }
             ?: SessionResult.Failed(SessionError.INVALID_INVITE_CODE)
     }
-
-    fun refreshCrew() = launchAction(SessionAction.REFRESH_CREW) { repository.refreshCrew() }
 
     fun leaveCrew(losesUnfinished: Boolean = false) =
         launchAction(SessionAction.LEAVE_CREW) { repository.leaveCrew(losesUnfinished) }

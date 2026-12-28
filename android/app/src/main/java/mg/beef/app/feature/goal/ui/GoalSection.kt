@@ -25,20 +25,30 @@ import mg.beef.app.feature.goal.domain.Goal
 import mg.beef.app.feature.goal.domain.GoalPlan
 import mg.beef.app.feature.place.domain.Place
 
-/** Les objectifs de la bande. Un appui sur l'un d'eux le change ou le retire. */
+/**
+ * Les objectifs de la bande. Un appui sur l'un d'eux le change ou le retire.
+ * [canAdd] est faux dans une bande trop petite.
+ */
 @Composable
-fun GoalSection(uiState: GoalsUiState, places: List<Place>, actions: GoalActions, modifier: Modifier = Modifier) {
+fun GoalSection(
+    uiState: GoalsUiState,
+    places: List<Place>,
+    actions: GoalActions,
+    canAdd: Boolean,
+    modifier: Modifier = Modifier
+) {
     var isAdding by rememberSaveable { mutableStateOf(false) }
     var editedId by rememberSaveable { mutableStateOf<String?>(null) }
     Section(stringResource(R.string.goals_title), modifier) {
         if (uiState.goals.isEmpty()) {
-            Text(stringResource(R.string.goals_empty), color = ColorPair.SECONDARY.foreground)
+            val text = if (canAdd) R.string.goals_empty else R.string.crew_too_small_goals
+            Text(stringResource(text), color = ColorPair.SECONDARY.foreground)
         }
         uiState.goals.forEachIndexed { index, goal ->
             if (index > 0) RowDivider()
             GoalRow(goal, places, uiState.nextOutingAt, onOpen = { editedId = goal.id })
         }
-        BeefButton(stringResource(R.string.goal_choose), { isAdding = true }, Modifier.padding(top = 12.dp))
+        if (canAdd) BeefButton(stringResource(R.string.goal_choose), { isAdding = true }, Modifier.padding(top = 12.dp))
     }
     val edited = uiState.goals.find { it.id == editedId }
     if (!isAdding && edited == null) return

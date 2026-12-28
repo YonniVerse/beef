@@ -93,6 +93,8 @@ class PageContext(
     val placeLinks: PlaceLinks,
     val orderLinks: OrderLinks
 ) {
+    val gate: CrewGate get() = orderLinks.gate
+
     /** Lieux masqués compris, pour ce qui parle d'un ancien repas. */
     val knownPlaces: List<Place> get() = places + placeLinks.hiddenPlaces
 
@@ -151,9 +153,10 @@ fun Pages(pages: NavBackStack<NavKey>, context: PageContext, choose: ChooseViewM
 @Composable
 private fun PlannedOutingPage(key: OutingKey, pages: NavBackStack<NavKey>, context: PageContext) {
     val recordMeal = { outing: PlannedOuting ->
-        val planned = PlannedMeal(outing.id, outing.plannedAt.toMillis())
-        pages.add(RecordMealKey(outing.placeId, isChosen = outing.placeId != null, planned = planned))
-        Unit
+        context.gate.through {
+            val planned = PlannedMeal(outing.id, outing.plannedAt.toMillis())
+            pages.add(RecordMealKey(outing.placeId, isChosen = outing.placeId != null, planned = planned))
+        }
     }
     OutingPage(key.outingId, context.knownPlaces, context.crew, { pages.closePage(key) }, recordMeal)
 }
@@ -177,7 +180,7 @@ private fun PlacePage(key: PlaceKey, pages: NavBackStack<NavKey>, context: PageC
     LightSystemIcons()
     val actions = PlaceActions(
         onClose = { pages.closePage(key) },
-        onRecordMeal = { pages.add(RecordMealKey(place.id, isChosen = true)) },
+        onRecordMeal = { context.gate.through { pages.add(RecordMealKey(place.id, isChosen = true)) } },
         edits = pages.editsOf(place.id),
         onFavorite = { context.placeLinks.onFavorite(place) },
         onStartOrder = { mode -> context.orderLinks.start(place.id, mode) },
