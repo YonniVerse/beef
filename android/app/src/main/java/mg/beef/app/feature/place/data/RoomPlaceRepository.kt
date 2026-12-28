@@ -7,6 +7,7 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.map
+import kotlinx.serialization.json.JsonObject
 import mg.beef.app.core.data.api.BeefJson
 import mg.beef.app.core.data.api.PlacePayload
 import mg.beef.app.core.data.database.BeefDatabase
@@ -24,6 +25,7 @@ import mg.beef.app.feature.place.domain.GeoPoint
 import mg.beef.app.feature.place.domain.MealExtrasRecord
 import mg.beef.app.feature.place.domain.Place
 import mg.beef.app.feature.place.domain.PlaceContact
+import mg.beef.app.feature.place.domain.PlaceOrigin
 import mg.beef.app.feature.place.domain.PlaceRepository
 import mg.beef.app.feature.place.domain.PlaceType
 import mg.beef.app.feature.place.domain.Spot
@@ -40,8 +42,12 @@ class RoomPlaceRepository(
 ) : PlaceRepository {
     private val dao = database.places()
 
+    /** Lus d'un seul bloc avec la file : une correction envoyée la quitte au moment où elle rejoint le lieu. */
+    private val rows: Flow<List<PlaceEntity>> = database.invalidationTracker.createFlow("places", "outbox")
+        .map { database.withTransaction { database.readCorrectedPlaces() } }.distinctUntilChanged()
+
     override val places: Flow<List<Place>> = combine(
-        dao.observePlaces(),
+        rows,
         database.menu().observe(),
         database.mealPages().observePhotos(),
         observeHabits()
@@ -62,11 +68,13 @@ class RoomPlaceRepository(
         database.mealPages().observeExtras(),
         database.syncState().observe().map { it?.userId }.distinctUntilChanged()
     ) { favorites, extras, selfId ->
-        CrewHabits(selfId, favorites.groupBy({ it.placeId }, { it.userId }), extras.toUsualByPlace())
+        val fansByPlace = favorites.groupBy({ it.placeId }, { it.userId })
+        CrewHabits(selfId, fansByPlace, extras.toUsualByPlace())
     }
 
     override val spots: Flow<List<Spot>> = dao.observePlaces().map { places ->
-        places.filter { it.type == SPOT }.map { Spot(it.id, it.name, it.aliases, GeoPoint(it.longitude, it.latitude)) }
+        places.filter { it.type == SPOT && !it.isHidden }
+            .map { Spot(it.id, it.name, it.aliases, GeoPoint(it.longitude, it.latitude)) }
     }.distinctUntilChanged().flowOn(computeDispatcher)
 
     override val refusal: Flow<Refusal?> = database.syncState().observeFirstRefusal().map { refusal ->
@@ -76,9 +84,16 @@ class RoomPlaceRepository(
     override suspend fun add(place: Place) {
         val payload = place.toPayload()
         database.withTransaction {
-            dao.savePlaces(listOf(payload.toRow()))
+            dao.savePlaces(listOf(payload.toRow().copy(isFromCommunity = true, isMine = true)))
             database.queue(EntryKind.ADD_PLACE, place.id, BeefJson.encodeToString(payload))
         }
+        scheduler.request()
+    }
+
+    override suspend fun correct(before: Place, after: Place) {
+        val changes = changesBetween(before, after)
+        if (changes.isEmpty()) return
+        database.queue(EntryKind.CORRECT_PLACE, after.id, JsonObject(changes).toString(), after.id)
         scheduler.request()
     }
 
@@ -133,6 +148,8 @@ private fun PlaceEntity.toPlace(menu: List<MenuItemProgress>, photo: String?): P
         contact = PlaceContact(phone, openingHours),
         isClosed = isClosed,
         photoCredit = photoCredit.takeIf { photoThumbnailUrl != null },
-        largePhoto = photoUrl
+        largePhoto = photoUrl,
+        origin = PlaceOrigin(isFromCommunity, isVerified, isPending, isMine),
+        isHidden = isHidden
     )
 }

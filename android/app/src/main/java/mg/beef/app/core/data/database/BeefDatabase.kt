@@ -28,7 +28,7 @@ class SizeListConverter {
     fun read(json: String): List<SizePayload> = Json.decodeFromString(json)
 }
 
-/** Les commandes, les photos et les infos des lieux n'étaient pas gardées : tout relire les fait arriver. */
+/** Une version précédente recevait des listes et des infos sans les garder : tout relire les fait arriver. */
 class RereadEverything : AutoMigrationSpec {
     override fun onPostMigrate(db: SupportSQLiteDatabase) = db.execSQL("UPDATE sync_state SET cursor = NULL")
 }
@@ -38,16 +38,20 @@ class RereadEverything : AutoMigrationSpec {
  * Stocker une nouvelle liste du serveur demande aussi d'oublier le curseur, sinon ses anciens éléments manqueraient.
  */
 @Database(
-    version = 2,
+    version = 3,
     entities = [
         CrewEntity::class, CrewMemberEntity::class, PlaceEntity::class, MenuItemEntity::class, FavoriteEntity::class,
         MealEntity::class,
         MealParticipantEntity::class, MealAliasEntity::class, MealDishEaterEntity::class, RatingEntity::class,
         PhotoEntity::class, OutingEntity::class, OutingAnswerEntity::class, GoalEntity::class, SyncStateEntity::class,
         OutboxEntity::class, RefusalEntity::class, MealDraftEntity::class, SeenRevealEntity::class,
-        OrderEntity::class, OrderAliasEntity::class, RatingDraftEntity::class
+        OrderEntity::class, OrderAliasEntity::class, RatingDraftEntity::class,
+        NotificationEntity::class, ProfileEntity::class
     ],
-    autoMigrations = [AutoMigration(from = 1, to = 2, spec = RereadEverything::class)]
+    autoMigrations = [
+        AutoMigration(from = 1, to = 2, spec = RereadEverything::class),
+        AutoMigration(from = 2, to = 3, spec = RereadEverything::class)
+    ]
 )
 @TypeConverters(NameListConverter::class, SizeListConverter::class)
 abstract class BeefDatabase : RoomDatabase() {
@@ -76,6 +80,12 @@ abstract class BeefDatabase : RoomDatabase() {
     abstract val orders: OrderDao
 
     abstract val ratingDrafts: RatingDraftDao
+
+    abstract val notifications: NotificationDao
+
+    abstract val profiles: ProfileDao
+
+    abstract val pending: PendingDao
 
     companion object {
         const val NAME = "beef.db"

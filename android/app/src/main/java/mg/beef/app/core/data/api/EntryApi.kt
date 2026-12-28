@@ -10,8 +10,13 @@ class EntryApi(private val client: ApiClient) {
     val meals = MealApi(client)
     val orders = OrderApi(client)
     val outings = OutingApi(client)
+    val goals = GoalApi(client)
+    val profile = ProfileApi(client)
 
     suspend fun addPlace(body: String): ApiResult<PlacePayload> = client.sendSignedIn(post("places", body), ::readData)
+
+    suspend fun correctPlace(placeId: String, body: String): ApiResult<PlacePayload> =
+        client.sendSignedIn(client.request("places/$placeId").patch(body.toJsonBody()), ::readData)
 
     suspend fun setFavorite(placeId: String, isFavorite: Boolean): ApiResult<Unit> {
         val request = client.request("places/$placeId/favorite")

@@ -13,6 +13,7 @@ internal class ReceivedApplier(private val database: BeefDatabase) {
             is Received.Order, is Received.OrderGone -> applyOrder(entry, received)
             is Received.Photo, is Received.PhotoDeleted -> applyPhoto(received)
             is Received.Outing, is Received.OutingDeleted -> applyOuting(received)
+            is PersonalAnswer -> database.receivePersonal(received)
         }
     }
 

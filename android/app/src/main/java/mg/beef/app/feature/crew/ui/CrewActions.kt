@@ -4,5 +4,6 @@ package mg.beef.app.feature.crew.ui
 class CrewActions(
     val onLeave: (losesUnfinished: Boolean) -> Unit,
     val onSignOut: (losesUnfinished: Boolean) -> Unit,
+    val onDeleteAccount: (losesUnfinished: Boolean) -> Unit,
     val onKeepRating: () -> Unit
 )

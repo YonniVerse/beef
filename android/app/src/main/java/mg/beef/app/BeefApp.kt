@@ -86,7 +86,8 @@ private fun enterCrewOverHome() =
 
 @Composable
 private fun SessionScreen(session: Session, uiState: SessionUiState, invitedCode: String, viewModel: SessionViewModel) {
-    val crewActions = CrewActions(viewModel::leaveCrew, viewModel::signOut, viewModel::dismissError)
+    val crewActions =
+        CrewActions(viewModel::leaveCrew, viewModel::signOut, viewModel::deleteAccount, viewModel::dismissError)
     when (session) {
         Session.Loading -> Box(Modifier.fillMaxSize().background(ColorPair.BODY.background))
 

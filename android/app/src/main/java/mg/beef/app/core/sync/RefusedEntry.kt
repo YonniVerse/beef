@@ -2,35 +2,52 @@ package mg.beef.app.core.sync
 
 import mg.beef.app.core.data.database.BeefDatabase
 import mg.beef.app.core.data.database.OutboxEntity
+import mg.beef.app.core.domain.EntryFamily
 import mg.beef.app.core.domain.EntryKind
-import mg.beef.app.core.domain.OutingKinds
 
-/** Rend le nom à donner à la personne. Un changement de repas s'efface seul : il n'était que dans la file. */
-suspend fun BeefDatabase.withdraw(entry: OutboxEntity): String = when {
-    entry.kind == EntryKind.ADD_PLACE -> withdrawPlace(entry.subjectId)
+/** Rend le nom à donner à la personne, vide s'il n'y en a pas. */
+suspend fun BeefDatabase.withdraw(entry: OutboxEntity): String = when (entry.kind.family) {
+    EntryFamily.PLACE -> withdrawFromPlace(entry)
 
-    entry.kind == EntryKind.ADD_FAVORITE || entry.kind == EntryKind.REMOVE_FAVORITE ->
-        places().nameOf(entry.subjectId)
+    EntryFamily.MEAL -> withdrawFromMeal(entry)
 
-    entry.kind == EntryKind.ADD_DISH -> withdrawDish(entry.subjectId)
+    EntryFamily.PHOTO -> entry.parentId?.let { meals().placeNameOf(it) }
 
-    entry.kind == EntryKind.CORRECT_DISH -> withdrawDishCorrection(entry.subjectId)
+    EntryFamily.ORDER -> withdrawFromOrder(entry)
 
-    entry.kind == EntryKind.RECORD_MEAL -> withdrawMeal(entry.subjectId)
+    EntryFamily.OUTING -> withdrawOuting(entry)
 
-    entry.kind == EntryKind.DELETE_MEAL -> meals().placeNameOf(entry.subjectId).also {
-        forgetUnknownMeal(entry.subjectId)
+    EntryFamily.GOAL -> {
+        // Un objectif refusé emporte ce qui le changeait. Il n'a pas de nom à citer.
+        if (entry.kind == EntryKind.ADD_GOAL) outbox().removeDependents(entry.subjectId)
+        null
     }
 
-    entry.kind == EntryKind.START_ORDER -> withdrawOrder(entry.subjectId)
-
-    entry.kind in OutingKinds -> withdrawOuting(entry)
-
-    else -> placeNameOfParent(entry)
+    EntryFamily.PROFILE -> null
 }.orEmpty()
 
+private suspend fun BeefDatabase.withdrawFromPlace(entry: OutboxEntity): String? = when (entry.kind) {
+    EntryKind.ADD_PLACE -> withdrawPlace(entry.subjectId)
+    EntryKind.CORRECT_PLACE, EntryKind.ADD_FAVORITE, EntryKind.REMOVE_FAVORITE -> places().nameOf(entry.subjectId)
+    EntryKind.ADD_DISH -> withdrawDish(entry.subjectId)
+    EntryKind.CORRECT_DISH -> withdrawDishCorrection(entry.subjectId)
+    else -> error("Pas une saisie de lieu : ${entry.kind}")
+}
+
+/** Un changement de repas s'efface seul : il n'était que dans la file. */
+private suspend fun BeefDatabase.withdrawFromMeal(entry: OutboxEntity): String? = when (entry.kind) {
+    EntryKind.RECORD_MEAL -> withdrawMeal(entry.subjectId)
+    EntryKind.DELETE_MEAL -> meals().placeNameOf(entry.subjectId).also { forgetUnknownMeal(entry.subjectId) }
+    else -> entry.parentId?.let { meals().placeNameOf(it) }
+}
+
+private suspend fun BeefDatabase.withdrawFromOrder(entry: OutboxEntity): String? =
+    orders.placeNameOf(entry.subjectId).also { if (entry.kind == EntryKind.START_ORDER) forgetOrder(entry.subjectId) }
+
+/** Sa correction part avec lui : seule, elle viserait un lieu que le serveur n'a pas, ou celui de quelqu'un d'autre. */
 private suspend fun BeefDatabase.withdrawPlace(id: String): String? = places().nameOf(id).also {
     places().delete(id)
+    outbox().removeEntry(EntryKind.CORRECT_PLACE, id, id)
 }
 
 private suspend fun BeefDatabase.withdrawDish(id: String): String? = menu().dish(id)?.name.also {
@@ -46,13 +63,6 @@ private suspend fun BeefDatabase.withdrawMeal(id: String): String? = meals().pla
     outbox().removeDependents(id)
     meals().delete(id)
 }
-
-private suspend fun BeefDatabase.withdrawOrder(orderId: String): String? =
-    orders.placeNameOf(orderId).also { forgetOrder(orderId) }
-
-/** Un changement dépend d'un repas ou d'une commande. */
-private suspend fun BeefDatabase.placeNameOfParent(entry: OutboxEntity): String? =
-    entry.parentId?.let { meals().placeNameOf(it) ?: orders.placeNameOf(it) }
 
 /** Jamais reçu sous ce nom, et son ouverture n'est plus dans la file : cette copie resterait seule pour toujours. */
 private suspend fun BeefDatabase.forgetUnknownMeal(mealId: String) {

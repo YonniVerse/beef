@@ -31,7 +31,15 @@ data class PlaceEntity(
     @ColumnInfo(defaultValue = "0") val isClosed: Boolean = false,
     val photoUrl: String? = null,
     val photoThumbnailUrl: String? = null,
-    val photoCredit: String? = null
+    val photoCredit: String? = null,
+    @ColumnInfo(defaultValue = "0") val isFromCommunity: Boolean = false,
+    @ColumnInfo(defaultValue = "0") val isVerified: Boolean = false,
+    /** Retiré de la carte par l'administration. Il reste ici pour ses anciens repas. */
+    @ColumnInfo(defaultValue = "0") val isHidden: Boolean = false,
+    /** Pas encore accepté : seule la bande de son auteur le voit. */
+    @ColumnInfo(defaultValue = "0") val isPending: Boolean = false,
+    /** Ajouté par le compte connecté : le serveur le dit, sans nommer les autres auteurs. */
+    @ColumnInfo(defaultValue = "0") val isMine: Boolean = false
 )
 
 /** Pas de clé étrangère vers le lieu : un plat peut arriver une page avant lui. */
@@ -48,7 +56,9 @@ data class MenuItemEntity(
     val tags: List<String>,
     val note: String?,
     val isCounted: Boolean,
-    val isRetired: Boolean
+    val isRetired: Boolean,
+    @ColumnInfo(defaultValue = "0") val isFromCommunity: Boolean = false,
+    val priceChangedAt: Long? = null
 )
 
 /** Pas de clé étrangère, pour la même raison que [MenuItemEntity]. */

@@ -54,13 +54,19 @@ class MapActions(
     val top: TopActions
 )
 
-class TopActions(val onOpenCrew: () -> Unit, val onSearch: () -> Unit, val onAdd: () -> Unit)
+class TopActions(
+    val onOpenCrew: () -> Unit,
+    val onOpenNotifications: () -> Unit,
+    val onSearch: () -> Unit,
+    val onAdd: () -> Unit
+)
 
 /** [dock] est la barre du bas, commune aux onglets : sa hauteur compte dans la zone cachée du plan. */
 @Composable
 fun MapScreen(
     crew: Crew,
     uiState: PlacesUiState,
+    unreadCount: Int,
     actions: MapActions,
     dock: @Composable () -> Unit,
     modifier: Modifier = Modifier
@@ -72,7 +78,7 @@ fun MapScreen(
 
     Box(modifier.fillMaxSize()) {
         PlaceMap(camera, uiState, actions.onFocus, Modifier.fillMaxSize())
-        TopControls(crew, actions.top, Modifier.onSizeChanged { topHeight = it.height })
+        TopControls(crew, unreadCount, actions.top, Modifier.onSizeChanged { topHeight = it.height })
         Column(Modifier.align(Alignment.BottomCenter).onSizeChanged { bottomHeight = it.height }) {
             MapAttribution(Modifier.padding(start = 16.dp))
             if (uiState.places.isNotEmpty()) LinkedCards(camera, crew, uiState, actions)
@@ -91,9 +97,9 @@ private fun LinkedCards(camera: MapCamera, crew: Crew, uiState: PlacesUiState, a
     PlaceCards(pager, places, crew, isCompact = windowHeight < CompactHeight, actions.onOpen, actions.onFavorite)
 }
 
-/** La bande au-dessus ; la recherche et l'ajout sur une seconde ligne, où le champ a toute sa largeur. */
+/** La bande et les notifications au-dessus ; la recherche et l'ajout dessous, où le champ a sa largeur. */
 @Composable
-private fun TopControls(crew: Crew, actions: TopActions, modifier: Modifier = Modifier) {
+fun TopControls(crew: Crew, unreadCount: Int, actions: TopActions, modifier: Modifier = Modifier) {
     Column(
         verticalArrangement = Arrangement.spacedBy(10.dp),
         modifier = modifier
@@ -101,7 +107,7 @@ private fun TopControls(crew: Crew, actions: TopActions, modifier: Modifier = Mo
             .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Top + WindowInsetsSides.Horizontal))
             .padding(horizontal = 16.dp, vertical = 10.dp)
     ) {
-        CrewChip(crew, actions.onOpenCrew)
+        CrewChips(crew, unreadCount, actions.onOpenCrew, actions.onOpenNotifications)
         Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
             SearchChip(actions.onSearch, Modifier.weight(1f))
             RoundButton(R.drawable.ic_add, stringResource(R.string.add_place_title), actions.onAdd)

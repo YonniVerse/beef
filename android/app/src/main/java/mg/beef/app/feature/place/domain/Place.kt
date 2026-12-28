@@ -34,7 +34,10 @@ data class Place(
     /** Auteur de [photo], si elle vient de l'administration. */
     val photoCredit: String? = null,
     /** La même photo de l'administration, assez grande pour la page du lieu. */
-    val largePhoto: String? = null
+    val largePhoto: String? = null,
+    val origin: PlaceOrigin = PlaceOrigin(),
+    /** Retiré de la carte par l'administration : seuls ses anciens repas y mènent encore. */
+    val isHidden: Boolean = false
 ) {
     /** Boissons et suppléments ne font pas avancer la carte. */
     val countedCount: Int = dishes.count { it.isCounted }
@@ -45,6 +48,17 @@ data class Place(
     val isUnfinished: Boolean get() = tastedCount in 1..<countedCount
     val isFullyTasted: Boolean get() = countedCount > 0 && tastedCount == countedCount
     val tastedShare: Float get() = if (countedCount == 0) 0f else tastedCount.toFloat() / countedCount
+}
+
+/** D'où vient le lieu. [isMine] : c'est moi qui l'ai ajouté. */
+data class PlaceOrigin(
+    val isFromCommunity: Boolean = false,
+    val isVerified: Boolean = false,
+    val isPending: Boolean = false,
+    val isMine: Boolean = false
+) {
+    /** Même règle que le serveur, qui garde le dernier mot. */
+    val canBeCorrected: Boolean get() = isMine && !isVerified
 }
 
 /** Ce que l'administration a relevé. [openingHours] est un texte libre, sur plusieurs lignes. */

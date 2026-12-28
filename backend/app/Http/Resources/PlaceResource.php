@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Resources;
 
+use App\Domain\Accounts\Models\User;
 use App\Domain\Places\Contracts\PlacePhotoStorage;
 use App\Domain\Places\Models\Place;
 use Illuminate\Http\Request;
@@ -16,6 +17,7 @@ final class PlaceResource extends JsonResource
     public function toArray(Request $request): array
     {
         $photo = $this->photoData();
+        $reader = $request->user();
 
         return [
             'id' => $this->id,
@@ -35,6 +37,8 @@ final class PlaceResource extends JsonResource
             'isVerified' => $this->is_verified,
             'isHidden' => $this->is_hidden,
             'isPending' => $this->is_pending,
+            // L'auteur se reconnaît, sans que son identifiant sorte jamais.
+            'isMine' => $reader instanceof User && $this->author_id === $reader->id,
         ];
     }
 

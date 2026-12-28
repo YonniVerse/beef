@@ -59,15 +59,16 @@ class OutingRulesTest {
         CalendarMeal("m$placeId", placeId, placeId, Afternoon.minusDays(daysAgo), thumbnailUrl = null)
 
     @Test
-    fun `favoris puis lieux récents, sans les lieux fermés ni les autres`() {
+    fun `favoris puis lieux récents, sans les lieux fermés, masqués ni les autres`() {
         val open = listOf(place("a"), place("b"), place("c", isFavorite = true), place("e"))
-        val places = open + place("d", isClosed = true)
+        val places = open + place("d", isClosed = true) + place("f", isFavorite = true).copy(isHidden = true)
         val meals = listOf(meal("b", 9), meal("e", 2), meal("d", 1), meal("c", 3))
 
         assertEquals(listOf("c", "e", "b"), places.suggestedFor(null, meals).map { it.id })
         assertEquals(listOf("a", "c", "e", "b"), places.suggestedFor("a", meals).map { it.id })
         assertEquals(listOf("a"), places.named("epi A").map { it.id })
-        assertTrue(places.named("chez d").isEmpty())
+        assertTrue((places.named("chez d") + places.named("chez f")).isEmpty())
+        assertEquals("Celui déjà choisi reste", "f", places.suggestedFor("f", meals).first().id)
     }
 
     @Test

@@ -31,6 +31,7 @@ private fun hanken(weight: FontWeight) = Font(
 
 object BeefText {
     val body = TextStyle(fontFamily = Hanken, fontSize = 16.sp, lineHeight = 1.4.em)
+    val small = body.copy(fontSize = 14.sp)
     val label = body.copy(fontWeight = FontWeight.SemiBold)
     val action = label.copy(fontSize = 17.sp, lineHeight = 1.2.em)
     val rating = label.copy(fontWeight = FontWeight.Bold, fontSize = 20.sp, fontFeatureSettings = "tnum")

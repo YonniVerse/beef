@@ -80,10 +80,11 @@ fun BeefNavigation(crew: Crew, session: SessionUiState, crewActions: CrewActions
     // Nom du lieu à ajouter, vide si on part de la carte. Nul : le panneau est fermé.
     var addedName by rememberSaveable { mutableStateOf<String?>(null) }
     ForgetPositionWhenDone(pages, choose)
+    val tabs = rememberNavBackStack(MapKey)
 
     Box(modifier.fillMaxSize()) {
         Box(if (hasPage) Modifier.clearAndSetSemantics { } else Modifier) {
-            Home(crew, viewModel, uiState, opening, pages, orderLinks, onAdd = { addedName = "" })
+            Home(crew, viewModel, uiState, opening, pages, tabs, orderLinks, onAdd = { addedName = "" })
         }
         Pages(
             pages = pages,
@@ -95,22 +96,26 @@ fun BeefNavigation(crew: Crew, session: SessionUiState, crewActions: CrewActions
                 placeLinks = PlaceLinks(
                     onOpen = { opening.open(it, null) },
                     onFavorite = viewModel::toggleFavorite,
-                    onAdd = { addedName = it }
+                    onAdd = { addedName = it },
+                    onCorrect = viewModel::correct,
+                    hiddenPlaces = uiState.hiddenPlaces
                 ),
                 orderLinks = orderLinks
             ),
             choose = choose
         )
     }
-    addedName?.let { name ->
-        AddPlaceSheet(uiState.selected?.position ?: CityArea.center, name, onDismiss = { addedName = null }, onAdded = {
-            addedName = null
-            viewModel.focus(it)
-        })
-    }
+    addedName?.let { AddPlace(it, uiState, viewModel, onClose = { addedName = null }) }
     // Un refus reçu pendant une saisie attend qu'elle soit finie.
     if (!hasPage) uiState.refusal?.let { RefusalDialog(it, onDismiss = { viewModel.dismissRefusal(it.id) }) }
 }
+
+@Composable
+private fun AddPlace(name: String, uiState: PlacesUiState, viewModel: PlacesViewModel, onClose: () -> Unit) =
+    AddPlaceSheet(uiState.selected?.position ?: CityArea.center, name, onDismiss = onClose, onAdded = {
+        onClose()
+        viewModel.focus(it)
+    })
 
 /** La position ne sert qu'aux pages de choix. */
 @Composable
@@ -126,10 +131,10 @@ private fun Home(
     uiState: PlacesUiState,
     opening: PlaceOpening,
     pages: MutableList<NavKey>,
+    backStack: NavBackStack<NavKey>,
     orderLinks: OrderLinks,
     onAdd: () -> Unit
 ) {
-    val backStack = rememberNavBackStack(MapKey)
     val dock: @Composable (Boolean) -> Unit = { isOnTint ->
         Column {
             OrderStrip(orderLinks.orders, orderLinks::openStrip, isOnTint = isOnTint)
@@ -145,19 +150,19 @@ private fun Home(
         backStack = backStack,
         mapScreen = {
             val actions = mapActions(viewModel, opening, pages, onAdd)
-            MapScreen(crew, uiState, actions, dock = { dock(false) })
+            MapScreen(crew, uiState, rememberUnreadCount(), actions, dock = { dock(false) })
         },
         outingsScreen = {
-            OutingsTab(crew, uiState.places, pages, dock = { dock(false) })
+            OutingsTab(crew, uiState.places + uiState.hiddenPlaces, pages, dock = { dock(false) })
         },
         // Sous un lieu ouvert, TalkBack ne doit lire que le lieu.
         modifier = if (opening.isOpen) Modifier.clearAndSetSemantics { } else Modifier
     )
-    uiState.places.find { it.id == opening.placeId }?.let { place ->
+    uiState.find(opening.placeId)?.let { place ->
         val actions = PlaceActions(
             onClose = opening::close,
             onRecordMeal = { pages.add(RecordMealKey(place.id, isChosen = true)) },
-            onEditDish = { dish -> pages.add(DishKey(place.id, dish?.id)) },
+            edits = pages.editsOf(place.id),
             onFavorite = { viewModel.toggleFavorite(place) },
             onStartOrder = { mode -> orderLinks.start(place.id, mode) },
             onOpenOrder = { orderLinks.at(place.id)?.let(orderLinks::open) }
@@ -178,7 +183,12 @@ private fun mapActions(
     onFocused = viewModel::onFocused,
     onOpen = { place, from -> opening.open(place.id, from) },
     onFavorite = viewModel::toggleFavorite,
-    top = TopActions(onOpenCrew = { pages.add(CrewKey) }, onSearch = { pages.add(SearchKey) }, onAdd = onAdd)
+    top = TopActions(
+        onOpenCrew = { pages.add(CrewKey) },
+        onOpenNotifications = { pages.add(NotificationsKey) },
+        onSearch = { pages.add(SearchKey) },
+        onAdd = onAdd
+    )
 )
 
 @Composable
@@ -210,11 +220,13 @@ private fun Tabs(
 private fun OutingsTab(crew: Crew, places: List<Place>, pages: MutableList<NavKey>, dock: @Composable () -> Unit) {
     val exits = OutingsExits(
         onOpenCrew = { pages.add(CrewKey) },
+        onOpenNotifications = { pages.add(NotificationsKey) },
         onOpenMeal = { pages.add(MealKey(it)) },
         onOpenOuting = { pages.add(OutingKey(it)) }
     )
     OutingsScreen(
         crew = crew,
+        unreadCount = rememberUnreadCount(),
         places = places,
         viewModel = viewModel(factory = OutingsViewModel.Factory),
         album = viewModel(factory = AlbumViewModel.Factory),

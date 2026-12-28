@@ -66,4 +66,7 @@ interface SessionRepository {
 
     /** Envoie d'abord ce qui attend ; refusé si le réseau manque pour le faire, ou pour une saisie commencée. */
     suspend fun leaveCrew(losesUnfinished: Boolean = false): SessionResult
+
+    /** Mêmes gardes que [leaveCrew]. Le nom et les photos s'effacent chez le serveur, puis tout ici. */
+    suspend fun deleteAccount(losesUnfinished: Boolean = false): SessionResult
 }

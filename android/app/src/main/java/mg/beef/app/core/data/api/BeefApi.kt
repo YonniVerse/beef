@@ -32,6 +32,9 @@ class BeefApi(private val client: ApiClient) {
     suspend fun leaveCrew(): ApiResult<Unit> =
         client.sendSignedIn(client.request("crews/current/membership").delete()) { }
 
+    /** Rejouée après une suppression réussie, la demande répond que la session n'existe plus. */
+    suspend fun deleteAccount(): ApiResult<Unit> = client.sendSignedIn(client.request("profile").delete()) { }
+
     suspend fun sync(cursor: String?): ApiResult<SyncPayload> =
         client.sendSignedIn(client.request("sync") { cursor?.let { addQueryParameter("cursor", it) } }) {
             BeefJson.decodeFromString(it)

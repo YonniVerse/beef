@@ -6,12 +6,28 @@ fun crewJson(id: String = "c1") = """{"id":"$id","name":"Bande","city":{"id":"v"
     "inviteCode":"BEEF2345","isReady":true,"members":[{"id":"$USER_ID","name":"Ana","avatarUrl":null},
     {"id":"u2","name":"Ben","avatarUrl":null}]}"""
 
-fun placeJson(id: String, name: String = id, type: String = "restaurant") =
+/** [flags] : étiquettes de la communauté, déjà écrites, comme `"isHidden":true`. */
+fun placeJson(id: String, name: String = id, type: String = "restaurant", flags: String = "\"isPending\":false") =
     """{"id":"$id","name":"$name","address":null,"type":"$type","aliases":["Autre nom"],
-    "latitude":-12.28,"longitude":49.29,"champInconnu":true}"""
+    "latitude":-12.28,"longitude":49.29,"champInconnu":true,$flags}"""
 
-fun goalJson(id: String) = """{"id":"$id","type":"outing_count","period":"month","isWholeCrewRequired":false,
-    "placeId":null,"count":1,"total":4,"isAchieved":false,"periodEndsAt":"2027-01-01T00:00:00+03:00"}"""
+fun goalJson(id: String, count: Int = 1, total: Int = 4) = """{"id":"$id","type":"outing_count",
+    "period":"month","isWholeCrewRequired":false,"placeId":null,"count":$count,"total":$total,
+    "isAchieved":${count >= total},"periodEndsAt":"2027-01-01T00:00:00+03:00"}"""
+
+/** Notification dont l'auteur est Ben. */
+fun notificationJson(
+    id: String,
+    type: String = "photos_added",
+    subjectId: String = "m1",
+    isRead: Boolean = false,
+    occurredAt: String = "2026-12-12T20:00:00+03:00"
+) = """{"id":"$id","type":"$type","subjectId":"$subjectId","actorId":"u2","occurredAt":"$occurredAt",
+    "isRead":$isRead}"""
+
+fun profileJson(name: String = "Ana", mutedTopics: List<String> = emptyList()) = """{"data":{"id":"$USER_ID",
+    "name":"$name","email":"ana@exemple.test","avatarUrl":null,"mealCount":3,"dishCount":2,"photoCount":1,
+    "mutedTopics":[${mutedTopics.joinToString { "\"$it\"" }}]}}"""
 
 /** Plat de la carte de `p1`. */
 fun dishJson(id: String, name: String = id, isRetired: Boolean = false, isCounted: Boolean = true) =

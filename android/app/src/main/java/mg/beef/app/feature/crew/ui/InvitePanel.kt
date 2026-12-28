@@ -90,13 +90,11 @@ fun CodeLabel(code: InviteCode) {
 
 @Composable
 fun InviteActions(crew: Crew) {
-    val context = LocalContext.current
     val clipboard = LocalClipboard.current
     val scope = rememberCoroutineScope()
     var isCopied by remember(crew.inviteCode) { mutableStateOf(false) }
-    val invitation = stringResource(R.string.invite_message, crew.name, crew.inviteCode.displayed, crew.inviteCode.link)
 
-    BeefButton(stringResource(R.string.invite_share_action), onClick = { context.share(invitation) })
+    BeefButton(stringResource(R.string.invite_share_action), rememberInvitation(crew))
     BeefButton(
         text = stringResource(if (isCopied) R.string.invite_copied else R.string.invite_copy_action),
         onClick = {
@@ -108,6 +106,14 @@ fun InviteActions(crew: Crew) {
         modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
         style = ButtonStyle.QUIET
     )
+}
+
+/** Ouvre le partage du téléphone avec le code et le lien. */
+@Composable
+fun rememberInvitation(crew: Crew): () -> Unit {
+    val context = LocalContext.current
+    val invitation = stringResource(R.string.invite_message, crew.name, crew.inviteCode.displayed, crew.inviteCode.link)
+    return { context.share(invitation) }
 }
 
 private fun Context.share(text: String) {

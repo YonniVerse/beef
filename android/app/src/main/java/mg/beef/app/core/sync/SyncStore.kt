@@ -8,8 +8,14 @@ import mg.beef.app.core.data.database.BeefDatabase
 import mg.beef.app.core.data.database.OutboxEntity
 import mg.beef.app.core.data.database.RefusalEntity
 import mg.beef.app.core.data.database.SyncStateEntity
+import mg.beef.app.core.domain.EntryFamily
 import mg.beef.app.core.domain.EntryKind
-import mg.beef.app.core.domain.OutingKinds
+
+/** Leurs saisies ne vivent que dans la file, posées sur ce que le serveur a donné : la dernière dit tout. */
+private val OverlaidFamilies = setOf(EntryFamily.OUTING, EntryFamily.GOAL, EntryFamily.PROFILE)
+
+/** Leur parent est un repas. */
+private val MealFamilies = setOf(EntryFamily.MEAL, EntryFamily.PHOTO)
 
 /** Écritures de la synchronisation. Chacune est entière ou n'a pas lieu. */
 class SyncStore(private val database: BeefDatabase) {
@@ -53,6 +59,8 @@ class SyncStore(private val database: BeefDatabase) {
         database.plans().deleteOutings(page.deletions.outingIds)
         database.orders.save(page.orders.map { it.toRow() })
         page.deletions.orderIds.forEach { database.forgetOrder(it) }
+        database.notifications.save(page.notifications.map { it.toRow() })
+        database.notifications.deleteAbout(page.deletions.mealIds)
     }
 
     /** Première saisie de la bande du moment, au-delà de [after]. */
@@ -73,13 +81,13 @@ class SyncStore(private val database: BeefDatabase) {
     suspend fun onRefused(entry: OutboxEntity, refusal: ApiResult.Refused) = database.withTransaction {
         val isStillWanted = outbox.remove(entry.position) > 0
         // Annulée ou changée pendant son envoi : la suite de la file dira ce qu'il en est.
-        if (!isStillWanted && entry.kind in OutingKinds) return@withTransaction
+        if (!isStillWanted && entry.kind.family in OverlaidFamilies) return@withTransaction
         val label = database.withdraw(entry)
         val isAddition = entry.kind == EntryKind.ADD_PLACE || entry.kind == EntryKind.ADD_DISH
         if (isAddition && refusal.existingId != null) database.useExisting(entry, refusal.existingId)
         val isMerged = entry.kind == EntryKind.ADD_DISH && refusal.existingId != null
         if (!isMerged) database.syncState().addRefusal(RefusalEntity(entry.kind, label, refusal.code))
-        val mealId = entry.parentId?.takeUnless { entry.kind in OutingKinds } ?: return@withTransaction
+        val mealId = entry.parentId?.takeIf { entry.kind.family in MealFamilies } ?: return@withTransaction
         // Un seul avis suffit pour tout ce qui attendait un repas disparu.
         if (refusal.code == MEAL_NOT_FOUND) database.outbox().removeDependents(mealId)
         if (refusal.code == MEAL_NOT_FOUND) database.meals().delete(mealId) else database.alignRating(mealId)
@@ -96,4 +104,5 @@ suspend fun BeefDatabase.clearReceived() {
     plans().clearOutings()
     goals.clearGoals()
     orders.clearReceived()
+    notifications.clear()
 }

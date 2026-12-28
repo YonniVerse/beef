@@ -33,6 +33,9 @@ class AccountRepository(
     // Une création sans réponse a pu réussir : la rejouer avec le même identifiant ne crée pas de deuxième bande.
     private var draft: NewCrewPayload? = null
 
+    /** Une suppression sans réponse a pu réussir : la demande suivante trouve alors une session fermée. */
+    private var isDeletionUncertain = false
+
     override suspend fun signIn(idToken: String, losesUnfinished: Boolean): SessionResult = when (
         val result = api.signIn(idToken)
     ) {
@@ -66,7 +69,7 @@ class AccountRepository(
     }
 
     override suspend fun signOut(losesUnfinished: Boolean): SessionResult {
-        refusalToLeave(losesUnfinished)?.let {
+        store.refusalToLeave(losesUnfinished)?.let {
             if (it == SessionError.ENTRIES_PENDING) scheduler.request()
             return failed(it)
         }
@@ -100,7 +103,7 @@ class AccountRepository(
 
     override suspend fun leaveCrew(losesUnfinished: Boolean): SessionResult {
         if (store.hasPendingEntries()) sendPending()
-        refusalToLeave(losesUnfinished)?.let { return failed(it) }
+        store.refusalToLeave(losesUnfinished)?.let { return failed(it) }
         val result = api.leaveCrew()
         if (result is ApiResult.Success) {
             store.leaveCrew()
@@ -109,10 +112,20 @@ class AccountRepository(
         return result.toSessionResult()
     }
 
-    private suspend fun refusalToLeave(losesUnfinished: Boolean): SessionError? = when {
-        store.hasPendingEntries() -> SessionError.ENTRIES_PENDING
-        !losesUnfinished && store.hasUnfinishedEntry() -> SessionError.UNFINISHED_ENTRY
-        else -> null
+    override suspend fun deleteAccount(losesUnfinished: Boolean): SessionResult {
+        if (store.hasPendingEntries()) sendPending()
+        store.refusalToLeave(losesUnfinished)?.let { return failed(it) }
+        val result = api.deleteAccount()
+        val isAlreadyDone = isDeletionUncertain && result is ApiResult.Unauthenticated
+        isDeletionUncertain = result is ApiResult.Unavailable
+        val isDeleted = result is ApiResult.Success || isAlreadyDone
+        if (isDeleted) {
+            scheduler.cancel()
+            tokens.current()?.let { tokens.forget(it) }
+            store.erase()
+            forgetGoogleAccount()
+        }
+        return if (isDeleted) SessionResult.Done else result.toFailure()
     }
 
     private suspend fun enterCrew(result: ApiResult<CrewPayload>): SessionResult {

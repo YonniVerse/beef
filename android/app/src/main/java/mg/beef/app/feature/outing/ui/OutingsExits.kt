@@ -1,4 +1,9 @@
 package mg.beef.app.feature.outing.ui
 
-/** Pages ouvertes depuis le calendrier. */
-class OutingsExits(val onOpenCrew: () -> Unit, val onOpenMeal: (String) -> Unit, val onOpenOuting: (String) -> Unit)
+/** Pages ouvertes depuis l'onglet des sorties. */
+class OutingsExits(
+    val onOpenCrew: () -> Unit,
+    val onOpenNotifications: () -> Unit,
+    val onOpenMeal: (String) -> Unit,
+    val onOpenOuting: (String) -> Unit
+)

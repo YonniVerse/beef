@@ -73,7 +73,7 @@ fun PlaceMenu(
         }
         items(rows, key = { it.key }, contentType = { it::class }) { row ->
             when (row) {
-                is MenuRow.Item -> DishRow(row.dish, { actions.onEditDish(row.dish) }, line)
+                is MenuRow.Item -> DishRow(row.dish, { actions.edits.onDish(row.dish) }, line)
 
                 is MenuRow.Section -> MenuSectionRow(
                     section = row,
@@ -89,7 +89,7 @@ fun PlaceMenu(
         item(key = "add", contentType = "add") {
             BeefButton(
                 text = stringResource(R.string.dish_add_title),
-                onClick = { actions.onEditDish(null) },
+                onClick = { actions.edits.onDish(null) },
                 modifier = line.padding(top = 20.dp),
                 style = ButtonStyle.QUIET_ON_TINT
             )

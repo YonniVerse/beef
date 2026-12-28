@@ -1,0 +1,48 @@
+package mg.beef.app.feature.profile.ui
+
+import androidx.compose.runtime.Immutable
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.ViewModelProvider.AndroidViewModelFactory.Companion.APPLICATION_KEY
+import androidx.lifecycle.viewModelScope
+import androidx.lifecycle.viewmodel.initializer
+import androidx.lifecycle.viewmodel.viewModelFactory
+import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.launch
+import mg.beef.app.BeefApplication
+import mg.beef.app.feature.profile.domain.NotificationTopic
+import mg.beef.app.feature.profile.domain.PersonFigures
+import mg.beef.app.feature.profile.domain.PersonName
+import mg.beef.app.feature.profile.domain.ProfileRepository
+
+/** [mutedTopics] nul : le serveur n'a pas encore donné les réglages. */
+@Immutable
+data class ProfileUiState(val figures: PersonFigures? = null, val mutedTopics: Set<NotificationTopic>? = null)
+
+class ProfileViewModel(private val selfId: String, private val repository: ProfileRepository) : ViewModel() {
+    val uiState: StateFlow<ProfileUiState> =
+        combine(repository.figuresOf(selfId), repository.mutedTopics, ::ProfileUiState)
+            .stateIn(viewModelScope, SharingStarted.Eagerly, ProfileUiState())
+
+    init {
+        viewModelScope.launch { repository.refresh() }
+    }
+
+    fun rename(name: PersonName) {
+        viewModelScope.launch { repository.rename(selfId, name) }
+    }
+
+    fun switchTopic(topic: NotificationTopic, isEnabled: Boolean) {
+        viewModelScope.launch { repository.switchTopic(topic, isEnabled) }
+    }
+
+    companion object {
+        fun factory(selfId: String) = viewModelFactory {
+            initializer {
+                ProfileViewModel(selfId, (this[APPLICATION_KEY] as BeefApplication).services.profileRepository)
+            }
+        }
+    }
+}

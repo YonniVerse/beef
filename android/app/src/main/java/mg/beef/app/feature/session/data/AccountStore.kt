@@ -5,9 +5,13 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
+import mg.beef.app.core.data.api.BeefJson
+import mg.beef.app.core.data.api.NamePayload
 import mg.beef.app.core.data.database.BeefDatabase
 import mg.beef.app.core.data.database.CrewWithMembers
+import mg.beef.app.core.data.database.OutboxEntity
 import mg.beef.app.core.data.database.SyncStateEntity
+import mg.beef.app.core.domain.EntryKind
 import mg.beef.app.core.sync.clearReceived
 import mg.beef.app.feature.session.domain.Crew
 import mg.beef.app.feature.session.domain.CrewMember
@@ -22,11 +26,12 @@ class AccountStore(private val database: BeefDatabase) {
 
     fun observe(token: Flow<String?>): Flow<Session> {
         val account = state.observe().map { it?.userId }.distinctUntilChanged()
-        return combine(token, account, database.crews().observe()) { currentToken, userId, crew ->
+        val newName = database.pending.observe(listOf(EntryKind.RENAME_SELF)).map { it.lastOrNull()?.typedName() }
+        return combine(token, account, database.crews().observe(), newName) { currentToken, userId, crew, name ->
             when {
                 currentToken == null -> Session.SignedOut(isExpired = userId != null)
                 crew == null -> Session.WithoutCrew
-                else -> Session.InCrew(crew.toCrew(userId.orEmpty()))
+                else -> Session.InCrew(crew.toCrew(userId.orEmpty()).withMyName(name))
             }
         }.distinctUntilChanged()
     }
@@ -42,6 +47,7 @@ class AccountStore(private val database: BeefDatabase) {
                 if (hasPendingEntries()) return@withTransaction SessionError.OTHER_ACCOUNT_PENDING
                 if (!losesUnfinished && hasUnfinishedEntry()) return@withTransaction SessionError.UNFINISHED_ENTRY
                 forgetUnfinished()
+                database.profiles.clear()
                 database.clearReceived()
                 state.save(SyncStateEntity(userId))
             }
@@ -67,14 +73,25 @@ class AccountStore(private val database: BeefDatabase) {
     /** Efface tout, sauf si une saisie est arrivée entre-temps : le téléphone attend alors une reconnexion. */
     suspend fun close(): Boolean = database.withTransaction {
         if (hasPendingEntries()) return@withTransaction false
+        eraseAll()
+        true
+    }
+
+    /** Le compte est supprimé : une saisie arrivée entre-temps ne pourrait plus partir. */
+    suspend fun erase() = database.withTransaction {
+        database.pending.clear()
+        eraseAll()
+    }
+
+    private suspend fun eraseAll() {
         forgetUnfinished()
+        database.profiles.clear()
         database.clearReceived()
         database.syncState().clearRefusals()
         database.mealDrafts().clearSeenReveals()
         database.duplicates().clearMealAliases()
         database.orders.clearAliases()
         state.clear()
-        true
     }
 
     /** La personne a été prévenue : une saisie commencée ne partira jamais seule. */
@@ -84,6 +101,15 @@ class AccountStore(private val database: BeefDatabase) {
         database.mealDrafts().clear()
     }
 }
+
+/** Une saisie attend, ou une autre est commencée et la personne n'accepte pas de la perdre. */
+suspend fun AccountStore.refusalToLeave(losesUnfinished: Boolean): SessionError? = when {
+    hasPendingEntries() -> SessionError.ENTRIES_PENDING
+    !losesUnfinished && hasUnfinishedEntry() -> SessionError.UNFINISHED_ENTRY
+    else -> null
+}
+
+private fun OutboxEntity.typedName(): String = BeefJson.decodeFromString<NamePayload>(body).name
 
 private fun CrewWithMembers.toCrew(selfId: String) = Crew(
     id = crew.id,

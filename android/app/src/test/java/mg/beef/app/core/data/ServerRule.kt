@@ -57,9 +57,11 @@ class ServerRule : ExternalResource() {
 
     fun synchronizer(now: () -> Long): Synchronizer {
         val store = SyncStore(database)
-        val sender = EntrySender(entryApi, PhotoUploader(client, Dispatchers.IO), photos, store::saveProgress)
-        return Synchronizer(api, store, sender, now)
+        return Synchronizer(api, store, sender(store), now)
     }
+
+    fun sender(store: SyncStore) =
+        EntrySender(entryApi, PhotoUploader(client, Dispatchers.IO), photos, store::saveProgress)
 
     override fun after() {
         database.close()

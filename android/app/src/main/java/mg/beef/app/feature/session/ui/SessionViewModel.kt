@@ -22,7 +22,7 @@ import mg.beef.app.feature.session.domain.SessionError
 import mg.beef.app.feature.session.domain.SessionRepository
 import mg.beef.app.feature.session.domain.SessionResult
 
-enum class SessionAction { SIGN_IN, SIGN_OUT, CREATE_CREW, JOIN_CREW, REFRESH_CREW, LEAVE_CREW }
+enum class SessionAction { SIGN_IN, SIGN_OUT, CREATE_CREW, JOIN_CREW, REFRESH_CREW, LEAVE_CREW, DELETE_ACCOUNT }
 
 /** Dernière action lancée : en cours si [error] est nul, refusée sinon. */
 @Immutable
@@ -84,6 +84,9 @@ class SessionViewModel(private val repository: SessionRepository) : ViewModel() 
 
     fun leaveCrew(losesUnfinished: Boolean = false) =
         launchAction(SessionAction.LEAVE_CREW) { repository.leaveCrew(losesUnfinished) }
+
+    fun deleteAccount(losesUnfinished: Boolean = false) =
+        launchAction(SessionAction.DELETE_ACCOUNT) { repository.deleteAccount(losesUnfinished) }
 
     /** La personne a lu l'erreur et renonce. */
     fun dismissError() {

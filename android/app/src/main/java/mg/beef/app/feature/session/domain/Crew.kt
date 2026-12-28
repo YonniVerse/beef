@@ -13,4 +13,10 @@ data class Crew(
     val isReady: Boolean,
     val members: List<CrewMember>,
     val selfId: String
-)
+) {
+    val self: CrewMember? get() = members.find { it.id == selfId }
+
+    /** [name] est celui que je viens de choisir, vide si je n'ai rien changé. */
+    fun withMyName(name: String?): Crew =
+        if (name == null) this else copy(members = members.map { if (it.id == selfId) it.copy(name = name) else it })
+}

@@ -31,7 +31,7 @@ import mg.beef.app.feature.album.ui.AlbumOverlay
 import mg.beef.app.feature.album.ui.AlbumScreen
 import mg.beef.app.feature.album.ui.AlbumViewModel
 import mg.beef.app.feature.album.ui.rememberPhotoOpening
-import mg.beef.app.feature.map.ui.CrewChip
+import mg.beef.app.feature.map.ui.CrewChips
 import mg.beef.app.feature.outing.domain.Calendar
 import mg.beef.app.feature.outing.domain.OutingMoment
 import mg.beef.app.feature.outing.domain.PlanStart
@@ -42,6 +42,7 @@ import mg.beef.app.feature.session.domain.Crew
 @Composable
 fun OutingsScreen(
     crew: Crew,
+    unreadCount: Int,
     places: List<Place>,
     viewModel: OutingsViewModel,
     album: AlbumViewModel,
@@ -56,7 +57,11 @@ fun OutingsScreen(
     Box(Modifier.fillMaxSize().background(ColorPair.BODY.background)) {
         // Sous une photo ouverte, TalkBack ne doit lire que la photo.
         Column(if (opening.isOpen) Modifier.clearAndSetSemantics { } else Modifier) {
-            OutingsHeader(crew, tab, exits.onOpenCrew) { tab = it }
+            OutingsHeader(
+                chips = { CrewChips(crew, unreadCount, exits.onOpenCrew, exits.onOpenNotifications) },
+                tab = tab,
+                onSelect = { tab = it }
+            )
             if (tab == 0) {
                 val calendar = remember(uiState) { Calendar(uiState.meals, uiState.outings) }
                 val actions = CalendarActions(exits.onOpenMeal, exits.onOpenOuting, onPlan = { plannedDay = it })
@@ -77,14 +82,14 @@ fun OutingsScreen(
 }
 
 @Composable
-private fun OutingsHeader(crew: Crew, tab: Int, onOpenCrew: () -> Unit, onSelect: (Int) -> Unit) {
+private fun OutingsHeader(chips: @Composable () -> Unit, tab: Int, onSelect: (Int) -> Unit) {
     Column(
         Modifier
             .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Top + WindowInsetsSides.Horizontal))
             .padding(horizontal = 16.dp)
             .padding(top = 14.dp, bottom = 10.dp)
     ) {
-        CrewChip(crew, onOpenCrew)
+        chips()
         Segments(
             labels = listOf(stringResource(R.string.calendar_tab), stringResource(R.string.album_tab)),
             selected = tab,

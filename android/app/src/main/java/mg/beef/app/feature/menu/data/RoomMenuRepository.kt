@@ -27,7 +27,7 @@ class RoomMenuRepository(private val database: BeefDatabase, private val schedul
     override suspend fun add(placeId: String, dish: Dish) {
         val body = BeefJson.encodeToString(NewDishesPayload(listOf(dish.toPayload())))
         database.withTransaction {
-            dao.save(listOf(dish.toRow(placeId, dao.nextPosition(placeId))))
+            dao.save(listOf(dish.toRow(placeId, dao.nextPosition(placeId)).copy(isFromCommunity = true)))
             queue(EntryKind.ADD_DISH, dish.id, body, placeId)
         }
         scheduler.request()
@@ -37,8 +37,8 @@ class RoomMenuRepository(private val database: BeefDatabase, private val schedul
         val changes = changesBetween(before, after)
         if (changes.isEmpty()) return
         database.withTransaction {
-            val position = dao.dish(after.id)?.position ?: return@withTransaction
-            dao.save(listOf(after.toRow(placeId, position)))
+            val known = dao.dish(after.id) ?: return@withTransaction
+            dao.save(listOf(after.toRow(placeId, known.position).copy(isFromCommunity = known.isFromCommunity)))
             queue(EntryKind.CORRECT_DISH, after.id, JsonObject(changes).toString(), placeId)
         }
         scheduler.request()
@@ -88,7 +88,8 @@ private fun Dish.toRow(placeId: String, position: Int) = MenuItemEntity(
     tags = tags.map { it.code },
     note = note.ifEmpty { null },
     isCounted = isCounted,
-    isRetired = false
+    isRetired = false,
+    priceChangedAt = priceChangedAt
 )
 
 /** Une catégorie ou une étiquette que cette version ne connaît pas ne cache pas le plat. */
@@ -103,5 +104,6 @@ fun MenuItemProgress.toDish() = Dish(
     note = item.note.orEmpty(),
     isCounted = item.isCounted,
     isTasted = isTasted,
-    rating = average
+    rating = average,
+    priceChangedAt = item.priceChangedAt
 )

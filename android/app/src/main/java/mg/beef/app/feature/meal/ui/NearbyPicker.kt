@@ -35,7 +35,7 @@ private class Candidate(val id: String, val name: String, val meters: Int?, val 
 @Composable
 fun PlacePicker(places: List<Place>, here: GeoPoint?, onClose: () -> Unit, onPick: (String) -> Unit) {
     val candidates = remember(places, here) {
-        places
+        places.filterNot { it.isHidden }
             .map { Candidate(it.id, it.name, it.position.roundedMetersTo(here), it.name.toSearchText()) }
             .nearestFirst()
     }

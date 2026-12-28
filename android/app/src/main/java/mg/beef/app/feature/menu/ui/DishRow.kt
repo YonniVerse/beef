@@ -50,6 +50,7 @@ fun DishText(dish: Dish, color: Color, secondary: Color, modifier: Modifier = Mo
         if (dish.ingredients.isNotEmpty()) Text(dish.ingredients, color = secondary)
         val facts = dish.facts()
         if (facts.isNotEmpty()) Text(facts, color = secondary)
+        dish.priceSentence()?.let { Text(it, color = secondary, style = BeefText.small) }
     }
 }
 

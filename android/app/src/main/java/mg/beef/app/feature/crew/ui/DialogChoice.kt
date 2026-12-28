@@ -44,6 +44,7 @@ fun UnfinishedEntryDialog(uiState: SessionUiState, action: SessionAction, onCont
     val anyway = when (action) {
         SessionAction.SIGN_IN -> R.string.rating_lose_sign_in
         SessionAction.SIGN_OUT -> R.string.rating_lose_sign_out
+        SessionAction.DELETE_ACCOUNT -> R.string.rating_lose_delete
         else -> R.string.rating_lose_leave
     }
     val isOtherAccount = action == SessionAction.SIGN_IN

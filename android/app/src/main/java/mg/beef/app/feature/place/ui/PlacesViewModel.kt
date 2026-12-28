@@ -22,12 +22,16 @@ import mg.beef.app.feature.place.domain.orderedFrom
 @Immutable
 data class PlacesUiState(
     val places: List<Place> = emptyList(),
+    /** Masqués par l'administration : ouverts depuis un ancien repas seulement. */
+    val hiddenPlaces: List<Place> = emptyList(),
     val selectedId: String? = null,
     val focusedId: String? = null,
     val isLoaded: Boolean = false,
     val refusal: Refusal? = null
 ) {
     val selected: Place? get() = places.find { it.id == selectedId }
+
+    fun find(id: String?): Place? = (places + hiddenPlaces).find { it.id == id }
 }
 
 class PlacesViewModel(private val repository: PlaceRepository) : ViewModel() {
@@ -37,8 +41,9 @@ class PlacesViewModel(private val repository: PlaceRepository) : ViewModel() {
     init {
         viewModelScope.launch {
             repository.places.collect { places ->
-                val ordered = places.orderedFrom(CityArea.center)
-                mutableUiState.update { it.copy(places = ordered, isLoaded = true) }
+                val (hidden, shown) = places.partition { it.isHidden }
+                val ordered = shown.orderedFrom(CityArea.center)
+                mutableUiState.update { it.copy(places = ordered, hiddenPlaces = hidden, isLoaded = true) }
             }
         }
         viewModelScope.launch {
@@ -60,6 +65,11 @@ class PlacesViewModel(private val repository: PlaceRepository) : ViewModel() {
     fun focus(id: String) = mutableUiState.update { it.copy(focusedId = id) }
 
     fun onFocused() = mutableUiState.update { it.copy(focusedId = null) }
+
+    /** Le serveur a le dernier mot : un refus rend les anciennes valeurs, avec un message. */
+    fun correct(before: Place, after: Place) {
+        viewModelScope.launch { repository.correct(before, after) }
+    }
 
     companion object {
         val Factory = viewModelFactory {

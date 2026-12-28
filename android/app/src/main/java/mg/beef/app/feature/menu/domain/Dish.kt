@@ -32,7 +32,9 @@ data class Dish(
     val note: String = "",
     val isCounted: Boolean = true,
     val isTasted: Boolean = false,
-    val rating: Double? = null
+    val rating: Double? = null,
+    /** Dernier changement de prix par quelqu'un. Vide pour une carte importée et jamais corrigée. */
+    val priceChangedAt: Long? = null
 ) {
     // Préparé une fois avec la carte, et non à chaque lettre tapée dans la recherche.
     private val searchText = "$name $ingredients ${section.orEmpty()}".toSearchText()

@@ -16,8 +16,8 @@ import mg.beef.app.core.data.database.OutboxEntity
 import mg.beef.app.core.data.photo.PhotoFiles
 import mg.beef.app.core.data.photo.PhotoUploader
 import mg.beef.app.core.data.photo.UPLOAD_REFUSED
+import mg.beef.app.core.domain.EntryFamily
 import mg.beef.app.core.domain.EntryKind
-import mg.beef.app.core.domain.OutingKinds
 import mg.beef.app.feature.meal.domain.Meal
 import mg.beef.app.feature.place.domain.Place
 
@@ -59,19 +59,20 @@ class EntrySender(
     private val files: PhotoFiles,
     private val saveProgress: suspend (OutboxEntity, PhotoProgress) -> Unit
 ) {
-    suspend fun send(entry: OutboxEntity): ApiResult<Received> = when {
-        entry.kind.isOrder() -> api.orders.send(entry)
-        entry.kind in OutingKinds -> api.outings.send(entry)
-        else -> sendCommon(entry)
-    }
-
-    private suspend fun sendCommon(entry: OutboxEntity): ApiResult<Received> = when {
-        entry.kind.isMeal() -> sendMeal(entry)
-        else -> sendPlace(entry)
+    suspend fun send(entry: OutboxEntity): ApiResult<Received> = when (entry.kind.family) {
+        EntryFamily.PLACE -> sendPlace(entry)
+        EntryFamily.MEAL -> sendMeal(entry)
+        EntryFamily.PHOTO -> if (entry.kind == EntryKind.ADD_PHOTO) sendPhoto(entry) else deletePhoto(entry)
+        EntryFamily.ORDER -> api.orders.send(entry)
+        EntryFamily.OUTING -> api.outings.send(entry)
+        EntryFamily.GOAL -> api.goals.send(entry)
+        EntryFamily.PROFILE -> api.profile.send(entry)
     }
 
     private suspend fun sendPlace(entry: OutboxEntity): ApiResult<Received> = when (entry.kind) {
         EntryKind.ADD_PLACE -> api.addPlace(entry.body).map(Received::Place)
+
+        EntryKind.CORRECT_PLACE -> api.correctPlace(entry.subjectId, entry.body).map(Received::Place)
 
         EntryKind.ADD_FAVORITE, EntryKind.REMOVE_FAVORITE -> {
             val isFavorite = entry.kind == EntryKind.ADD_FAVORITE
@@ -83,11 +84,7 @@ class EntrySender(
         EntryKind.CORRECT_DISH ->
             api.correctDish(entry.subjectId, entry.body).map { Received.Dishes(listOf(it)) }
 
-        EntryKind.ADD_PHOTO -> sendPhoto(entry)
-
-        EntryKind.DELETE_PHOTO -> deletePhoto(entry)
-
-        else -> error("Saisie inconnue : ${entry.kind}")
+        else -> error("Pas une saisie de lieu : ${entry.kind}")
     }
 
     private suspend fun sendMeal(entry: OutboxEntity): ApiResult<Received> = when (entry.kind) {
@@ -98,7 +95,7 @@ class EntrySender(
         EntryKind.CORRECT_MEAL -> api.meals.correct(entry.parent(), entry.body).map(Received::Meal)
         EntryKind.RATE_MEAL -> api.meals.rate(entry.parent(), entry.body).map(Received::Meal)
         EntryKind.DELETE_MEAL -> deleteMeal(entry.parent())
-        else -> error("Saisie inconnue : ${entry.kind}")
+        else -> error("Pas une saisie de repas : ${entry.kind}")
     }
 
     private suspend fun deletePhoto(entry: OutboxEntity): ApiResult<Received> {
@@ -154,20 +151,3 @@ inline fun <T, R> ApiResult<T>.then(next: (T) -> ApiResult<R>): ApiResult<R> = w
     is ApiResult.Unavailable -> this
     ApiResult.Unauthenticated -> ApiResult.Unauthenticated
 }
-
-private fun EntryKind.isOrder() = this in setOf(
-    EntryKind.START_ORDER,
-    EntryKind.STOP_ORDER,
-    EntryKind.CORRECT_ORDER,
-    EntryKind.ABANDON_ORDER
-)
-
-private fun EntryKind.isMeal() = this in setOf(
-    EntryKind.RECORD_MEAL,
-    EntryKind.JOIN_MEAL,
-    EntryKind.LEAVE_MEAL,
-    EntryKind.FILL_SHARE,
-    EntryKind.CORRECT_MEAL,
-    EntryKind.RATE_MEAL,
-    EntryKind.DELETE_MEAL
-)

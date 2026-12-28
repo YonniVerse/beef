@@ -4,12 +4,17 @@ import androidx.annotation.StringRes
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.res.stringResource
 import java.text.NumberFormat
+import java.time.Instant
+import java.time.ZoneId
+import java.time.format.DateTimeFormatter
 import java.util.Locale
 import mg.beef.app.R
 import mg.beef.app.feature.menu.domain.Dish
 import mg.beef.app.feature.menu.domain.DishCategory
 import mg.beef.app.feature.menu.domain.DishSize
 import mg.beef.app.feature.menu.domain.DishTag
+
+private val PriceDay = DateTimeFormatter.ofPattern("d MMMM yyyy", Locale.FRENCH)
 
 fun formatAmount(amount: Long): String = NumberFormat.getIntegerInstance(Locale.FRENCH).format(amount)
 
@@ -31,6 +36,13 @@ fun Dish.facts(): String {
     val sizeTexts = sizes.map { it.text() }.filter { it.isNotEmpty() }.joinToString(" ; ")
     val tagTexts = tags.map { stringResource(it.label) }
     return (listOf(sizeTexts) + tagTexts + note).filter { it.isNotEmpty() }.joinToString(". ")
+}
+
+/** « Prix changé le 3 décembre 2026 » : un prix ancien se vérifie avant de commander. */
+@Composable
+fun Dish.priceSentence(): String? = priceChangedAt?.let {
+    val day = Instant.ofEpochMilli(it).atZone(ZoneId.systemDefault()).format(PriceDay)
+    stringResource(R.string.dish_price_changed, day)
 }
 
 @get:StringRes

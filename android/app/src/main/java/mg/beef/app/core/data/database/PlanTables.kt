@@ -9,6 +9,7 @@ import androidx.room.PrimaryKey
 import androidx.room.Query
 import androidx.room.Relation
 import androidx.room.Transaction
+import androidx.room.Upsert
 
 /** Sortie prévue. [mealId] est le repas qui l'a close. */
 @Entity(tableName = "outings")
@@ -49,7 +50,7 @@ data class GoalEntity(
     val periodEndsAt: Long?
 )
 
-/** Sorties prévues et objectifs. */
+/** Sorties prévues. */
 @Dao
 interface PlanDao {
     @Transaction
@@ -92,4 +93,18 @@ interface GoalDao {
 
     @Query("DELETE FROM goals")
     suspend fun clearGoals()
+
+    /** Du plus ancien au plus récent : les identifiants suivent l'ordre de création. */
+    @Query("SELECT * FROM goals ORDER BY id")
+    suspend fun goals(): List<GoalEntity>
+
+    @Upsert
+    suspend fun save(goal: GoalEntity)
+
+    @Query("DELETE FROM goals WHERE id = :id")
+    suspend fun delete(id: String)
+
+    /** Prochaine sortie prévue dont le repas n'est pas encore enregistré. */
+    @Query("SELECT MIN(plannedAt) FROM outings WHERE mealId IS NULL AND plannedAt >= :now")
+    suspend fun nextOutingAt(now: Long): Long?
 }

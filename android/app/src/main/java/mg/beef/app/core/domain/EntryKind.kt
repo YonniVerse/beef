@@ -1,40 +1,59 @@
 package mg.beef.app.core.domain
 
-/** Saisies qui partent au serveur. Leur nom est gardé dans la base. */
-enum class EntryKind {
-    ADD_PLACE,
-    ADD_FAVORITE,
-    REMOVE_FAVORITE,
-    ADD_DISH,
-    CORRECT_DISH,
-    RECORD_MEAL,
-    JOIN_MEAL,
-    LEAVE_MEAL,
-    FILL_SHARE,
-    CORRECT_MEAL,
-    ADD_PHOTO,
-    DELETE_PHOTO,
-    RATE_MEAL,
-    DELETE_MEAL,
-    START_ORDER,
-    STOP_ORDER,
-    CORRECT_ORDER,
-    ABANDON_ORDER,
-    ADD_OUTING,
-    CHANGE_OUTING,
-    ANSWER_OUTING,
-    LINK_OUTING_MEAL,
-    DELETE_OUTING
+/**
+ * Ce que touche une saisie. L'envoi et le refus passent en revue toutes les familles : un nouveau type doit en choisir
+ * une, et une nouvelle famille ne compile pas tant qu'ils ne la connaissent pas.
+ */
+enum class EntryFamily {
+    PLACE,
+    MEAL,
+    PHOTO,
+    ORDER,
+
+    /** Sortie prévue. Sauf pour l'ajout, la sortie est le parent de la saisie. */
+    OUTING,
+    GOAL,
+
+    /** Mon nom, mes réglages et mes notifications lues. */
+    PROFILE
 }
 
-/** Tout ce qui concerne une sortie prévue. Sauf pour l'ajout, la sortie est le parent de la saisie. */
-val OutingKinds = setOf(
-    EntryKind.ADD_OUTING,
-    EntryKind.CHANGE_OUTING,
-    EntryKind.ANSWER_OUTING,
-    EntryKind.LINK_OUTING_MEAL,
-    EntryKind.DELETE_OUTING
-)
+/** Saisies qui partent au serveur. Leur nom est gardé dans la base. */
+enum class EntryKind(val family: EntryFamily) {
+    ADD_PLACE(EntryFamily.PLACE),
+    CORRECT_PLACE(EntryFamily.PLACE),
+    ADD_FAVORITE(EntryFamily.PLACE),
+    REMOVE_FAVORITE(EntryFamily.PLACE),
+    ADD_DISH(EntryFamily.PLACE),
+    CORRECT_DISH(EntryFamily.PLACE),
+    RECORD_MEAL(EntryFamily.MEAL),
+    JOIN_MEAL(EntryFamily.MEAL),
+    LEAVE_MEAL(EntryFamily.MEAL),
+    FILL_SHARE(EntryFamily.MEAL),
+    CORRECT_MEAL(EntryFamily.MEAL),
+    RATE_MEAL(EntryFamily.MEAL),
+    DELETE_MEAL(EntryFamily.MEAL),
+    ADD_PHOTO(EntryFamily.PHOTO),
+    DELETE_PHOTO(EntryFamily.PHOTO),
+    START_ORDER(EntryFamily.ORDER),
+    STOP_ORDER(EntryFamily.ORDER),
+    CORRECT_ORDER(EntryFamily.ORDER),
+    ABANDON_ORDER(EntryFamily.ORDER),
+    ADD_OUTING(EntryFamily.OUTING),
+    CHANGE_OUTING(EntryFamily.OUTING),
+    ANSWER_OUTING(EntryFamily.OUTING),
+    LINK_OUTING_MEAL(EntryFamily.OUTING),
+    DELETE_OUTING(EntryFamily.OUTING),
+    ADD_GOAL(EntryFamily.GOAL),
+    CHANGE_GOAL(EntryFamily.GOAL),
+    REMOVE_GOAL(EntryFamily.GOAL),
+    READ_NOTIFICATION(EntryFamily.PROFILE),
+    READ_NOTIFICATIONS(EntryFamily.PROFILE),
+    RENAME_SELF(EntryFamily.PROFILE),
+    SWITCH_TOPIC(EntryFamily.PROFILE)
+}
+
+val OutingKinds = EntryKind.entries.filter { it.family == EntryFamily.OUTING }.toSet()
 
 /** Saisie que le serveur a refusée pour de bon, à annoncer une fois. [label] nomme le lieu ou le plat. */
 data class Refusal(
@@ -63,6 +82,10 @@ enum class RefusalReason(vararg val codes: String) {
     FILLED_BY_OTHERS("meal_shared"),
     NOT_PRESENT("not_a_participant"),
     IN_FUTURE("meal_in_future"),
+    NOT_PLACE_AUTHOR("not_place_author"),
+    PLACE_VERIFIED("place_verified"),
+    TOO_MANY_GOALS("goal_limit_reached"),
+    GOAL_GONE("goal_not_found"),
     OTHER;
 
     companion object {

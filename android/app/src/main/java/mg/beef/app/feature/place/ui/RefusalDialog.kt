@@ -64,6 +64,18 @@ private val Refusal.title: Int
 
         EntryKind.START_ORDER, EntryKind.STOP_ORDER, EntryKind.CORRECT_ORDER, EntryKind.ABANDON_ORDER ->
             R.string.refusal_order_title
+
+        EntryKind.CORRECT_PLACE -> R.string.refusal_correction_title
+
+        EntryKind.ADD_GOAL -> R.string.refusal_goal_title
+
+        EntryKind.CHANGE_GOAL, EntryKind.REMOVE_GOAL -> R.string.refusal_goal_change_title
+
+        EntryKind.READ_NOTIFICATION, EntryKind.READ_NOTIFICATIONS -> R.string.refusal_read_title
+
+        EntryKind.RENAME_SELF -> R.string.refusal_name_title
+
+        EntryKind.SWITCH_TOPIC -> R.string.refusal_topic_title
     }
 
 private val Refusal.explanation: Int
@@ -103,6 +115,14 @@ private val Refusal.explanation: Int
 
         RefusalReason.OUTING_LIMIT -> R.string.refusal_outing_limit
 
+        RefusalReason.NOT_PLACE_AUTHOR -> R.string.refusal_not_place_author
+
+        RefusalReason.PLACE_VERIFIED -> R.string.refusal_place_verified
+
+        RefusalReason.TOO_MANY_GOALS -> R.string.refusal_too_many_goals
+
+        RefusalReason.GOAL_GONE -> R.string.refusal_goal_gone
+
         RefusalReason.OTHER -> kind.unexplained
     }
 
@@ -127,5 +147,13 @@ private val EntryKind.unexplained: Int
         EntryKind.ADD_OUTING, EntryKind.CHANGE_OUTING, EntryKind.ANSWER_OUTING,
         EntryKind.LINK_OUTING_MEAL, EntryKind.DELETE_OUTING -> R.string.refusal_outing
 
-        else -> R.string.refusal_change
+        EntryKind.CORRECT_PLACE -> R.string.refusal_place
+
+        EntryKind.ADD_GOAL, EntryKind.CHANGE_GOAL, EntryKind.REMOVE_GOAL -> R.string.refusal_goal
+
+        EntryKind.READ_NOTIFICATION, EntryKind.READ_NOTIFICATIONS, EntryKind.RENAME_SELF, EntryKind.SWITCH_TOPIC ->
+            R.string.refusal_personal
+
+        EntryKind.JOIN_MEAL, EntryKind.LEAVE_MEAL, EntryKind.FILL_SHARE, EntryKind.CORRECT_MEAL,
+        EntryKind.DELETE_MEAL, EntryKind.DELETE_PHOTO -> R.string.refusal_change
     }

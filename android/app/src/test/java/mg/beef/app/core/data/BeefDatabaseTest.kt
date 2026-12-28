@@ -45,4 +45,32 @@ class BeefDatabaseTest {
         }
         database.close()
     }
+
+    @Test
+    fun `la deuxième base s'ouvre sans perdre une saisie et relit tout pour connaître les lieux de la communauté`() {
+        helper.createDatabase(BeefDatabase.NAME, 2).use {
+            it.execSQL(
+                "INSERT INTO places (id, name, type, aliases, latitude, longitude) " +
+                    "VALUES ('p1', 'Un', 'bar', '[]', -12.28, 49.29)"
+            )
+            it.execSQL("INSERT INTO meal_drafts (crewId, body) VALUES ('c1', '{\"id\":\"m1\"}')")
+            it.execSQL("INSERT INTO rating_drafts VALUES ('m2', '{}')")
+            it.execSQL("INSERT INTO sync_state VALUES ('u1', 'k1', 0, 1)")
+            it.execSQL(
+                "INSERT INTO outbox (crewId, kind, subjectId, body, isReady) VALUES (NULL, 'ADD_PLACE', 'p1', '{}', 1)"
+            )
+        }
+
+        val database = BeefDatabase.open(RuntimeEnvironment.getApplication())
+
+        runBlocking {
+            assertEquals("p1", database.outbox().next()?.subjectId)
+            assertEquals("{\"id\":\"m1\"}", database.mealDrafts().ofCrew("c1").single().body)
+            assertEquals("{}", database.ratingDrafts.body("m2"))
+            assertNull("Les étiquettes déjà passées doivent arriver", database.syncState().current()?.cursor)
+            val place = database.places().observePlaces().first().single()
+            assertEquals("Un" to false, place.name to (place.isHidden || place.isFromCommunity || place.isVerified))
+        }
+        database.close()
+    }
 }

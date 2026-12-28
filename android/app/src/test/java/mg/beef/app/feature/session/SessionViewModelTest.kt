@@ -142,6 +142,8 @@ private class ControlledRepository : SessionRepository {
 
     override suspend fun leaveCrew(losesUnfinished: Boolean) = call().also { acceptedLosses += losesUnfinished }
 
+    override suspend fun deleteAccount(losesUnfinished: Boolean) = call().also { acceptedLosses += losesUnfinished }
+
     private suspend fun call(): SessionResult {
         callCount++
         return answer.await()

@@ -31,6 +31,16 @@ class PlacesViewModelTest {
     fun tearDown() = Dispatchers.resetMain()
 
     @Test
+    fun `un lieu masqué quitte la carte et se retrouve depuis un ancien repas`() {
+        val shown = Place("vu", "Vu", PlaceType.BAR, CityArea.center)
+        repository.places.value = listOf(shown, shown.copy(id = "masque", isHidden = true))
+        val viewModel = PlacesViewModel(repository)
+
+        assertEquals(listOf("vu"), viewModel.uiState.value.places.map { it.id })
+        assertEquals("masque", viewModel.uiState.value.find("masque")?.id)
+    }
+
+    @Test
     fun `un lieu ajouté apparaît et peut être montré sur le plan`() = runTest(dispatcher) {
         val added = Place("neuf", "Neuf", PlaceType.BAR, CityArea.center)
         val viewModel = PlacesViewModel(repository)

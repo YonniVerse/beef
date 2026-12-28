@@ -12,7 +12,7 @@ import mg.beef.app.core.data.database.OutingAnswerEntity
 import mg.beef.app.core.data.database.OutingEntity
 import mg.beef.app.core.data.database.PlaceEntity
 
-/** Une page de `GET /sync`. Les notifications ne sont pas encore lues. */
+/** Une page de `GET /sync`. */
 @Serializable
 data class SyncPayload(
     val reset: Boolean,
@@ -26,6 +26,7 @@ data class SyncPayload(
     val goals: List<GoalPayload>,
     val favorites: List<FavoritesPayload> = emptyList(),
     val orders: List<OrderPayload> = emptyList(),
+    val notifications: List<NotificationPayload> = emptyList(),
     val deletions: DeletionsPayload
 )
 
@@ -58,7 +59,12 @@ data class PlacePayload(
     val isClosed: Boolean = false,
     val photoUrl: String? = null,
     val photoThumbnailUrl: String? = null,
-    val photoCredit: String? = null
+    val photoCredit: String? = null,
+    val isFromCommunity: Boolean = false,
+    val isVerified: Boolean = false,
+    val isHidden: Boolean = false,
+    val isPending: Boolean = false,
+    val isMine: Boolean = false
 ) {
     fun toRow() = PlaceEntity(
         id = id,
@@ -73,7 +79,12 @@ data class PlacePayload(
         isClosed = isClosed,
         photoUrl = photoUrl,
         photoThumbnailUrl = photoThumbnailUrl,
-        photoCredit = photoCredit
+        photoCredit = photoCredit,
+        isFromCommunity = isFromCommunity,
+        isVerified = isVerified,
+        isHidden = isHidden,
+        isPending = isPending,
+        isMine = isMine
     )
 }
 
@@ -90,7 +101,9 @@ data class MenuItemPayload(
     val tags: List<String> = emptyList(),
     val note: String? = null,
     val isCounted: Boolean,
-    val isRetired: Boolean
+    val isRetired: Boolean,
+    val isFromCommunity: Boolean = false,
+    val priceChangedAt: String? = null
 ) {
     fun toRow() = MenuItemEntity(
         id,
@@ -104,7 +117,9 @@ data class MenuItemPayload(
         tags,
         note,
         isCounted,
-        isRetired
+        isRetired,
+        isFromCommunity,
+        priceChangedAt?.toEpochMillis()
     )
 }
 

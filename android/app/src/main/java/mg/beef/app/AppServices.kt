@@ -23,6 +23,8 @@ import mg.beef.app.core.sync.WorkSyncScheduler
 import mg.beef.app.core.ui.PhotoLoader
 import mg.beef.app.feature.album.data.RoomAlbumRepository
 import mg.beef.app.feature.album.domain.AlbumRepository
+import mg.beef.app.feature.goal.data.RoomGoalRepository
+import mg.beef.app.feature.goal.domain.GoalRepository
 import mg.beef.app.feature.meal.data.RoomMealDraftRepository
 import mg.beef.app.feature.meal.data.RoomMealEditRepository
 import mg.beef.app.feature.meal.data.RoomMealRepository
@@ -31,6 +33,8 @@ import mg.beef.app.feature.meal.domain.MealEditRepository
 import mg.beef.app.feature.meal.domain.MealRepository
 import mg.beef.app.feature.menu.data.RoomMenuRepository
 import mg.beef.app.feature.menu.domain.MenuRepository
+import mg.beef.app.feature.notification.data.RoomNotificationRepository
+import mg.beef.app.feature.notification.domain.NotificationRepository
 import mg.beef.app.feature.order.data.OrderNotices
 import mg.beef.app.feature.order.data.RoomOrderRepository
 import mg.beef.app.feature.order.domain.OrderLink
@@ -39,6 +43,8 @@ import mg.beef.app.feature.outing.data.RoomOutingRepository
 import mg.beef.app.feature.outing.domain.OutingRepository
 import mg.beef.app.feature.place.data.RoomPlaceRepository
 import mg.beef.app.feature.place.domain.PlaceRepository
+import mg.beef.app.feature.profile.data.RoomProfileRepository
+import mg.beef.app.feature.profile.domain.ProfileRepository
 import mg.beef.app.feature.session.data.AccountRepository
 import mg.beef.app.feature.session.data.AccountStore
 import mg.beef.app.feature.session.data.forgetGoogleAccount
@@ -89,6 +95,10 @@ class AppServices(context: Context) {
     val mealRepository: MealRepository = RoomMealRepository(database, entryApi.meals, photoFiles, syncScheduler)
     val mealEditRepository: MealEditRepository = RoomMealEditRepository(database, syncScheduler)
     val orderRepository: OrderRepository = RoomOrderRepository(database, syncScheduler)
+    val goalRepository: GoalRepository = RoomGoalRepository(database, syncScheduler, System::currentTimeMillis)
+    val notificationRepository: NotificationRepository =
+        RoomNotificationRepository(database, syncScheduler, System::currentTimeMillis)
+    val profileRepository: ProfileRepository = RoomProfileRepository(database, entryApi.profile, syncScheduler)
     val orderNotices = OrderNotices(context, orderRepository, System::currentTimeMillis)
 
     /** Commande touchée dans une notification, jusqu'à ce que l'app l'ouvre. */

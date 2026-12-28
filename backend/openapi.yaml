@@ -913,7 +913,7 @@ components:
     Place:
       type: object
       additionalProperties: false
-      required: [id, name, address, type, aliases, latitude, longitude, phone, openingHours, isClosed, photoUrl, photoThumbnailUrl, photoCredit, isFromCommunity, isVerified, isHidden, isPending]
+      required: [id, name, address, type, aliases, latitude, longitude, phone, openingHours, isClosed, photoUrl, photoThumbnailUrl, photoCredit, isFromCommunity, isVerified, isHidden, isPending, isMine]
       properties:
         id: {type: string, format: uuid}
         name: {type: string}
@@ -932,6 +932,7 @@ components:
         isVerified: {type: boolean, description: 'Vérifié par l admin : plus modifiable par un membre'}
         isHidden: {type: boolean, description: 'Masqué de la carte, encore envoyé par la synchronisation'}
         isPending: {type: boolean, description: 'En attente d accord, visible par la bande de son auteur seulement'}
+        isMine: {type: boolean, description: 'Ajouté par la personne connectée. L identifiant de l auteur n est jamais rendu'}
     PlaceEnvelope:
       type: object
       additionalProperties: false

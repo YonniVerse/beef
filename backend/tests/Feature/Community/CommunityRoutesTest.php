@@ -53,6 +53,33 @@ it('marks member contributions and never exposes their author or crew', function
     expect($imported->is_from_community)->toBeFalse();
 });
 
+it('tells only the author that a place is theirs, wherever a place is returned', function (): void {
+    $author = User::factory()->create();
+    $crewmate = User::factory()->create();
+    crewOf($author, $crewmate);
+    Sanctum::actingAs($author);
+    $input = communityPlaceInput();
+    $url = "/api/v1/places/{$input['id']}";
+
+    $created = $this->postJson('/api/v1/places', $input)->assertCreated()->assertJsonPath('data.isMine', true);
+    assertMatchesContract($created, 'post', '/places');
+    $this->postJson('/api/v1/places', $input)->assertJsonPath('data.isMine', true);
+    $this->patchJson($url, ['name' => 'Chez Lala bis'])->assertOk()->assertJsonPath('data.isMine', true);
+
+    $ownIds = fn (string $route, string $key): array => collect($this->getJson($route)->assertOk()->json($key))
+        ->where('isMine', true)->pluck('id')->all();
+    expect($ownIds('/api/v1/places', 'data'))->toBe([$input['id']])
+        ->and($ownIds('/api/v1/sync', 'places'))->toBe([$input['id']]);
+
+    Sanctum::actingAs($crewmate);
+    $sync = $this->getJson('/api/v1/sync')->assertOk();
+    assertMatchesContract($sync, 'get', '/sync');
+    expect($sync->json('places.*.isMine'))->not->toBeEmpty()->each->toBeFalse()
+        ->and($ownIds('/api/v1/places', 'data'))->toBe([])
+        ->and($sync->json('places.*.id'))->toContain($input['id'])
+        ->and(json_encode($sync->json('places')))->not->toContain($author->id);
+});
+
 it('lets only the author correct a non-verified place', function (): void {
     $author = User::factory()->create();
     $other = User::factory()->create();

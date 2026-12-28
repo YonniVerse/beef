@@ -160,7 +160,7 @@ class RecordMealViewModel(
 
     private suspend fun prove(fix: Fix, isPlaceProposed: Boolean) {
         val known = places.places.first()
-        val open = known.filterNot { it.isClosed }
+        val open = known.filterNot { it.isClosed || it.isHidden }
         val nearest = open.minByOrNull { it.position.metersTo(fix.position) }
         val chosen = known.find { it.id == uiState.value.draft?.placeId }
         val candidate = if (isPlaceProposed && nearest?.isAround(fix) == true) nearest else chosen

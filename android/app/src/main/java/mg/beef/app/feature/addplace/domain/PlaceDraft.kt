@@ -18,8 +18,8 @@ value class PlaceName private constructor(val value: String) {
 }
 
 data class PlaceDraft(val name: PlaceName, val type: PlaceType, val position: GeoPoint) {
-    /** Un lieu du même nom à moins de 100 m est sans doute le même. */
-    fun findTwin(places: List<Place>): Place? = places.find {
+    /** Un lieu du même nom à moins de 100 m est sans doute le même. Un lieu masqué ne compte pas pour le serveur. */
+    fun findTwin(places: List<Place>): Place? = places.filterNot { it.isHidden }.find {
         it.name.equals(name.value, ignoreCase = true) && it.position.metersTo(position) < SAME_PLACE_METERS
     }
 }

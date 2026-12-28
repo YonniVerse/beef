@@ -21,7 +21,6 @@ import mg.beef.app.core.ui.BeefMotion
 import mg.beef.app.core.ui.LightSystemIcons
 import mg.beef.app.feature.choose.ui.ChooseViewModel
 import mg.beef.app.feature.crew.ui.CrewActions
-import mg.beef.app.feature.crew.ui.CrewPage
 import mg.beef.app.feature.meal.ui.MealExits
 import mg.beef.app.feature.meal.ui.MealScreen
 import mg.beef.app.feature.meal.ui.PlannedMeal
@@ -41,9 +40,6 @@ import mg.beef.app.feature.session.ui.SessionUiState
 /** Fond transparent de la pile : les onglets et le lieu ouvert, qui restent vivants dessous. */
 @Serializable
 data object NoPageKey : NavKey
-
-@Serializable
-data object CrewKey : NavKey
 
 /**
  * [isChosen] : la saisie part d'un lieu connu, qui s'impose alors. [orderId] : elle suit une commande servie.
@@ -96,10 +92,24 @@ class PageContext(
     val places: List<Place>,
     val placeLinks: PlaceLinks,
     val orderLinks: OrderLinks
-)
+) {
+    /** Lieux masqués compris, pour ce qui parle d'un ancien repas. */
+    val knownPlaces: List<Place> get() = places + placeLinks.hiddenPlaces
 
-/** [onOpen] et [onAdd] se passent sur la carte, sous les pages. [onAdd] reçoit le nom déjà tapé. */
-class PlaceLinks(val onOpen: (String) -> Unit, val onFavorite: (Place) -> Unit, val onAdd: (String) -> Unit)
+    fun find(placeId: String): Place? = knownPlaces.find { it.id == placeId }
+}
+
+/**
+ * [onOpen] et [onAdd] se passent sous les pages. [onAdd] reçoit le nom déjà tapé. [hiddenPlaces] : masqués par
+ * l'administration, seuls les anciens repas et les sorties déjà prévues y mènent.
+ */
+class PlaceLinks(
+    val onOpen: (String) -> Unit,
+    val onFavorite: (Place) -> Unit,
+    val onAdd: (String) -> Unit,
+    val onCorrect: (before: Place, after: Place) -> Unit = { _, _ -> },
+    val hiddenPlaces: List<Place> = emptyList()
+)
 
 /** Pages posées au-dessus des onglets. */
 @Composable
@@ -122,16 +132,14 @@ fun Pages(pages: NavBackStack<NavKey>, context: PageContext, choose: ChooseViewM
         predictivePopTransitionSpec = { slideInVertically(snap()) { 0 } togetherWith slideOut },
         entryProvider = entryProvider {
             entry<NoPageKey> { Box(Modifier.fillMaxSize()) }
-            entry<CrewKey> { key ->
-                CrewPage(latest.crew, latest.session, latest.crewActions, onClose = { pages.closePage(key) })
-            }
+            profileEntries(pages) { latest }
             entry<RecordMealKey> { key -> RecordMealPage(key, pages, latest) }
             entry<MealKey> { key -> MealPage(key, pages, latest) }
             chooseEntries(pages, { latest }, choose)
             orderEntries(pages) { latest.orderLinks }
             entry<PlaceKey> { key -> PlacePage(key, pages, latest) }
             entry<DishKey> { key ->
-                val menu = latest.places.find { it.id == key.placeId }?.dishes.orEmpty()
+                val menu = latest.find(key.placeId)?.dishes.orEmpty()
                 DishScreen(key.placeId, menu, menu.find { it.id == key.dishId }, onClose = { pages.closePage(key) })
             }
             entry<OutingKey> { key -> PlannedOutingPage(key, pages, latest) }
@@ -147,7 +155,7 @@ private fun PlannedOutingPage(key: OutingKey, pages: NavBackStack<NavKey>, conte
         pages.add(RecordMealKey(outing.placeId, isChosen = outing.placeId != null, planned = planned))
         Unit
     }
-    OutingPage(key.outingId, context.places, context.crew, { pages.closePage(key) }, recordMeal)
+    OutingPage(key.outingId, context.knownPlaces, context.crew, { pages.closePage(key) }, recordMeal)
 }
 
 @Composable
@@ -160,17 +168,17 @@ private fun MealPage(key: MealKey, pages: NavBackStack<NavKey>, context: PageCon
         },
         onAddDish = { placeId -> pages.add(DishKey(placeId)) }
     )
-    MealScreen(key.mealId, key.startsWithRating, context.places, exits)
+    MealScreen(key.mealId, key.startsWithRating, context.knownPlaces, exits)
 }
 
 @Composable
 private fun PlacePage(key: PlaceKey, pages: NavBackStack<NavKey>, context: PageContext) {
-    val place = context.places.find { it.id == key.placeId } ?: return
+    val place = context.find(key.placeId) ?: return
     LightSystemIcons()
     val actions = PlaceActions(
         onClose = { pages.closePage(key) },
         onRecordMeal = { pages.add(RecordMealKey(place.id, isChosen = true)) },
-        onEditDish = { dish -> pages.add(DishKey(place.id, dish?.id)) },
+        edits = pages.editsOf(place.id),
         onFavorite = { context.placeLinks.onFavorite(place) },
         onStartOrder = { mode -> context.orderLinks.start(place.id, mode) },
         onOpenOrder = { context.orderLinks.at(place.id)?.let(context.orderLinks::open) }
@@ -192,5 +200,5 @@ private fun RecordMealPage(key: RecordMealKey, pages: NavBackStack<NavKey>, cont
     )
     val memberIds = context.crew.members.map { it.id }.toSet()
     val start = RecordStart(key.placeId, key.isChosen, memberIds, key.orderId, key.planned)
-    RecordMealScreen(start, context.places, context.crew, exits)
+    RecordMealScreen(start, context.knownPlaces, context.crew, exits)
 }

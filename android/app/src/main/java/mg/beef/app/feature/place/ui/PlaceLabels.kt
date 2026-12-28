@@ -37,6 +37,16 @@ fun Place.subtitle(): String {
     return address?.let { stringResource(R.string.place_kind_and_address, kind, it) } ?: kind
 }
 
+/** D'où vient le lieu. Un lieu importé et pas encore vérifié ne dit rien. */
+@Composable
+fun Place.originSentence(): String? = when {
+    isHidden -> R.string.place_hidden
+    origin.isPending -> R.string.place_pending
+    origin.isVerified -> R.string.place_verified
+    origin.isFromCommunity -> R.string.place_from_community
+    else -> null
+}?.let { stringResource(it) }
+
 @Composable
 fun Place.progressSentence(): String = if (isFullyTasted) {
     stringResource(R.string.menu_fully_tasted)

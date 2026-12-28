@@ -1,5 +1,6 @@
 package mg.beef.app.feature.crew.ui
 
+import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.padding
@@ -49,11 +50,16 @@ fun CrewScreen(
 
 /** Pour qui s'est trompé de compte. */
 @Composable
-fun SignOutAction(uiState: SessionUiState, actions: CrewActions, modifier: Modifier = Modifier) {
+fun SignOutAction(
+    uiState: SessionUiState,
+    actions: CrewActions,
+    modifier: Modifier = Modifier,
+    @StringRes text: Int = R.string.sign_out_action
+) {
     val isRunning = uiState.isRunning(SessionAction.SIGN_OUT)
     Column(modifier, verticalArrangement = Arrangement.spacedBy(12.dp)) {
         BeefButton(
-            text = stringResource(if (isRunning) R.string.sign_out_running else R.string.sign_out_action),
+            text = stringResource(if (isRunning) R.string.sign_out_running else text),
             onClick = { actions.onSignOut(false) },
             isEnabled = !uiState.isBusy,
             style = ButtonStyle.QUIET

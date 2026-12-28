@@ -25,6 +25,7 @@ import mg.beef.app.feature.session.domain.CrewMember
 
 private const val MAX_FACES = 4
 private val FaceOverlap = 9.dp
+private val LargeFace = 60.dp
 
 /** Initiales qui se chevauchent un peu, chacune de la même couleur partout. TalkBack lit les noms entiers. */
 @Composable
@@ -47,7 +48,8 @@ fun MemberFaces(
                     .background(crew.colorOf(member), CircleShape)
                     .border(2.dp, ring, CircleShape)
             ) {
-                Text(initialOf(member.name), color = Color.White, style = BeefText.face)
+                val style = if (size < LargeFace) BeefText.face else BeefText.sheetTitle
+                Text(initialOf(member.name), color = Color.White, style = style)
             }
         }
     }
