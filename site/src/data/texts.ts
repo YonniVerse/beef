@@ -13,7 +13,7 @@ export const texts = {
         facts: `Android ${release.minimumAndroid} ou plus récent, ${release.sizeInMegabytes} Mo.`,
         discover: 'Voir comment ça marche',
         soon: `Bientôt sur Android ${release.minimumAndroid} ou plus récent.`,
-        screen: 'La carte de Diego dans Beef, avec un restaurant où 7 plats sur 12 sont goûtés.',
+        screen: 'Le Plan avec le panneau « À reprendre » : Chez Tovo, encore 3 plats, avec la recherche et les contrôles du plan.',
     },
     menu: {
         title: 'Goûter toute la carte',
@@ -34,7 +34,7 @@ export const texts = {
         waiting: 'Commandé chez Pizza Kintana',
         served: "C'est servi, en route pour manger",
         spot: 'Le muret du port',
-        screen: "Le repas à noter : 23 minutes d'attente, 1 000 ariary d'emballage, mangé au muret du port.",
+        screen: "L'écran d'ajout d'un repas : 23 minutes d'attente, 1 000 ariary d'emballage, mangé au muret du port.",
         map: 'Plan de Diego Suarez, du centre au port.',
         credit: 'Plan : contributeurs OpenStreetMap',
     },
@@ -43,24 +43,24 @@ export const texts = {
         steps: [
             {
                 capture: 'carte',
-                body: 'La carte montre les restos de Diego, et ce que vous avez déjà goûté dans chacun.',
-                screen: 'La carte de Diego, avec la fiche du restaurant Chez Mirana.',
+                body: 'Le Plan montre les lieux de Diego et ce que vous avez déjà goûté dans chacun.',
+                screen: "Le Plan de Diego avec le panneau « À reprendre », Chez Tovo et la barre d'actions en bas.",
             },
             {
                 capture: 'favoris',
-                body: 'Garde seulement les favoris de la bande, les lieux jamais testés ou les cartes à finir.',
-                screen: 'La recherche filtrée sur les favoris : cinq lieux, avec les membres qui veulent y aller.',
+                body: 'Retrouve tes favoris, les lieux jamais testés ou les cartes à finir.',
+                screen: 'Le panneau des lieux ouvert sur « Favoris » : quatre lieux, dont Chez Tovo et Le Four de Kabary.',
             },
             {
                 capture: 'tirage',
-                body: 'Si personne ne se décide, Beef tire au sort parmi vos favoris.',
+                body: 'Si personne ne se décide, Beef peut tirer un lieu au sort parmi tes favoris.',
                 screen: 'Le tirage au sort a choisi La Table de Soa.',
             },
         ],
     },
     memories: {
         title: "Ce qu'il en reste",
-        body: "Chaque repas se range dans le calendrier avec ses photos. Réunies, elles font l'album de la bande.",
+        body: "Ajoute des photos depuis l'album de ton téléphone, puis retrouve-les dans le calendrier et l'album de la bande.",
         month: 'Décembre 2026',
         days: ['lun.', 'mar.', 'mer.', 'jeu.', 'ven.', 'sam.', 'dim.'],
     },
@@ -73,7 +73,7 @@ export const texts = {
         steps: [
             'Télécharge le fichier beef.apk depuis ton téléphone.',
             "Ouvre-le. Android te demande d'autoriser ton navigateur à installer des applications : accepte.",
-            'Touche Installer, ouvre Beef et connecte-toi avec ton compte Google.',
+            "Touche Installer, ouvre Beef et connecte-toi avec ton compte Google. Pour rejoindre une bande, entre ensuite le code d'invitation de ton pote.",
         ],
         offlineTitle: 'Sans réseau',
         offline: 'Tout se lit et se note hors ligne. Beef envoie vos repas quand le réseau revient.',
