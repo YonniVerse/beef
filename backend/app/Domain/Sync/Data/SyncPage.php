@@ -25,6 +25,7 @@ final readonly class SyncPage
      * @param  Collection<int, Notification>  $notifications  celles du lecteur, dans cette bande
      * @param  list<string>  $deletedPhotoIds
      * @param  list<string>  $cancelledOutingIds
+     * @param  list<string>  $deletedMealIds
      */
     public function __construct(
         public bool $isReset,
@@ -40,5 +41,6 @@ final readonly class SyncPage
         public Collection $notifications,
         public array $deletedPhotoIds,
         public array $cancelledOutingIds,
+        public array $deletedMealIds,
     ) {}
 }

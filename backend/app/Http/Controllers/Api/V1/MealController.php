@@ -7,6 +7,7 @@ namespace App\Http\Controllers\Api\V1;
 use App\Domain\Accounts\Models\User;
 use App\Domain\Crews\Actions\FindCurrentCrew;
 use App\Domain\Meals\Actions\CorrectMeal;
+use App\Domain\Meals\Actions\DeleteMeal;
 use App\Domain\Meals\Actions\FindCrewMeal;
 use App\Domain\Meals\Actions\RecordMeal;
 use App\Domain\Meals\Models\Meal;
@@ -21,6 +22,7 @@ use App\Http\Resources\MealResource;
 use Illuminate\Container\Attributes\CurrentUser;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Http\Response;
 
 // Chaque action part de la bande du compte : l'appartenance fait office de droit.
 final class MealController extends Controller
@@ -48,7 +50,14 @@ final class MealController extends Controller
 
     public function update(CorrectMealRequest $request, string $meal, CorrectMeal $correct, #[CurrentUser] User $user): MealResource
     {
-        return MealResource::make($correct->handle($user, $meal, $request->extras()));
+        return MealResource::make($correct->handle($user, $meal, $request->extras(), $request->eatenAt()));
+    }
+
+    public function destroy(string $meal, DeleteMeal $delete, #[CurrentUser] User $user): Response
+    {
+        $delete->handle($user, $meal);
+
+        return response()->noContent();
     }
 
     public function rate(RateMealRequest $request, string $meal, RateMeal $rate): MealResource

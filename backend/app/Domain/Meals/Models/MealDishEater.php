@@ -13,9 +13,11 @@ use Illuminate\Database\Eloquent\Model;
  * @property string $meal_id
  * @property string $menu_item_id
  * @property string $user_id
+ * @property string|null $size_label taille choisie, figée au moment du repas
+ * @property int|null $price prix payé, figé au moment du repas
  * @property int|null $taste
  */
-#[Fillable(['meal_id', 'menu_item_id', 'user_id', 'taste'])]
+#[Fillable(['meal_id', 'menu_item_id', 'user_id', 'size_label', 'price', 'taste'])]
 final class MealDishEater extends Model
 {
     public $incrementing = false;
@@ -25,6 +27,6 @@ final class MealDishEater extends Model
     /** @return array<string, string> */
     protected function casts(): array
     {
-        return ['taste' => 'integer'];
+        return ['price' => 'integer', 'taste' => 'integer'];
     }
 }

@@ -5,72 +5,80 @@ declare(strict_types=1);
 namespace App\Domain\Meals\Actions;
 
 use App\Domain\Accounts\Models\User;
-use App\Domain\Crews\Actions\FindCurrentCrew;
+use App\Domain\Crews\Actions\LockCurrentCrew;
 use App\Domain\Crews\Exceptions\CrewNotReady;
 use App\Domain\Crews\Models\Crew;
+use App\Domain\Goals\Actions\AnnounceGoals;
 use App\Domain\Meals\Data\NewMeal;
 use App\Domain\Meals\Exceptions\InvalidParticipants;
 use App\Domain\Meals\Exceptions\InvalidProof;
-use App\Domain\Meals\Exceptions\MealInFuture;
 use App\Domain\Meals\Models\Meal;
+use App\Domain\Notifications\Actions\NotifyMembers;
+use App\Domain\Notifications\Data\CrewEvent;
+use App\Domain\Notifications\Enums\NotificationType;
 use App\Domain\Places\Models\Place;
-use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Support\Facades\DB;
 
 final class RecordMeal
 {
-    private const MINIMUM_PARTICIPANTS = 2;
-
-    private const CLOCK_TOLERANCE_MINUTES = 5;
-
     public function __construct(
-        private readonly FindCurrentCrew $findCurrentCrew,
+        private readonly LockCurrentCrew $lockCurrentCrew,
         private readonly FindCrewMeal $findCrewMeal,
-        private readonly AttachDishes $attachDishes,
-        private readonly AnnounceMeal $announceMeal,
+        private readonly FindTwinMeal $findTwinMeal,
+        private readonly AddShares $addShares,
+        private readonly AnnounceGoals $announceGoals,
+        private readonly NotifyMembers $notifyMembers,
     ) {}
 
     public function handle(User $author, NewMeal $input): Meal
     {
-        $crew = $this->findCurrentCrew->handle($author);
+        return DB::transaction(function () use ($author, $input): Meal {
+            // Le verrou empêche un départ pendant l'enregistrement, et deux ouvertures simultanées de créer deux repas.
+            $crew = $this->lockCurrentCrew->handle($author);
+            // Un rejeu rend le repas tel quel, sans le ressusciter s'il est supprimé.
+            if ($this->isKnown($input->id)) {
+                return $this->findCrewMeal->handle($crew->id, $input->id);
+            }
 
-        // Un rejeu rend le repas tel quel, même si la bande a changé depuis.
-        if (Meal::whereKey($input->id)->exists()) {
-            return $this->findCrewMeal->handle($crew->id, $input->id);
-        }
+            /** @var list<string> $memberIds */
+            $memberIds = $crew->members()->pluck('user_id')->all();
+            $this->checkParticipants($memberIds, $author, $input->participantIds());
+            $this->checkCircumstances($input);
+            Place::lockEatery($input->placeId);
 
-        try {
-            return DB::transaction(fn (): Meal => $this->create($crew, $author, $input));
-        } catch (UniqueConstraintViolationException $exception) {
-            return $this->resolveConflict($crew, $input->id, $exception);
-        }
+            return $this->announceGoals->handle($author, $crew->id, fn (): Meal => $this->open($crew, $author, $input, $memberIds));
+        });
     }
 
-    // Le même envoi est arrivé deux fois en même temps, ou l'identifiant sert à une autre bande.
-    private function resolveConflict(Crew $crew, string $mealId, UniqueConstraintViolationException $exception): Meal
+    private function isKnown(string $mealId): bool
     {
         return Meal::whereKey($mealId)->exists()
-            ? $this->findCrewMeal->handle($crew->id, $mealId)
-            : throw $exception;
+            || DB::table('meal_aliases')->where('id', $mealId)->exists()
+            || DB::table('meal_deletions')->where('meal_id', $mealId)->exists();
     }
 
-    private function create(Crew $crew, User $author, NewMeal $input): Meal
+    /** @param list<string> $memberIds */
+    private function open(Crew $crew, User $author, NewMeal $input, array $memberIds): Meal
     {
-        // Le verrou empêche un départ pendant l'enregistrement.
-        /** @var list<string> $memberIds */
-        $memberIds = $crew->members()->lockForUpdate()->pluck('user_id')->all();
-        $this->checkParticipants($memberIds, $author, $input->participantIds);
-        $this->checkCircumstances($input);
-        Place::lockEatery($input->placeId);
-        // Retenu maintenant : après un départ, on ne saurait plus qui manquait.
-        $isWholeCrew = array_diff($memberIds, $input->participantIds) === [];
+        $twin = $this->findTwinMeal->handle($crew->id, $input);
+        $meal = $twin ?? $this->create($crew, $author, $input, $memberIds);
+        if ($twin !== null) {
+            $this->completeTwin($twin, $input);
+        }
 
-        return $this->announceMeal->handle($author, $crew->id, fn (): Meal => $this->write($crew, $author, $input, $isWholeCrew));
+        /** @var list<string> $newcomerIds */
+        $newcomerIds = $meal->participants()->syncWithoutDetaching($input->participantIds())['attached'];
+        $this->addShares->handle($meal->unsetRelations(), $author, $input->shares);
+        $meal->refreshWholeCrew();
+        $this->notifyMembers->handle(new CrewEvent(NotificationType::MealToRate, $crew->id, $meal->id, $author->id), $newcomerIds);
+
+        return $meal->unsetRelations();
     }
 
-    private function write(Crew $crew, User $author, NewMeal $input, bool $isWholeCrew): Meal
+    /** @param list<string> $memberIds */
+    private function create(Crew $crew, User $author, NewMeal $input, array $memberIds): Meal
     {
-        $meal = Meal::create([
+        return Meal::create([
             'id' => $input->id,
             'crew_id' => $crew->id,
             'place_id' => $input->placeId,
@@ -78,13 +86,23 @@ final class RecordMeal
             'eaten_at' => $input->eatenAt->utc(),
             'mode' => $input->mode,
             'proof_type' => $input->proofType,
-            'is_whole_crew' => $isWholeCrew,
+            'is_whole_crew' => false,
+            'was_revealed' => false,
+            'member_ids' => $memberIds,
             ...$input->extras,
         ]);
-        $meal->participants()->attach($input->participantIds);
-        $this->attachDishes->handle($meal, $input);
+    }
 
-        return $meal;
+    private function completeTwin(Meal $twin, NewMeal $input): void
+    {
+        DB::table('meal_aliases')->insert(['id' => $input->id, 'meal_id' => $twin->id]);
+        $missing = array_filter(
+            $input->extras,
+            fn (int|string|null $value, string $column): bool => $value !== null && $twin->getAttribute($column) === null,
+            ARRAY_FILTER_USE_BOTH,
+        );
+        // Une personne ajoutée maintenant ne doit pas sceller de nouveau des notes déjà lues.
+        $twin->update([...$missing, 'was_revealed' => $twin->isRevealed()]);
     }
 
     /**
@@ -96,11 +114,9 @@ final class RecordMeal
         if (count($memberIds) < Crew::MINIMUM_MEMBERS) {
             throw new CrewNotReady;
         }
-
-        $isValid = count($participantIds) >= self::MINIMUM_PARTICIPANTS
+        $isValid = count($participantIds) >= Meal::MINIMUM_PARTICIPANTS
             && in_array($author->id, $participantIds, true)
             && array_diff($participantIds, $memberIds) === [];
-
         if (! $isValid) {
             throw new InvalidParticipants;
         }
@@ -112,9 +128,6 @@ final class RecordMeal
             throw new InvalidProof;
         }
         $input->mode->checkExtras($input->extras);
-
-        if ($input->eatenAt->gt(now()->addMinutes(self::CLOCK_TOLERANCE_MINUTES))) {
-            throw new MealInFuture;
-        }
+        Meal::checkTime($input->eatenAt);
     }
 }

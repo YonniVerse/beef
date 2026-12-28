@@ -6,7 +6,6 @@ use App\Domain\Accounts\Models\User;
 use App\Domain\Menu\Models\MenuItem;
 use App\Domain\Places\Models\Place;
 use Illuminate\Database\QueryException;
-use Illuminate\Support\Str;
 use Laravel\Sanctum\Sanctum;
 
 beforeEach(function (): void {
@@ -19,14 +18,9 @@ beforeEach(function (): void {
 
 function mealEatenAt(string $mode, string $eatenAtPlaceId): array
 {
-    $item = MenuItem::factory()->create();
-    $ids = [test()->user->id, test()->mate->id];
-
-    return [
-        'id' => (string) Str::uuid7(), 'placeId' => $item->place_id, 'eatenAt' => now()->subHour()->toIso8601String(),
-        'mode' => $mode, 'proofType' => 'photo', 'participantIds' => $ids, 'eatenAtPlaceId' => $eatenAtPlaceId,
-        'dishes' => [['menuItemId' => $item->id, 'eaterIds' => $ids]],
-    ];
+    return openingOf(MenuItem::factory()->create(), [test()->user, test()->mate], [
+        'eatenAt' => now()->subHour()->toIso8601String(), 'mode' => $mode, 'proofType' => 'photo', 'eatenAtPlaceId' => $eatenAtPlaceId,
+    ]);
 }
 
 it('keeps where the crew ate', function (string $mode, string $type): void {

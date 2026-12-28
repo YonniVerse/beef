@@ -11,8 +11,7 @@ use Carbon\CarbonImmutable;
 final readonly class NewMeal
 {
     /**
-     * @param  list<string>  $participantIds
-     * @param  list<array{menuItemId: string, sizeLabel: ?string, price: ?int, eaterIds: list<string>}>  $dishes
+     * @param  array<string, list<DishChoice>>  $shares  plats par participant, sans plat si la personne les choisira elle-même
      * @param  array<string, int|string|null>  $extras  attente, frais et endroit, sous leur nom en base
      */
     public function __construct(
@@ -21,8 +20,13 @@ final readonly class NewMeal
         public CarbonImmutable $eatenAt,
         public MealMode $mode,
         public ProofType $proofType,
-        public array $participantIds,
-        public array $dishes,
+        public array $shares,
         public array $extras,
     ) {}
+
+    /** @return list<string> */
+    public function participantIds(): array
+    {
+        return array_keys($this->shares);
+    }
 }

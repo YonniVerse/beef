@@ -6,6 +6,7 @@ use App\Http\Controllers\Api\V1\AuthController;
 use App\Http\Controllers\Api\V1\CrewController;
 use App\Http\Controllers\Api\V1\GoalController;
 use App\Http\Controllers\Api\V1\MealController;
+use App\Http\Controllers\Api\V1\MealShareController;
 use App\Http\Controllers\Api\V1\MenuItemController;
 use App\Http\Controllers\Api\V1\NotificationController;
 use App\Http\Controllers\Api\V1\OutingController;
@@ -47,6 +48,10 @@ Route::middleware(['auth:sanctum', 'throttle:account'])->group(function (): void
         Route::put('places/{place}/favorite', [PlaceController::class, 'addFavorite']);
         Route::delete('places/{place}/favorite', [PlaceController::class, 'removeFavorite']);
         Route::patch('meals/{meal}', [MealController::class, 'update']);
+        Route::delete('meals/{meal}', [MealController::class, 'destroy']);
+        Route::put('meals/{meal}/dishes', [MealShareController::class, 'update']);
+        Route::put('meals/{meal}/participation', [MealShareController::class, 'join']);
+        Route::delete('meals/{meal}/participation', [MealShareController::class, 'leave']);
         Route::post('outings', [OutingController::class, 'store']);
         Route::patch('outings/{outing}', [OutingController::class, 'update']);
         Route::delete('outings/{outing}', [OutingController::class, 'destroy']);

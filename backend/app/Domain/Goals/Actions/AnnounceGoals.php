@@ -2,18 +2,16 @@
 
 declare(strict_types=1);
 
-namespace App\Domain\Meals\Actions;
+namespace App\Domain\Goals\Actions;
 
 use App\Domain\Accounts\Models\User;
-use App\Domain\Goals\Actions\ListGoals;
 use App\Domain\Goals\Data\GoalProgress;
-use App\Domain\Meals\Models\Meal;
 use App\Domain\Notifications\Actions\NotifyMembers;
 use App\Domain\Notifications\Data\CrewEvent;
 use App\Domain\Notifications\Enums\NotificationType;
 use Closure;
 
-final class AnnounceMeal
+final class AnnounceGoals
 {
     public function __construct(
         private readonly ListGoals $listGoals,
@@ -23,24 +21,21 @@ final class AnnounceMeal
     /**
      * L'avancée des objectifs n'est pas stockée : la comparer avant et après l'écriture dit lesquels viennent d'être atteints.
      *
-     * @param  Closure(): Meal  $write
+     * @template TResult
+     *
+     * @param  Closure(): TResult  $write
+     * @return TResult
      */
-    public function handle(User $author, string $crewId, Closure $write): Meal
+    public function handle(User $author, string $crewId, Closure $write): mixed
     {
         $achievedBefore = $this->achievedGoalIds($author, $crewId);
-        $meal = $write();
-
-        /** @var list<string> $participantIds */
-        $participantIds = $meal->participants()->pluck('users.id')->all();
-        $this->notifyMembers->handle(
-            new CrewEvent(NotificationType::MealToRate, $crewId, $meal->id, $author->id), $participantIds,
-        );
+        $result = $write();
 
         foreach (array_diff($this->achievedGoalIds($author, $crewId), $achievedBefore) as $goalId) {
             $this->notifyMembers->handle(new CrewEvent(NotificationType::GoalAchieved, $crewId, $goalId));
         }
 
-        return $meal;
+        return $result;
     }
 
     /** @return list<string> */

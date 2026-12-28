@@ -6,7 +6,6 @@ namespace App\Http\Resources;
 
 use App\Domain\Accounts\Models\User;
 use App\Domain\Meals\Models\Meal;
-use App\Domain\Meals\Models\MealDish;
 use App\Domain\Meals\Models\MealDishEater;
 use App\Domain\Photos\Models\Photo;
 use App\Domain\Ratings\Models\Rating;
@@ -16,7 +15,7 @@ use Illuminate\Http\Resources\Json\JsonResource;
 /** @mixin Meal */
 final class MealResource extends JsonResource
 {
-    public const RELATIONS = ['participants', 'dishes', 'eatings', 'ratings', 'photos'];
+    public const RELATIONS = ['participants', 'eatings', 'ratings', 'photos'];
 
     /** @return array<string, mixed> */
     public function toArray(Request $request): array
@@ -27,6 +26,7 @@ final class MealResource extends JsonResource
 
         return [
             'id' => $this->id,
+            'authorId' => $this->author_id,
             'placeId' => $this->place_id,
             'eatenAt' => $this->eaten_at->toIso8601String(),
             'mode' => $this->mode->value,
@@ -37,17 +37,13 @@ final class MealResource extends JsonResource
             'eatenAtPlaceId' => $this->eaten_at_place_id,
             'participants' => $this->participants->map(fn (User $user): array => [
                 'id' => $user->id, 'name' => $user->name, 'avatarUrl' => $user->avatar_url,
-            ])->all(),
-            'dishes' => $this->dishes->map(fn (MealDish $dish): array => [
-                'menuItemId' => $dish->menu_item_id,
-                'sizeLabel' => $dish->size_label,
-                'price' => $dish->price,
-                'eaterIds' => $this->eatings->where('menu_item_id', $dish->menu_item_id)->pluck('user_id')->values()->all(),
+                'filledById' => $this->resource->filledById($user->id),
+                'dishes' => $this->dishesOf($user->id),
             ])->all(),
             'photos' => $this->photos->map(fn (Photo $photo): array => PhotoResource::make($photo)->toArray($request))->all(),
             'isRevealed' => $this->resource->isRevealed(),
             'revealsAt' => $this->resource->revealsAt()->toIso8601String(),
-            'ratedUserIds' => $this->ratings->pluck('user_id')->all(),
+            'ratedUserIds' => $this->resource->completeRatings()->pluck('user_id')->all(),
             'ratings' => $this->resource->ratingsVisibleTo($reader->id)->map(fn (Rating $rating): array => [
                 'userId' => $rating->user_id,
                 ...$rating->only([...Rating::CRITERIA, 'comment']),
@@ -57,10 +53,18 @@ final class MealResource extends JsonResource
         ];
     }
 
+    /** @return list<array{menuItemId: string, sizeLabel: string|null, price: int|null}> */
+    private function dishesOf(string $userId): array
+    {
+        return array_values($this->eatings->where('user_id', $userId)->map(fn (MealDishEater $eating): array => [
+            'menuItemId' => $eating->menu_item_id, 'sizeLabel' => $eating->size_label, 'price' => $eating->price,
+        ])->all());
+    }
+
     /** @return list<array{menuItemId: string, score: int|null}> */
     private function tastesOf(string $userId): array
     {
-        return array_values($this->eatings->where('user_id', $userId)->map(
+        return array_values($this->eatings->where('user_id', $userId)->whereNotNull('taste')->map(
             fn (MealDishEater $eating): array => ['menuItemId' => $eating->menu_item_id, 'score' => $eating->taste],
         )->all());
     }

@@ -16,7 +16,7 @@ final class UpdateOuting
 {
     public function __construct(
         private readonly LockCurrentCrew $lockCurrentCrew,
-        private readonly FindEditableOuting $findEditableOuting,
+        private readonly FindOpenOuting $findOpenOuting,
         private readonly CheckUpcomingLimit $checkUpcomingLimit,
         private readonly NotifyMembers $notifyMembers,
     ) {}
@@ -26,7 +26,7 @@ final class UpdateOuting
     {
         return DB::transaction(function () use ($user, $outingId, $changes): Outing {
             $crew = $this->lockCurrentCrew->handle($user);
-            $outing = $this->findEditableOuting->handle($crew, $outingId, $user);
+            $outing = $this->findOpenOuting->handle($crew->id, $outingId);
             $this->checkUpcomingLimit->handle($outing->fill($changes));
             $outing->save();
 

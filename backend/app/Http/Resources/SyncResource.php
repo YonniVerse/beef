@@ -31,7 +31,9 @@ final class SyncResource extends JsonResource
             'goals' => GoalResource::collection($page->goals),
             'favorites' => $page->favorites,
             'notifications' => NotificationResource::collection($page->notifications),
-            'deletions' => ['photoIds' => $page->deletedPhotoIds, 'outingIds' => $page->cancelledOutingIds],
+            'deletions' => [
+                'photoIds' => $page->deletedPhotoIds, 'outingIds' => $page->cancelledOutingIds, 'mealIds' => $page->deletedMealIds,
+            ],
         ];
     }
 }

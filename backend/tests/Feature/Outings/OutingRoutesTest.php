@@ -88,16 +88,21 @@ it('lets its author change it', function (): void {
     assertMatchesContract($response, 'patch', '/outings/{outing}');
 });
 
-it('leaves changes to the author until they leave the crew', function (): void {
+it('lets any member change it, and tells the author', function (): void {
     Sanctum::actingAs($this->mate);
-    $change = ['plannedAt' => now()->addWeek()->toIso8601String()];
+    $response = $this->patchJson($this->url, ['plannedAt' => '2030-06-01T12:00:00Z'])->assertOk()
+        ->assertJsonPath('data.plannedAt', '2030-06-01T12:00:00+00:00')->assertJsonPath('data.authorId', $this->user->id);
 
-    $response = $this->patchJson($this->url, $change)->assertForbidden()->assertJsonPath('code', 'not_outing_author');
     assertMatchesContract($response, 'patch', '/outings/{outing}');
-    assertMatchesContract($this->deleteJson($this->url)->assertForbidden(), 'delete', '/outings/{outing}');
+    expect(notified())->toBe(['outing_changed' => [$this->user->id]]);
+});
+
+it('leaves the cancellation to the author until they leave the crew', function (): void {
+    Sanctum::actingAs($this->mate);
+    $response = $this->deleteJson($this->url)->assertForbidden()->assertJsonPath('code', 'not_outing_author');
+    assertMatchesContract($response, 'delete', '/outings/{outing}');
 
     CrewMember::where('user_id', $this->user->id)->delete();
-    $this->patchJson($this->url, $change)->assertOk();
     $this->deleteJson($this->url)->assertNoContent();
 });
 

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Domain\Photos\Actions;
 
 use App\Domain\Accounts\Models\User;
+use App\Domain\Crews\Actions\LockCurrentCrew;
 use App\Domain\Meals\Models\Meal;
 use App\Domain\Notifications\Actions\NotifyMembers;
 use App\Domain\Notifications\Data\CrewEvent;
@@ -19,6 +20,7 @@ use Illuminate\Support\Facades\DB;
 final class DeclarePhoto
 {
     public function __construct(
+        private readonly LockCurrentCrew $lockCurrentCrew,
         private readonly FindMealAsParticipant $findMeal,
         private readonly PhotoStorage $storage,
         private readonly NotifyMembers $notifyMembers,
@@ -27,22 +29,20 @@ final class DeclarePhoto
     /** @param array{publicId: string, version: int, format: string, signature: string} $upload */
     public function handle(User $user, string $mealId, array $upload): Photo
     {
-        $meal = $this->findMeal->handle($user, $mealId);
-        $isProven = str_starts_with($upload['publicId'], Photo::publicIdPrefix($meal->id, $user->id))
-            && $this->storage->isGenuine($upload['publicId'], $upload['version'], $upload['signature']);
+        return DB::transaction(function () use ($user, $mealId, $upload): Photo {
+            // Le verrou rend le compte des photos exact, et le repas ne peut pas être supprimé entre-temps.
+            $this->lockCurrentCrew->handle($user);
+            $meal = $this->findMeal->handle($user, $mealId);
+            $isProven = str_starts_with($upload['publicId'], Photo::publicIdPrefix($meal->id, $user->id))
+                && $this->storage->isGenuine($upload['publicId'], $upload['version'], $upload['signature']);
 
-        if (! $isProven) {
-            throw new InvalidPhotoProof;
-        }
-
-        return DB::transaction(fn (): Photo => $this->record($meal, $user, $upload));
+            return $isProven ? $this->record($meal, $user, $upload) : throw new InvalidPhotoProof;
+        });
     }
 
     /** @param array{publicId: string, version: int, format: string, signature: string} $upload */
     private function record(Meal $meal, User $user, array $upload): Photo
     {
-        // Le verrou sur le repas rend le compte des photos exact.
-        Meal::lockForUpdate()->findOrFail($meal->id);
         $existing = $meal->photos()->where('public_id', $upload['publicId'])->first();
 
         if ($existing !== null) {

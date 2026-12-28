@@ -21,7 +21,7 @@ final class PullChanges
 {
     private const PER_PAGE = [
         'places' => 50, 'menuItems' => 100, 'meals' => 20, 'outings' => 50, 'photos' => 200, 'cancelledOutings' => 200,
-        'notifications' => 100,
+        'deletedMeals' => 200, 'notifications' => 100,
     ];
 
     public function __construct(
@@ -81,8 +81,9 @@ final class PullChanges
             'meals' => $this->read->meals($cursor, $crew, $limits['meals']),
             'outings' => $this->read->outings($cursor, $crew, $limits['outings']),
             'notifications' => $this->read->notifications($cursor, $crew, $limits['notifications']),
-            'photos' => $this->read->deletedPhotoIds($cursor, $crew, $limits['photos']),
+            'photos' => $this->read->deletedIds('photos', $cursor, $crew, $limits['photos']),
             'cancelledOutings' => $this->read->cancelledOutingIds($cursor, $crew, $limits['cancelledOutings']),
+            'deletedMeals' => $this->read->deletedIds('deletedMeals', $cursor, $crew, $limits['deletedMeals']),
         ];
         $hasMore = array_any($found, fn (array|Collection $rows, string $list): bool => count($rows) > self::PER_PAGE[$list]);
 
@@ -97,6 +98,7 @@ final class PullChanges
             notifications: $found['notifications']->take(self::PER_PAGE['notifications']),
             deletedPhotoIds: array_slice($found['photos'], 0, self::PER_PAGE['photos']),
             cancelledOutingIds: array_slice($found['cancelledOutings'], 0, self::PER_PAGE['cancelledOutings']),
+            deletedMealIds: array_slice($found['deletedMeals'], 0, self::PER_PAGE['deletedMeals']),
         );
     }
 

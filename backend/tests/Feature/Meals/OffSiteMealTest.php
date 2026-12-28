@@ -6,7 +6,6 @@ use App\Domain\Accounts\Models\User;
 use App\Domain\Meals\Models\Meal;
 use App\Domain\Menu\Models\MenuItem;
 use Illuminate\Database\QueryException;
-use Illuminate\Support\Str;
 use Laravel\Sanctum\Sanctum;
 
 beforeEach(function (): void {
@@ -18,13 +17,8 @@ beforeEach(function (): void {
 function offSiteMeal(string $mode, string $proofType, array $extras = []): array
 {
     $item = MenuItem::first() ?? MenuItem::factory()->create();
-    $ids = [test()->user->id, test()->mate->id];
 
-    return [
-        'id' => (string) Str::uuid7(), 'placeId' => $item->place_id, 'eatenAt' => now()->subHour()->toIso8601String(),
-        'mode' => $mode, 'proofType' => $proofType, 'participantIds' => $ids,
-        'dishes' => [['menuItemId' => $item->id, 'eaterIds' => $ids]], ...$extras,
-    ];
+    return openingOf($item, [test()->user, test()->mate], ['mode' => $mode, 'proofType' => $proofType, ...$extras]);
 }
 
 it('accepts any proof for a takeaway meal', function (string $proofType): void {
@@ -104,7 +98,8 @@ it('lets only participants of my crew correct a meal', function (): void {
 
 it('shows the wait and the fees before the reveal, but not the service', function (): void {
     $meal = mealOf($this->crew, [$this->user, $this->mate], ['mode' => 'takeaway', 'wait_minutes' => 15, 'packaging_fee' => 700]);
-    $this->putJson("/api/v1/meals/{$meal->id}/rating", ['tastes' => [], 'quantity' => 2, 'price' => 3, 'service' => 1])->assertOk()
+    $item = eat($meal, [$this->user]);
+    $this->putJson("/api/v1/meals/{$meal->id}/rating", ['tastes' => [['menuItemId' => $item->id, 'score' => 3]], 'quantity' => 2, 'price' => 3, 'service' => 1])->assertOk()
         ->assertJsonPath('data.ratings.0.service', 1);
 
     Sanctum::actingAs($this->watcher);

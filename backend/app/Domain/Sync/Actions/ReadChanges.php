@@ -23,6 +23,8 @@ final class ReadChanges
     // Marge sur l'heure du passage précédent : un doublon ne coûte rien, un oubli si.
     private const MARGIN_SECONDS = 300;
 
+    private const DELETIONS = ['photos' => ['photo_deletions', 'photo_id'], 'deletedMeals' => ['meal_deletions', 'meal_id']];
+
     /** @return Collection<int, Place> */
     public function places(SyncCursor $cursor, int $limit): Collection
     {
@@ -75,19 +77,23 @@ final class ReadChanges
             ->whereNotNull('cancelled_at')->limit($limit)->pluck('id')->all();
     }
 
-    /** @return list<string> */
-    public function deletedPhotoIds(SyncCursor $cursor, ?Crew $crew, int $limit): array
+    /**
+     * @param  key-of<self::DELETIONS>  $list
+     * @return list<string>
+     */
+    public function deletedIds(string $list, SyncCursor $cursor, ?Crew $crew, int $limit): array
     {
         // Un premier passage part d'un téléphone vide : rien à effacer.
         if ($cursor->since === null) {
             return [];
         }
+        [$table, $column] = self::DELETIONS[$list];
 
         /** @var list<string> */
-        return DB::table('photo_deletions')->where('crew_id', $crew?->id)
+        return DB::table($table)->where('crew_id', $crew?->id)
             ->whereRaw('sync_xid >= ?::xid8', [$cursor->since])
-            ->when($cursor->after['photos'] ?? null, fn ($query, string $id) => $query->where('photo_id', '>', $id))
-            ->orderBy('photo_id')->limit($limit)->pluck('photo_id')->all();
+            ->when($cursor->after[$list] ?? null, fn ($query, string $id) => $query->where($column, '>', $id))
+            ->orderBy($column)->limit($limit)->pluck($column)->all();
     }
 
     /**
