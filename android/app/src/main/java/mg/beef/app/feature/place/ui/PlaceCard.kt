@@ -8,7 +8,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -28,6 +28,7 @@ import mg.beef.app.R
 import mg.beef.app.core.ui.BeefText
 import mg.beef.app.core.ui.ColorPair
 import mg.beef.app.core.ui.PhotoOrInitial
+import mg.beef.app.core.ui.PhotoSize
 import mg.beef.app.core.ui.ProgressBar
 import mg.beef.app.core.ui.pressable
 import mg.beef.app.feature.place.domain.Place
@@ -67,7 +68,7 @@ fun PlaceCard(
     Box(surface) {
         if (isCompact) {
             Row(Modifier.height(112.dp), verticalAlignment = Alignment.CenterVertically) {
-                PhotoOrInitial(place.photo, place.name, place.tone, Modifier.width(112.dp).height(112.dp))
+                PhotoOrInitial(place.photo, place.name, place.tone, Modifier.size(112.dp), PhotoSize.MEDIUM)
                 CardText(place, Modifier.padding(end = HeartSpace))
             }
         } else {

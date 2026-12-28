@@ -30,7 +30,8 @@ final class CloudinaryPhotoStorage implements PhotoStorage, PlacePhotoStorage
     // Réduit l'image avant son stockage : Cloudinary ne sait pas refuser un envoi signé trop lourd.
     private const UPLOAD_TRANSFORMATION = 'c_limit,h_2048,w_2048';
 
-    private const THUMBNAIL_TRANSFORMATION = 'c_limit,q_auto,w_480';
+    // L'album, la révélation et les fiches l'affichent sur presque toute la largeur d'un téléphone.
+    private const THUMBNAIL_TRANSFORMATION = 'c_limit,q_auto,w_960';
 
     /** @param array<mixed> $config */
     public function __construct(private readonly array $config) {}
@@ -161,7 +162,7 @@ final class CloudinaryPhotoStorage implements PhotoStorage, PlacePhotoStorage
 
     public function placeThumbnailUrl(string $publicId, int $version, string $format): string
     {
-        return $this->deliveryUrl('c_fill,ar_16:9,q_auto,w_480', $publicId, $version, $format);
+        return $this->deliveryUrl('c_fill,ar_16:9,q_auto,w_960', $publicId, $version, $format);
     }
 
     private function endpoint(string $action): string

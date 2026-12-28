@@ -68,10 +68,10 @@ it('gives a light thumbnail whose signature locks the size', function (): void {
     $response = $this->getJson("/api/v1/meals/{$this->meal->id}")->assertJsonPath('data.photos.0.id', $photo->id);
 
     assertMatchesContract($response, 'get', '/meals/{meal}');
-    $digest = base64_encode(sha1('c_limit,q_auto,w_480/beef/meals/test/photo.webpsecret', true));
+    $digest = base64_encode(sha1('c_limit,q_auto,w_960/beef/meals/test/photo.webpsecret', true));
     $signature = substr(strtr($digest, '+/', '-_'), 0, 8);
     expect($response->json('data.photos.0.thumbnailUrl'))
-        ->toBe("https://res.cloudinary.com/demo/image/authenticated/s--$signature--/c_limit,q_auto,w_480/v1/beef/meals/test/photo.webp");
+        ->toBe("https://res.cloudinary.com/demo/image/authenticated/s--$signature--/c_limit,q_auto,w_960/v1/beef/meals/test/photo.webp");
 });
 
 it('does not believe the phone', function (Closure $change): void {

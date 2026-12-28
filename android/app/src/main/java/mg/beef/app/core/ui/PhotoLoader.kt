@@ -21,11 +21,12 @@ import okhttp3.OkHttpClient
 import okhttp3.Request
 import okhttp3.coroutines.executeAsync
 
-private const val CACHE_BYTES = 24 * 1024 * 1024
+// Une dizaine de photos en pleine largeur : revenir en arrière ne les décode pas de nouveau.
+private const val CACHE_BYTES = 48 * 1024 * 1024
 private const val TINT_SAMPLE_SIZE = 24
 
 /** Une vignette pèse seize fois moins : une grille de photos s'affiche sans charger de grandes images. */
-enum class PhotoSize(val sampling: Int) { FULL(sampling = 1), THUMBNAIL(sampling = 4) }
+enum class PhotoSize(val sampling: Int) { FULL(sampling = 1), MEDIUM(sampling = 2), THUMBNAIL(sampling = 4) }
 
 class LoadedPhoto(val bitmap: Bitmap, val tint: Color)
 

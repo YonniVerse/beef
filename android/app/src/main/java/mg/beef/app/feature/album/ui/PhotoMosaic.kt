@@ -75,8 +75,9 @@ private fun Tile(meal: MealPhotos, index: Int, opening: PhotoOpening, modifier: 
             .pressable({ opening.open(photo.id) })
             .semantics { contentDescription = description }
     ) {
-        // Vignette du serveur, déjà petite : la réduire encore la rendrait floue à cette taille.
-        PhotoOrInitial(photo.thumbnail, "", ColorPair.FIELD.background, Modifier.fillMaxSize(), PhotoSize.FULL)
+        // Seule la grande case a besoin de toute la vignette ; réduite, elle y serait floue.
+        val size = if (index == 0 && meal.photos.size != 2) PhotoSize.FULL else PhotoSize.MEDIUM
+        PhotoOrInitial(photo.thumbnail, "", ColorPair.FIELD.background, Modifier.fillMaxSize(), size)
         if (hiddenCount > 0) {
             Box(
                 contentAlignment = Alignment.Center,

@@ -51,8 +51,8 @@ fun PhotoGrid(
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 row.forEachIndexed { index, photo ->
                     val name = stringResource(R.string.photo_number, rowIndex * COLUMNS + index + 1)
-                    // Une copie locale est grande, une vignette du serveur est déjà petite.
-                    val size = if (photo.isSent) PhotoSize.FULL else PhotoSize.THUMBNAIL
+                    // Une copie locale est deux fois plus grande que la vignette du serveur.
+                    val size = if (photo.isSent) PhotoSize.MEDIUM else PhotoSize.THUMBNAIL
                     PhotoOrInitial(
                         path = photo.thumbnail,
                         name = "",
