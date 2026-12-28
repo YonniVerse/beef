@@ -42,10 +42,10 @@ const columns: PhotoKey[][] = [
                 {texts.hero.name}
             </h1>
             <p class="hero-pitch">{texts.hero.pitch}</p>
-            <a class="button button-light" href={release.downloadUrl}>
-                {texts.hero.button}
+            <a class="button button-light" href={release.isPublished ? release.downloadUrl : '#carte'}>
+                {release.isPublished ? texts.hero.button : texts.hero.discover}
             </a>
-            <p class="hero-facts">{texts.hero.facts}</p>
+            <p class="hero-facts">{release.isPublished ? texts.hero.facts : texts.hero.soon}</p>
         </div>
         <Phone class="hero-phone">
             <Capture name="carte" alt={texts.hero.screen} class="hero-capture" />

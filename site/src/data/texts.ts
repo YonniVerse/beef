@@ -5,12 +5,14 @@ export const texts = {
     description:
         'Une application Android pour goûter toute la carte de vos restos à plusieurs, noter chaque plat et garder les photos.',
     skip: 'Aller au contenu',
-    download: 'Télécharger',
+    download: release.isPublished ? 'Télécharger' : 'Bientôt disponible',
     hero: {
         name: 'Beef',
         pitch: 'Goûtez toute la carte de vos restos, entre potes.',
         button: 'Télécharger pour Android',
         facts: `Android ${release.minimumAndroid} ou plus récent, ${release.sizeInMegabytes} Mo.`,
+        discover: 'Voir comment ça marche',
+        soon: `Bientôt sur Android ${release.minimumAndroid} ou plus récent.`,
         screen: 'La carte de Diego dans Beef, avec un restaurant où 7 plats sur 12 sont goûtés.',
     },
     menu: {
@@ -63,7 +65,8 @@ export const texts = {
         days: ['lun.', 'mar.', 'mer.', 'jeu.', 'ven.', 'sam.', 'dim.'],
     },
     install: {
-        title: 'Installer Beef',
+        title: release.isPublished ? 'Installer Beef' : 'Bientôt sur Android',
+        soon: "L'application est en cours de finition, et ses écrans peuvent encore changer. Le téléchargement s'ouvrira sur cette page.",
         facts: `Version ${release.version}, ${release.sizeInMegabytes} Mo, pour Android ${release.minimumAndroid} ou plus récent.`,
         scan: "Vise ce code avec l'appareil photo du téléphone pour télécharger l'application.",
         code: 'Code QR du téléchargement',
@@ -80,7 +83,7 @@ export const texts = {
             "Pour prouver un repas sur place ou à emporter, Beef utilise ta position ou une photo. En livraison, une photo suffit et ta position n'est pas envoyée.",
         ],
         sourceTitle: 'Le code',
-        source: 'Beef est un projet libre, fait à Diego Suarez.',
+        source: 'Beef est fait à Diego Suarez, et son code est public.',
         sourceLink: 'Lire le code sur GitHub',
     },
     footer: {

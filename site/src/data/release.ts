@@ -18,6 +18,8 @@ function nameAndroid(apiLevel: string): string {
 }
 
 export const release = {
+    // Passe à true avec la première version publiée : la page affiche alors le téléchargement et l'installation.
+    isPublished: false,
     repository: REPOSITORY,
     // GitHub redirige vers la dernière version publiée. Le fichier joint doit toujours s'appeler beef.apk.
     downloadUrl: `${REPOSITORY}/releases/latest/download/beef.apk`,

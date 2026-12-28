@@ -7,24 +7,33 @@ const code = await QRCode.toString(release.downloadUrl, { type: 'svg', margin: 0
 ---
 
 <section class="install" id="telecharger">
-    <div class="install-main">
-        <div>
+    {release.isPublished ? (
+        <>
+            <div class="install-main">
+                <div>
+                    <h2>{texts.install.title}</h2>
+                    <a class="button button-dark" href={release.downloadUrl}>
+                        {texts.hero.button}
+                    </a>
+                    <p>{texts.install.facts}</p>
+                </div>
+                <figure class="scan">
+                    <div role="img" aria-label={texts.install.code} set:html={code} />
+                    <figcaption>{texts.install.scan}</figcaption>
+                </figure>
+            </div>
+            <ol class="install-steps">
+                {texts.install.steps.map((step) => (
+                    <li>{step}</li>
+                ))}
+            </ol>
+        </>
+    ) : (
+        <div class="install-soon">
             <h2>{texts.install.title}</h2>
-            <a class="button button-dark" href={release.downloadUrl}>
-                {texts.hero.button}
-            </a>
-            <p>{texts.install.facts}</p>
+            <p>{texts.install.soon}</p>
         </div>
-        <figure class="scan">
-            <div role="img" aria-label={texts.install.code} set:html={code} />
-            <figcaption>{texts.install.scan}</figcaption>
-        </figure>
-    </div>
-    <ol class="install-steps">
-        {texts.install.steps.map((step) => (
-            <li>{step}</li>
-        ))}
-    </ol>
+    )}
     <div class="facts">
         <div>
             <h3>{texts.install.privacyTitle}</h3>
