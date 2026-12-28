@@ -16,6 +16,9 @@ use App\Domain\Meals\Models\Meal;
 use App\Domain\Notifications\Actions\NotifyMembers;
 use App\Domain\Notifications\Data\CrewEvent;
 use App\Domain\Notifications\Enums\NotificationType;
+use App\Domain\Orders\Actions\FindCrewOrder;
+use App\Domain\Orders\Exceptions\OrderNotFound;
+use App\Domain\Orders\Models\Order;
 use App\Domain\Places\Models\Place;
 use Illuminate\Support\Facades\DB;
 
@@ -28,6 +31,7 @@ final class RecordMeal
         private readonly AddShares $addShares,
         private readonly AnnounceGoals $announceGoals,
         private readonly NotifyMembers $notifyMembers,
+        private readonly FindCrewOrder $findCrewOrder,
     ) {}
 
     public function handle(User $author, NewMeal $input): Meal
@@ -45,8 +49,9 @@ final class RecordMeal
             $this->checkParticipants($memberIds, $author, $input->participantIds());
             $this->checkCircumstances($input);
             Place::lockEatery($input->placeId);
+            $order = $this->findOrder($crew->id, $input);
 
-            return $this->announceGoals->handle($author, $crew->id, fn (): Meal => $this->open($crew, $author, $input, $memberIds));
+            return $this->announceGoals->handle($author, $crew->id, fn (): Meal => $this->open($crew, $author, $input, $memberIds, $order));
         });
     }
 
@@ -58,13 +63,16 @@ final class RecordMeal
     }
 
     /** @param list<string> $memberIds */
-    private function open(Crew $crew, User $author, NewMeal $input, array $memberIds): Meal
+    private function open(Crew $crew, User $author, NewMeal $input, array $memberIds, ?Order $order): Meal
     {
-        $twin = $this->findTwinMeal->handle($crew->id, $input);
+        $twin = $order?->meal_id === null
+            ? $this->findTwinMeal->handle($crew->id, $input)
+            : $this->findCrewMeal->handle($crew->id, $order->meal_id);
         $meal = $twin ?? $this->create($crew, $author, $input, $memberIds);
         if ($twin !== null) {
             $this->completeTwin($twin, $input);
         }
+        $this->linkOrder($order, $meal);
 
         /** @var list<string> $newcomerIds */
         $newcomerIds = $meal->participants()->syncWithoutDetaching($input->participantIds())['attached'];
@@ -73,6 +81,31 @@ final class RecordMeal
         $this->notifyMembers->handle(new CrewEvent(NotificationType::MealToRate, $crew->id, $meal->id, $author->id), $newcomerIds);
 
         return $meal->unsetRelations();
+    }
+
+    private function findOrder(string $crewId, NewMeal $input): ?Order
+    {
+        if ($input->orderId === null) {
+            return null;
+        }
+        try {
+            $order = $this->findCrewOrder->handle($crewId, $input->orderId);
+        } catch (OrderNotFound) {
+            return null;
+        }
+        if ($order->place_id !== $input->placeId || $order->mode->value !== $input->mode->value) {
+            return null;
+        }
+
+        return $order;
+    }
+
+    private function linkOrder(?Order $order, Meal $meal): void
+    {
+        if ($order === null) {
+            return;
+        }
+        $order->update(['meal_id' => $meal->id]);
     }
 
     /** @param list<string> $memberIds */

@@ -22,6 +22,7 @@ final readonly class NewMeal
         public ProofType $proofType,
         public array $shares,
         public array $extras,
+        public ?string $orderId = null,
     ) {}
 
     /** @return list<string> */

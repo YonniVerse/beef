@@ -8,6 +8,7 @@ use App\Domain\Crews\Models\Crew;
 use App\Domain\Meals\Models\Meal;
 use App\Domain\Menu\Models\MenuItem;
 use App\Domain\Notifications\Models\Notification;
+use App\Domain\Orders\Models\Order;
 use App\Domain\Outings\Models\Outing;
 use App\Domain\Places\Models\Place;
 use App\Domain\Sync\Data\SyncCursor;
@@ -23,7 +24,10 @@ final class ReadChanges
     // Marge sur l'heure du passage précédent : un doublon ne coûte rien, un oubli si.
     private const MARGIN_SECONDS = 300;
 
-    private const DELETIONS = ['photos' => ['photo_deletions', 'photo_id'], 'deletedMeals' => ['meal_deletions', 'meal_id']];
+    private const DELETIONS = [
+        'photos' => ['photo_deletions', 'photo_id'], 'deletedMeals' => ['meal_deletions', 'meal_id'],
+        'deletedOrders' => ['order_deletions', 'order_id'],
+    ];
 
     /** @return Collection<int, Place> */
     public function places(SyncCursor $cursor, int $limit): Collection
@@ -55,6 +59,14 @@ final class ReadChanges
     {
         return $this->changed(Outing::query(), $cursor, 'outings')->where('crew_id', $crew?->id)
             ->whereNull('cancelled_at')->with('answers')->limit($limit)->get();
+    }
+
+    /** @return Collection<int, Order> */
+    public function orders(SyncCursor $cursor, ?Crew $crew, int $limit): Collection
+    {
+        return $this->changed(Order::query(), $cursor, 'orders')->where('crew_id', $crew?->id)
+            ->when($cursor->since === null, fn (Builder $query): Builder => $query->whereNull('meal_id'))
+            ->limit($limit)->get();
     }
 
     /** @return Collection<int, Notification> */

@@ -389,6 +389,7 @@ paths:
                 eatenAt: {type: string, format: date-time}
                 mode: {type: string, enum: [on_site, takeaway, delivery]}
                 proofType: {type: string, enum: [position, photo_position, photo]}
+                orderId: {type: string, format: uuid, nullable: true, description: 'Commande à emporter ou livrée, facultative'}
                 waitMinutes: {type: integer, minimum: 0, maximum: 600, nullable: true, description: 'Hors place seulement'}
                 packagingFee: {type: integer, minimum: 0, maximum: 100000000, nullable: true, description: 'Ariary, hors place seulement'}
                 deliveryFee: {type: integer, minimum: 0, maximum: 100000000, nullable: true, description: 'Ariary, en livraison seulement'}
@@ -549,6 +550,65 @@ paths:
         '403': {description: 'not_photo_author', content: {application/json: {schema: {$ref: '#/components/schemas/Error'}}}}
         '404': {description: 'no_crew ou photo_not_found', content: {application/json: {schema: {$ref: '#/components/schemas/Error'}}}}
         '503': {description: 'photos_unavailable', content: {application/json: {schema: {$ref: '#/components/schemas/Error'}}}}
+  /orders:
+    post:
+      summary: 'Lance une commande à emporter ou livrée, rejouable'
+      description: 'Même bande, même lieu et même mode : une commande encore ouverte est réunie. Le départ le plus ancien reste et l''autre identifiant devient un alias.'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [id, placeId, mode, startedAt]
+              properties:
+                id: {type: string, format: uuid}
+                placeId: {type: string, format: uuid}
+                mode: {type: string, enum: [takeaway, delivery]}
+                startedAt: {type: string, format: date-time, description: 'Heure du téléphone'}
+      responses:
+        '200': {description: 'Commande déjà lancée ou réunie', content: {application/json: {schema: {$ref: '#/components/schemas/OrderEnvelope'}}}}
+        '201': {description: 'Commande lancée', content: {application/json: {schema: {$ref: '#/components/schemas/OrderEnvelope'}}}}
+        '429': {$ref: '#/components/responses/TooManyAttempts'}
+        '401': {$ref: '#/components/responses/Unauthenticated'}
+        '404': {description: 'no_crew, place_not_found ou order_not_found', content: {application/json: {schema: {$ref: '#/components/schemas/Error'}}}}
+        '422': {description: 'order_in_future ou saisie invalide', content: {application/json: {schema: {oneOf: [{$ref: '#/components/schemas/Error'}, {$ref: '#/components/schemas/ValidationError'}]}}}}
+  /orders/{order}/stop:
+    put:
+      summary: 'Arrête une commande, rejouable'
+      description: 'Le premier arrêt reçu reste. stoppedAt nul signifie que la durée est inconnue ; le serveur ne l''invente pas.'
+      parameters: [{name: order, in: path, required: true, schema: {type: string, format: uuid}}]
+      requestBody: {required: true, content: {application/json: {schema: {type: object, additionalProperties: false, required: [stoppedAt], properties: {stoppedAt: {type: string, format: date-time, nullable: true}}}}}}
+      responses:
+        '200': {description: 'Commande arrêtée', content: {application/json: {schema: {$ref: '#/components/schemas/OrderEnvelope'}}}}
+        '429': {$ref: '#/components/responses/TooManyAttempts'}
+        '401': {$ref: '#/components/responses/Unauthenticated'}
+        '404': {description: 'no_crew ou order_not_found', content: {application/json: {schema: {$ref: '#/components/schemas/Error'}}}}
+        '409': {description: 'order_closed', content: {application/json: {schema: {$ref: '#/components/schemas/Error'}}}}
+        '422': {description: 'stop_before_start, order_in_future ou saisie invalide', content: {application/json: {schema: {oneOf: [{$ref: '#/components/schemas/Error'}, {$ref: '#/components/schemas/ValidationError'}]}}}}
+  /orders/{order}:
+    patch:
+      summary: 'Corrige le départ ou l''arrêt de la commande'
+      description: 'Tout membre peut corriger les heures tant que la commande n''est pas liée à un repas. Le dernier changement gagne.'
+      parameters: [{name: order, in: path, required: true, schema: {type: string, format: uuid}}]
+      requestBody: {required: true, content: {application/json: {schema: {type: object, additionalProperties: false, properties: {startedAt: {type: string, format: date-time}, stoppedAt: {type: string, format: date-time, nullable: true}}}}}}
+      responses:
+        '200': {description: 'Commande corrigée', content: {application/json: {schema: {$ref: '#/components/schemas/OrderEnvelope'}}}}
+        '429': {$ref: '#/components/responses/TooManyAttempts'}
+        '401': {$ref: '#/components/responses/Unauthenticated'}
+        '404': {description: 'no_crew ou order_not_found', content: {application/json: {schema: {$ref: '#/components/schemas/Error'}}}}
+        '409': {description: 'order_closed', content: {application/json: {schema: {$ref: '#/components/schemas/Error'}}}}
+        '422': {description: 'stop_before_start, order_in_future ou saisie invalide', content: {application/json: {schema: {oneOf: [{$ref: '#/components/schemas/Error'}, {$ref: '#/components/schemas/ValidationError'}]}}}}
+    delete:
+      summary: 'Abandonne une commande, rejouable'
+      parameters: [{name: order, in: path, required: true, schema: {type: string, format: uuid}}]
+      responses:
+        '204': {description: 'Commande abandonnée'}
+        '429': {$ref: '#/components/responses/TooManyAttempts'}
+        '401': {$ref: '#/components/responses/Unauthenticated'}
+        '404': {description: 'no_crew ou order_not_found', content: {application/json: {schema: {$ref: '#/components/schemas/Error'}}}}
+        '409': {description: 'order_closed', content: {application/json: {schema: {$ref: '#/components/schemas/Error'}}}}
   /outings:
     post:
       summary: 'Propose une sortie, rejouable. Une sortie annulée ne revient pas'
@@ -906,6 +966,25 @@ components:
       required: [data]
       properties:
         data: {$ref: '#/components/schemas/Meal'}
+    Order:
+      type: object
+      additionalProperties: false
+      required: [id, authorId, placeId, mode, startedAt, stoppedAt, isStopped, mealId]
+      properties:
+        id: {type: string, format: uuid}
+        authorId: {type: string, format: uuid}
+        placeId: {type: string, format: uuid}
+        mode: {type: string, enum: [takeaway, delivery]}
+        startedAt: {type: string, format: date-time}
+        stoppedAt: {type: string, format: date-time, nullable: true}
+        isStopped: {type: boolean}
+        mealId: {type: string, format: uuid, nullable: true}
+    OrderEnvelope:
+      type: object
+      additionalProperties: false
+      required: [data]
+      properties:
+        data: {$ref: '#/components/schemas/Order'}
     Taste:
       type: object
       additionalProperties: false
@@ -1072,7 +1151,7 @@ components:
     SyncPage:
       type: object
       additionalProperties: false
-      required: [reset, hasMore, nextCursor, crew, places, menuItems, meals, outings, goals, favorites, notifications, deletions]
+      required: [reset, hasMore, nextCursor, crew, places, menuItems, meals, outings, orders, goals, favorites, notifications, deletions]
       properties:
         reset: {type: boolean}
         hasMore: {type: boolean}
@@ -1082,7 +1161,8 @@ components:
         menuItems: {type: array, items: {$ref: '#/components/schemas/MenuItem'}}
         meals: {type: array, items: {$ref: '#/components/schemas/Meal'}}
         outings: {type: array, items: {$ref: '#/components/schemas/Outing'}}
+        orders: {type: array, items: {$ref: '#/components/schemas/Order'}}
         goals: {type: array, description: 'Tous les objectifs actifs, à chaque page : la liste remplace celle du téléphone, un objectif absent est retiré', items: {$ref: '#/components/schemas/Goal'}}
         favorites: {type: array, description: 'Tous les favoris du lecteur et de sa bande, à chaque page : la liste remplace celle du téléphone. Une personne sans favori est absente', items: {type: object, additionalProperties: false, required: [userId, placeIds], properties: {userId: {type: string, format: uuid}, placeIds: {type: array, maxItems: 200, items: {type: string, format: uuid}}}}}
         notifications: {type: array, items: {$ref: '#/components/schemas/Notification'}}
-        deletions: {type: object, additionalProperties: false, required: [photoIds, outingIds, mealIds], properties: {mealIds: {type: array, items: {type: string, format: uuid}, description: 'Effacer aussi les notifications de ces repas'}, photoIds: {type: array, items: {type: string, format: uuid}}, outingIds: {type: array, items: {type: string, format: uuid}}}}
+        deletions: {type: object, additionalProperties: false, required: [photoIds, outingIds, mealIds, orderIds], properties: {mealIds: {type: array, items: {type: string, format: uuid}, description: 'Effacer aussi les notifications de ces repas'}, photoIds: {type: array, items: {type: string, format: uuid}}, outingIds: {type: array, items: {type: string, format: uuid}}, orderIds: {type: array, items: {type: string, format: uuid}}}}

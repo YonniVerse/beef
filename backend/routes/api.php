@@ -9,6 +9,7 @@ use App\Http\Controllers\Api\V1\MealController;
 use App\Http\Controllers\Api\V1\MealShareController;
 use App\Http\Controllers\Api\V1\MenuItemController;
 use App\Http\Controllers\Api\V1\NotificationController;
+use App\Http\Controllers\Api\V1\OrderController;
 use App\Http\Controllers\Api\V1\OutingController;
 use App\Http\Controllers\Api\V1\PhotoController;
 use App\Http\Controllers\Api\V1\PlaceController;
@@ -38,6 +39,11 @@ Route::middleware(['auth:sanctum', 'throttle:account'])->group(function (): void
     Route::get('meals', [MealController::class, 'index']);
     Route::post('meals', [MealController::class, 'store'])->middleware('throttle:write');
     Route::get('meals/{meal}', [MealController::class, 'show']);
+
+    Route::post('orders', [OrderController::class, 'store'])->middleware('throttle:write');
+    Route::put('orders/{order}/stop', [OrderController::class, 'stop'])->middleware('throttle:write');
+    Route::patch('orders/{order}', [OrderController::class, 'update'])->middleware('throttle:write');
+    Route::delete('orders/{order}', [OrderController::class, 'destroy'])->middleware('throttle:write');
     Route::put('meals/{meal}/rating', [MealController::class, 'rate'])->middleware('throttle:write');
 
     Route::post('meals/{meal}/photos/signature', [PhotoController::class, 'sign'])->middleware('throttle:write');

@@ -10,6 +10,7 @@ use App\Domain\Meals\Exceptions\MealShared;
 use App\Domain\Meals\Exceptions\NotMealAuthor;
 use App\Domain\Meals\Models\Meal;
 use App\Domain\Notifications\Models\Notification;
+use App\Domain\Orders\Models\Order;
 use App\Domain\Outings\Models\Outing;
 use App\Domain\Photos\Actions\ErasePhotos;
 use Illuminate\Support\Facades\DB;
@@ -67,6 +68,7 @@ final class DeleteMeal
         // La sortie redevient prévue.
         Outing::where('meal_id', $meal->id)->update(['meal_id' => null]);
         Notification::where('subject_id', $meal->id)->delete();
+        Order::where('meal_id', $meal->id)->update(['meal_id' => null]);
         $meal->delete();
     }
 }

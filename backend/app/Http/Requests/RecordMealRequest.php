@@ -26,6 +26,7 @@ final class RecordMealRequest extends MealExtrasRequest
             'eatenAt' => ['required', ...self::EATEN_AT_RULES],
             'mode' => ['required', Rule::enum(MealMode::class)],
             'proofType' => ['required', Rule::enum(ProofType::class)],
+            'orderId' => ['sometimes', 'uuid'],
             'participants' => ['required', 'array', 'list', 'max:50'],
             'participants.*.id' => ['required', 'uuid', 'distinct:ignore_case'],
             ...DishChoices::rules('participants.*.'),
@@ -50,6 +51,7 @@ final class RecordMealRequest extends MealExtrasRequest
             proofType: ProofType::from($this->string('proofType')->toString()),
             shares: $shares,
             extras: $this->extras(),
+            orderId: $this->filled('orderId') ? $this->string('orderId')->lower()->toString() : null,
         );
     }
 }
