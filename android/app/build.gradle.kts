@@ -86,8 +86,10 @@ android {
     sourceSets.named("debug") { assets.directories.add("$projectDir/schemas") }
     testOptions {
         unitTests.isIncludeAndroidResources = true
-        // La CI tourne avec --quiet : sans cela, elle ne dit pas quel test échoue.
         unitTests.all { test ->
+            // Les heures attendues sont celles de Diego, quel que soit le réglage de la machine.
+            test.systemProperty("user.timezone", "Indian/Antananarivo")
+            // La CI tourne avec --quiet : sans cela, elle ne dit pas quel test échoue.
             test.testLogging.quiet {
                 events("failed")
                 exceptionFormat = org.gradle.api.tasks.testing.logging.TestExceptionFormat.FULL
