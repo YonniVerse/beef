@@ -1,7 +1,5 @@
 package mg.beef.app.feature.addplace.ui
 
-import androidx.activity.compose.rememberLauncherForActivityResult
-import androidx.activity.result.contract.ActivityResultContracts.RequestMultiplePermissions
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.padding
@@ -22,7 +20,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.heading
@@ -38,18 +35,20 @@ import mg.beef.app.core.ui.BeefButton
 import mg.beef.app.core.ui.BeefField
 import mg.beef.app.core.ui.BeefText
 import mg.beef.app.core.ui.ColorPair
-import mg.beef.app.feature.addplace.data.LocationPermissions
-import mg.beef.app.feature.addplace.data.canLocate
 import mg.beef.app.feature.addplace.domain.PlaceName
 import mg.beef.app.feature.map.ui.MapCamera
 import mg.beef.app.feature.place.domain.GeoPoint
 import mg.beef.app.feature.place.domain.PlaceType
 
-/** [start] place le repère tant que la position n'est pas connue, ou si elle est refusée. */
+/**
+ * [start] place le repère tant que la position n'est pas connue, ou si elle est refusée.
+ * [startName] est le nom déjà tapé dans la recherche.
+ */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun AddPlaceSheet(
     start: GeoPoint,
+    startName: String,
     onDismiss: () -> Unit,
     onAdded: (String) -> Unit,
     viewModel: AddPlaceViewModel = viewModel(factory = AddPlaceViewModel.Factory)
@@ -69,30 +68,34 @@ fun AddPlaceSheet(
         containerColor = ColorPair.BODY.background,
         contentColor = ColorPair.BODY.foreground
     ) {
-        AddPlaceForm(uiState, start, viewModel::submit)
+        AddPlaceForm(uiState, start, startName, viewModel::submit)
     }
 }
 
 /** La position n'est demandée qu'ici, à l'ouverture du panneau, et pas une deuxième fois si le téléphone tourne. */
 @Composable
 private fun AskLocationOnce(viewModel: AddPlaceViewModel) {
-    val context = LocalContext.current
     var hasStarted by rememberSaveable { mutableStateOf(false) }
-    val request = rememberLauncherForActivityResult(RequestMultiplePermissions()) { answers ->
-        if (answers.values.any { it }) viewModel.locate() else viewModel.onLocationRefused()
+    val ask = rememberLocationRequest { isAllowed ->
+        if (isAllowed) viewModel.locate() else viewModel.onLocationRefused()
     }
     LaunchedEffect(Unit) {
         if (hasStarted) return@LaunchedEffect
         hasStarted = true
         viewModel.start()
-        if (context.canLocate()) viewModel.locate() else request.launch(LocationPermissions)
+        ask()
     }
 }
 
 @Composable
-private fun AddPlaceForm(uiState: AddPlaceUiState, start: GeoPoint, onSubmit: (String, PlaceType, GeoPoint) -> Unit) {
+private fun AddPlaceForm(
+    uiState: AddPlaceUiState,
+    start: GeoPoint,
+    startName: String,
+    onSubmit: (String, PlaceType, GeoPoint) -> Unit
+) {
     val camera = remember { MapCamera() }
-    val name = rememberTextFieldState()
+    val name = rememberTextFieldState(startName)
     var type by rememberSaveable { mutableStateOf(PlaceType.RESTAURANT) }
     val submit = { onSubmit(name.text.toString(), type, camera.center ?: start) }
     Column(

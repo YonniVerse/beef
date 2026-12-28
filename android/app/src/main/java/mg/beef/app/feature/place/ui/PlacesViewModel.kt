@@ -50,6 +50,10 @@ class PlacesViewModel(private val repository: PlaceRepository) : ViewModel() {
         viewModelScope.launch { repository.dismissRefusal(id) }
     }
 
+    fun toggleFavorite(place: Place) {
+        viewModelScope.launch { repository.setFavorite(place.id, !place.isFavorite) }
+    }
+
     /** La fiche au centre a changé. */
     fun select(id: String) = mutableUiState.update { it.copy(selectedId = id) }
 

@@ -84,6 +84,7 @@ private fun enterCrewOverHome() =
 
 @Composable
 private fun SessionScreen(session: Session, uiState: SessionUiState, invitedCode: String, viewModel: SessionViewModel) {
+    val crewActions = CrewActions(viewModel::leaveCrew, viewModel::signOut, viewModel::dismissError)
     when (session) {
         Session.Loading -> Box(Modifier.fillMaxSize().background(ColorPair.BODY.background))
 
@@ -103,21 +104,21 @@ private fun SessionScreen(session: Session, uiState: SessionUiState, invitedCode
                 uiState = uiState,
                 onCreate = viewModel::createCrew,
                 onJoin = viewModel::joinCrew,
-                onSignOut = viewModel::signOut,
+                actions = crewActions,
                 invitedCode = invitedCode
             )
 
         is Session.InCrew -> if (session.crew.isReady) {
-            BeefNavigation(session.crew, uiState, CrewActions(viewModel::leaveCrew, viewModel::signOut))
+            BeefNavigation(session.crew, uiState, crewActions)
         } else {
-            WaitingScreen(session.crew, uiState, viewModel::refreshCrew, viewModel::leaveCrew)
+            WaitingScreen(session.crew, uiState, viewModel::refreshCrew, crewActions)
         }
     }
 }
 
 @Composable
-private fun WaitingScreen(crew: Crew, uiState: SessionUiState, onRefresh: () -> Unit, onLeave: () -> Unit) {
+private fun WaitingScreen(crew: Crew, uiState: SessionUiState, onRefresh: () -> Unit, actions: CrewActions) {
     val placesViewModel: PlacesViewModel = viewModel(factory = PlacesViewModel.Factory)
     val placesState by placesViewModel.uiState.collectAsStateWithLifecycle()
-    ClosedMapScreen(placesState) { InvitePanel(crew, uiState, onRefresh, onLeave, Modifier.navigationBarsPadding()) }
+    ClosedMapScreen(placesState) { InvitePanel(crew, uiState, onRefresh, actions, Modifier.navigationBarsPadding()) }
 }

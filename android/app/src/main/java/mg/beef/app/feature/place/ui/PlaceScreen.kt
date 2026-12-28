@@ -40,6 +40,7 @@ import mg.beef.app.core.ui.photoScrim
 import mg.beef.app.core.ui.rememberPhoto
 import mg.beef.app.feature.menu.domain.Dish
 import mg.beef.app.feature.place.domain.Place
+import mg.beef.app.feature.session.domain.Crew
 
 private const val PHOTO_SCROLL_SHARE = 0.55f
 private const val TITLE_HEIGHT_SHARE = 0.42f
@@ -47,10 +48,15 @@ private val MaxTitleTop = 300.dp
 private val PhotoBelowTitle = 130.dp
 
 /** Ce qu'on peut faire depuis la page d'un lieu. Un plat nul en ajoute un. */
-class PlaceActions(val onClose: () -> Unit, val onRecordMeal: () -> Unit, val onEditDish: (Dish?) -> Unit)
+class PlaceActions(
+    val onClose: () -> Unit,
+    val onRecordMeal: () -> Unit,
+    val onEditDish: (Dish?) -> Unit,
+    val onFavorite: () -> Unit
+)
 
 @Composable
-fun PlaceScreen(place: Place, actions: PlaceActions, modifier: Modifier = Modifier) {
+fun PlaceScreen(place: Place, crew: Crew, actions: PlaceActions, modifier: Modifier = Modifier) {
     val tint = rememberPhoto(place.photo)?.tint ?: place.tone
     val windowHeight = with(LocalDensity.current) { LocalWindowInfo.current.containerSize.height.toDp() }
     val titleTop = minOf(MaxTitleTop, windowHeight * TITLE_HEIGHT_SHARE)
@@ -66,7 +72,9 @@ fun PlaceScreen(place: Place, actions: PlaceActions, modifier: Modifier = Modifi
                 .height(titleTop + PhotoBelowTitle)
                 .graphicsLayer { translationY = -list.scrolledOffset(size.height) * PHOTO_SCROLL_SHARE }
         )
-        PlaceMenu(place, tint, list, actions, Modifier.fillMaxSize()) { PlaceHeading(place, tint, titleTop, sides) }
+        PlaceMenu(place, tint, list, actions, Modifier.fillMaxSize()) {
+            PlaceHeading(place, crew, tint, titleTop, sides)
+        }
         Box(
             Modifier
                 .align(Alignment.BottomCenter)
@@ -78,7 +86,7 @@ fun PlaceScreen(place: Place, actions: PlaceActions, modifier: Modifier = Modifi
         ) {
             BeefButton(stringResource(R.string.record_meal_here), actions.onRecordMeal, style = ButtonStyle.ON_TINT)
         }
-        PlaceTopBar(place.name, tint, actions.onClose, scrolled = { list.scrolledOffset(titleTop.toPx()) }, titleTop)
+        PlaceTopBar(place, tint, actions, scrolled = { list.scrolledOffset(titleTop.toPx()) }, titleTop)
     }
 }
 
@@ -87,7 +95,7 @@ fun LazyListState.scrolledOffset(atLeast: Float): Float =
     if (firstVisibleItemIndex == 0) firstVisibleItemScrollOffset.toFloat() else atLeast * 2
 
 @Composable
-private fun PlaceHeading(place: Place, tint: Color, titleTop: Dp, sides: WindowInsets) {
+private fun PlaceHeading(place: Place, crew: Crew, tint: Color, titleTop: Dp, sides: WindowInsets) {
     Column {
         Spacer(Modifier.height(titleTop))
         Column(
@@ -104,7 +112,10 @@ private fun PlaceHeading(place: Place, tint: Color, titleTop: Dp, sides: WindowI
                 style = BeefText.placeTitle,
                 modifier = Modifier.semantics { heading() }
             )
-            Text(place.subtitle(), Modifier.padding(top = 8.dp, bottom = 28.dp), color = TintedPage.text)
+            Text(place.subtitle(), Modifier.padding(top = 8.dp), color = TintedPage.text)
+            Text(place.fansSentence(crew), Modifier.padding(top = 14.dp), color = TintedPage.text)
+            PlaceHabits(place.usual, Modifier.padding(top = 14.dp))
+            Spacer(Modifier.height(28.dp))
             if (place.dishes.isEmpty()) {
                 Text(stringResource(R.string.menu_missing_reason), color = TintedPage.text, style = BeefText.action)
             } else {

@@ -10,6 +10,8 @@ suspend fun BeefDatabase.withdraw(entry: OutboxEntity): String = when (entry.kin
         places().delete(entry.subjectId)
     }
 
+    EntryKind.ADD_FAVORITE, EntryKind.REMOVE_FAVORITE -> places().nameOf(entry.subjectId)
+
     EntryKind.ADD_DISH -> menu().dish(entry.subjectId)?.name.also {
         menu().delete(entry.subjectId)
     }
@@ -22,13 +24,15 @@ suspend fun BeefDatabase.withdraw(entry: OutboxEntity): String = when (entry.kin
         meals().delete(entry.subjectId)
     }
 
-    // Jamais reçu sous ce nom, et son ouverture n'est plus dans la file : cette copie resterait seule pour toujours.
-    EntryKind.DELETE_MEAL -> meals().placeNameOf(entry.subjectId).also {
-        if (mealPages().details(entry.subjectId)?.meal?.revealsAt == null) meals().delete(entry.subjectId)
-    }
+    EntryKind.DELETE_MEAL -> meals().placeNameOf(entry.subjectId).also { forgetUnknownMeal(entry.subjectId) }
 
     else -> entry.parentId?.let { meals().placeNameOf(it) }
 }.orEmpty()
+
+/** Jamais reçu sous ce nom, et son ouverture n'est plus dans la file : cette copie resterait seule pour toujours. */
+private suspend fun BeefDatabase.forgetUnknownMeal(mealId: String) {
+    if (mealPages().details(mealId)?.meal?.revealsAt == null) meals().delete(mealId)
+}
 
 /** La suite de la file, le brouillon et les repas prennent l'identifiant du serveur. */
 suspend fun BeefDatabase.useExisting(entry: OutboxEntity, existingId: String) {

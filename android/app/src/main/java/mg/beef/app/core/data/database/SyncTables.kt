@@ -112,8 +112,8 @@ interface OutboxDao {
     @Query("DELETE FROM outbox WHERE kind = :kind AND subjectId = :subjectId AND parentId IS :parentId")
     suspend fun removeEntry(kind: EntryKind, subjectId: String, parentId: String?)
 
-    @Query("SELECT COUNT(*) FROM outbox WHERE isReady = 1")
-    suspend fun count(): Int
+    @Query("SELECT COUNT(*) FROM outbox WHERE isReady = :isReady")
+    suspend fun count(isReady: Boolean = true): Int
 
     @Query("DELETE FROM outbox WHERE position = :position")
     suspend fun remove(position: Long)

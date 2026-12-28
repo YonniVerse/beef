@@ -55,6 +55,9 @@ class AccountStore(private val database: BeefDatabase) {
 
     suspend fun hasPendingEntries(): Boolean = outbox.count() > 0
 
+    /** Une note à qui il manque un goût : elle n'existe que sur ce téléphone. */
+    suspend fun hasUnfinishedRating(): Boolean = outbox.count(isReady = false) > 0
+
     /** Efface tout, sauf si une saisie est arrivée entre-temps : le téléphone attend alors une reconnexion. */
     suspend fun close(): Boolean = database.withTransaction {
         if (hasPendingEntries()) return@withTransaction false
@@ -68,7 +71,7 @@ class AccountStore(private val database: BeefDatabase) {
         true
     }
 
-    /** Une note incomplète ne partira jamais seule : elle ne retient ni la déconnexion ni son repas. */
+    /** La personne a été prévenue : une note incomplète ne partira jamais seule. */
     private suspend fun forgetUnfinished() = outbox.removeOutside(crewId = null)
 }
 

@@ -48,7 +48,7 @@ fun InvitePanel(
     crew: Crew,
     uiState: SessionUiState,
     onRefresh: () -> Unit,
-    onLeave: () -> Unit,
+    actions: CrewActions,
     modifier: Modifier = Modifier
 ) {
     val isRunning = uiState.isRunning(SessionAction.REFRESH_CREW)
@@ -68,7 +68,7 @@ fun InvitePanel(
         )
         uiState.errorOf(SessionAction.REFRESH_CREW)?.let { ErrorMessage(stringResource(it.message)) }
         // Une bande créée par erreur empêcherait de rejoindre celle d'un pote.
-        LeaveAction(uiState, onLeave)
+        LeaveAction(uiState, actions)
     }
 }
 

@@ -26,6 +26,8 @@ sealed interface Received {
 
     data class Meal(val meal: MealPayload) : Received
 
+    data class Favorite(val placeId: String, val isFavorite: Boolean) : Received
+
     data class MealDeleted(val mealId: String) : Received
 
     data class Photo(val mealId: String, val photo: PhotoPayload) : Received
@@ -44,6 +46,11 @@ class EntrySender(
 ) {
     suspend fun send(entry: OutboxEntity): ApiResult<Received> = when (entry.kind) {
         EntryKind.ADD_PLACE -> api.addPlace(entry.body).map(Received::Place)
+
+        EntryKind.ADD_FAVORITE, EntryKind.REMOVE_FAVORITE -> {
+            val isFavorite = entry.kind == EntryKind.ADD_FAVORITE
+            api.setFavorite(entry.subjectId, isFavorite).map { Received.Favorite(entry.subjectId, isFavorite) }
+        }
 
         EntryKind.ADD_DISH -> api.addDish(entry.parent(), entry.body).map(Received::Dishes)
 

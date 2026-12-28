@@ -1,6 +1,7 @@
 package mg.beef.app.core.ui
 
 import android.animation.ValueAnimator
+import androidx.compose.animation.core.CubicBezierEasing
 import androidx.compose.animation.core.Easing
 import androidx.compose.animation.core.InfiniteRepeatableSpec
 import androidx.compose.animation.core.LinearEasing
@@ -14,7 +15,7 @@ import androidx.compose.animation.core.tween
 import androidx.compose.ui.hapticfeedback.HapticFeedback
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 
-/** Les six ressorts, deux fondus et vibrations de l'app, réglés avec la maquette de l'accueil. */
+/** Les ressorts, fondus et vibrations de l'app, réglés avec la maquette de l'accueil. */
 object BeefMotion {
     const val SURFACE_MILLIS = 370
     const val WAIT_INDICATOR_DELAY_MILLIS = 300L
@@ -45,6 +46,9 @@ object BeefMotion {
     /** Apparition douce, image ou page en mouvement réduit. */
     fun <T> fade(): TweenSpec<T> = tween(FADE_MILLIS, easing = EaseOutQuad)
 
+    /** Fiches du tirage : elles partent vite et ralentissent longuement. */
+    val reel: TweenSpec<Float> = tween(REEL_MILLIS, easing = CubicBezierEasing(0.32f, 0.72f, 0f, 1f))
+
     /** Rotation régulière de l'indicateur d'attente. */
     fun waitSpin(): InfiniteRepeatableSpec<Float> =
         infiniteRepeatable(tween(WAIT_SPIN_MILLIS, easing = LinearEasing), RepeatMode.Restart)
@@ -66,6 +70,7 @@ private const val LIVELY = 0.8f
 private const val QUICK_MILLIS = 120
 private const val FADE_MILLIS = 200
 private const val WAIT_SPIN_MILLIS = 900
+private const val REEL_MILLIS = 1_800
 private val EaseOutQuad = Easing { fraction ->
     val rest = 1f - fraction
     1f - rest * rest

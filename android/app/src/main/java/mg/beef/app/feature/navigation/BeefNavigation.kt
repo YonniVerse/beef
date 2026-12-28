@@ -7,6 +7,7 @@ import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -25,13 +26,16 @@ import androidx.navigation3.ui.NavDisplay
 import kotlinx.serialization.Serializable
 import mg.beef.app.R
 import mg.beef.app.feature.addplace.ui.AddPlaceSheet
+import mg.beef.app.feature.choose.ui.ChooseViewModel
 import mg.beef.app.feature.crew.ui.CrewActions
 import mg.beef.app.feature.map.ui.MapActions
 import mg.beef.app.feature.map.ui.MapScreen
+import mg.beef.app.feature.map.ui.TopActions
 import mg.beef.app.feature.outing.ui.EmptyOutingsScreen
 import mg.beef.app.feature.outing.ui.OutingsScreen
 import mg.beef.app.feature.outing.ui.OutingsViewModel
 import mg.beef.app.feature.place.domain.CityArea
+import mg.beef.app.feature.place.domain.Place
 import mg.beef.app.feature.place.ui.PlaceActions
 import mg.beef.app.feature.place.ui.PlaceOpening
 import mg.beef.app.feature.place.ui.PlaceOverlay
@@ -68,15 +72,37 @@ fun BeefNavigation(crew: Crew, session: SessionUiState, crewActions: CrewActions
     val opening = rememberPlaceOpening()
     val pages = rememberNavBackStack(NoPageKey)
     val hasPage = pages.size > 1
+    val choose: ChooseViewModel = viewModel(factory = ChooseViewModel.Factory)
+    // Nom du lieu à ajouter, vide si on part de la carte. Nul : le panneau est fermé.
+    var addedName by rememberSaveable { mutableStateOf<String?>(null) }
+    val isChoosing = pages.any { it is ChooseKey }
+    LaunchedEffect(isChoosing) { if (!isChoosing) choose.forget() }
 
     Box(modifier.fillMaxSize()) {
         Box(if (hasPage) Modifier.clearAndSetSemantics { } else Modifier) {
-            Home(crew, viewModel, uiState, opening, pages)
+            Home(crew, viewModel, uiState, opening, pages, onAdd = { addedName = "" })
         }
         Pages(
             pages = pages,
-            context = PageContext(crew, session, crewActions, uiState.places, onOpenPlace = { opening.open(it, null) })
+            context = PageContext(
+                crew = crew,
+                session = session,
+                crewActions = crewActions,
+                places = uiState.places,
+                placeLinks = PlaceLinks(
+                    onOpen = { opening.open(it, null) },
+                    onFavorite = viewModel::toggleFavorite,
+                    onAdd = { addedName = it }
+                )
+            ),
+            choose = choose
         )
+    }
+    addedName?.let { name ->
+        AddPlaceSheet(uiState.selected?.position ?: CityArea.center, name, onDismiss = { addedName = null }, onAdded = {
+            addedName = null
+            viewModel.focus(it)
+        })
     }
     // Un refus reçu pendant une saisie attend qu'elle soit finie.
     if (!hasPage) uiState.refusal?.let { RefusalDialog(it, onDismiss = { viewModel.dismissRefusal(it.id) }) }
@@ -88,10 +114,10 @@ private fun Home(
     viewModel: PlacesViewModel,
     uiState: PlacesUiState,
     opening: PlaceOpening,
-    pages: MutableList<NavKey>
+    pages: MutableList<NavKey>,
+    onAdd: () -> Unit
 ) {
     val backStack = rememberNavBackStack(MapKey)
-    var isAdding by rememberSaveable { mutableStateOf(false) }
     val dock: @Composable (Boolean) -> Unit = { isOnTint ->
         BeefDock(
             current = backStack.last(),
@@ -103,7 +129,7 @@ private fun Home(
     Tabs(
         backStack = backStack,
         mapScreen = {
-            val actions = mapActions(viewModel, opening, onAdd = { isAdding = true }, { pages.add(CrewKey) })
+            val actions = mapActions(viewModel, opening, pages, onAdd)
             MapScreen(crew, uiState, actions, dock = { dock(false) })
         },
         outingsScreen = {
@@ -113,31 +139,32 @@ private fun Home(
         modifier = if (opening.isOpen) Modifier.clearAndSetSemantics { } else Modifier
     )
     uiState.places.find { it.id == opening.placeId }?.let { place ->
-        PlaceOverlay(opening, place, placeActions(place.id, opening, pages), isOnTop = pages.size == 1)
-    }
-    if (isAdding) {
-        AddPlaceSheet(uiState.selected?.position ?: CityArea.center, onDismiss = { isAdding = false }, onAdded = {
-            isAdding = false
-            viewModel.focus(it)
-        })
+        val actions = placeActions(place, viewModel, opening, pages)
+        PlaceOverlay(opening, place, crew, actions, isOnTop = pages.size == 1)
     }
 }
 
-private fun placeActions(placeId: String, opening: PlaceOpening, pages: MutableList<NavKey>) = PlaceActions(
-    onClose = opening::close,
-    onRecordMeal = { pages.add(RecordMealKey(placeId, isChosen = true)) },
-    onEditDish = { dish -> pages.add(DishKey(placeId, dish?.id)) }
-)
-
-private fun mapActions(viewModel: PlacesViewModel, opening: PlaceOpening, onAdd: () -> Unit, onOpenCrew: () -> Unit) =
-    MapActions(
-        onSelect = viewModel::select,
-        onFocus = viewModel::focus,
-        onFocused = viewModel::onFocused,
-        onOpen = { place, from -> opening.open(place.id, from) },
-        onAdd = onAdd,
-        onOpenCrew = onOpenCrew
+private fun placeActions(place: Place, viewModel: PlacesViewModel, opening: PlaceOpening, pages: MutableList<NavKey>) =
+    PlaceActions(
+        onClose = opening::close,
+        onRecordMeal = { pages.add(RecordMealKey(place.id, isChosen = true)) },
+        onEditDish = { dish -> pages.add(DishKey(place.id, dish?.id)) },
+        onFavorite = { viewModel.toggleFavorite(place) }
     )
+
+private fun mapActions(
+    viewModel: PlacesViewModel,
+    opening: PlaceOpening,
+    pages: MutableList<NavKey>,
+    onAdd: () -> Unit
+) = MapActions(
+    onSelect = viewModel::select,
+    onFocus = viewModel::focus,
+    onFocused = viewModel::onFocused,
+    onOpen = { place, from -> opening.open(place.id, from) },
+    onFavorite = viewModel::toggleFavorite,
+    top = TopActions(onOpenCrew = { pages.add(CrewKey) }, onSearch = { pages.add(SearchKey) }, onAdd = onAdd)
+)
 
 @Composable
 private fun Tabs(

@@ -75,27 +75,29 @@ fun RevealScreen(meal: Meal, onSeen: () -> Unit, onClose: () -> Unit) {
                 onClick = timeline::skip
             )
     ) {
-        PhotoOrInitial(
-            path = photo,
-            name = meal.placeName,
-            tone = tint,
-            modifier = Modifier.fillMaxWidth().fillMaxHeight(PHOTO_HEIGHT_SHARE).graphicsLayer {
-                scaleX = START_PHOTO_SCALE + (1f - START_PHOTO_SCALE) * timeline.average.value
-                scaleY = scaleX
-            }
-        )
+        PhotoOrInitial(photo, meal.placeName, tint, Modifier.revealedPhoto(timeline))
         Box(Modifier.fillMaxSize().drawBehind { drawRect(Color.Black, alpha = timeline.dimming.value * DIMMED) })
         Column(
             verticalArrangement = Arrangement.Bottom,
             modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState(), reverseScrolling = true)
         ) {
-            RevealContent(meal, reveal, timeline, tint, onClose)
+            // Le repas change dès qu'il est vu : seuls ses textes descendent, pour ne rien recomposer pendant le jeu.
+            RevealContent(reveal, timeline, tint, meal.selfId, onClose) {
+                RevealHeading(meal.placeName, meal.eatenAt.dayText())
+            }
         }
     }
 }
 
 @Composable
-private fun RevealContent(meal: Meal, reveal: Reveal, timeline: RevealTimeline, tint: Color, onClose: () -> Unit) {
+private fun RevealContent(
+    reveal: Reveal,
+    timeline: RevealTimeline,
+    tint: Color,
+    selfId: String,
+    onClose: () -> Unit,
+    heading: @Composable () -> Unit
+) {
     Column(
         verticalArrangement = Arrangement.spacedBy(22.dp),
         modifier = Modifier
@@ -104,45 +106,79 @@ private fun RevealContent(meal: Meal, reveal: Reveal, timeline: RevealTimeline, 
             .navigationBarsPadding()
             .padding(horizontal = 20.dp, vertical = 16.dp)
     ) {
-        RevealHeading(meal)
+        heading()
         FlowRow(
             horizontalArrangement = Arrangement.spacedBy(10.dp),
             verticalArrangement = Arrangement.spacedBy(10.dp)
         ) {
-            reveal.cards.forEachIndexed { index, card -> RevealCardView(card, meal.selfId, timeline.turns[index]) }
+            reveal.cards.forEachIndexed { index, card -> RevealCardView(card, selfId, timeline.turns[index]) }
         }
         val isWaiting = timeline.phase == RevealPhase.WAITING
         Box(contentAlignment = Alignment.CenterStart) {
             // Déjà posée, sans se voir ni se lire : rien ne bouge autour quand elle arrive.
-            AverageLine(reveal, timeline, if (isWaiting) Modifier.clearAndSetSemantics { } else Modifier)
-            if (isWaiting) RatedCount(reveal)
+            AverageLine(reveal, timeline, Modifier.readIf(!isWaiting))
+            RatedCount(reveal, Modifier.shownIf(isWaiting))
         }
+        RevealButtons(timeline, isWaiting, onClose)
+    }
+}
+
+/** La photo se pose avec la moyenne. */
+private fun Modifier.revealedPhoto(timeline: RevealTimeline): Modifier =
+    fillMaxWidth().fillMaxHeight(PHOTO_HEIGHT_SHARE).graphicsLayer {
+        scaleX = START_PHOTO_SCALE + (1f - START_PHOTO_SCALE) * timeline.average.value
+        scaleY = scaleX
+    }
+
+/** Les deux boutons sont prêts d'avance : mesurer un texte neuf au moment de l'appui retarderait les cartes. */
+@Composable
+private fun RevealButtons(timeline: RevealTimeline, isWaiting: Boolean, onClose: () -> Unit) {
+    Box {
         BeefButton(
-            text = stringResource(if (isWaiting) R.string.reveal_open else R.string.reveal_back),
-            onClick = if (isWaiting) timeline::play else onClose,
-            isEnabled = timeline.phase != RevealPhase.RUNNING,
+            text = stringResource(R.string.reveal_back),
+            onClick = onClose,
+            modifier = Modifier.shownIf(!isWaiting),
+            isEnabled = timeline.phase == RevealPhase.DONE,
+            style = ButtonStyle.ON_TINT
+        )
+        BeefButton(
+            text = stringResource(R.string.reveal_open),
+            onClick = timeline::play,
+            modifier = Modifier.shownIf(isWaiting),
+            isEnabled = isWaiting,
             style = ButtonStyle.ON_TINT
         )
     }
 }
 
+private fun Modifier.readIf(isRead: Boolean): Modifier = if (isRead) this else clearAndSetSemantics { }
+
+/** Sans quitter l'écran : il garde sa place et reste mesuré. */
+private fun Modifier.shownIf(isShown: Boolean): Modifier =
+    readIf(isShown).graphicsLayer { alpha = if (isShown) 1f else 0f }
+
 @Composable
-private fun RevealHeading(meal: Meal) {
+private fun RevealHeading(placeName: String, day: String) {
     Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
         Text(
-            text = meal.placeName,
+            text = placeName,
             modifier = Modifier.semantics { heading() },
             color = TintedPage.text,
             style = BeefText.screenTitle
         )
-        Text(meal.eatenAt.dayText(), color = TintedPage.text)
+        Text(day, color = TintedPage.text)
     }
 }
 
 @Composable
-private fun RatedCount(reveal: Reveal) {
+private fun RatedCount(reveal: Reveal, modifier: Modifier) {
     val count = reveal.cards.count { it.score != null }
-    Text(pluralStringResource(R.plurals.reveal_ready, count, count), color = TintedPage.text, style = BeefText.action)
+    Text(
+        text = pluralStringResource(R.plurals.reveal_ready, count, count),
+        color = TintedPage.text,
+        style = BeefText.action,
+        modifier = modifier
+    )
 }
 
 @Composable

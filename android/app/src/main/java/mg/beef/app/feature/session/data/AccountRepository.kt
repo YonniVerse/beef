@@ -59,10 +59,10 @@ class AccountRepository(
         return SessionResult.Done
     }
 
-    override suspend fun signOut(): SessionResult {
-        if (store.hasPendingEntries()) {
-            scheduler.request()
-            return failed(SessionError.ENTRIES_PENDING)
+    override suspend fun signOut(losesRatings: Boolean): SessionResult {
+        refusalToLeave(losesRatings)?.let {
+            if (it == SessionError.ENTRIES_PENDING) scheduler.request()
+            return failed(it)
         }
         scheduler.cancel()
         tokens.current()?.let {
@@ -92,15 +92,21 @@ class AccountRepository(
         return enterCrew(result)
     }
 
-    override suspend fun leaveCrew(): SessionResult {
+    override suspend fun leaveCrew(losesRatings: Boolean): SessionResult {
         if (store.hasPendingEntries()) sendPending()
-        if (store.hasPendingEntries()) return failed(SessionError.ENTRIES_PENDING)
+        refusalToLeave(losesRatings)?.let { return failed(it) }
         val result = api.leaveCrew()
         if (result is ApiResult.Success) {
             store.leaveCrew()
             scheduler.request()
         }
         return result.toSessionResult()
+    }
+
+    private suspend fun refusalToLeave(losesRatings: Boolean): SessionError? = when {
+        store.hasPendingEntries() -> SessionError.ENTRIES_PENDING
+        !losesRatings && store.hasUnfinishedRating() -> SessionError.UNFINISHED_RATING
+        else -> null
     }
 
     private suspend fun enterCrew(result: ApiResult<CrewPayload>): SessionResult {

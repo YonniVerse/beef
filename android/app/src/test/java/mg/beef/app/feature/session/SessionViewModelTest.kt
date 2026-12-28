@@ -91,16 +91,31 @@ class SessionViewModelTest {
         assertEquals(SessionError.INVALID_CREW_NAME, viewModel.uiState.value.errorOf(SessionAction.CREATE_CREW))
         assertEquals(0, repository.callCount)
     }
+
+    @Test
+    fun `une note incomplète se garde en renonçant, ou se perd en confirmant`() {
+        val viewModel = SessionViewModel(repository)
+        repository.answer.complete(SessionResult.Failed(SessionError.UNFINISHED_RATING))
+
+        viewModel.signOut()
+        assertEquals(SessionError.UNFINISHED_RATING, viewModel.uiState.value.errorOf(SessionAction.SIGN_OUT))
+        viewModel.dismissError()
+        assertNull(viewModel.uiState.value.status)
+
+        viewModel.signOut(losesRatings = true)
+        assertEquals(listOf(false, true), repository.acceptedLosses)
+    }
 }
 
 private class ControlledRepository : SessionRepository {
     override val session = MutableStateFlow<Session>(Session.SignedOut())
     val answer = CompletableDeferred<SessionResult>()
     var callCount = 0
+    val acceptedLosses = mutableListOf<Boolean>()
 
     override suspend fun signIn(idToken: String) = call()
 
-    override suspend fun signOut() = call()
+    override suspend fun signOut(losesRatings: Boolean) = call().also { acceptedLosses += losesRatings }
 
     override suspend fun createCrew(name: CrewName) = call()
 
@@ -108,7 +123,7 @@ private class ControlledRepository : SessionRepository {
 
     override suspend fun refreshCrew() = call()
 
-    override suspend fun leaveCrew() = call()
+    override suspend fun leaveCrew(losesRatings: Boolean) = call().also { acceptedLosses += losesRatings }
 
     private suspend fun call(): SessionResult {
         callCount++

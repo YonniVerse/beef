@@ -16,6 +16,8 @@ import androidx.navigation3.runtime.rememberSaveableStateHolderNavEntryDecorator
 import androidx.navigation3.ui.NavDisplay
 import kotlinx.serialization.Serializable
 import mg.beef.app.core.ui.BeefMotion
+import mg.beef.app.core.ui.LightSystemIcons
+import mg.beef.app.feature.choose.ui.ChooseViewModel
 import mg.beef.app.feature.crew.ui.CrewActions
 import mg.beef.app.feature.crew.ui.CrewPage
 import mg.beef.app.feature.meal.ui.MealExits
@@ -24,6 +26,8 @@ import mg.beef.app.feature.meal.ui.RecordMealExits
 import mg.beef.app.feature.meal.ui.RecordMealScreen
 import mg.beef.app.feature.menu.ui.DishScreen
 import mg.beef.app.feature.place.domain.Place
+import mg.beef.app.feature.place.ui.PlaceActions
+import mg.beef.app.feature.place.ui.PlaceScreen
 import mg.beef.app.feature.session.domain.Crew
 import mg.beef.app.feature.session.ui.SessionUiState
 
@@ -44,6 +48,23 @@ data class MealKey(val mealId: String, val startsWithRating: Boolean = false) : 
 @Serializable
 data class DishKey(val placeId: String, val dishId: String? = null) : NavKey
 
+/** Pages de « Choisir où manger » : elles partagent la position, oubliée quand la dernière se ferme. */
+sealed interface ChooseKey : NavKey
+
+@Serializable
+data object SearchKey : ChooseKey
+
+/** [startsPicking] : ouverte par le tirage, pour choisir un point seulement. */
+@Serializable
+data class AroundKey(val startsPicking: Boolean = false) : ChooseKey
+
+@Serializable
+data object DrawKey : ChooseKey
+
+/** Lieu ouvert depuis une page : la fermer y ramène. */
+@Serializable
+data class PlaceKey(val placeId: String) : NavKey
+
 /** Retire la page du dessus, jamais le fond. Un double appui sur « Fermer » n'en retire qu'une. */
 fun MutableList<NavKey>.closePage(page: NavKey) {
     if (size > 1 && last() == page) removeAt(lastIndex)
@@ -55,12 +76,15 @@ class PageContext(
     val session: SessionUiState,
     val crewActions: CrewActions,
     val places: List<Place>,
-    val onOpenPlace: (String) -> Unit
+    val placeLinks: PlaceLinks
 )
+
+/** [onOpen] et [onAdd] se passent sur la carte, sous les pages. [onAdd] reçoit le nom déjà tapé. */
+class PlaceLinks(val onOpen: (String) -> Unit, val onFavorite: (Place) -> Unit, val onAdd: (String) -> Unit)
 
 /** Pages posées au-dessus des onglets. */
 @Composable
-fun Pages(pages: NavBackStack<NavKey>, context: PageContext, modifier: Modifier = Modifier) {
+fun Pages(pages: NavBackStack<NavKey>, context: PageContext, choose: ChooseViewModel, modifier: Modifier = Modifier) {
     val slideIn = slideInVertically(BeefMotion.surface()) { it }
     val slideOut = slideOutVertically(BeefMotion.close()) { it }
     // La page du dessous ne bouge pas, mais reste là jusqu'à être couverte.
@@ -81,17 +105,9 @@ fun Pages(pages: NavBackStack<NavKey>, context: PageContext, modifier: Modifier 
                 CrewPage(context.crew, context.session, context.crewActions, onClose = { pages.closePage(key) })
             }
             entry<RecordMealKey> { key -> RecordMealPage(key, pages, context) }
-            entry<MealKey> { key ->
-                val exits = MealExits(
-                    onClose = { pages.closePage(key) },
-                    onOpenPlace = { id ->
-                        pages.closePage(key)
-                        context.onOpenPlace(id)
-                    },
-                    onAddDish = { placeId -> pages.add(DishKey(placeId)) }
-                )
-                MealScreen(key.mealId, key.startsWithRating, context.places, exits)
-            }
+            entry<MealKey> { key -> MealPage(key, pages, context) }
+            chooseEntries(pages, context, choose)
+            entry<PlaceKey> { key -> PlacePage(key, pages, context) }
             entry<DishKey> { key ->
                 val menu = context.places.find { it.id == key.placeId }?.dishes.orEmpty()
                 DishScreen(key.placeId, menu, menu.find { it.id == key.dishId }, onClose = { pages.closePage(key) })
@@ -99,6 +115,32 @@ fun Pages(pages: NavBackStack<NavKey>, context: PageContext, modifier: Modifier 
         },
         modifier = modifier
     )
+}
+
+@Composable
+private fun MealPage(key: MealKey, pages: NavBackStack<NavKey>, context: PageContext) {
+    val exits = MealExits(
+        onClose = { pages.closePage(key) },
+        onOpenPlace = { id ->
+            pages.closePage(key)
+            context.placeLinks.onOpen(id)
+        },
+        onAddDish = { placeId -> pages.add(DishKey(placeId)) }
+    )
+    MealScreen(key.mealId, key.startsWithRating, context.places, exits)
+}
+
+@Composable
+private fun PlacePage(key: PlaceKey, pages: NavBackStack<NavKey>, context: PageContext) {
+    val place = context.places.find { it.id == key.placeId } ?: return
+    LightSystemIcons()
+    val actions = PlaceActions(
+        onClose = { pages.closePage(key) },
+        onRecordMeal = { pages.add(RecordMealKey(place.id, isChosen = true)) },
+        onEditDish = { dish -> pages.add(DishKey(place.id, dish?.id)) },
+        onFavorite = { context.placeLinks.onFavorite(place) }
+    )
+    PlaceScreen(place, context.crew, actions)
 }
 
 @Composable

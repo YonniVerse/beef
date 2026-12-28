@@ -7,7 +7,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -22,10 +21,10 @@ import mg.beef.app.R
 import mg.beef.app.core.ui.BeefButton
 import mg.beef.app.core.ui.BeefText
 import mg.beef.app.core.ui.ButtonStyle
-import mg.beef.app.core.ui.ColorPair
 import mg.beef.app.core.ui.ErrorMessage
 import mg.beef.app.core.ui.PageFrame
 import mg.beef.app.feature.session.domain.Crew
+import mg.beef.app.feature.session.domain.SessionError
 import mg.beef.app.feature.session.ui.MemberFaces
 import mg.beef.app.feature.session.ui.SessionAction
 import mg.beef.app.feature.session.ui.SessionUiState
@@ -55,8 +54,8 @@ fun CrewPage(crew: Crew, uiState: SessionUiState, actions: CrewActions, onClose:
             CodeLabel(crew.inviteCode)
             InviteActions(crew)
             Column(Modifier.padding(top = 24.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                LeaveAction(uiState, actions.onLeave)
-                SignOutAction(uiState, actions.onSignOut)
+                LeaveAction(uiState, actions)
+                SignOutAction(uiState, actions)
             }
         }
     }
@@ -64,7 +63,7 @@ fun CrewPage(crew: Crew, uiState: SessionUiState, actions: CrewActions, onClose:
 
 /** Le départ se confirme : les repas et les photos de la bande ne seront plus visibles. */
 @Composable
-fun LeaveAction(uiState: SessionUiState, onLeave: () -> Unit) {
+fun LeaveAction(uiState: SessionUiState, actions: CrewActions) {
     var isAsking by rememberSaveable { mutableStateOf(false) }
     val isRunning = uiState.isRunning(SessionAction.LEAVE_CREW)
     BeefButton(
@@ -73,22 +72,25 @@ fun LeaveAction(uiState: SessionUiState, onLeave: () -> Unit) {
         isEnabled = !uiState.isBusy,
         style = ButtonStyle.QUIET
     )
-    uiState.errorOf(SessionAction.LEAVE_CREW)?.let { ErrorMessage(stringResource(it.message)) }
+    ActionError(uiState, SessionAction.LEAVE_CREW)
+    UnfinishedRatingDialog(uiState, SessionAction.LEAVE_CREW, { actions.onLeave(true) }, actions.onKeepRating)
     if (!isAsking) return
     val confirm = {
         isAsking = false
-        onLeave()
+        actions.onLeave(false)
     }
-    AlertDialog(
-        onDismissRequest = { isAsking = false },
-        confirmButton = { BeefButton(stringResource(R.string.crew_leave_action), confirm) },
-        dismissButton = {
-            BeefButton(stringResource(R.string.crew_leave_cancel), { isAsking = false }, style = ButtonStyle.QUIET)
-        },
-        title = { Text(stringResource(R.string.crew_leave_title), style = BeefText.sheetTitle) },
-        text = { Text(stringResource(R.string.crew_leave_reason)) },
-        containerColor = ColorPair.BODY.background,
-        titleContentColor = ColorPair.BODY.foreground,
-        textContentColor = ColorPair.BODY.foreground
+    ConfirmDialog(
+        title = R.string.crew_leave_title,
+        reason = R.string.crew_leave_reason,
+        main = DialogChoice(R.string.crew_leave_action, confirm),
+        other = DialogChoice(R.string.crew_leave_cancel) { isAsking = false },
+        onDismiss = { isAsking = false }
     )
+}
+
+/** La note incomplète a sa propre question : elle ne s'écrit pas aussi en erreur. */
+@Composable
+fun ActionError(uiState: SessionUiState, action: SessionAction) {
+    val error = uiState.errorOf(action)?.takeIf { it != SessionError.UNFINISHED_RATING } ?: return
+    ErrorMessage(stringResource(error.message))
 }

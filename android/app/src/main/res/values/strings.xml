@@ -65,6 +65,11 @@
     <string name="error_sign_in_not_configured">Cette version de Beef a été préparée sans la connexion Google.</string>
     <string name="error_no_google_account">Aucun compte Google sur ce téléphone. Ajoutes-en un dans les réglages, puis réessaie.</string>
     <string name="error_other_account_pending">Des saisies d\'un autre compte attendent sur ce téléphone. Reconnecte-toi d\'abord avec lui pour les envoyer.</string>
+    <string name="error_unfinished_rating">Il te reste une note à finir. Elle n\'est que sur ce téléphone : si tu continues, elle sera perdue. Tu peux la finir dans « Sorties ».</string>
+    <string name="rating_unfinished_title">Une note n\'est pas finie</string>
+    <string name="rating_keep">Garder ma note</string>
+    <string name="rating_lose_sign_out">Me déconnecter quand même</string>
+    <string name="rating_lose_leave">Quitter quand même</string>
     <string name="error_entries_pending">Des saisies ne sont pas encore envoyées. Attends d\'avoir du réseau, puis réessaie.</string>
     <string name="error_invalid_crew_name">Donne un nom à ta bande, 40 caractères au plus.</string>
     <string name="error_invalid_invite_code">Le code compte 8 lettres ou chiffres, sans 0, 1, I, L ni O.</string>
@@ -90,6 +95,9 @@
     <string name="refusal_photo">Le repas a peut-être déjà ses 20 photos, ou la photo est illisible.</string>
     <string name="refusal_rating_title">Ta note du repas à « %1$s » n\'a pas été gardée</string>
     <string name="refusal_rating">Tes plats ont peut-être changé. Ouvre le repas pour la refaire.</string>
+    <string name="refusal_favorite_title">Ton favori « %1$s » n\'a pas changé</string>
+    <string name="refusal_favorite">Ce lieu n\'est plus sur la carte.</string>
+    <string name="refusal_too_many_favorites">Tu as déjà 200 favoris. Retires-en un avant d\'en ajouter.</string>
     <string name="refusal_dismiss">J\'ai compris</string>
     <string name="map_attribution">© OpenStreetMap, Protomaps</string>
     <string name="map_attribution_action">Ouvrir la licence des données</string>
@@ -332,4 +340,85 @@
     <string name="refusal_filled_by_others">Quelqu\'un d\'autre a déjà rempli quelque chose.</string>
     <string name="refusal_not_present">Tu n\'es pas, ou plus, dans ce repas.</string>
     <string name="refusal_in_future">L\'heure choisie n\'est pas encore passée.</string>
+
+    <string name="search_action">Chercher où manger</string>
+    <string name="search_title">Où manger ?</string>
+    <string name="search_label">Un lieu, un plat ou un type</string>
+    <string name="search_wanted">Les envies de la bande</string>
+    <string name="search_near">Tout près</string>
+    <string name="search_all">Tous les lieux</string>
+    <string name="search_dish">%1$s à la carte</string>
+    <string name="search_none">Aucun lieu trouvé pour « %1$s ».</string>
+    <string name="search_none_both">Aucun lieu trouvé pour « %1$s » avec ces filtres.</string>
+    <string name="search_none_filters">Aucun lieu ne correspond à ces filtres.</string>
+    <string name="search_add_reason">S\'il existe, tu peux l\'ajouter quand tu es sur place.</string>
+    <string name="filter_favorites">Favoris</string>
+    <string name="filter_untested">Jamais testés</string>
+    <string name="filter_unfinished">Carte à finir</string>
+    <string name="filter_clear">Retirer les filtres</string>
+    <plurals name="place_count">
+        <item quantity="one">%1$d lieu</item>
+        <item quantity="many">%1$d lieux</item>
+        <item quantity="other">%1$d lieux</item>
+    </plurals>
+    <string name="distance_meters">%1$d m</string>
+    <string name="distance_kilometers">%1$.1f km</string>
+
+    <string name="favorite_add">Mettre en favori</string>
+    <string name="favorite_remove">Retirer des favoris</string>
+    <string name="fans_none">Personne ne l\'a encore mis en favori.</string>
+    <string name="fans_self">Toi</string>
+    <string name="fans_only_self">Tu as envie d\'y aller.</string>
+    <string name="fans_with_self">%1$s avez envie d\'y aller.</string>
+    <string name="fans_one">%1$s a envie d\'y aller.</string>
+    <string name="fans_several">%1$s ont envie d\'y aller.</string>
+    <string name="names_and">%1$s et %2$s</string>
+
+    <string name="usual_wait">Attente habituelle : %1$s</string>
+    <string name="usual_packaging">Emballage habituel : %1$s</string>
+    <string name="usual_delivery">Livraison habituelle : %1$s</string>
+    <string name="usual_line">%1$s, %2$s</string>
+    <string name="minutes">%1$d min</string>
+    <plurals name="usual_basis">
+        <item quantity="one">sur %1$d repas</item>
+        <item quantity="many">sur %1$d repas</item>
+        <item quantity="other">sur %1$d repas</item>
+    </plurals>
+
+    <string name="around_title">Autour de moi</string>
+    <string name="around_count">%1$s à moins de %2$s</string>
+    <string name="around_count_city">%1$s dans toute la ville</string>
+    <string name="around_none">Rien d\'aussi près. Essaie un rayon plus large.</string>
+    <string name="around_searching">Recherche de ta position.</string>
+    <string name="around_refused">Beef n\'a pas accès à ta position. Tu peux chercher autour d\'un point du plan. Si tu donnes l\'accès, ta position reste sur ton téléphone.</string>
+    <string name="around_not_found">Ta position est introuvable pour l\'instant. Tu peux chercher autour d\'un point du plan.</string>
+    <string name="around_out_of_city">Tu es hors de Diego Suarez. Tu peux chercher autour d\'un point du plan.</string>
+    <string name="around_move_map">Déplace le plan sous le repère.</string>
+    <string name="around_pick_point">Choisir un point</string>
+    <string name="around_confirm_point">Chercher autour d\'ici</string>
+    <string name="around_allow">Donner l\'accès</string>
+    <string name="around_retry">Réessayer</string>
+    <string name="radius_close">200 m</string>
+    <string name="radius_walk">500 m</string>
+    <string name="radius_far">1 km</string>
+    <string name="radius_city">La ville</string>
+
+    <string name="draw_action">Au hasard</string>
+    <string name="draw_title">Laisser faire le hasard</string>
+    <string name="draw_favorites">Favoris</string>
+    <string name="draw_around">Autour</string>
+    <string name="draw_selection">Ma sélection</string>
+    <string name="draw_with_bars">Avec les bars</string>
+    <string name="draw_selection_label">Trouver un lieu à cocher</string>
+    <string name="draw_start">Tirer parmi %1$s</string>
+    <string name="draw_start_empty">Tirer un lieu</string>
+    <string name="draw_see_only">Voir ce lieu</string>
+    <string name="draw_only_one">Un seul lieu possible : %1$s. Pas besoin de tirer au sort.</string>
+    <string name="draw_pick_two">Coche au moins deux lieux.</string>
+    <string name="draw_no_favorite">Aucun lieu à tirer dans les favoris. Choisis un rayon, ou coche des lieux.</string>
+    <string name="draw_no_position">Beef ne connaît pas ta position. Choisis un point sur le plan.</string>
+    <string name="draw_skip">Touche pour passer</string>
+    <string name="draw_result">Le hasard a choisi %1$s.</string>
+    <string name="draw_see">Voir le lieu</string>
+    <string name="draw_again">Relancer</string>
 </resources>

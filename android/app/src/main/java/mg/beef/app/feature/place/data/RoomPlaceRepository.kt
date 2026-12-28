@@ -10,19 +10,24 @@ import kotlinx.coroutines.flow.map
 import mg.beef.app.core.data.api.BeefJson
 import mg.beef.app.core.data.api.PlacePayload
 import mg.beef.app.core.data.database.BeefDatabase
+import mg.beef.app.core.data.database.MealExtrasRow
 import mg.beef.app.core.data.database.MenuItemProgress
-import mg.beef.app.core.data.database.OutboxEntity
 import mg.beef.app.core.data.database.PlaceEntity
+import mg.beef.app.core.data.database.queue
+import mg.beef.app.core.data.database.requeue
 import mg.beef.app.core.domain.EntryKind
 import mg.beef.app.core.domain.Refusal
 import mg.beef.app.core.domain.RefusalReason
 import mg.beef.app.core.sync.SyncScheduler
 import mg.beef.app.feature.menu.data.toDish
 import mg.beef.app.feature.place.domain.GeoPoint
+import mg.beef.app.feature.place.domain.MealExtrasRecord
 import mg.beef.app.feature.place.domain.Place
 import mg.beef.app.feature.place.domain.PlaceRepository
 import mg.beef.app.feature.place.domain.PlaceType
 import mg.beef.app.feature.place.domain.Spot
+import mg.beef.app.feature.place.domain.UsualExtras
+import mg.beef.app.feature.place.domain.toUsual
 
 private const val PIZZA = "pizza"
 private const val SPOT = "spot"
@@ -34,13 +39,27 @@ class RoomPlaceRepository(
 ) : PlaceRepository {
     private val dao = database.places()
 
-    override val places: Flow<List<Place>> =
-        combine(dao.observePlaces(), database.menu().observe(), dao.observePhotos()) { places, menu, photos ->
-            val menus = menu.groupBy { it.item.placeId }
+    override val places: Flow<List<Place>> = combine(
+        dao.observePlaces(),
+        database.menu().observe(),
+        database.mealPages().observePhotos(),
+        observeHabits()
+    ) { places, menu, photos, habits ->
+        val menuByPlace = menu.groupBy { it.item.placeId }
+        val photosByPlace = photos.groupBy({ it.placeId }, { it.thumbnailUrl })
+        places.mapNotNull { row ->
             // La photo du repas le plus récent : elle vient en premier.
-            val photosByPlace = photos.groupBy({ it.placeId }, { it.thumbnailUrl })
-            places.mapNotNull { it.toPlace(menus[it.id].orEmpty(), photosByPlace[it.id]?.first()) }
-        }.distinctUntilChanged().flowOn(computeDispatcher)
+            row.toPlace(menuByPlace[row.id].orEmpty(), photosByPlace[row.id]?.first())?.with(habits)
+        }
+    }.distinctUntilChanged().flowOn(computeDispatcher)
+
+    private fun observeHabits(): Flow<CrewHabits> = combine(
+        dao.observeFavorites(),
+        database.mealPages().observeExtras(),
+        database.syncState().observe().map { it?.userId }.distinctUntilChanged()
+    ) { favorites, extras, selfId ->
+        CrewHabits(selfId, favorites.groupBy({ it.placeId }, { it.userId }), extras.toUsualByPlace())
+    }
 
     override val spots: Flow<List<Spot>> = dao.observePlaces().map { places ->
         places.filter { it.type == SPOT }.map { Spot(it.id, it.name, it.aliases, GeoPoint(it.longitude, it.latitude)) }
@@ -54,20 +73,43 @@ class RoomPlaceRepository(
         val payload = place.toPayload()
         database.withTransaction {
             dao.savePlaces(listOf(payload.toRow()))
-            database.outbox().add(
-                OutboxEntity(
-                    crewId = database.crews().currentId(),
-                    kind = EntryKind.ADD_PLACE,
-                    subjectId = place.id,
-                    body = BeefJson.encodeToString(payload)
-                )
-            )
+            database.queue(EntryKind.ADD_PLACE, place.id, BeefJson.encodeToString(payload))
+        }
+        scheduler.request()
+    }
+
+    override suspend fun setFavorite(placeId: String, isFavorite: Boolean) {
+        val kind = if (isFavorite) EntryKind.ADD_FAVORITE else EntryKind.REMOVE_FAVORITE
+        val opposite = if (isFavorite) EntryKind.REMOVE_FAVORITE else EntryKind.ADD_FAVORITE
+        database.withTransaction {
+            database.outbox().removeEntry(opposite, placeId, placeId)
+            database.requeue(kind, placeId, body = "", parentId = placeId)
         }
         scheduler.request()
     }
 
     override suspend fun dismissRefusal(id: Long) = database.syncState().removeRefusal(id)
 }
+
+/** Ce que la bande a envie de faire et ce qu'elle a constaté, par lieu. */
+private class CrewHabits(
+    val selfId: String?,
+    val fansByPlace: Map<String, List<String>>,
+    val usualByPlace: Map<String, UsualExtras>
+)
+
+private fun Place.with(habits: CrewHabits): Place {
+    val fanIds = habits.fansByPlace[id].orEmpty()
+    return copy(
+        fanIds = fanIds,
+        isFavorite = habits.selfId in fanIds,
+        usual = habits.usualByPlace[id] ?: UsualExtras()
+    )
+}
+
+private fun List<MealExtrasRow>.toUsualByPlace(): Map<String, UsualExtras> =
+    groupBy({ it.placeId }) { MealExtrasRecord(it.waitMinutes, it.packagingFee, it.deliveryFee) }
+        .mapValues { (_, meals) -> meals.toUsual() }
 
 private fun Place.toPayload() = PlacePayload(id, name, address, type.code, position.latitude, position.longitude)
 
@@ -82,6 +124,7 @@ private fun PlaceEntity.toPlace(menu: List<MenuItemProgress>, photo: String?): P
         servesPizza = menu.any { it.item.category == PIZZA },
         address = address,
         photo = photo,
-        dishes = menu.map { it.toDish() }
+        dishes = menu.map { it.toDish() },
+        aliases = aliases
     )
 }

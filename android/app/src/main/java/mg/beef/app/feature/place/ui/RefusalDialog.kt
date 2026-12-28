@@ -29,6 +29,7 @@ fun RefusalDialog(refusal: Refusal, onDismiss: () -> Unit) {
 private val Refusal.title: Int
     get() = when (kind) {
         EntryKind.ADD_PLACE, EntryKind.ADD_DISH -> R.string.refusal_title
+        EntryKind.ADD_FAVORITE, EntryKind.REMOVE_FAVORITE -> R.string.refusal_favorite_title
         EntryKind.CORRECT_DISH -> R.string.refusal_correction_title
         EntryKind.RECORD_MEAL -> R.string.refusal_meal_title
         EntryKind.ADD_PHOTO -> R.string.refusal_photo_title
@@ -43,6 +44,8 @@ private val Refusal.explanation: Int
     get() = when (reason) {
         RefusalReason.DUPLICATE ->
             if (kind == EntryKind.CORRECT_DISH) R.string.refusal_correction_duplicate else R.string.refusal_duplicate
+
+        RefusalReason.TOO_MANY_FAVORITES -> R.string.refusal_too_many_favorites
 
         RefusalReason.MEAL_GONE -> R.string.refusal_meal_gone
 
@@ -71,6 +74,7 @@ private val EntryKind.unexplained: Int
         EntryKind.ADD_PLACE -> R.string.refusal_other
         EntryKind.ADD_DISH, EntryKind.CORRECT_DISH -> R.string.refusal_dish
         EntryKind.RECORD_MEAL -> R.string.refusal_meal
+        EntryKind.ADD_FAVORITE, EntryKind.REMOVE_FAVORITE -> R.string.refusal_favorite
         EntryKind.ADD_PHOTO -> R.string.refusal_photo
         EntryKind.RATE_MEAL -> R.string.refusal_rating
         else -> R.string.refusal_change

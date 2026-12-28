@@ -29,6 +29,12 @@ class MapCamera {
         if (BeefMotion.isAllowed()) map?.easeCamera(update, BeefMotion.SURFACE_MILLIS) else map?.moveCamera(update)
     }
 
+    /** Change de lieu et d'échelle d'un même mouvement. */
+    fun show(point: GeoPoint, zoom: Double) {
+        val update = CameraUpdateFactory.newLatLngZoom(point.toLatLng(), zoom)
+        if (BeefMotion.isAllowed()) map?.easeCamera(update, BeefMotion.SURFACE_MILLIS) else map?.moveCamera(update)
+    }
+
     /** Pixels cachés par les commandes en haut et les fiches en bas : le centre du plan est au milieu du reste. */
     fun keepClear(top: Int, bottom: Int) {
         map?.moveCamera(CameraUpdateFactory.paddingTo(0.0, top.toDouble(), 0.0, bottom.toDouble()))

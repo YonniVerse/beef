@@ -22,6 +22,7 @@ enum class SessionError {
     SIGN_IN_REFUSED,
     OTHER_ACCOUNT_PENDING,
     ENTRIES_PENDING,
+    UNFINISHED_RATING,
     INVALID_CREW_NAME,
     INVALID_INVITE_CODE,
     UNKNOWN_INVITE_CODE,
@@ -50,8 +51,11 @@ interface SessionRepository {
 
     suspend fun signIn(idToken: String): SessionResult
 
-    /** Refusée tant que des saisies attendent : elles seraient perdues. */
-    suspend fun signOut(): SessionResult
+    /**
+     * Refusée tant que des saisies attendent : elles seraient perdues. Une note incomplète ne partira jamais seule :
+     * elle retient aussi la déconnexion, sauf si la personne accepte de la perdre avec [losesRatings].
+     */
+    suspend fun signOut(losesRatings: Boolean = false): SessionResult
 
     suspend fun createCrew(name: CrewName): SessionResult
 
@@ -59,6 +63,6 @@ interface SessionRepository {
 
     suspend fun refreshCrew(): SessionResult
 
-    /** Envoie d'abord ce qui attend ; refusé si le réseau manque pour le faire. */
-    suspend fun leaveCrew(): SessionResult
+    /** Envoie d'abord ce qui attend ; refusé si le réseau manque pour le faire, ou pour une note incomplète. */
+    suspend fun leaveCrew(losesRatings: Boolean = false): SessionResult
 }

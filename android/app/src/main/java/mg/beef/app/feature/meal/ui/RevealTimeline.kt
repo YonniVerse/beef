@@ -6,19 +6,23 @@ import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.hapticfeedback.HapticFeedback
-import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import mg.beef.app.core.ui.BeefMotion
+import mg.beef.app.core.ui.confirm
+import mg.beef.app.core.ui.tick
 
 private const val FIRST_CARD_MILLIS = 220L
 private const val BETWEEN_CARDS_MILLIS = 540L
 
 /** Le silence avant la moyenne est le plus long. */
 private const val BEFORE_AVERAGE_MILLIS = 660L
+
+private const val FRAMES_TO_SETTLE = 3
 
 enum class RevealPhase { WAITING, RUNNING, DONE }
 
@@ -50,11 +54,12 @@ class RevealTimeline(
         phase = RevealPhase.RUNNING
         if (!BeefMotion.isAllowed()) return finish(BeefMotion.close())
         running = scope.launch {
+            letScreenSettle()
             launch { dimming.animateTo(1f, BeefMotion.surface()) }
             delay(FIRST_CARD_MILLIS)
             hiddenTurns.forEachIndexed { index, turn ->
                 if (index > 0) delay(BETWEEN_CARDS_MILLIS)
-                haptics.performHapticFeedback(HapticFeedbackType.SegmentTick)
+                haptics.tick()
                 scope.launch { turn.animateTo(1f, BeefMotion.moment()) }
             }
             delay(BEFORE_AVERAGE_MILLIS)
@@ -70,9 +75,15 @@ class RevealTimeline(
 
     private fun finish(spec: AnimationSpec<Float>) {
         phase = RevealPhase.DONE
-        haptics.performHapticFeedback(HapticFeedbackType.Confirm)
-        hiddenTurns.forEach { scope.launch { it.animateTo(1f, spec) } }
-        scope.launch { average.animateTo(1f, spec) }
-        scope.launch { dimming.animateTo(0f, BeefMotion.surface()) }
+        haptics.confirm()
+        scope.launch {
+            letScreenSettle()
+            hiddenTurns.forEach { launch { it.animateTo(1f, spec) } }
+            launch { average.animateTo(1f, spec) }
+            launch { dimming.animateTo(0f, BeefMotion.surface()) }
+        }
     }
+
+    /** Changer de phase redessine l'écran. Partir avant la fin ferait attendre chaque image derrière la précédente. */
+    private suspend fun letScreenSettle() = repeat(FRAMES_TO_SETTLE) { withFrameNanos { } }
 }

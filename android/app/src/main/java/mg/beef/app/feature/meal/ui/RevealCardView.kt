@@ -27,6 +27,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import kotlin.math.PI
+import kotlin.math.max
 import kotlin.math.sin
 import mg.beef.app.R
 import mg.beef.app.core.ui.BeefText
@@ -37,6 +38,12 @@ import mg.beef.app.feature.menu.ui.formatScore
 
 private const val HALF_TURN = 180f
 private const val HALF = 0.5f
+
+/**
+ * Trop faible pour se voir. La perspective demande au téléphone des programmes de dessin longs à préparer :
+ * ils le sont ainsi avant l'appui, pas pendant le premier retournement.
+ */
+private const val WAITING_ANGLE = 0.2f
 private const val CAMERA_DISTANCE = 14f
 private const val LIFT_SCALE = 0.05f
 private val Lift = 14.dp
@@ -65,7 +72,8 @@ fun RevealCardView(card: RevealCard, selfId: String, turn: Animatable<Float, Ani
                 scaleY = scaleX
                 cameraDistance = CAMERA_DISTANCE
                 // Le devant se dessine déjà retourné, sinon la note se lirait en miroir.
-                rotationY = turn.value * HALF_TURN - if (turn.value > HALF) HALF_TURN else 0f
+                val angle = max(turn.value * HALF_TURN, WAITING_ANGLE)
+                rotationY = angle - if (turn.value > HALF) HALF_TURN else 0f
             }
             .background(if (isFront) TintedPage.button else TintedPage.selectedTab, CardShape)
             .clearAndSetSemantics { contentDescription = spoken }

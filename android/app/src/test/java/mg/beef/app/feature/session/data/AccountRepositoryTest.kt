@@ -8,8 +8,10 @@ import mg.beef.app.core.data.PageJson
 import mg.beef.app.core.data.ServerRule
 import mg.beef.app.core.data.USER_ID
 import mg.beef.app.core.data.crewJson
+import mg.beef.app.core.data.database.OutboxEntity
 import mg.beef.app.core.data.mealJson
 import mg.beef.app.core.data.placeJson
+import mg.beef.app.core.domain.EntryKind
 import mg.beef.app.feature.place.data.RoomPlaceRepository
 import mg.beef.app.feature.place.domain.CityArea
 import mg.beef.app.feature.place.domain.Place
@@ -165,6 +167,44 @@ class AccountRepositoryTest {
 
         assertEquals(listOf("GET /sync"), phone.receivedRequests())
         assertTrue(session() is Session.InCrew)
+    }
+
+    private fun keepUnfinishedRating() = runBlocking {
+        phone.database.outbox().add(
+            OutboxEntity("c1", EntryKind.RATE_MEAL, "m1", body = "{}", parentId = "m1", isReady = false)
+        )
+    }
+
+    private fun unfinishedCount() = runBlocking { phone.database.outbox().count(isReady = false) }
+
+    @Test
+    fun `une note incomplète retient la déconnexion, puis se perd si on l'accepte`() {
+        signIn()
+        keepUnfinishedRating()
+        phone.receivedRequests()
+
+        assertEquals(SessionResult.Failed(SessionError.UNFINISHED_RATING), runBlocking { repository.signOut() })
+        assertTrue(phone.receivedRequests().isEmpty())
+        assertEquals(1, unfinishedCount())
+
+        phone.answer(204)
+        assertEquals(SessionResult.Done, runBlocking { repository.signOut(losesRatings = true) })
+        assertEquals(0, unfinishedCount())
+    }
+
+    @Test
+    fun `une note incomplète retient aussi le départ de la bande`() {
+        signIn()
+        keepUnfinishedRating()
+        phone.receivedRequests()
+
+        assertEquals(SessionResult.Failed(SessionError.UNFINISHED_RATING), runBlocking { repository.leaveCrew() })
+        assertTrue(phone.receivedRequests().isEmpty())
+        assertTrue(session() is Session.InCrew)
+
+        phone.answer(204)
+        assertEquals(SessionResult.Done, runBlocking { repository.leaveCrew(losesRatings = true) })
+        assertEquals(0, unfinishedCount())
     }
 
     @Test

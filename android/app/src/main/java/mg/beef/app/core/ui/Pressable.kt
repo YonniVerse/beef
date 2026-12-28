@@ -21,14 +21,15 @@ fun Modifier.pressable(
     interactions: MutableInteractionSource = remember { MutableInteractionSource() },
     pressedScale: Float = PRESSED_SCALE
 ): Modifier {
-    val clickable = clickable(
+    // Bâti à part : parti d'ici, il reprendrait les marges et la taille déjà reçues, qui compteraient deux fois.
+    val clickable = Modifier.clickable(
         interactionSource = interactions,
         indication = null,
         enabled = isEnabled,
         role = Role.Button,
         onClick = onClick
     )
-    if (!BeefMotion.isAllowed()) return clickable
+    if (!BeefMotion.isAllowed()) return then(clickable)
     val isPressed by interactions.collectIsPressedAsState()
     val scale = animateFloatAsState(
         targetValue = if (isPressed) pressedScale else 1f,

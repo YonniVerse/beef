@@ -22,6 +22,9 @@ private const val SELECTED_NAME_SIZE = 14f
 /** Au-delà, les noms se chevauchent et disparaissent. */
 private const val MAX_NAME_SCALE = 1.4f
 
+/** Une image par lieu : sa photo et sa position changent ainsi dans la même image du plan. */
+private fun pinNameOf(placeId: String) = "pin-$placeId"
+
 /** Lieux posés sur le plan. Les couches et leurs couleurs sont dans `style.json`. */
 class PlaceLayers(private val style: Style, fontScale: Float) {
     private val names = checkNotNull(style.getLayerAs<SymbolLayer>("place-names"))
@@ -31,7 +34,7 @@ class PlaceLayers(private val style: Style, fontScale: Float) {
     private val selectedLayer = style.getLayerAs<SymbolLayer>("selected-place")
     private val leavingLayer = style.getLayerAs<SymbolLayer>("leaving-place")
     private var currentPlace: Place? = null
-    private var currentPin: Bitmap? = null
+    private var leavingId: String? = null
 
     init {
         val scale = fontScale.coerceAtMost(MAX_NAME_SCALE)
@@ -45,15 +48,14 @@ class PlaceLayers(private val style: Style, fontScale: Float) {
     /** Affiche [place] avec [pin] et garde l'ancien lieu pour le laisser repartir en point. */
     fun showSelected(place: Place, pin: Bitmap): Boolean {
         val previous = currentPlace
-        val previousPin = currentPin
         val isSwitch = previous != null && previous.id != place.id
-        if (isSwitch && previousPin != null) {
-            style.addImage("leaving-pin", previousPin)
+        if (isSwitch) {
+            clearLeaving()
+            leavingId = previous.id
             leaving?.setGeoJson(featureOf(previous))
         }
         currentPlace = place
-        currentPin = pin
-        style.addImage("selected-pin", pin)
+        style.addImage(pinNameOf(place.id), pin)
         selected.setGeoJson(featureOf(place))
         // Son nom est déjà écrit sous la photo.
         names.setFilter(neq(get("id"), literal(place.id)))
@@ -69,13 +71,17 @@ class PlaceLayers(private val style: Style, fontScale: Float) {
     }
 
     fun clearLeaving() {
+        val id = leavingId ?: return
+        leavingId = null
         leaving?.setGeoJson(FeatureCollection.fromFeatures(emptyList()))
+        if (id != currentPlace?.id) style.removeImage(pinNameOf(id))
     }
 
     private fun featureOf(place: Place): Feature =
         Feature.fromGeometry(Point.fromLngLat(place.position.longitude, place.position.latitude)).apply {
             addStringProperty("id", place.id)
             addStringProperty("name", place.name)
+            addStringProperty("pin", pinNameOf(place.id))
             addBooleanProperty("isTasted", place.isTasted)
         }
 }

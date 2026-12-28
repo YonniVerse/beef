@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -19,9 +20,9 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.withFrameNanos
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.ContentScale
@@ -97,6 +98,8 @@ private fun rememberDriftSeconds(isVisible: Boolean): State<Float> {
             if (!BeefMotion.isAllowed()) return@repeatOnLifecycle
             var lastNanos = 0L
             while (true) {
+                // Moins d'un pixel par image : une image sur deux suffit et ménage la batterie.
+                withFrameNanos { }
                 withFrameNanos { nanos ->
                     if (lastNanos != 0L) {
                         elapsed.floatValue += ((nanos - lastNanos) / NANOS_PER_SECOND).coerceAtMost(MAX_FRAME_SECONDS)
@@ -130,6 +133,8 @@ private fun WallColumn(
         modifier = Modifier
             .offset(x = xOffset)
             .width(columnWidth)
+            // Une colonne dépasse toujours l'écran : bornée à sa hauteur, elle perdrait ses dernières photos.
+            .wrapContentHeight(Alignment.Top, unbounded = true)
             .graphicsLayer {
                 val travelled = (elapsed.value * driftPx * speed + phasePx) % spanPx
                 translationY = if (isDownward) travelled - spanPx else -travelled
@@ -151,16 +156,14 @@ private fun WallColumn(
 @Composable
 private fun HomeVeilOverlay() {
     Box(
-        Modifier.fillMaxSize().drawBehind {
-            drawRect(
-                Brush.verticalGradient(
-                    0f to HomeVeil.scrim.copy(alpha = HomeVeil.TOP_ALPHA),
-                    VEIL_TOP_STOP to HomeVeil.scrim.copy(alpha = HomeVeil.TOP_ALPHA),
-                    VEIL_MID_STOP to HomeVeil.scrim.copy(alpha = HomeVeil.MID_ALPHA),
-                    VEIL_BOTTOM_STOP to HomeVeil.scrim.copy(alpha = HomeVeil.BOTTOM_ALPHA),
-                    1f to HomeVeil.scrim.copy(alpha = HomeVeil.BOTTOM_ALPHA)
-                )
+        Modifier.fillMaxSize().background(
+            Brush.verticalGradient(
+                0f to HomeVeil.scrim.copy(alpha = HomeVeil.TOP_ALPHA),
+                VEIL_TOP_STOP to HomeVeil.scrim.copy(alpha = HomeVeil.TOP_ALPHA),
+                VEIL_MID_STOP to HomeVeil.scrim.copy(alpha = HomeVeil.MID_ALPHA),
+                VEIL_BOTTOM_STOP to HomeVeil.scrim.copy(alpha = HomeVeil.BOTTOM_ALPHA),
+                1f to HomeVeil.scrim.copy(alpha = HomeVeil.BOTTOM_ALPHA)
             )
-        }
+        )
     )
 }

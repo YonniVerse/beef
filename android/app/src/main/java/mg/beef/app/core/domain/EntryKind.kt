@@ -3,6 +3,8 @@ package mg.beef.app.core.domain
 /** Saisies qui partent au serveur. Leur nom est gardé dans la base. */
 enum class EntryKind {
     ADD_PLACE,
+    ADD_FAVORITE,
+    REMOVE_FAVORITE,
     ADD_DISH,
     CORRECT_DISH,
     RECORD_MEAL,
@@ -26,6 +28,7 @@ data class Refusal(
 /** Ce que la personne peut comprendre d'un refus. [codes] sont ceux du serveur. */
 enum class RefusalReason(vararg val codes: String) {
     DUPLICATE("place_already_exists", "menu_item_already_exists"),
+    TOO_MANY_FAVORITES("favorite_limit_reached"),
     MEAL_GONE("meal_not_found"),
     REVEALED("meal_revealed", "rating_locked"),
     ALREADY_RATED("share_rated"),

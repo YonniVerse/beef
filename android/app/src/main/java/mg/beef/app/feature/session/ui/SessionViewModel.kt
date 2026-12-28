@@ -11,6 +11,7 @@ import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import mg.beef.app.BeefApplication
 import mg.beef.app.feature.session.domain.CrewName
@@ -51,7 +52,8 @@ class SessionViewModel(private val repository: SessionRepository) : ViewModel() 
         }
     }
 
-    fun signOut() = launchAction(SessionAction.SIGN_OUT) { repository.signOut() }
+    fun signOut(losesRatings: Boolean = false) =
+        launchAction(SessionAction.SIGN_OUT) { repository.signOut(losesRatings) }
 
     fun createCrew(typedName: String) = launchAction(SessionAction.CREATE_CREW) {
         CrewName.parse(typedName)?.let { repository.createCrew(it) }
@@ -65,7 +67,11 @@ class SessionViewModel(private val repository: SessionRepository) : ViewModel() 
 
     fun refreshCrew() = launchAction(SessionAction.REFRESH_CREW) { repository.refreshCrew() }
 
-    fun leaveCrew() = launchAction(SessionAction.LEAVE_CREW) { repository.leaveCrew() }
+    fun leaveCrew(losesRatings: Boolean = false) =
+        launchAction(SessionAction.LEAVE_CREW) { repository.leaveCrew(losesRatings) }
+
+    /** La personne a lu l'erreur et renonce. */
+    fun dismissError() = status.update { if (it?.error == null) it else null }
 
     // Une action à la fois : un double appui ne crée pas deux bandes.
     private fun launchAction(action: SessionAction, block: suspend () -> SessionResult) {

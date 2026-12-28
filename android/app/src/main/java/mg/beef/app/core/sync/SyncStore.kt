@@ -5,6 +5,7 @@ import mg.beef.app.core.data.api.ApiResult
 import mg.beef.app.core.data.api.BeefJson
 import mg.beef.app.core.data.api.SyncPayload
 import mg.beef.app.core.data.database.BeefDatabase
+import mg.beef.app.core.data.database.FavoriteEntity
 import mg.beef.app.core.data.database.OutboxEntity
 import mg.beef.app.core.data.database.RefusalEntity
 import mg.beef.app.core.data.database.SyncStateEntity
@@ -62,6 +63,12 @@ class SyncStore(private val database: BeefDatabase) {
         outbox.remove(entry.position)
         when (received) {
             is Received.Place -> database.places().savePlaces(listOf(received.place.toRow()))
+
+            is Received.Favorite -> state.current()?.let {
+                val favorite = FavoriteEntity(it.userId, received.placeId)
+                val places = database.places()
+                if (received.isFavorite) places.insertFavorites(listOf(favorite)) else places.removeFavorite(favorite)
+            }
 
             is Received.Dishes -> database.menu().save(received.dishes.map { it.toRow() })
 

@@ -34,7 +34,7 @@ fun CrewScreen(
     uiState: SessionUiState,
     onCreate: (String) -> Unit,
     onJoin: (String) -> Unit,
-    onSignOut: () -> Unit,
+    actions: CrewActions,
     modifier: Modifier = Modifier,
     invitedCode: String = ""
 ) {
@@ -43,23 +43,24 @@ fun CrewScreen(
         Text(stringResource(R.string.crew_reason))
         CrewForm(CreateForm, uiState, onCreate, Modifier.padding(top = 12.dp))
         CrewForm(JoinForm, uiState, onJoin, Modifier.padding(top = 28.dp), start = invitedCode)
-        SignOutAction(uiState, onSignOut, Modifier.padding(top = 28.dp))
+        SignOutAction(uiState, actions, Modifier.padding(top = 28.dp))
     }
 }
 
 /** Pour qui s'est trompé de compte. */
 @Composable
-fun SignOutAction(uiState: SessionUiState, onSignOut: () -> Unit, modifier: Modifier = Modifier) {
+fun SignOutAction(uiState: SessionUiState, actions: CrewActions, modifier: Modifier = Modifier) {
     val isRunning = uiState.isRunning(SessionAction.SIGN_OUT)
     Column(modifier, verticalArrangement = Arrangement.spacedBy(12.dp)) {
         BeefButton(
             text = stringResource(if (isRunning) R.string.sign_out_running else R.string.sign_out_action),
-            onClick = onSignOut,
+            onClick = { actions.onSignOut(false) },
             isEnabled = !uiState.isBusy,
             style = ButtonStyle.QUIET
         )
-        uiState.errorOf(SessionAction.SIGN_OUT)?.let { ErrorMessage(stringResource(it.message)) }
+        ActionError(uiState, SessionAction.SIGN_OUT)
     }
+    UnfinishedRatingDialog(uiState, SessionAction.SIGN_OUT, { actions.onSignOut(true) }, actions.onKeepRating)
 }
 
 private class FormTexts(val title: Int, val label: Int, val submit: Int, val running: Int)

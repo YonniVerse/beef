@@ -123,14 +123,15 @@ private fun WaitingArc(color: Color) {
             targetValue = FULL_TURN,
             animationSpec = BeefMotion.waitSpin(),
             label = "WaitingArcAngle"
-        ).value
+        )
     } else {
-        0f
+        null
     }
     Canvas(
         Modifier.size(18.dp).graphicsLayer {
             alpha = shown.value
-            rotationZ = rotation
+            // Lu ici, l'angle ne recompose pas le bouton à chaque image.
+            rotationZ = rotation?.value ?: 0f
         }
     ) {
         drawArc(color, 0f, ARC_SWEEP, useCenter = false, style = Stroke(2.5.dp.toPx(), cap = StrokeCap.Round))

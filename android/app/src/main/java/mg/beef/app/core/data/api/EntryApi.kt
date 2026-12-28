@@ -11,6 +11,11 @@ class EntryApi(private val client: ApiClient) {
 
     suspend fun addPlace(body: String): ApiResult<PlacePayload> = client.sendSignedIn(post("places", body), ::readData)
 
+    suspend fun setFavorite(placeId: String, isFavorite: Boolean): ApiResult<Unit> {
+        val request = client.request("places/$placeId/favorite")
+        return client.sendSignedIn(if (isFavorite) request.put("".toJsonBody()) else request.delete()) { }
+    }
+
     suspend fun addDish(placeId: String, body: String): ApiResult<List<MenuItemPayload>> =
         client.sendSignedIn(post("places/$placeId/menu-items", body), ::readData)
 

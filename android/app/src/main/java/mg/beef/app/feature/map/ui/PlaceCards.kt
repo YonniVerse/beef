@@ -21,6 +21,7 @@ import mg.beef.app.core.ui.BeefMotion
 import mg.beef.app.feature.map.domain.CardFollow
 import mg.beef.app.feature.place.domain.Place
 import mg.beef.app.feature.place.ui.PlaceCard
+import mg.beef.app.feature.session.domain.Crew
 
 private val MaxCardWidth = 380.dp
 
@@ -34,8 +35,10 @@ private object CardWidth : PageSize {
 fun PlaceCards(
     pager: PagerState,
     places: List<Place>,
+    crew: Crew,
     isCompact: Boolean,
     onOpen: (Place, Rect?) -> Unit,
+    onFavorite: (Place) -> Unit,
     modifier: Modifier = Modifier
 ) {
     HorizontalPager(
@@ -47,7 +50,10 @@ fun PlaceCards(
         beyondViewportPageCount = 1,
         key = { places[it].id },
         modifier = modifier
-    ) { page -> PlaceCard(places[page], isCompact, onOpen = { onOpen(places[page], it) }) }
+    ) { page ->
+        val place = places[page]
+        PlaceCard(place, crew, isCompact, onOpen = { onOpen(place, it) }, onFavorite = { onFavorite(place) })
+    }
 }
 
 private val PagerState.position: Float get() = currentPage + currentPageOffsetFraction

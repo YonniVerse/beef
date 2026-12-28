@@ -1,10 +1,12 @@
 package mg.beef.app.core.data.database
 
 import androidx.room.Dao
+import androidx.room.Delete
 import androidx.room.Embedded
 import androidx.room.Entity
 import androidx.room.Index
 import androidx.room.Insert
+import androidx.room.OnConflictStrategy
 import androidx.room.PrimaryKey
 import androidx.room.Query
 import androidx.room.Transaction
@@ -48,22 +50,10 @@ data class FavoriteEntity(val userId: String, val placeId: String)
 
 data class MenuItemProgress(@Embedded val item: MenuItemEntity, val isTasted: Boolean, val average: Double?)
 
-data class PlacePhoto(val placeId: String, val thumbnailUrl: String)
-
 @Dao
 interface PlaceDao {
     @Query("SELECT * FROM places")
     fun observePlaces(): Flow<List<PlaceEntity>>
-
-    /** Photos de la bande, celles du repas le plus récent d'abord. */
-    @Query(
-        """
-        SELECT meal.placeId, photo.thumbnailUrl
-        FROM photos AS photo INNER JOIN meals AS meal ON meal.id = photo.mealId
-        ORDER BY meal.eatenAt DESC, photo.id
-        """
-    )
-    fun observePhotos(): Flow<List<PlacePhoto>>
 
     @Query("SELECT name FROM places WHERE id = :id")
     suspend fun nameOf(id: String): String?
@@ -85,8 +75,28 @@ interface PlaceDao {
         insertFavorites(favorites)
     }
 
-    @Insert
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun insertFavorites(favorites: List<FavoriteEntity>)
+
+    /**
+     * Les favoris reçus, corrigés de mes changements encore dans la file : chaque réception remplace la liste entière,
+     * et ne doit pas faire clignoter un cœur qui n'est pas encore parti.
+     */
+    @Query(
+        """
+        SELECT userId, placeId FROM favorites WHERE NOT (
+            userId IN (SELECT userId FROM sync_state)
+            AND placeId IN (SELECT subjectId FROM outbox WHERE kind IN ('ADD_FAVORITE', 'REMOVE_FAVORITE'))
+        )
+        UNION
+        SELECT account.userId, entry.subjectId FROM outbox AS entry, sync_state AS account
+        WHERE entry.kind = 'ADD_FAVORITE'
+        """
+    )
+    fun observeFavorites(): Flow<List<FavoriteEntity>>
+
+    @Delete
+    suspend fun removeFavorite(favorite: FavoriteEntity)
 
     @Query("DELETE FROM favorites")
     suspend fun clearFavorites()

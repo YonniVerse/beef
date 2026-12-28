@@ -2,6 +2,7 @@ package mg.beef.app.feature.place.ui
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -30,8 +31,13 @@ import mg.beef.app.core.ui.PhotoOrInitial
 import mg.beef.app.core.ui.ProgressBar
 import mg.beef.app.core.ui.pressable
 import mg.beef.app.feature.place.domain.Place
+import mg.beef.app.feature.session.domain.Crew
+import mg.beef.app.feature.session.ui.MemberFaces
 
 val CardRadius = 30.dp
+
+/** Le cœur ne couvre pas le nom quand la photo est à gauche. */
+private val HeartSpace = 48.dp
 private const val CARD_PRESSED_SCALE = 0.985f
 
 /** Position d'une fiche, lue seulement au moment de l'appui : la suivre redessinerait à chaque image du défilement. */
@@ -43,7 +49,14 @@ class CardBounds {
 
 /** Fiche d'un lieu. [isCompact] met la photo à gauche quand la hauteur manque. */
 @Composable
-fun PlaceCard(place: Place, isCompact: Boolean, onOpen: (Rect?) -> Unit, modifier: Modifier = Modifier) {
+fun PlaceCard(
+    place: Place,
+    crew: Crew,
+    isCompact: Boolean,
+    onOpen: (Rect?) -> Unit,
+    onFavorite: () -> Unit,
+    modifier: Modifier = Modifier
+) {
     val bounds = remember { CardBounds() }
     val surface = modifier
         .fillMaxWidth()
@@ -51,22 +64,27 @@ fun PlaceCard(place: Place, isCompact: Boolean, onOpen: (Rect?) -> Unit, modifie
         .pressable(onClick = { onOpen(bounds.current()) }, pressedScale = CARD_PRESSED_SCALE)
         .shadow(10.dp, RoundedCornerShape(CardRadius))
         .background(ColorPair.BODY.background)
-    if (isCompact) {
-        Row(surface.height(112.dp), verticalAlignment = Alignment.CenterVertically) {
-            PhotoOrInitial(place.photo, place.name, place.tone, Modifier.width(112.dp).height(112.dp))
-            CardText(place)
+    Box(surface) {
+        if (isCompact) {
+            Row(Modifier.height(112.dp), verticalAlignment = Alignment.CenterVertically) {
+                PhotoOrInitial(place.photo, place.name, place.tone, Modifier.width(112.dp).height(112.dp))
+                CardText(place, Modifier.padding(end = HeartSpace))
+            }
+        } else {
+            Column {
+                PhotoOrInitial(place.photo, place.name, place.tone, Modifier.fillMaxWidth().height(128.dp))
+                CardText(place)
+            }
+            val fans = place.fansIn(crew)
+            if (fans.isNotEmpty()) MemberFaces(fans, crew, Modifier.padding(17.dp))
         }
-    } else {
-        Column(surface) {
-            PhotoOrInitial(place.photo, place.name, place.tone, Modifier.fillMaxWidth().height(128.dp))
-            CardText(place)
-        }
+        FavoriteButton(place.isFavorite, onFavorite, Modifier.align(Alignment.TopEnd).padding(10.dp))
     }
 }
 
 @Composable
-private fun CardText(place: Place) {
-    Column(Modifier.padding(start = 18.dp, end = 18.dp, top = 12.dp, bottom = 16.dp)) {
+private fun CardText(place: Place, modifier: Modifier = Modifier) {
+    Column(modifier.padding(start = 18.dp, end = 18.dp, top = 12.dp, bottom = 16.dp)) {
         Text(place.name, style = BeefText.cardTitle, maxLines = 1, overflow = TextOverflow.Ellipsis)
         Text(
             text = place.subtitle(),

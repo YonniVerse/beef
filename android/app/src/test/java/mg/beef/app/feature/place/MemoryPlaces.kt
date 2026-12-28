@@ -14,5 +14,9 @@ class MemoryPlaces : PlaceRepository {
 
     override suspend fun add(place: Place) = places.update { it + place }
 
+    override suspend fun setFavorite(placeId: String, isFavorite: Boolean) = places.update { known ->
+        known.map { if (it.id == placeId) it.copy(isFavorite = isFavorite) else it }
+    }
+
     override suspend fun dismissRefusal(id: Long) = refusal.update { null }
 }

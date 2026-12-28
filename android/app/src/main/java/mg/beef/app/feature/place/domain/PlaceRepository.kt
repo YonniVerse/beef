@@ -14,5 +14,8 @@ interface PlaceRepository {
     /** Le lieu apparaît tout de suite et part au serveur dès que possible. */
     suspend fun add(place: Place)
 
+    /** Mon favori, visible de toute la bande. Changé tout de suite ici, envoyé dès que possible. */
+    suspend fun setFavorite(placeId: String, isFavorite: Boolean)
+
     suspend fun dismissRefusal(id: Long)
 }

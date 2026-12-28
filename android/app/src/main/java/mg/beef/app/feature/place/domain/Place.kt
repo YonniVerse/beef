@@ -20,12 +20,22 @@ data class Place(
     val servesPizza: Boolean = false,
     val address: String? = null,
     val photo: String? = null,
-    val dishes: List<Dish> = emptyList()
+    val dishes: List<Dish> = emptyList(),
+    /** Autres noms, pour la recherche. */
+    val aliases: List<String> = emptyList(),
+    /** Membres de la bande qui ont envie d'y aller. */
+    val fanIds: List<String> = emptyList(),
+    /** Je suis de ceux-là. */
+    val isFavorite: Boolean = false,
+    val usual: UsualExtras = UsualExtras()
 ) {
     /** Boissons et suppléments ne font pas avancer la carte. */
     val countedCount: Int = dishes.count { it.isCounted }
     val tastedCount: Int = dishes.count { it.isCounted && it.isTasted }
     val isTasted: Boolean = dishes.any { it.isTasted }
+
+    /** Commencée par la bande, pas encore finie. */
+    val isUnfinished: Boolean get() = tastedCount in 1..<countedCount
     val isFullyTasted: Boolean get() = countedCount > 0 && tastedCount == countedCount
     val tastedShare: Float get() = if (countedCount == 0) 0f else tastedCount.toFloat() / countedCount
 }
