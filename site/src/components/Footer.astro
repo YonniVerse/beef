@@ -1,10 +1,14 @@
 ---
 import { photoCredits } from '../data/photos';
+import { privacy } from '../data/privacy';
 import { texts } from '../data/texts';
 ---
 
 <footer class="footer">
     <p>{texts.footer.examples}</p>
+    <p>
+        <a href={`${import.meta.env.BASE_URL}/confidentialite/`}>{privacy.title}</a>
+    </p>
     <details>
         <summary>{texts.footer.credits}</summary>
         <p>{texts.footer.creditsNote}</p>

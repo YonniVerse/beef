@@ -1,0 +1,36 @@
+---
+import '../styles/base.css';
+import '../styles/privacy.css';
+import font from '../fonts/hanken-grotesk.woff2?url';
+import { privacy } from '../data/privacy';
+
+const canonical = new URL(Astro.url.pathname, Astro.site);
+---
+
+<!doctype html>
+<html lang="fr">
+    <head>
+        <meta charset="utf-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <title>{privacy.title}</title>
+        <meta name="description" content={privacy.description} />
+        <link rel="canonical" href={canonical} />
+        <link rel="icon" type="image/svg+xml" href={`${import.meta.env.BASE_URL}/favicon.svg`} />
+        <link rel="preload" href={font} as="font" type="font/woff2" crossorigin />
+    </head>
+    <body>
+        <main class="privacy">
+            <a href={`${import.meta.env.BASE_URL}/`}>{privacy.back}</a>
+            <h1>{privacy.title}</h1>
+            <p>{privacy.updated}</p>
+            {privacy.sections.map((section) => (
+                <section>
+                    <h2>{section.title}</h2>
+                    {section.body.map((paragraph) => (
+                        <p>{paragraph}</p>
+                    ))}
+                </section>
+            ))}
+        </main>
+    </body>
+</html>
