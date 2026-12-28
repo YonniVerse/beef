@@ -91,10 +91,10 @@ private fun FollowOrderLink(links: OrderLinks) {
     }
 }
 
-fun EntryProviderScope<NavKey>.orderEntries(pages: MutableList<NavKey>, links: OrderLinks) {
-    entry<OrderKey> { key -> OrderPage(key, links, onClose = { pages.closePage(key) }) }
+fun EntryProviderScope<NavKey>.orderEntries(pages: MutableList<NavKey>, links: () -> OrderLinks) {
+    entry<OrderKey> { key -> OrderPage(key, links(), onClose = { pages.closePage(key) }) }
     entry<OrderListKey> { key ->
-        OrderListScreen(links.orders, onClose = { pages.closePage(key) }, onOpen = links::open)
+        OrderListScreen(links().orders, onClose = { pages.closePage(key) }, onOpen = { links().open(it) })
     }
 }
 

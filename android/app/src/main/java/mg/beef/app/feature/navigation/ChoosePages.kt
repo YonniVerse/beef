@@ -15,7 +15,7 @@ import mg.beef.app.feature.choose.ui.SearchPage
 /** Pages de « Choisir où manger ». */
 fun EntryProviderScope<NavKey>.chooseEntries(
     pages: NavBackStack<NavKey>,
-    context: PageContext,
+    context: () -> PageContext,
     viewModel: ChooseViewModel
 ) {
     val openPlace: (String) -> Unit = { pages.add(PlaceKey(it)) }
@@ -28,14 +28,14 @@ fun EntryProviderScope<NavKey>.chooseEntries(
             onDraw = { pages.add(DrawKey) },
             onAddPlace = { name ->
                 pages.closePage(key)
-                context.placeLinks.onAdd(name)
+                context().placeLinks.onAdd(name)
             }
         )
-        SearchPage(context.places, context.crew, viewModel, uiState, exits)
+        SearchPage(context().places, context().crew, viewModel, uiState, exits)
     }
     entry<AroundKey> { key ->
         val uiState by viewModel.uiState.collectAsStateWithLifecycle()
-        AroundPage(context.places, viewModel, uiState, key.startsPicking, { pages.closePage(key) }, openPlace)
+        AroundPage(context().places, viewModel, uiState, key.startsPicking, { pages.closePage(key) }, openPlace)
     }
     entry<DrawKey> { key ->
         val uiState by viewModel.uiState.collectAsStateWithLifecycle()
@@ -44,6 +44,6 @@ fun EntryProviderScope<NavKey>.chooseEntries(
             onOpenPlace = openPlace,
             onPickPoint = { pages.add(AroundKey(startsPicking = true)) }
         )
-        DrawPage(context.places, context.crew, viewModel, uiState, exits)
+        DrawPage(context().places, context().crew, viewModel, uiState, exits)
     }
 }

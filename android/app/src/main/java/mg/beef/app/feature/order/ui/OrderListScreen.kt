@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -24,6 +25,9 @@ import mg.beef.app.feature.order.domain.Order
 @Composable
 fun OrderListScreen(orders: List<Order>, onClose: () -> Unit, onOpen: (Order) -> Unit) {
     PageFrame(stringResource(R.string.order_list_title), onClose) {
+        if (orders.isEmpty()) {
+            Text(stringResource(R.string.order_list_empty), Modifier.padding(horizontal = 20.dp))
+        }
         LazyColumn(contentPadding = PaddingValues(horizontal = 20.dp)) {
             items(orders, key = { it.id }) { order ->
                 Row(

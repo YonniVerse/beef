@@ -435,9 +435,10 @@
     <string name="order_open">Voir la commande</string>
     <string name="order_ask">Tu viens de commander ?</string>
     <string name="order_ask_reason">Le chrono part dès que tu choisis. Il continue si tu fermes Beef.</string>
-    <string name="order_started">%1$s, commandé à %2$s</string>
+    <string name="order_started">%1$s, commandé %2$s</string>
+    <string name="order_moment_today">à %1$s</string>
     <string name="order_author">Lancé par %1$s</string>
-    <string name="order_stopped">Servi à %1$s</string>
+    <string name="order_stopped">Servi %1$s</string>
     <string name="order_stopped_unknown">Servi, sans durée connue</string>
     <string name="order_served">C\'est servi</string>
     <string name="order_record">Noter le repas</string>
@@ -458,12 +459,14 @@
     <string name="order_check">Vérifier</string>
     <string name="order_see">Voir</string>
     <string name="order_list_title">Les commandes</string>
+    <string name="order_list_empty">Aucune commande à suivre.</string>
     <string name="order_gone">Cette commande n\'est plus à suivre.</string>
     <plurals name="order_count">
         <item quantity="one">%1$d commande</item>
         <item quantity="many">%1$d commandes</item>
         <item quantity="other">%1$d commandes</item>
     </plurals>
+    <string name="error_order_no_wait">Indique la durée, ou choisis « Je ne sais plus ».</string>
     <string name="error_order_future">Cette heure n\'est pas encore passée.</string>
     <string name="error_order_inverted">Le service ne peut pas être avant la commande.</string>
     <string name="order_channel">Commandes en cours</string>

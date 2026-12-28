@@ -90,7 +90,7 @@ private fun StripContent(orders: List<Order>, onOpen: () -> Unit, isOnTint: Bool
             OrderLine(single, text)
         } else {
             val title = pluralStringResource(R.plurals.order_count, orders.size, orders.size)
-            StripText(title, orders.joinToString { it.placeName }, text, Modifier.weight(1f))
+            StripText(title, orders.joinToString { it.placeName }, text, Modifier.weight(1f), detailLines = 1)
             Text(stringResource(R.string.order_see), color = text, style = BeefText.action)
         }
     }
@@ -115,9 +115,9 @@ fun RowScope.OrderLine(order: Order, color: Color) {
 }
 
 @Composable
-private fun StripText(title: String, detail: String, color: Color, modifier: Modifier) {
+private fun StripText(title: String, detail: String, color: Color, modifier: Modifier, detailLines: Int = 2) {
     Column(modifier) {
         Text(title, color = color, style = BeefText.action, maxLines = 1, overflow = TextOverflow.Ellipsis)
-        Text(detail, color = color, maxLines = 2, overflow = TextOverflow.Ellipsis)
+        Text(detail, color = color, maxLines = detailLines, overflow = TextOverflow.Ellipsis)
     }
 }

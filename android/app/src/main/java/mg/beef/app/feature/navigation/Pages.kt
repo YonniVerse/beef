@@ -7,6 +7,8 @@ import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Modifier
 import androidx.lifecycle.viewmodel.navigation3.rememberViewModelStoreNavEntryDecorator
 import androidx.navigation3.runtime.NavBackStack
@@ -91,6 +93,8 @@ fun Pages(pages: NavBackStack<NavKey>, context: PageContext, choose: ChooseViewM
     val slideOut = slideOutVertically(BeefMotion.close()) { it }
     // La page du dessous ne bouge pas, mais reste là jusqu'à être couverte.
     val hold = slideOutVertically(BeefMotion.surface()) { 0 }
+    // Une page garde le contenu de son ouverture : elle relit ici ce qui a changé depuis.
+    val latest by rememberUpdatedState(context)
     NavDisplay(
         backStack = pages,
         onBack = { pages.closePage(pages.last()) },
@@ -104,15 +108,15 @@ fun Pages(pages: NavBackStack<NavKey>, context: PageContext, choose: ChooseViewM
         entryProvider = entryProvider {
             entry<NoPageKey> { Box(Modifier.fillMaxSize()) }
             entry<CrewKey> { key ->
-                CrewPage(context.crew, context.session, context.crewActions, onClose = { pages.closePage(key) })
+                CrewPage(latest.crew, latest.session, latest.crewActions, onClose = { pages.closePage(key) })
             }
-            entry<RecordMealKey> { key -> RecordMealPage(key, pages, context) }
-            entry<MealKey> { key -> MealPage(key, pages, context) }
-            chooseEntries(pages, context, choose)
-            orderEntries(pages, context.orderLinks)
-            entry<PlaceKey> { key -> PlacePage(key, pages, context) }
+            entry<RecordMealKey> { key -> RecordMealPage(key, pages, latest) }
+            entry<MealKey> { key -> MealPage(key, pages, latest) }
+            chooseEntries(pages, { latest }, choose)
+            orderEntries(pages) { latest.orderLinks }
+            entry<PlaceKey> { key -> PlacePage(key, pages, latest) }
             entry<DishKey> { key ->
-                val menu = context.places.find { it.id == key.placeId }?.dishes.orEmpty()
+                val menu = latest.places.find { it.id == key.placeId }?.dishes.orEmpty()
                 DishScreen(key.placeId, menu, menu.find { it.id == key.dishId }, onClose = { pages.closePage(key) })
             }
         },

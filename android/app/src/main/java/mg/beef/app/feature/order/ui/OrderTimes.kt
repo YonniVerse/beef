@@ -32,9 +32,14 @@ private val StepMillis = MINUTES_PER_STEP.minutes.inWholeMilliseconds
 @Composable
 fun ForgottenOrder(order: Order, actions: OrderActions, others: @Composable ColumnScope.() -> Unit) {
     var minutes by rememberSaveable { mutableIntStateOf(0) }
+    var isMissingShown by rememberSaveable { mutableStateOf(false) }
     PageFrame(order.placeName, actions.onClose, action = {
-        val keep = { actions.onStop(order.startedAt + minutes.minutes.inWholeMilliseconds) }
-        BeefButton(stringResource(R.string.order_keep_wait), keep, isEnabled = minutes > 0)
+        val keep = {
+            isMissingShown = minutes == 0
+            if (minutes > 0) actions.onStop(order.startedAt + minutes.minutes.inWholeMilliseconds)
+        }
+        if (isMissingShown && minutes == 0) ErrorMessage(stringResource(R.string.error_order_no_wait))
+        BeefButton(stringResource(R.string.order_keep_wait), keep)
         BeefButton(stringResource(R.string.order_unknown_wait), { actions.onStop(null) }, style = ButtonStyle.QUIET)
     }) {
         OrderBody(order) {
