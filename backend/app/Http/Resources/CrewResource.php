@@ -27,7 +27,7 @@ final class CrewResource extends JsonResource
             'members' => $this->members->map(fn (CrewMember $member): array => [
                 'id' => $member->user->id,
                 'name' => $member->user->name,
-                'avatarUrl' => $member->user->avatar_url,
+                'avatarUrl' => ProfilePhotoUrl::of($member->user),
             ])->all(),
         ];
     }

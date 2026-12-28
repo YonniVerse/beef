@@ -171,7 +171,7 @@ private fun MealPage(key: MealKey, pages: NavBackStack<NavKey>, context: PageCon
         },
         onAddDish = { placeId -> pages.add(DishKey(placeId)) }
     )
-    MealScreen(key.mealId, key.startsWithRating, context.knownPlaces, exits)
+    MealScreen(key.mealId, key.startsWithRating, context.knownPlaces, context.crew, exits)
 }
 
 @Composable

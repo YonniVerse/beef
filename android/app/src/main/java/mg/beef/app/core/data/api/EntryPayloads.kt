@@ -73,6 +73,10 @@ data class UploadReceipt(
 @Serializable
 data class PhotoDeclarationPayload(val publicId: String, val version: Long, val format: String, val signature: String)
 
+/** Ce que notre serveur demande pour croire à un envoi, prêt à partir. */
+fun UploadReceipt.toDeclaration(): String =
+    BeefJson.encodeToString(PhotoDeclarationPayload(publicId, version, format, signature))
+
 @Serializable
 data class NewOutingPayload(val id: String, val plannedAt: String, val placeId: String? = null)
 

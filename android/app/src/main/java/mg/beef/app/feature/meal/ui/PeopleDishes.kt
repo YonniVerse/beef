@@ -12,6 +12,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
@@ -26,14 +27,17 @@ import mg.beef.app.feature.meal.domain.MealDish
 import mg.beef.app.feature.meal.domain.MealPerson
 import mg.beef.app.feature.meal.domain.canFill
 import mg.beef.app.feature.menu.ui.ariary
+import mg.beef.app.feature.session.domain.Crew
+import mg.beef.app.feature.session.domain.CrewMember
+import mg.beef.app.feature.session.ui.MemberFaces
 
 /** Les plats de chacun, les miens d'abord. Rien ici ne parle des notes. */
 @Composable
-fun PeopleDishes(meal: Meal, onFill: (personId: String) -> Unit, onTakeToo: (MealDish) -> Unit) {
+fun PeopleDishes(meal: Meal, crew: Crew, onFill: (personId: String) -> Unit, onTakeToo: (MealDish) -> Unit) {
     Column(verticalArrangement = Arrangement.spacedBy(20.dp)) {
         Text(stringResource(R.string.meal_dishes_title), style = BeefText.cardTitle)
         meal.people.sortedByDescending { it.id == meal.selfId }.forEach { person ->
-            PersonDishes(meal, person, onFill, onTakeToo)
+            PersonDishes(meal, person, crew, onFill, onTakeToo)
         }
     }
 }
@@ -42,16 +46,21 @@ fun PeopleDishes(meal: Meal, onFill: (personId: String) -> Unit, onTakeToo: (Mea
 private fun PersonDishes(
     meal: Meal,
     person: MealPerson,
+    crew: Crew,
     onFill: (personId: String) -> Unit,
     onTakeToo: (MealDish) -> Unit
 ) {
     val isSelf = person.id == meal.selfId
     val myDishIds = meal.myDishes.map { it.id }
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        Column {
-            val name = if (isSelf) stringResource(R.string.member_self, person.name) else person.name
-            Text(name, style = BeefText.action)
-            meal.originOf(person)?.let { Text(it, color = ColorPair.SECONDARY.foreground) }
+        Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
+            // Le nom est écrit à côté : TalkBack ne le lit qu'une fois.
+            MemberFaces(listOf(CrewMember(person.id, person.name)), crew, Modifier.clearAndSetSemantics { })
+            Column {
+                val name = if (isSelf) stringResource(R.string.member_self, person.name) else person.name
+                Text(name, style = BeefText.action)
+                meal.originOf(person)?.let { Text(it, color = ColorPair.SECONDARY.foreground) }
+            }
         }
         person.dishes.forEach { dish ->
             // Après la révélation, ma part ne s'envoie qu'une fois : elle se choisit en entier.

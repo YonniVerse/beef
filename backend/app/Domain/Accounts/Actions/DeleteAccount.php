@@ -20,6 +20,7 @@ final class DeleteAccount
 
     public function __construct(
         private readonly ErasePhotos $erasePhotos,
+        private readonly SaveProfilePhoto $savePhoto,
         private readonly LeaveCrew $leaveCrew,
     ) {}
 
@@ -29,6 +30,8 @@ final class DeleteAccount
         while (($photos = $this->nextPhotos($user))->isNotEmpty()) {
             $this->erasePhotos->handle($photos);
         }
+
+        $this->savePhoto->handle($user, null);
 
         DB::transaction(function () use ($user): void {
             $this->leaveCrew->handle($user);

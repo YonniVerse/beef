@@ -13,7 +13,8 @@ private const val INVALID_CURSOR = "invalid_cursor"
 private val LongestPause = 1.days.inWholeMilliseconds
 
 /** Supprimer un repas efface aussi ses photos. */
-private val PhotoKinds = setOf(EntryKind.ADD_PHOTO, EntryKind.DELETE_MEAL)
+private val PhotoKinds =
+    setOf(EntryKind.ADD_PHOTO, EntryKind.DELETE_MEAL, EntryKind.SET_SELF_PHOTO, EntryKind.REMOVE_SELF_PHOTO)
 
 enum class SyncOutcome { DONE, RETRY_LATER, SIGNED_OUT }
 

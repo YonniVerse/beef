@@ -31,6 +31,8 @@ final class CloudinaryPhotoStorage implements PhotoStorage, PlacePhotoStorage
     // `q_95` : le téléphone a déjà compressé, une seconde perte se verrait.
     private const UPLOAD_TRANSFORMATION = 'c_limit,h_2048,q_95,w_2048';
 
+    private const SQUARE_TRANSFORMATION = 'c_fill,g_center,h_512,q_95,w_512';
+
     // L'album, la révélation et les fiches l'affichent sur presque toute la largeur d'un téléphone.
     private const THUMBNAIL_TRANSFORMATION = 'c_limit,q_auto,w_960';
 
@@ -39,20 +41,12 @@ final class CloudinaryPhotoStorage implements PhotoStorage, PlacePhotoStorage
 
     public function authorizeUpload(string $publicId): array
     {
-        $timestamp = now()->timestamp;
+        return $this->authorize($publicId, self::UPLOAD_TRANSFORMATION);
+    }
 
-        return [
-            'uploadUrl' => $this->endpoint('upload'),
-            'fields' => $this->signed([
-                'allowed_formats' => 'jpg,webp',
-                'overwrite' => 'false',
-                'public_id' => $publicId,
-                'timestamp' => (string) $timestamp,
-                'transformation' => self::UPLOAD_TRANSFORMATION,
-                'type' => self::DELIVERY_TYPE,
-            ]),
-            'expiresAt' => now()->addSeconds(self::UPLOAD_SECONDS)->toIso8601String(),
-        ];
+    public function authorizeSquareUpload(string $publicId): array
+    {
+        return $this->authorize($publicId, self::SQUARE_TRANSFORMATION);
     }
 
     public function isGenuine(string $publicId, int $version, string $signature): bool
@@ -164,6 +158,25 @@ final class CloudinaryPhotoStorage implements PhotoStorage, PlacePhotoStorage
     public function placeThumbnailUrl(string $publicId, int $version, string $format): string
     {
         return $this->deliveryUrl('c_fill,ar_16:9,q_auto,w_960', $publicId, $version, $format);
+    }
+
+    /** @return array{uploadUrl: string, fields: array<string, string>, expiresAt: string} */
+    private function authorize(string $publicId, string $transformation): array
+    {
+        $timestamp = now()->timestamp;
+
+        return [
+            'uploadUrl' => $this->endpoint('upload'),
+            'fields' => $this->signed([
+                'allowed_formats' => 'jpg,webp',
+                'overwrite' => 'false',
+                'public_id' => $publicId,
+                'timestamp' => (string) $timestamp,
+                'transformation' => $transformation,
+                'type' => self::DELIVERY_TYPE,
+            ]),
+            'expiresAt' => now()->addSeconds(self::UPLOAD_SECONDS)->toIso8601String(),
+        ];
     }
 
     private function endpoint(string $action): string

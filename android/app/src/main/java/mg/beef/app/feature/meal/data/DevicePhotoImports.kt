@@ -48,7 +48,7 @@ class DevicePhotoImports(
 
     override fun chooseGalleryCopies(isKept: Boolean) = gallery.choose(isKept)
 
-    override fun addressOf(id: String) = files.fileOf(id).toURI().toString()
+    override fun addressOf(id: String) = files.addressOf(id)
 
     override suspend fun delete(ids: Collection<String>) = files.delete(ids)
 }

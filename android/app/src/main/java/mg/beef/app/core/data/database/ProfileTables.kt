@@ -27,8 +27,8 @@ interface ProfileDao {
     @Query("DELETE FROM profile")
     suspend fun clear()
 
-    @Query("UPDATE crew_members SET name = :name WHERE userId = :userId")
-    suspend fun renameMember(userId: String, name: String)
+    @Query("UPDATE crew_members SET name = :name, avatarUrl = :photo WHERE userId = :userId")
+    suspend fun updateMember(userId: String, name: String, photo: String?)
 
     @Query(
         """

@@ -32,10 +32,8 @@ class EntryApi(private val client: ApiClient) {
     suspend fun authorizePhoto(mealId: String): ApiResult<UploadTicket> =
         client.sendSignedIn(post("meals/$mealId/photos/signature", body = ""), ::readData)
 
-    suspend fun declarePhoto(mealId: String, receipt: UploadReceipt): ApiResult<PhotoPayload> {
-        val proof = PhotoDeclarationPayload(receipt.publicId, receipt.version, receipt.format, receipt.signature)
-        return client.sendSignedIn(post("meals/$mealId/photos", BeefJson.encodeToString(proof)), ::readData)
-    }
+    suspend fun declarePhoto(mealId: String, receipt: UploadReceipt): ApiResult<PhotoPayload> =
+        client.sendSignedIn(post("meals/$mealId/photos", receipt.toDeclaration()), ::readData)
 
     suspend fun deletePhoto(photoId: String): ApiResult<Unit> = client.sendSignedIn(
         client.request("photos/$photoId").delete()

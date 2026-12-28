@@ -38,6 +38,15 @@ fun rememberGallery(onChosen: (List<String>) -> Unit): () -> Unit {
     return { gallery.launch(PickVisualMediaRequest(PickVisualMedia.ImageOnly)) }
 }
 
+/** Le même sélecteur, pour une seule photo. */
+@Composable
+private fun rememberSinglePick(onChosen: (List<String>) -> Unit): () -> Unit {
+    val gallery = rememberLauncherForActivityResult(PickVisualMedia()) { uri ->
+        if (uri != null) onChosen(listOf(uri.toString()))
+    }
+    return { gallery.launch(PickVisualMediaRequest(PickVisualMedia.ImageOnly)) }
+}
+
 @Composable
 private fun rememberCamera(onTaken: () -> Unit): () -> Unit {
     val context = LocalContext.current
@@ -58,21 +67,29 @@ fun PhotoButtons(
     imports: PhotoImportViewModel = viewModel(factory = PhotoImportViewModel.Factory)
 ) {
     val uiState by imports.uiState.collectAsStateWithLifecycle()
-    val choose = rememberGallery(imports::import)
-    val take = rememberCamera(imports::importCapture)
     AddOrTrim(uiState.picked, room, imports, onAdded)
     if (uiState.isAskingToKeep) GalleryQuestion(imports::answerKeeping)
     Column(modifier, verticalArrangement = Arrangement.spacedBy(10.dp)) {
-        if (room > 0) {
-            Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                val button = Modifier.weight(1f)
-                val takeText = if (uiState.isImporting) R.string.photo_importing else R.string.photo_take
-                PhotoButton(takeText, !uiState.isImporting, button, take)
-                PhotoButton(R.string.photo_choose, !uiState.isImporting, button, choose)
-            }
-        }
-        uiState.problem?.let { ErrorMessage(stringResource(it.message)) }
+        if (room > 0) PhotoSources(imports, uiState.isImporting)
+        PhotoProblem(uiState.problem)
     }
+}
+
+/** Prendre une photo ou en choisir. Avec [isSingle], le téléphone n'en laisse choisir qu'une. */
+@Composable
+fun PhotoSources(imports: PhotoImportViewModel, isImporting: Boolean, isSingle: Boolean = false) {
+    val choose = if (isSingle) rememberSinglePick(imports::import) else rememberGallery(imports::import)
+    val take = rememberCamera(imports::importCapture)
+    Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+        val button = Modifier.weight(1f)
+        PhotoButton(if (isImporting) R.string.photo_importing else R.string.photo_take, !isImporting, button, take)
+        PhotoButton(if (isSingle) R.string.photo_choose_one else R.string.photo_choose, !isImporting, button, choose)
+    }
+}
+
+@Composable
+fun PhotoProblem(problem: ImportProblem?) {
+    if (problem != null) ErrorMessage(stringResource(problem.message))
 }
 
 @Composable
@@ -100,7 +117,7 @@ fun NoRoomNotice(onDismiss: () -> Unit) = NoticeDialog(
 
 /** Posée à la première photo prise. Fermer vaut un refus : le réglage reste dans le profil. */
 @Composable
-private fun GalleryQuestion(onAnswer: (Boolean) -> Unit) = NoticeDialog(
+fun GalleryQuestion(onAnswer: (Boolean) -> Unit) = NoticeDialog(
     title = stringResource(R.string.gallery_title),
     reason = stringResource(R.string.gallery_reason),
     onDismiss = { onAnswer(false) },

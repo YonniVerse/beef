@@ -299,7 +299,7 @@ class OrderSendingTest {
     @Test
     fun `quitter le compte oublie les commandes`() {
         receive(orderJson("o1"))
-        runBlocking { AccountStore(rule.database).close() }
+        runBlocking { AccountStore(rule.database, rule.photos).close() }
 
         assertTrue(orders().isEmpty())
     }

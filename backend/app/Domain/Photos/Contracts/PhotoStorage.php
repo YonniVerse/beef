@@ -12,6 +12,13 @@ interface PhotoStorage
     /** @return array{uploadUrl: string, fields: array<string, string>, expiresAt: string} */
     public function authorizeUpload(string $publicId): array;
 
+    /**
+     * L'image est recadrée au centre en un carré prêt pour une pastille.
+     *
+     * @return array{uploadUrl: string, fields: array<string, string>, expiresAt: string}
+     */
+    public function authorizeSquareUpload(string $publicId): array;
+
     public function isGenuine(string $publicId, int $version, string $signature): bool;
 
     /**

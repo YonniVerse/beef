@@ -33,6 +33,7 @@ import mg.beef.app.feature.meal.domain.canFill
 import mg.beef.app.feature.meal.domain.canJoin
 import mg.beef.app.feature.meal.domain.photoRoom
 import mg.beef.app.feature.place.domain.Place
+import mg.beef.app.feature.session.domain.Crew
 
 /** Un repas : ce que chacun a mangé, sa note, puis celles de tous. [startsWithRating] ouvre d'abord la note. */
 @Composable
@@ -40,6 +41,7 @@ fun MealScreen(
     mealId: String,
     startsWithRating: Boolean,
     places: List<Place>,
+    crew: Crew,
     exits: MealExits,
     viewModel: MealViewModel = viewModel(factory = MealViewModel.factory(mealId))
 ) {
@@ -56,7 +58,7 @@ fun MealScreen(
     val close = { pane = null }
     when (shown) {
         null -> PageFrame(meal.placeName, exits.onClose, action = { MealAction(meal, viewModel) { pane = it } }) {
-            MealContent(meal, viewModel, exits.onOpenPlace, onOpen = { pane = it })
+            MealContent(meal, crew, viewModel, exits.onOpenPlace, onOpen = { pane = it })
         }
 
         MealPane.Rating -> {
@@ -68,7 +70,7 @@ fun MealScreen(
             RatingScreen(meal, RatingEntry(start, viewModel::keepRating, save), close)
         }
 
-        MealPane.Reveal -> RevealScreen(meal, viewModel::onRevealSeen, close)
+        MealPane.Reveal -> RevealScreen(meal, crew, viewModel::onRevealSeen, close)
 
         MealPane.Facts -> FactsScreen(meal, uiState.spots, close) { facts ->
             viewModel.correct(facts)
@@ -123,6 +125,7 @@ private fun MealAction(meal: Meal, viewModel: MealViewModel, onOpen: (MealPane) 
 @Composable
 private fun MealContent(
     meal: Meal,
+    crew: Crew,
     viewModel: MealViewModel,
     onOpenPlace: (String) -> Unit,
     onOpen: (MealPane) -> Unit
@@ -138,9 +141,9 @@ private fun MealContent(
         MealStatus(meal)
         // Les notes attendent d'être retournées, même déjà reçues.
         if (meal.stage == MealStage.REVEALED && meal.isRevealSeen) {
-            RevealedRatings(meal)
+            RevealedRatings(meal, crew)
         } else {
-            PeopleDishes(meal, onFill = { onOpen(MealPane.Share(it)) }, onTakeToo = viewModel::takeToo)
+            PeopleDishes(meal, crew, onFill = { onOpen(MealPane.Share(it)) }, onTakeToo = viewModel::takeToo)
         }
         Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
             Text(stringResource(R.string.photos_title), style = BeefText.cardTitle)

@@ -11,18 +11,25 @@ import mg.beef.app.core.data.api.ProfileApi
 import mg.beef.app.core.data.api.TopicPayload
 import mg.beef.app.core.data.database.BeefDatabase
 import mg.beef.app.core.data.database.OutboxEntity
+import mg.beef.app.core.data.database.RefusalEntity
+import mg.beef.app.core.data.database.queue
 import mg.beef.app.core.data.database.requeue
+import mg.beef.app.core.data.photo.PhotoFiles
+import mg.beef.app.core.data.photo.UPLOAD_REFUSED
 import mg.beef.app.core.domain.EntryKind
+import mg.beef.app.core.sync.PhotoProgress
 import mg.beef.app.core.sync.SyncScheduler
 import mg.beef.app.feature.profile.domain.CrewFigures
 import mg.beef.app.feature.profile.domain.NotificationTopic
 import mg.beef.app.feature.profile.domain.PersonFigures
 import mg.beef.app.feature.profile.domain.PersonName
+import mg.beef.app.feature.profile.domain.PhotoFrame
 import mg.beef.app.feature.profile.domain.ProfileRepository
 
 class RoomProfileRepository(
     private val database: BeefDatabase,
     private val api: ProfileApi,
+    private val photos: PhotoFiles,
     private val scheduler: SyncScheduler
 ) : ProfileRepository {
     // Lu d'un seul bloc : un réglage envoyé quitte la file au moment où il rejoint le profil.
@@ -38,6 +45,31 @@ class RoomProfileRepository(
 
     override suspend fun rename(personId: String, name: PersonName) =
         write(EntryKind.RENAME_SELF, personId, BeefJson.encodeToString(NamePayload(name.value)))
+
+    override suspend fun changePhoto(personId: String, photoId: String, frame: PhotoFrame) {
+        val kept = photos.cropSquare(photoId, frame.left, frame.top, frame.side)
+        photos.delete(listOf(photoId))
+        if (kept == null) {
+            database.syncState().addRefusal(RefusalEntity(EntryKind.SET_SELF_PHOTO, label = "", UPLOAD_REFUSED))
+        } else {
+            replacePhoto(personId, EntryKind.SET_SELF_PHOTO, kept, BeefJson.encodeToString(PhotoProgress()))
+        }
+    }
+
+    override suspend fun removePhoto(personId: String) =
+        replacePhoto(personId, EntryKind.REMOVE_SELF_PHOTO, subjectId = personId, body = "")
+
+    /** Le dernier choix remplace celui qui attendait, photo ou retrait. */
+    private suspend fun replacePhoto(personId: String, kind: EntryKind, subjectId: String, body: String) {
+        val replaced = database.withTransaction {
+            val waiting = database.pending.ofKinds(listOf(EntryKind.SET_SELF_PHOTO, EntryKind.REMOVE_SELF_PHOTO))
+            waiting.forEach { database.outbox().remove(it.position) }
+            database.queue(kind, subjectId, body, parentId = personId)
+            waiting.filter { it.kind == EntryKind.SET_SELF_PHOTO }.map { it.subjectId }
+        }
+        photos.delete(replaced)
+        scheduler.request()
+    }
 
     override suspend fun switchTopic(topic: NotificationTopic, isEnabled: Boolean) =
         write(EntryKind.SWITCH_TOPIC, topic.code, BeefJson.encodeToString(TopicPayload(topic.code, isEnabled)))

@@ -14,7 +14,7 @@ enum class EntryFamily {
     OUTING,
     GOAL,
 
-    /** Mon nom, mes réglages et mes notifications lues. */
+    /** Mon nom, ma photo, mes réglages et mes notifications lues. */
     PROFILE
 }
 
@@ -50,6 +50,8 @@ enum class EntryKind(val family: EntryFamily) {
     READ_NOTIFICATION(EntryFamily.PROFILE),
     READ_NOTIFICATIONS(EntryFamily.PROFILE),
     RENAME_SELF(EntryFamily.PROFILE),
+    SET_SELF_PHOTO(EntryFamily.PROFILE),
+    REMOVE_SELF_PHOTO(EntryFamily.PROFILE),
     SWITCH_TOPIC(EntryFamily.PROFILE)
 }
 

@@ -11,27 +11,32 @@ import mg.beef.app.core.data.database.BeefDatabase
 import mg.beef.app.core.data.database.CrewWithMembers
 import mg.beef.app.core.data.database.OutboxEntity
 import mg.beef.app.core.data.database.SyncStateEntity
+import mg.beef.app.core.data.photo.PhotoFiles
 import mg.beef.app.core.domain.EntryKind
 import mg.beef.app.core.sync.clearReceived
 import mg.beef.app.feature.session.domain.Crew
 import mg.beef.app.feature.session.domain.CrewMember
 import mg.beef.app.feature.session.domain.InviteCode
+import mg.beef.app.feature.session.domain.PendingPhoto
+import mg.beef.app.feature.session.domain.PendingSelf
 import mg.beef.app.feature.session.domain.Session
 import mg.beef.app.feature.session.domain.SessionError
 
+private val SelfKinds = listOf(EntryKind.RENAME_SELF, EntryKind.SET_SELF_PHOTO, EntryKind.REMOVE_SELF_PHOTO)
+
 /** Compte et bande gardés sur le téléphone. */
-class AccountStore(private val database: BeefDatabase) {
+class AccountStore(private val database: BeefDatabase, private val photos: PhotoFiles) {
     private val state = database.syncState()
     private val outbox = database.outbox()
 
     fun observe(token: Flow<String?>): Flow<Session> {
         val account = state.observe().map { it?.userId }.distinctUntilChanged()
-        val newName = database.pending.observe(listOf(EntryKind.RENAME_SELF)).map { it.lastOrNull()?.typedName() }
-        return combine(token, account, database.crews().observe(), newName) { currentToken, userId, crew, name ->
+        val changes = database.pending.observe(SelfKinds).map { it.toPendingSelf(photos) }
+        return combine(token, account, database.crews().observe(), changes) { currentToken, userId, crew, pending ->
             when {
                 currentToken == null -> Session.SignedOut(isExpired = userId != null)
                 crew == null -> Session.WithoutCrew
-                else -> Session.InCrew(crew.toCrew(userId.orEmpty()).withMyName(name))
+                else -> Session.InCrew(crew.toCrew(userId.orEmpty()).with(pending))
             }
         }.distinctUntilChanged()
     }
@@ -102,6 +107,13 @@ suspend fun AccountStore.refusalToLeave(losesUnfinished: Boolean): SessionError?
     else -> null
 }
 
+private fun List<OutboxEntity>.toPendingSelf(photos: PhotoFiles) = PendingSelf(
+    name = lastOrNull { it.kind == EntryKind.RENAME_SELF }?.typedName(),
+    photo = lastOrNull { it.kind != EntryKind.RENAME_SELF }?.let { entry ->
+        PendingPhoto(photos.addressOf(entry.subjectId).takeIf { entry.kind == EntryKind.SET_SELF_PHOTO })
+    }
+)
+
 private fun OutboxEntity.typedName(): String = BeefJson.decodeFromString<NamePayload>(body).name
 
 private fun CrewWithMembers.toCrew(selfId: String) = Crew(
@@ -109,7 +121,7 @@ private fun CrewWithMembers.toCrew(selfId: String) = Crew(
     name = crew.name,
     inviteCode = checkNotNull(InviteCode.parse(crew.inviteCode)) { "Code hors du format du contrat" },
     isReady = crew.isReady,
-    members = members.sortedBy { it.rank }.map { CrewMember(it.userId, it.name) },
+    members = members.sortedBy { it.rank }.map { CrewMember(it.userId, it.name, it.avatarUrl) },
     selfId = selfId
 )
 

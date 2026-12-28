@@ -748,6 +748,32 @@ paths:
         '429': {$ref: '#/components/responses/TooManyAttempts'}
         '401': {$ref: '#/components/responses/Unauthenticated'}
         '503': {description: 'photos_unavailable : le compte existe encore, refaire la demande', content: {application/json: {schema: {$ref: '#/components/schemas/Error'}}}}
+  /profile/photo/signature:
+    post:
+      summary: 'Autorise l''envoi direct de sa photo de profil, recadrée en carré de 512 px'
+      responses:
+        '200': {description: 'Envoi signé', content: {application/json: {schema: {type: object, additionalProperties: false, required: [data], properties: {data: {type: object, additionalProperties: false, required: [uploadUrl, fields, expiresAt], properties: {uploadUrl: {type: string}, fields: {type: object, additionalProperties: {type: string}}, expiresAt: {type: string, format: date-time}}}}}}}}
+        '429': {$ref: '#/components/responses/TooManyAttempts'}
+        '401': {$ref: '#/components/responses/Unauthenticated'}
+        '503': {description: 'photos_unavailable', content: {application/json: {schema: {$ref: '#/components/schemas/Error'}}}}
+  /profile/photo:
+    put:
+      summary: 'Déclare sa photo de profil envoyée et efface la précédente, rejouable'
+      requestBody: {required: true, content: {application/json: {schema: {type: object, required: [publicId, version, format, signature], properties: {publicId: {type: string, maxLength: 200}, version: {type: integer, minimum: 1}, format: {type: string, enum: [jpg, webp]}, signature: {type: string, maxLength: 64}}}}}}
+      responses:
+        '200': {description: 'Photo changée, à une nouvelle adresse', content: {application/json: {schema: {$ref: '#/components/schemas/ProfileEnvelope'}}}}
+        '429': {$ref: '#/components/responses/TooManyAttempts'}
+        '401': {$ref: '#/components/responses/Unauthenticated'}
+        '404': {description: 'photo_not_found : photo déjà remplacée ou retirée', content: {application/json: {schema: {$ref: '#/components/schemas/Error'}}}}
+        '422': {description: 'invalid_photo_proof ou saisie invalide', content: {application/json: {schema: {oneOf: [{$ref: '#/components/schemas/Error'}, {$ref: '#/components/schemas/ValidationError'}]}}}}
+        '503': {description: 'photos_unavailable : la photo précédente reste en place, refaire la demande', content: {application/json: {schema: {$ref: '#/components/schemas/Error'}}}}
+    delete:
+      summary: 'Retire sa photo de profil et efface le fichier, rejouable'
+      responses:
+        '200': {description: 'Photo retirée', content: {application/json: {schema: {$ref: '#/components/schemas/ProfileEnvelope'}}}}
+        '429': {$ref: '#/components/responses/TooManyAttempts'}
+        '401': {$ref: '#/components/responses/Unauthenticated'}
+        '503': {description: 'photos_unavailable : la photo reste en place, refaire la demande', content: {application/json: {schema: {$ref: '#/components/schemas/Error'}}}}
   /profile/notifications:
     put:
       summary: 'Active ou coupe un type de notification, rejouable'
@@ -846,6 +872,7 @@ components:
             avatarUrl:
               type: 'string'
               nullable: true
+              description: 'Photo choisie dans l''application, WebP de 512 px, adresse sans expiration. Nul : montrer les initiales'
     Crew:
       type: 'object'
       additionalProperties: false
@@ -902,6 +929,7 @@ components:
               avatarUrl:
                 type: 'string'
                 nullable: true
+                description: 'Photo choisie dans l''application, WebP de 512 px, adresse sans expiration. Nul : montrer les initiales'
     CrewEnvelope:
       type: 'object'
       additionalProperties: false
@@ -964,7 +992,7 @@ components:
             properties:
               id: {type: string, format: uuid}
               name: {type: string}
-              avatarUrl: {type: string, nullable: true}
+              avatarUrl: {type: string, nullable: true, description: 'Photo choisie dans l''application. Nul aussi pour une personne qui n''est plus dans la bande'}
               filledById: {type: string, format: uuid, nullable: true, description: 'Qui a saisi ses plats. Nul : personne. Égal à id : part confirmée, elle seule la modifie.'}
               dishes: {type: array, items: {type: object, additionalProperties: false, required: [menuItemId, sizeLabel, price], properties: {menuItemId: {type: string, format: uuid}, sizeLabel: {type: string, maxLength: 40, nullable: true}, price: {type: integer, minimum: 0, maximum: 100000000, nullable: true}}}}
         isRevealed: {type: boolean}
@@ -1157,7 +1185,7 @@ components:
             id: {type: string, format: uuid}
             name: {type: string}
             email: {type: string}
-            avatarUrl: {type: string, nullable: true}
+            avatarUrl: {type: string, nullable: true, description: 'Photo choisie dans l''application, WebP de 512 px, adresse sans expiration. Nul : montrer les initiales'}
             mealCount: {type: integer, minimum: 0}
             dishCount: {type: integer, minimum: 0, description: 'Plats différents'}
             photoCount: {type: integer, minimum: 0}

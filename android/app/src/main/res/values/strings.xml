@@ -355,6 +355,7 @@
     <string name="photos_pending">Des photos attendent encore leur envoi.</string>
     <string name="photo_take">Prendre une photo</string>
     <string name="photo_choose">En choisir</string>
+    <string name="photo_choose_one">En choisir une</string>
     <string name="photo_importing">Préparation en cours</string>
     <string name="photo_unreadable">Une photo n\'a pas pu être lue. Essaie avec une autre.</string>
     <string name="photo_number">Photo %1$d</string>
@@ -789,6 +790,22 @@
     <!-- Profil et bande -->
     <string name="profile_title">Ton profil</string>
     <string name="profile_name">Ton nom</string>
+    <string name="profile_photo_change">Changer la photo</string>
+    <string name="profile_photo_title">Ta photo de profil</string>
+    <string name="profile_photo_reason">Seule ta bande la voit.</string>
+    <string name="profile_photo_remove">Retirer la photo</string>
+    <string name="profile_photo_waiting">Ta photo attend son envoi.</string>
+    <string name="crop_title">Cadre ta photo</string>
+    <string name="crop_hint">Déplace et agrandis la photo avec les doigts, ou avec les boutons.</string>
+    <string name="crop_description">Ta photo dans le cercle</string>
+    <string name="crop_zoom">Taille</string>
+    <string name="crop_zoom_value">%1$d\u00A0%%</string>
+    <string name="crop_position">Position</string>
+    <string name="crop_left">Déplacer vers la gauche</string>
+    <string name="crop_up">Déplacer vers le haut</string>
+    <string name="crop_down">Déplacer vers le bas</string>
+    <string name="crop_right">Déplacer vers la droite</string>
+    <string name="crop_use">Utiliser cette photo</string>
     <string name="profile_rename">Changer le nom</string>
     <string name="profile_rename_save">Enregistrer ce nom</string>
     <string name="error_invalid_person_name">Écris un nom de 1 à 40 lettres.</string>
@@ -817,6 +834,8 @@
     <string name="profile_delete_reason">Ton nom et tes photos seront effacés pour toujours. Tes notes restent dans les repas de la bande, sous « Ancien membre ».</string>
     <string name="rating_lose_delete">Supprimer quand même</string>
     <string name="refusal_name_title">Ton nom n\'a pas changé</string>
+    <string name="refusal_self_photo_title">Ta photo de profil n\'a pas changé</string>
+    <string name="refusal_self_photo">Elle est peut-être illisible. Ta bande voit toujours la précédente, ou tes initiales. Essaie avec une autre.</string>
     <string name="refusal_topic_title">Ce réglage n\'a pas changé</string>
     <string name="crew_settings">Réglages</string>
     <string name="crew_settings_detail">Apparence, photos, notifications et compte</string>

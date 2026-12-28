@@ -20,6 +20,7 @@ import mg.beef.app.feature.notification.ui.NotificationActions
 import mg.beef.app.feature.notification.ui.NotificationsScreen
 import mg.beef.app.feature.notification.ui.NotificationsViewModel
 import mg.beef.app.feature.place.ui.PlaceEdits
+import mg.beef.app.feature.profile.ui.IdentityActions
 import mg.beef.app.feature.profile.ui.ProfileActions
 import mg.beef.app.feature.profile.ui.ProfilePart
 import mg.beef.app.feature.profile.ui.ProfileScreen
@@ -102,7 +103,7 @@ private fun ProfileEntry(key: ProfileKey, pages: MutableList<NavKey>, context: P
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     val actions = ProfileActions(
         onClose = { pages.closePage(key) },
-        onRename = viewModel::rename,
+        identity = IdentityActions(viewModel::rename, viewModel::changePhoto, viewModel::removePhoto),
         settings = SettingsActions(
             viewModel::switchTopic,
             viewModel::chooseTheme,

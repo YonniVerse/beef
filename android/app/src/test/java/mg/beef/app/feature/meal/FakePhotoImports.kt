@@ -9,6 +9,9 @@ class FakePhotoImports(override var galleryCopies: GalleryCopies = GalleryCopies
     var unreadable = emptySet<String>()
     var isGalleryFull = false
     var gate = CompletableDeferred(Unit)
+
+    /** Dossier des copies, pour un écran qui les montre vraiment. */
+    var folder = ""
     val deleted = mutableListOf<String>()
     var copyCount = 0
     var hasCapture = false
@@ -37,7 +40,7 @@ class FakePhotoImports(override var galleryCopies: GalleryCopies = GalleryCopies
         galleryCopies = if (isKept) GalleryCopies.KEPT else GalleryCopies.SKIPPED
     }
 
-    override fun addressOf(id: String) = "file:/$id.jpg"
+    override fun addressOf(id: String) = "file:$folder/$id.jpg"
 
     override suspend fun delete(ids: Collection<String>) {
         deleted += ids

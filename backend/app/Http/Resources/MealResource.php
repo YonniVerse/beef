@@ -15,7 +15,7 @@ use Illuminate\Http\Resources\Json\JsonResource;
 /** @mixin Meal */
 final class MealResource extends JsonResource
 {
-    public const RELATIONS = ['participants', 'eatings', 'ratings', 'photos'];
+    public const RELATIONS = ['participants.membership', 'eatings', 'ratings', 'photos'];
 
     /** @return array<string, mixed> */
     public function toArray(Request $request): array
@@ -36,7 +36,7 @@ final class MealResource extends JsonResource
             'deliveryFee' => $this->delivery_fee,
             'eatenAtPlaceId' => $this->eaten_at_place_id,
             'participants' => $this->participants->map(fn (User $user): array => [
-                'id' => $user->id, 'name' => $user->name, 'avatarUrl' => $user->avatar_url,
+                'id' => $user->id, 'name' => $user->name, 'avatarUrl' => $this->photoOf($user),
                 'filledById' => $this->resource->filledById($user->id),
                 'dishes' => $this->dishesOf($user->id),
             ])->all(),
@@ -51,6 +51,12 @@ final class MealResource extends JsonResource
                 'tastes' => $this->tastesOf($rating->user_id),
             ])->all(),
         ];
+    }
+
+    /** Après un départ, l'ancienne bande ne voit plus la photo. */
+    private function photoOf(User $user): ?string
+    {
+        return $user->membership?->crew_id === $this->crew_id ? ProfilePhotoUrl::of($user) : null;
     }
 
     /** @return list<array{menuItemId: string, sizeLabel: string|null, price: int|null}> */

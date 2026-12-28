@@ -2,9 +2,13 @@ package mg.beef.app.core.data
 
 const val USER_ID = "u1"
 
-fun crewJson(id: String = "c1") = """{"id":"$id","name":"Bande","city":{"id":"v","slug":"diego","name":"Diego"},
-    "inviteCode":"BEEF2345","isReady":true,"members":[{"id":"$USER_ID","name":"Ana","avatarUrl":null},
-    {"id":"u2","name":"Ben","avatarUrl":null}]}"""
+/** [photos] : adresse de la photo choisie, par personne. */
+fun crewJson(id: String = "c1", photos: Map<String, String> = emptyMap()) =
+    """{"id":"$id","name":"Bande","city":{"id":"v","slug":"diego","name":"Diego"},
+    "inviteCode":"BEEF2345","isReady":true,"members":[{"id":"$USER_ID","name":"Ana","avatarUrl":${photos[USER_ID].json()}},
+    {"id":"u2","name":"Ben","avatarUrl":${photos["u2"].json()}}]}"""
+
+private fun String?.json() = this?.let { "\"$it\"" }.toString()
 
 /** [flags] : étiquettes de la communauté, déjà écrites, comme `"isHidden":true`. */
 fun placeJson(id: String, name: String = id, type: String = "restaurant", flags: String = "\"isPending\":false") =
@@ -25,8 +29,8 @@ fun notificationJson(
 ) = """{"id":"$id","type":"$type","subjectId":"$subjectId","actorId":"u2","occurredAt":"$occurredAt",
     "isRead":$isRead}"""
 
-fun profileJson(name: String = "Ana", mutedTopics: List<String> = emptyList()) = """{"data":{"id":"$USER_ID",
-    "name":"$name","email":"ana@exemple.test","avatarUrl":null,"mealCount":3,"dishCount":2,"photoCount":1,
+fun profileJson(name: String = "Ana", mutedTopics: List<String> = emptyList(), photo: String? = null) =
+    """{"data":{"id":"$USER_ID","name":"$name","email":"ana@exemple.test","avatarUrl":${photo.json()},"mealCount":3,"dishCount":2,"photoCount":1,
     "mutedTopics":[${mutedTopics.joinToString { "\"$it\"" }}]}}"""
 
 /** Plat de la carte de `p1`. */

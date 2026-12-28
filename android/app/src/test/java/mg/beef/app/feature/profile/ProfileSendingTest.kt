@@ -35,7 +35,9 @@ import org.robolectric.annotation.Config
 class ProfileSendingTest {
     @get:Rule
     val phone = ServerRule()
-    private val repository by lazy { RoomProfileRepository(phone.database, phone.entryApi.profile, phone.scheduler) }
+    private val repository by lazy {
+        RoomProfileRepository(phone.database, phone.entryApi.profile, phone.photos, phone.scheduler)
+    }
     private val synchronizer by lazy { phone.synchronizer { 0 } }
 
     @Before
@@ -65,7 +67,7 @@ class ProfileSendingTest {
     private fun muted() = runBlocking { repository.mutedTopics.first() }
 
     private fun myName(): String? {
-        val session = runBlocking { AccountStore(phone.database).observe(flowOf("jeton")).first() }
+        val session = runBlocking { AccountStore(phone.database, phone.photos).observe(flowOf("jeton")).first() }
         return (session as Session.InCrew).crew.self?.name
     }
 

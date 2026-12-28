@@ -38,6 +38,7 @@ private const val PHOTO = """{"id":"s1","authorId":"u1","thumbnailUrl":"https://
 class EveryEntryTest {
     @get:Rule
     val phone = ServerRule()
+    private val profile = profileJson().removeSurrounding("{\"data\":", "}")
     private val store by lazy { SyncStore(phone.database) }
 
     /** La demande attendue pour chaque type, et la réponse du serveur. Vide : une réponse sans contenu. */
@@ -71,8 +72,10 @@ class EveryEntryTest {
         EntryKind.REMOVE_GOAL to ("DELETE /goals/s1" to ""),
         EntryKind.READ_NOTIFICATION to ("PUT /notifications/s1/read" to ""),
         EntryKind.READ_NOTIFICATIONS to ("PUT /notifications/read" to ""),
-        EntryKind.RENAME_SELF to ("PATCH /profile" to profileJson().removeSurrounding("{\"data\":", "}")),
-        EntryKind.SWITCH_TOPIC to ("PUT /profile/notifications" to profileJson().removeSurrounding("{\"data\":", "}"))
+        EntryKind.RENAME_SELF to ("PATCH /profile" to profile),
+        EntryKind.SET_SELF_PHOTO to ("PUT /profile/photo" to profile),
+        EntryKind.REMOVE_SELF_PHOTO to ("DELETE /profile/photo" to profile),
+        EntryKind.SWITCH_TOPIC to ("PUT /profile/notifications" to profile)
     )
 
     @Before
@@ -83,7 +86,7 @@ class EveryEntryTest {
 
     private suspend fun enqueue(kind: EntryKind): OutboxEntity {
         val body = when (kind) {
-            EntryKind.ADD_PHOTO -> PHOTO_RECEIPT
+            EntryKind.ADD_PHOTO, EntryKind.SET_SELF_PHOTO -> PHOTO_RECEIPT
             EntryKind.ADD_OUTING -> NEW_OUTING
             EntryKind.RECORD_MEAL -> NEW_MEAL
             else -> "{}"
@@ -125,7 +128,9 @@ class EveryEntryTest {
 
     @Test
     fun `un choix remplacé pendant son envoi ne dérange pas s'il est refusé`() = runBlocking {
-        listOf(EntryKind.RENAME_SELF, EntryKind.SWITCH_TOPIC, EntryKind.CHANGE_GOAL).forEach { kind ->
+        val kinds =
+            listOf(EntryKind.RENAME_SELF, EntryKind.SET_SELF_PHOTO, EntryKind.SWITCH_TOPIC, EntryKind.CHANGE_GOAL)
+        kinds.forEach { kind ->
             val sent = enqueue(kind)
             phone.database.outbox().remove(sent.position)
             enqueue(kind)

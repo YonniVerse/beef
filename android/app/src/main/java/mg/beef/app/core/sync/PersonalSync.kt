@@ -50,6 +50,8 @@ suspend fun ProfileApi.send(entry: OutboxEntity): ApiResult<Received> = when (en
 
     EntryKind.RENAME_SELF -> rename(entry.body).map(PersonalAnswer::Profile)
 
+    EntryKind.REMOVE_SELF_PHOTO -> removePhoto().map(PersonalAnswer::Profile)
+
     EntryKind.SWITCH_TOPIC -> switchTopic(entry.body).map(PersonalAnswer::Profile)
 
     else -> error("Pas une saisie de profil : ${entry.kind}")
@@ -73,7 +75,7 @@ suspend fun BeefDatabase.receivePersonal(answer: PersonalAnswer) {
 
         is PersonalAnswer.Profile -> {
             profiles.save(answer.profile.toRow())
-            profiles.renameMember(answer.profile.id, answer.profile.name)
+            profiles.updateMember(answer.profile.id, answer.profile.name, answer.profile.avatarUrl)
         }
     }
 }

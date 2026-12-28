@@ -27,7 +27,8 @@ class CrewCheckTest {
     @get:Rule
     val phone = ServerRule()
     private val repository by lazy {
-        AccountRepository(phone.api, phone.tokens, AccountStore(phone.database), phone.scheduler, { }, { })
+        val store = AccountStore(phone.database, phone.photos)
+        AccountRepository(phone.api, phone.tokens, store, phone.scheduler, { }, { })
     }
     private val alone = crewJson().replace("\"isReady\":true", "\"isReady\":false")
 

@@ -62,6 +62,8 @@ private val Refusal.title: Int
 
         EntryKind.RENAME_SELF -> R.string.refusal_name_title
 
+        EntryKind.SET_SELF_PHOTO, EntryKind.REMOVE_SELF_PHOTO -> R.string.refusal_self_photo_title
+
         EntryKind.SWITCH_TOPIC -> R.string.refusal_topic_title
     }
 
@@ -138,8 +140,10 @@ private val EntryKind.unexplained: Int
 
         EntryKind.ADD_GOAL, EntryKind.CHANGE_GOAL, EntryKind.REMOVE_GOAL -> R.string.refusal_goal
 
-        EntryKind.READ_NOTIFICATION, EntryKind.READ_NOTIFICATIONS, EntryKind.RENAME_SELF, EntryKind.SWITCH_TOPIC ->
-            R.string.refusal_personal
+        EntryKind.SET_SELF_PHOTO -> R.string.refusal_self_photo
+
+        EntryKind.READ_NOTIFICATION, EntryKind.READ_NOTIFICATIONS, EntryKind.RENAME_SELF, EntryKind.SWITCH_TOPIC,
+        EntryKind.REMOVE_SELF_PHOTO -> R.string.refusal_personal
 
         EntryKind.JOIN_MEAL, EntryKind.LEAVE_MEAL, EntryKind.FILL_SHARE, EntryKind.CORRECT_MEAL,
         EntryKind.DELETE_MEAL, EntryKind.DELETE_PHOTO -> R.string.refusal_change

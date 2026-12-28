@@ -39,7 +39,7 @@ class AccountDeletionTest {
         AccountRepository(
             phone.api,
             phone.tokens,
-            AccountStore(phone.database),
+            AccountStore(phone.database, phone.photos),
             phone.scheduler,
             { synchronizer.run() },
             { }

@@ -46,6 +46,7 @@ import mg.beef.app.feature.meal.domain.Meal
 import mg.beef.app.feature.meal.domain.Reveal
 import mg.beef.app.feature.meal.domain.toReveal
 import mg.beef.app.feature.menu.ui.formatScore
+import mg.beef.app.feature.session.domain.Crew
 
 private const val PHOTO_HEIGHT_SHARE = 0.55f
 private const val DIMMED = 0.6f
@@ -55,7 +56,7 @@ private val AverageRise = 14.dp
 
 /** Révélation des notes, jouée une fois par repas quand la personne la demande. */
 @Composable
-fun RevealScreen(meal: Meal, onSeen: () -> Unit, onClose: () -> Unit) {
+fun RevealScreen(meal: Meal, crew: Crew, onSeen: () -> Unit, onClose: () -> Unit) {
     val reveal = remember(meal.id) { meal.toReveal() }
     val photo = meal.photos.firstOrNull()?.thumbnail
     val tint = rememberPhoto(photo)?.tint ?: PlaceTones.restaurant
@@ -83,7 +84,7 @@ fun RevealScreen(meal: Meal, onSeen: () -> Unit, onClose: () -> Unit) {
             modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState(), reverseScrolling = true)
         ) {
             // Le repas change dès qu'il est vu : seuls ses textes descendent, pour ne rien recomposer pendant le jeu.
-            RevealContent(reveal, timeline, tint, meal.selfId, onClose) {
+            RevealContent(reveal, timeline, tint, crew, onClose) {
                 RevealHeading(meal.placeName, meal.eatenAt.dayText())
             }
         }
@@ -95,7 +96,7 @@ private fun RevealContent(
     reveal: Reveal,
     timeline: RevealTimeline,
     tint: Color,
-    selfId: String,
+    crew: Crew,
     onClose: () -> Unit,
     heading: @Composable () -> Unit
 ) {
@@ -112,7 +113,7 @@ private fun RevealContent(
             horizontalArrangement = Arrangement.spacedBy(10.dp),
             verticalArrangement = Arrangement.spacedBy(10.dp)
         ) {
-            reveal.cards.forEachIndexed { index, card -> RevealCardView(card, selfId, timeline.turns[index]) }
+            reveal.cards.forEachIndexed { index, card -> RevealCardView(card, crew, timeline.turns[index]) }
         }
         val isWaiting = timeline.phase == RevealPhase.WAITING
         Box(contentAlignment = Alignment.CenterStart) {

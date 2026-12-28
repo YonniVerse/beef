@@ -3,6 +3,9 @@ package mg.beef.app.core.data.photo
 import android.app.Application
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
+import android.graphics.Canvas
+import android.graphics.Color
+import android.graphics.Paint
 import androidx.exifinterface.media.ExifInterface
 import java.io.File
 import kotlinx.coroutines.Dispatchers
@@ -62,6 +65,24 @@ class PhotoFilesTest {
         assertNull(exif.latLong)
         assertNull(exif.getAttribute(ExifInterface.TAG_MODEL))
         assertEquals(0, exif.rotationDegrees)
+    }
+
+    @Test
+    fun `le carré choisi donne une photo de 512 points, et l'original reste`() {
+        val original = folder.newFile("moities.png")
+        val bitmap = Bitmap.createBitmap(1200, 800, Bitmap.Config.ARGB_8888).apply { eraseColor(Color.BLUE) }
+        Canvas(bitmap).drawRect(600f, 0f, 1200f, 800f, Paint().apply { color = Color.RED })
+        original.outputStream().use { bitmap.compress(Bitmap.CompressFormat.PNG, 100, it) }
+        val id = checkNotNull(runBlocking { files.import { original.inputStream() } })
+
+        val square = checkNotNull(runBlocking { files.cropSquare(id, left = 700, top = 100, side = 400) })
+
+        val kept = BitmapFactory.decodeFile(files.fileOf(square).path)
+        assertEquals(512 to 512, kept.width to kept.height)
+        val color = kept.getPixel(20, 256)
+        assertTrue("La moitié rouge", Color.red(color) > 200 && Color.blue(color) < 60)
+        assertTrue(files.fileOf(id).exists())
+        assertNull(runBlocking { files.cropSquare("absente", 0, 0, 10) })
     }
 
     @Test

@@ -14,6 +14,7 @@ use App\Http\Controllers\Api\V1\OutingController;
 use App\Http\Controllers\Api\V1\PhotoController;
 use App\Http\Controllers\Api\V1\PlaceController;
 use App\Http\Controllers\Api\V1\ProfileController;
+use App\Http\Controllers\Api\V1\ProfilePhotoController;
 use App\Http\Controllers\Api\V1\SyncController;
 use Illuminate\Support\Facades\Route;
 
@@ -73,6 +74,9 @@ Route::middleware(['auth:sanctum', 'throttle:account'])->group(function (): void
         Route::put('devices/current', [NotificationController::class, 'registerDevice']);
         Route::patch('profile', [ProfileController::class, 'update']);
         Route::delete('profile', [ProfileController::class, 'destroy']);
+        Route::post('profile/photo/signature', [ProfilePhotoController::class, 'sign']);
+        Route::put('profile/photo', [ProfilePhotoController::class, 'update']);
+        Route::delete('profile/photo', [ProfilePhotoController::class, 'destroy']);
         Route::put('profile/notifications', [ProfileController::class, 'switchTopic']);
     });
 

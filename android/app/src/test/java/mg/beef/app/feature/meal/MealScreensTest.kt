@@ -54,6 +54,8 @@ private const val MISSING = "Il manque une note. Remplis chaque ligne, puis enre
 class MealScreensTest {
     @get:Rule
     val screen = ScreenRule()
+    private val members = listOf(CrewMember("ana", "Ana"), CrewMember("ben", "Ben"))
+    private val crew = Crew("c1", "Bande", checkNotNull(InviteCode.parse("BEEF2345")), true, members, "ana")
     private val reine = MealDish("reine", "Reine")
     private val meal = Meal(
         id = "m1",
@@ -70,7 +72,7 @@ class MealScreensTest {
     fun `après la révélation, un appui ramène au repas`() {
         var closeCount = 0
         val rating = MealRating("ana", mapOf("reine" to 4), emptyMap())
-        screen.show { RevealScreen(meal.copy(ratings = listOf(rating), isRevealed = true), { }) { closeCount++ } }
+        screen.show { RevealScreen(meal.copy(ratings = listOf(rating), isRevealed = true), crew, { }) { closeCount++ } }
 
         screen.tap("Voir les notes")
         screen.settle()
@@ -110,7 +112,7 @@ class MealScreensTest {
 
     private fun revealed(gain: MealGain?): List<String> {
         val rating = MealRating("ana", mapOf("reine" to 4), emptyMap())
-        screen.show { RevealScreen(meal.copy(ratings = listOf(rating), isRevealed = true, gain = gain), { }) { } }
+        screen.show { RevealScreen(meal.copy(ratings = listOf(rating), isRevealed = true, gain = gain), crew, { }) { } }
         assertFalse("Rien ne se lit avant l'appui", screen.spokenTexts().any { "sur 112" in it })
         screen.tap("Voir les notes")
         screen.settle()
@@ -141,8 +143,6 @@ class MealScreensTest {
         val drafts = MemoryDrafts()
         drafts.kept = MealDraft("m1", "ana", 1_000, "p1", MealMode.DELIVERY, setOf("ana", "ben"))
         val viewModel = RecordMealViewModel(drafts, MemoryPlaces(), MemoryOrders(), { null }) { 5_000 }
-        val members = listOf(CrewMember("ana", "Ana"), CrewMember("ben", "Ben"))
-        val crew = Crew("c1", "Bande", checkNotNull(InviteCode.parse("BEEF2345")), true, members, "ana")
         val start = RecordStart("p1", isChosen = true, memberIds = setOf("ana", "ben"))
         val exits = RecordMealExits(onClose = { }, onRecorded = { }, onAddDish = { })
         screen.show { RecordMealScreen(start, emptyList(), crew, exits, viewModel) }
@@ -164,7 +164,7 @@ class MealScreensTest {
             MealRating("ana", mapOf("reine" to 4), mapOf(Criterion.QUANTITY to 3)),
             MealRating("x", mapOf("reine" to 2, "coco" to 5), mapOf(Criterion.QUANTITY to 1), "On y retourne")
         )
-        screen.show { RevealedRatings(meal.copy(people = people, ratings = ratings)) }
+        screen.show { RevealedRatings(meal.copy(people = people, ratings = ratings), crew) }
 
         val texts = screen.texts()
         val lines = listOf(
@@ -181,8 +181,6 @@ class MealScreensTest {
         val places = MemoryPlaces()
         val place = Place("p1", "Su e Giù", PlaceType.RESTAURANT, CityArea.center)
         val viewModel = RecordMealViewModel(MemoryDrafts(), places, MemoryOrders(), { null }) { 5_000 }
-        val members = listOf(CrewMember("ana", "Ana"), CrewMember("ben", "Ben"))
-        val crew = Crew("c1", "Bande", checkNotNull(InviteCode.parse("BEEF2345")), true, members, "ana")
         val start = RecordStart("p1", isChosen = true, memberIds = setOf("ana", "ben"))
         val exits = RecordMealExits(onClose = { }, onRecorded = { }, onAddDish = { })
         screen.show { RecordMealScreen(start, listOf(place), crew, exits, viewModel) }
@@ -202,7 +200,7 @@ class MealScreensTest {
         val rating = MealRating("ana", mapOf("reine" to 4), emptyMap())
         val revealed = meal.copy(ratings = listOf(rating), isRevealed = true)
         val viewModel = MealViewModel("m1", OneMeal(revealed), unused(), flowOf(emptyList()))
-        screen.show { MealScreen("m1", false, emptyList(), MealExits({ }, { }, { }), viewModel) }
+        screen.show { MealScreen("m1", false, emptyList(), crew, MealExits({ }, { }, { }), viewModel) }
         screen.settle()
 
         screen.tap("Ouvrir la révélation")

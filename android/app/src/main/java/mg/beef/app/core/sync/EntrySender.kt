@@ -61,12 +61,24 @@ class EntrySender(
 ) {
     suspend fun send(entry: OutboxEntity): ApiResult<Received> = when (entry.kind.family) {
         EntryFamily.PLACE -> sendPlace(entry)
+
         EntryFamily.MEAL -> sendMeal(entry)
+
         EntryFamily.PHOTO -> if (entry.kind == EntryKind.ADD_PHOTO) sendPhoto(entry) else deletePhoto(entry)
+
         EntryFamily.ORDER -> api.orders.send(entry)
+
         EntryFamily.OUTING -> api.outings.send(entry)
+
         EntryFamily.GOAL -> api.goals.send(entry)
-        EntryFamily.PROFILE -> api.profile.send(entry)
+
+        EntryFamily.PROFILE -> if (entry.kind ==
+            EntryKind.SET_SELF_PHOTO
+        ) {
+            sendSelfPhoto(entry)
+        } else {
+            api.profile.send(entry)
+        }
     }
 
     private suspend fun sendPlace(entry: OutboxEntity): ApiResult<Received> = when (entry.kind) {
@@ -117,19 +129,36 @@ class EntrySender(
 
     private suspend fun sendPhoto(entry: OutboxEntity): ApiResult<Received> {
         val mealId = entry.parent()
-        val progress = BeefJson.decodeFromString<PhotoProgress>(entry.body)
-        val receipt = progress.receipt?.let { ApiResult.Success(it) } ?: upload(entry, progress.ticket)
-        return receipt.then { api.declarePhoto(mealId, it) }.map { Received.Photo(mealId, it) }
+        return entry.receipt { api.authorizePhoto(mealId) }.then { api.declarePhoto(mealId, it) }
+            .map { Received.Photo(mealId, it) }
+    }
+
+    private suspend fun sendSelfPhoto(entry: OutboxEntity): ApiResult<Received> =
+        entry.receipt(api.profile::authorizePhoto).then { api.profile.declarePhoto(it) }.map { profile ->
+            files.delete(listOf(entry.subjectId))
+            PersonalAnswer.Profile(profile)
+        }
+
+    /** La preuve d'envoi déjà gardée, ou celle d'un nouvel envoi. */
+    private suspend fun OutboxEntity.receipt(
+        authorize: suspend () -> ApiResult<UploadTicket>
+    ): ApiResult<UploadReceipt> {
+        val progress = BeefJson.decodeFromString<PhotoProgress>(body)
+        return progress.receipt?.let { ApiResult.Success(it) } ?: upload(this, progress.ticket, authorize)
     }
 
     /** Une autorisation gardée est réutilisée : la photo peut être arrivée sans que la réponse nous parvienne. */
-    private suspend fun upload(entry: OutboxEntity, kept: UploadTicket?): ApiResult<UploadReceipt> {
+    private suspend fun upload(
+        entry: OutboxEntity,
+        kept: UploadTicket?,
+        authorize: suspend () -> ApiResult<UploadTicket>
+    ): ApiResult<UploadReceipt> {
         val file = files.fileOf(entry.subjectId)
         if (!file.exists()) return ApiResult.Refused(UPLOAD_REFUSED)
         val first = kept?.let { uploader.upload(it, file) }
         // Refusée avec une autorisation gardée, elle a sans doute expiré : une neuve tranche.
         val result = if (first == null || first is ApiResult.Refused) {
-            api.authorizePhoto(entry.parent()).then { ticket ->
+            authorize().then { ticket ->
                 saveProgress(entry, PhotoProgress(ticket = ticket))
                 uploader.upload(ticket, file)
             }

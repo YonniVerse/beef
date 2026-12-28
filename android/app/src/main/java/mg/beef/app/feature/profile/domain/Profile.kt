@@ -40,6 +40,12 @@ interface ProfileRepository {
 
     suspend fun rename(personId: String, name: PersonName)
 
+    /** Garde le carré [frame] de la photo [photoId], qui est ensuite effacée du téléphone. */
+    suspend fun changePhoto(personId: String, photoId: String, frame: PhotoFrame)
+
+    /** Mes initiales reviennent. */
+    suspend fun removePhoto(personId: String)
+
     suspend fun switchTopic(topic: NotificationTopic, isEnabled: Boolean)
 
     /** Relit les réglages. Sans réseau, ceux du téléphone restent. */

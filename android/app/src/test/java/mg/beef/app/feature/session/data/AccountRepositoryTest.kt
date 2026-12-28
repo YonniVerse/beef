@@ -40,7 +40,7 @@ class AccountRepositoryTest {
     @get:Rule
     val phone = ServerRule()
     private val repository by lazy {
-        val store = AccountStore(phone.database)
+        val store = AccountStore(phone.database, phone.photos)
         val synchronizer = phone.synchronizer { 0 }
         AccountRepository(phone.api, phone.tokens, store, phone.scheduler, { synchronizer.run() }, { })
     }

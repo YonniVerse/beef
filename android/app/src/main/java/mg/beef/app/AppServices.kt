@@ -94,7 +94,7 @@ class AppServices(context: Context) {
     val sessionRepository = AccountRepository(
         api = api,
         tokens = tokens,
-        store = AccountStore(database),
+        store = AccountStore(database, photoFiles),
         scheduler = syncScheduler,
         sendPending = { synchronizer.run() },
         forgetGoogleAccount = { forgetGoogleAccount(context) }
@@ -110,7 +110,8 @@ class AppServices(context: Context) {
     val goalRepository: GoalRepository = RoomGoalRepository(database, syncScheduler, System::currentTimeMillis)
     val notificationRepository: NotificationRepository =
         RoomNotificationRepository(database, syncScheduler, System::currentTimeMillis)
-    val profileRepository: ProfileRepository = RoomProfileRepository(database, entryApi.profile, syncScheduler)
+    val profileRepository: ProfileRepository =
+        RoomProfileRepository(database, entryApi.profile, photoFiles, syncScheduler)
     val orderNotices = OrderNotices(context, orderRepository, System::currentTimeMillis)
 
     /** Commande touchée dans une notification, jusqu'à ce que l'app l'ouvre. */

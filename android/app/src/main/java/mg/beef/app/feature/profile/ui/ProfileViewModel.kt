@@ -20,6 +20,7 @@ import mg.beef.app.core.ui.theme.ColorTheme
 import mg.beef.app.feature.profile.domain.NotificationTopic
 import mg.beef.app.feature.profile.domain.PersonFigures
 import mg.beef.app.feature.profile.domain.PersonName
+import mg.beef.app.feature.profile.domain.PhotoFrame
 import mg.beef.app.feature.profile.domain.ProfileRepository
 
 /** [mutedTopics] nul : le serveur n'a pas encore donné les réglages. */
@@ -60,6 +61,14 @@ class ProfileViewModel(
 
     fun rename(name: PersonName) {
         viewModelScope.launch { repository.rename(selfId, name) }
+    }
+
+    fun changePhoto(photoId: String, frame: PhotoFrame) {
+        viewModelScope.launch { repository.changePhoto(selfId, photoId, frame) }
+    }
+
+    fun removePhoto() {
+        viewModelScope.launch { repository.removePhoto(selfId) }
     }
 
     fun switchTopic(topic: NotificationTopic, isEnabled: Boolean) {
