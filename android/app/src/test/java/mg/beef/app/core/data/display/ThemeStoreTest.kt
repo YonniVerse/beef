@@ -103,7 +103,7 @@ class ThemeStoreTest {
 
     @Test
     fun `les couleurs choisies sont gardées, à part de la luminosité`() {
-        assertEquals(ColorTheme.CLASSIC, reopened().colors.value)
+        assertEquals(ColorTheme.EMBER, reopened().colors.value)
         choose(ThemeChoice.DARK)
 
         ColorTheme.entries.forEach { colors ->
@@ -115,11 +115,11 @@ class ThemeStoreTest {
     }
 
     @Test
-    fun `des couleurs retirées de Beef reviennent à Classique`() {
+    fun `des couleurs retirées de Beef reviennent à Braise`() {
         application.getSharedPreferences("display", Context.MODE_PRIVATE).edit(commit = true) {
             putString("colors", "RETIRED")
         }
 
-        assertEquals(ColorTheme.CLASSIC, reopened().colors.value)
+        assertEquals(ColorTheme.EMBER, reopened().colors.value)
     }
 }

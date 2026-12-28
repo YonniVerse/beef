@@ -22,8 +22,8 @@ class ColorSourcesTest {
 
     @Test
     fun `les couleurs lues avant Compose suivent la palette`() {
-        assertEquals(ColorTheme.CLASSIC.palette(false).windowColors(), readColors("values"))
-        assertEquals(ColorTheme.CLASSIC.palette(true).windowColors(), readColors("values-night"))
+        assertEquals(windowColors(isDark = false), readColors("values"))
+        assertEquals(windowColors(isDark = true), readColors("values-night"))
     }
 
     @Test
@@ -36,8 +36,11 @@ class ColorSourcesTest {
         assertEquals(emptyList<String>(), offenders.toList())
     }
 
-    private fun BeefPalette.windowColors(): Map<String, String> =
-        mapOf("paper" to paper, "red" to tasted).mapValues { (_, color: Color) -> color.toHex() }
+    /** Le fond est celui du thème par défaut. Le logo garde son rouge dans tous les thèmes. */
+    private fun windowColors(isDark: Boolean): Map<String, String> = mapOf(
+        "paper" to ColorTheme.DEFAULT.palette(isDark).paper,
+        "red" to ColorTheme.CLASSIC.palette(isDark).tasted
+    ).mapValues { (_, color: Color) -> color.toHex() }
 
     private fun readColors(folder: String): Map<String, String> = Regex("""<color name="(\w+)">(#\w+)</color>""")
         .findAll(File("src/main/res/$folder/colors.xml").readText())

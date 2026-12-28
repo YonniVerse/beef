@@ -62,7 +62,7 @@ class ProfileScreenTest {
     @Test
     fun `chaque thème de couleurs se choisit par son nom, sans toucher à la luminosité`() {
         show(ProfilePart.SETTINGS)
-        assertEquals(listOf("Comme le téléphone", "Classique"), screen.selectedTexts())
+        assertEquals(listOf("Comme le téléphone", "Braise"), screen.selectedTexts())
 
         ColorTheme.entries.reversed().forEach { theme ->
             screen.tap(theme.label)

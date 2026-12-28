@@ -78,9 +78,9 @@ class ColorThemeTest {
     }
 
     @Test
-    fun `un thème inconnu ou retiré revient à Classique`() {
-        assertEquals(ColorTheme.CLASSIC, ColorTheme.named(null))
-        assertEquals(ColorTheme.CLASSIC, ColorTheme.named("RETIRED"))
+    fun `sans choix ou avec un thème retiré, Beef prend Braise`() {
+        assertEquals(ColorTheme.EMBER, ColorTheme.named(null))
+        assertEquals(ColorTheme.EMBER, ColorTheme.named("RETIRED"))
         ColorTheme.entries.forEach { assertEquals(it, ColorTheme.named(it.name)) }
     }
 

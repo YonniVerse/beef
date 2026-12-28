@@ -26,7 +26,7 @@ data class ProfileUiState(
     val figures: PersonFigures? = null,
     val mutedTopics: Set<NotificationTopic>? = null,
     val theme: ThemeChoice = ThemeChoice.PHONE,
-    val colors: ColorTheme = ColorTheme.CLASSIC
+    val colors: ColorTheme = ColorTheme.DEFAULT
 )
 
 class ProfileViewModel(

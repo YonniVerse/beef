@@ -40,12 +40,12 @@ class FollowDisplayTest {
 
     @Test
     fun `les couleurs choisies s'appliquent tout de suite`() {
-        assertEquals(1, recreationsAfter { store.chooseColors(ColorTheme.EMBER) })
+        assertEquals(1, recreationsAfter { store.chooseColors(ColorTheme.CLASSIC) })
     }
 
     @Test
     fun `rien ne bouge quand on garde les mêmes couleurs`() {
-        assertEquals(0, recreationsAfter { store.chooseColors(ColorTheme.CLASSIC) })
+        assertEquals(0, recreationsAfter { store.chooseColors(ColorTheme.EMBER) })
     }
 
     @Test

@@ -13,10 +13,10 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.staticCompositionLocalOf
 import mg.beef.app.core.ui.theme.ColorTheme
 
-val LocalBeefPalette = staticCompositionLocalOf { ColorTheme.CLASSIC.palette(isDark = false) }
+val LocalBeefPalette = staticCompositionLocalOf { ColorTheme.DEFAULT.palette(isDark = false) }
 
 @Composable
-fun BeefTheme(theme: ColorTheme = ColorTheme.CLASSIC, content: @Composable () -> Unit) {
+fun BeefTheme(theme: ColorTheme = ColorTheme.DEFAULT, content: @Composable () -> Unit) {
     val isDark = isSystemInDarkTheme()
     val palette = theme.palette(isDark)
     CompositionLocalProvider(LocalBeefPalette provides palette) {

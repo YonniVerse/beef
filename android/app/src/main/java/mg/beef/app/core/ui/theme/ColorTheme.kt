@@ -6,52 +6,9 @@ import mg.beef.app.core.ui.BeefPalette
 /**
  * Couleurs de Beef, au choix sur ce téléphone. Un thème s'ajoute ici et nulle part ailleurs : son nom et ses deux
  * palettes. Le réglage, le plan et les contrôles de contraste parcourent cette liste. Le nom de l'entrée est enregistré
- * sur les téléphones : le changer ramène leurs propriétaires à [CLASSIC].
+ * sur les téléphones : le changer ramène leurs propriétaires à [DEFAULT].
  */
 enum class ColorTheme(val label: String, private val light: BeefPalette, private val dark: BeefPalette) {
-    CLASSIC(
-        label = "Classique",
-        light = BeefPalette(
-            ink = Color(0xFF111113),
-            muted = Color(0xFF5C5C63),
-            paper = Color(0xFFFFFFFF),
-            wash = Color(0xFFF2F2F4),
-            track = Color(0xFFE3E3E8),
-            button = Color(0xFF111113),
-            buttonText = Color(0xFFFFFFFF),
-            selected = Color(0xFF111113),
-            selectedText = Color(0xFFFFFFFF),
-            tasted = Color(0xFFCF2E14),
-            danger = Color(0xFFC42A11),
-            sea = Color(0xFFBFDFEA),
-            land = Color(0xFFF6F4EF),
-            park = Color(0xFFD3E6C9),
-            road = Color(0xFFFFFFFF),
-            roadCasing = Color(0xFFD9D6CD),
-            roadName = Color(0xFF55555C),
-            spot = Color(0xFF77777F)
-        ),
-        dark = BeefPalette(
-            ink = Color(0xFFF5F5F7),
-            muted = Color(0xFFB4B4BC),
-            paper = Color(0xFF1C1C1F),
-            wash = Color(0xFF2C2C31),
-            track = Color(0xFF3A3A40),
-            button = Color(0xFFF5F5F7),
-            buttonText = Color(0xFF1C1C1F),
-            selected = Color(0xFFF5F5F7),
-            selectedText = Color(0xFF1C1C1F),
-            tasted = Color(0xFFF0553A),
-            danger = Color(0xFFFF8A73),
-            sea = Color(0xFF16242B),
-            land = Color(0xFF232326),
-            park = Color(0xFF26362A),
-            road = Color(0xFF3A3A40),
-            roadCasing = Color(0xFF18181A),
-            roadName = Color(0xFFC4C4CC),
-            spot = Color(0xFF9A9AA2)
-        )
-    ),
     EMBER(
         label = "Braise",
         light = BeefPalette(
@@ -94,13 +51,59 @@ enum class ColorTheme(val label: String, private val light: BeefPalette, private
             roadName = Color(0xFFD3C1BB),
             spot = Color(0xFFAC958E)
         )
+    ),
+    CLASSIC(
+        label = "Classique",
+        light = BeefPalette(
+            ink = Color(0xFF111113),
+            muted = Color(0xFF5C5C63),
+            paper = Color(0xFFFFFFFF),
+            wash = Color(0xFFF2F2F4),
+            track = Color(0xFFE3E3E8),
+            button = Color(0xFF111113),
+            buttonText = Color(0xFFFFFFFF),
+            selected = Color(0xFF111113),
+            selectedText = Color(0xFFFFFFFF),
+            tasted = Color(0xFFCF2E14),
+            danger = Color(0xFFC42A11),
+            sea = Color(0xFFBFDFEA),
+            land = Color(0xFFF6F4EF),
+            park = Color(0xFFD3E6C9),
+            road = Color(0xFFFFFFFF),
+            roadCasing = Color(0xFFD9D6CD),
+            roadName = Color(0xFF55555C),
+            spot = Color(0xFF77777F)
+        ),
+        dark = BeefPalette(
+            ink = Color(0xFFF5F5F7),
+            muted = Color(0xFFB4B4BC),
+            paper = Color(0xFF1C1C1F),
+            wash = Color(0xFF2C2C31),
+            track = Color(0xFF3A3A40),
+            button = Color(0xFFF5F5F7),
+            buttonText = Color(0xFF1C1C1F),
+            selected = Color(0xFFF5F5F7),
+            selectedText = Color(0xFF1C1C1F),
+            tasted = Color(0xFFF0553A),
+            danger = Color(0xFFFF8A73),
+            sea = Color(0xFF16242B),
+            land = Color(0xFF232326),
+            park = Color(0xFF26362A),
+            road = Color(0xFF3A3A40),
+            roadCasing = Color(0xFF18181A),
+            roadName = Color(0xFFC4C4CC),
+            spot = Color(0xFF9A9AA2)
+        )
     )
     ;
 
     fun palette(isDark: Boolean): BeefPalette = if (isDark) dark else light
 
     companion object {
-        /** [CLASSIC] si ce thème n'existe pas, ou plus. */
-        fun named(name: String?): ColorTheme = entries.find { it.name == name } ?: CLASSIC
+        /** Son fond est aussi dans `colors.xml`, pour l'écran d'ouverture. */
+        val DEFAULT = EMBER
+
+        /** [DEFAULT] si ce thème n'existe pas, ou plus. */
+        fun named(name: String?): ColorTheme = entries.find { it.name == name } ?: DEFAULT
     }
 }
