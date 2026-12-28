@@ -28,7 +28,8 @@ final class CloudinaryPhotoStorage implements PhotoStorage, PlacePhotoStorage
     private const DELETE_CONCURRENCY = 10;
 
     // Réduit l'image avant son stockage : Cloudinary ne sait pas refuser un envoi signé trop lourd.
-    private const UPLOAD_TRANSFORMATION = 'c_limit,h_2048,w_2048';
+    // `q_95` : le téléphone a déjà compressé, une seconde perte se verrait.
+    private const UPLOAD_TRANSFORMATION = 'c_limit,h_2048,q_95,w_2048';
 
     // L'album, la révélation et les fiches l'affichent sur presque toute la largeur d'un téléphone.
     private const THUMBNAIL_TRANSFORMATION = 'c_limit,q_auto,w_960';

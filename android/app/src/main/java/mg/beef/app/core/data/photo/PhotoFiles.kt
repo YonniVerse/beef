@@ -12,7 +12,7 @@ import kotlinx.coroutines.withContext
 import mg.beef.app.core.data.newId
 
 private const val MAX_SIDE = 2048
-private const val JPEG_QUALITY = 85
+private const val JPEG_QUALITY = 92
 
 /** Le temps qu'un brouillon écrive l'identifiant de sa photo, et bien plus. */
 private const val ORPHAN_AGE_MILLIS = 24L * 60 * 60 * 1000

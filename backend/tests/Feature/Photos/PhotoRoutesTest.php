@@ -38,7 +38,7 @@ it('signs a private upload of an image chosen by the server', function (): void 
     assertMatchesContract($response, 'post', '/meals/{meal}/photos/signature');
     $fields = $response->json('data.fields');
     $toSign = "allowed_formats=jpg,webp&overwrite=false&public_id={$fields['public_id']}&timestamp=".now()->timestamp
-        .'&transformation=c_limit,h_2048,w_2048&type=authenticated';
+        .'&transformation=c_limit,h_2048,q_95,w_2048&type=authenticated';
     expect($fields['signature'])->toBe(sha1($toSign.'secret'))
         ->and($fields['public_id'])->toStartWith("beef/meals/{$this->meal->id}/{$this->user->id}/")
         ->and($response->getContent())->not->toContain('secret');
