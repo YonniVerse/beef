@@ -70,7 +70,8 @@ private fun NearbyPicker(title: String, candidates: List<Candidate>, onClose: ()
                 label = stringResource(R.string.pick_search_label),
                 maxLength = SEARCH_LENGTH,
                 onSubmit = { },
-                modifier = Modifier.padding(horizontal = 20.dp)
+                modifier = Modifier.padding(horizontal = 20.dp),
+                isSearch = true
             )
             LazyColumn(contentPadding = PaddingValues(horizontal = 20.dp)) {
                 items(candidates.filter { query in it.searchText }, key = { it.id }) { candidate ->

@@ -88,7 +88,7 @@ class PagesTest {
         shadowOf(RuntimeEnvironment.getApplication().packageManager).addActivityIfNotPresent(name)
         val pages = NavBackStack<NavKey>(NoPageKey, page)
         val choose = ChooseViewModel({ null })
-        val actions = CrewActions(onLeave = { }, onSignOut = { }, onDeleteAccount = { }, onKeepRating = { })
+        val actions = CrewActions(onLeave = { }, onSignOut = { }, onDeleteAccount = { }, onDismissError = { })
         return Robolectric.buildActivity(ComponentActivity::class.java).setup().get().apply {
             setContent(recomposer) {
                 BeefTheme {

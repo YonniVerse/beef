@@ -8,10 +8,15 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.safeDrawingPadding
+import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.material3.Text
@@ -40,6 +45,7 @@ import mg.beef.app.core.ui.ButtonStyle
 import mg.beef.app.core.ui.HomeVeil
 import mg.beef.app.core.ui.RoundButton
 import mg.beef.app.core.ui.TintedPage
+import mg.beef.app.core.ui.photoScrim
 import mg.beef.app.core.ui.rememberPhoto
 import mg.beef.app.feature.album.domain.AlbumPhoto
 import mg.beef.app.feature.album.domain.MealPhotos
@@ -48,6 +54,7 @@ import mg.beef.app.feature.session.domain.Crew
 private const val LARGE_FONT_SCALE = 1.3f
 private val CloseDistance = 110.dp
 private val CloseSpeed = 900.dp
+private val CloseCorner = Modifier.safeDrawingPadding().padding(16.dp, 10.dp)
 
 /** Les photos d'un repas en grand, une par geste. Tirer vers le bas referme vers la vignette. */
 @Composable
@@ -84,8 +91,8 @@ fun AlbumViewer(meal: MealPhotos, crew: Crew, opening: PhotoOpening, actions: Ph
             val photo = photos.getOrNull(page) ?: return@HorizontalPager
             LargePhoto(photo, stringResource(R.string.photo_position, page + 1, photos.size), opening)
         }
-        Box(Modifier.fillMaxSize().graphicsLayer { alpha = opening.controlsAlpha(size.height) }.safeDrawingPadding()) {
-            RoundButton(R.drawable.ic_close, closeLabel, opening::close, Modifier.padding(16.dp, 10.dp))
+        Box(Modifier.fillMaxSize().graphicsLayer { alpha = opening.controlsAlpha(size.height) }) {
+            RoundButton(R.drawable.ic_close, closeLabel, opening::close, CloseCorner)
             val page = pager.currentPage.coerceAtMost(photos.lastIndex)
             PhotoFooter(meal, page, crew, actions, Modifier.align(Alignment.BottomCenter))
         }
@@ -113,7 +120,12 @@ private fun PhotoFooter(meal: MealPhotos, page: Int, crew: Crew, actions: PhotoA
     val export = actions.exportOf(photo)
     Column(
         verticalArrangement = Arrangement.spacedBy(14.dp),
-        modifier = modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 14.dp)
+        modifier = modifier
+            .fillMaxWidth()
+            // La photo passe derrière le texte : claire, elle le rendrait illisible.
+            .photoScrim(HomeVeil.backdrop)
+            .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Bottom + WindowInsetsSides.Horizontal))
+            .padding(horizontal = 20.dp, vertical = 14.dp)
     ) {
         Column(Modifier.semantics(mergeDescendants = true) { }) {
             Text(meal.placeName, color = TintedPage.text, style = BeefText.label)

@@ -93,7 +93,7 @@ fun OutingScreen(
         Column(Modifier.fillMaxSize()) {
             Column(Modifier.weight(1f).verticalScroll(scroll)) {
                 Spacer(Modifier.height(titleTop))
-                OutingHeading(outing, place, today, Modifier.photoScrim(tint).windowInsetsPadding(sides))
+                OutingHeading(outing, place, crew, today, Modifier.photoScrim(tint).windowInsetsPadding(sides))
                 Column(Modifier.background(tint).windowInsetsPadding(sides).padding(horizontal = 20.dp)) {
                     AnswerChoice(outing.answers[crew.selfId], actions.onAnswer)
                     OutingMembers(outing, crew, Modifier.padding(top = 14.dp))
@@ -129,7 +129,7 @@ private fun OutingPhoto(place: Place?, tint: Color, titleTop: Dp, scrolled: () -
 }
 
 @Composable
-private fun OutingHeading(outing: PlannedOuting, place: Place?, today: LocalDate, modifier: Modifier) {
+private fun OutingHeading(outing: PlannedOuting, place: Place?, crew: Crew, today: LocalDate, modifier: Modifier) {
     val moment = if (outing.plannedAt.toLocalDate() == today) {
         stringResource(R.string.outing_today, outing.plannedAt.unbrokenHour())
     } else {
@@ -143,6 +143,7 @@ private fun OutingHeading(outing: PlannedOuting, place: Place?, today: LocalDate
             modifier = Modifier.semantics { heading() }
         )
         Text(moment, Modifier.padding(top = 6.dp), color = TintedPage.text)
+        outing.authorSentence(crew)?.let { Text(it, Modifier.padding(top = 6.dp), color = TintedPage.text) }
     }
 }
 

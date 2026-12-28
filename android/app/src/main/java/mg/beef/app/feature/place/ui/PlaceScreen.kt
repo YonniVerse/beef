@@ -100,20 +100,22 @@ fun PlaceScreen(place: Place, crew: Crew, hasOrder: Boolean, actions: PlaceActio
                 .navigationBarsPadding()
                 .padding(horizontal = 20.dp, vertical = 12.dp)
         ) {
-            PlaceButtons(canOrder = !place.isClosed && !place.isHidden, hasOrder, actions)
+            PlaceButtons(place, hasOrder, actions)
         }
         PlaceTopBar(place, tint, actions, scrolled = { list.scrolledOffset(titleTop.toPx()) }, titleTop)
     }
 }
 
 @Composable
-private fun PlaceButtons(canOrder: Boolean, hasOrder: Boolean, actions: PlaceActions) {
+private fun PlaceButtons(place: Place, hasOrder: Boolean, actions: PlaceActions) {
     var isStarting by rememberSaveable { mutableStateOf(false) }
     Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-        BeefButton(stringResource(R.string.record_meal_here), actions.onRecordMeal, style = ButtonStyle.ON_TINT)
+        // Fermé, un lieu n'accueille plus que d'anciens repas.
+        val style = if (place.isClosed) ButtonStyle.QUIET_ON_TINT else ButtonStyle.ON_TINT
+        BeefButton(stringResource(R.string.record_meal_here), actions.onRecordMeal, style = style)
         if (hasOrder) {
             BeefButton(stringResource(R.string.order_open), actions.onOpenOrder, style = ButtonStyle.QUIET_ON_TINT)
-        } else if (canOrder) {
+        } else if (!place.isClosed && !place.isHidden) {
             BeefButton(stringResource(R.string.order_start), { isStarting = true }, style = ButtonStyle.QUIET_ON_TINT)
         }
     }

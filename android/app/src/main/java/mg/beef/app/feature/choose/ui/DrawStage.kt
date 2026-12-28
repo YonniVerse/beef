@@ -27,6 +27,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.graphics.graphicsLayer
@@ -121,14 +122,15 @@ private fun Reel(
     Column(Modifier.fillMaxSize()) {
         val result = stringResource(R.string.draw_result, draw.winner.name)
         Slips(draw.slips, crew, Modifier.weight(1f).spoken(result.takeIf { hasLanded })) { position.value }
-        Box(Modifier.fillMaxWidth().height(152.dp).padding(horizontal = 20.dp), contentAlignment = Alignment.Center) {
-            if (hasLanded) {
-                DrawChoices(onSee = {
-                    onOpenPlace(draw.winner.id)
-                }, onAgain, onPropose = { onProposeOuting(draw.winner.id) })
-            } else {
-                Text(stringResource(R.string.draw_skip), color = ColorPair.SECONDARY.foreground)
-            }
+        Box(Modifier.fillMaxWidth().padding(20.dp, 12.dp), contentAlignment = Alignment.Center) {
+            // Posés d'avance sans se voir : ils gardent leur place, quelle que soit la taille du texte.
+            DrawChoices(
+                onSee = { onOpenPlace(draw.winner.id) },
+                onAgain = onAgain,
+                onPropose = { onProposeOuting(draw.winner.id) },
+                modifier = if (hasLanded) Modifier else Modifier.alpha(0f).clearAndSetSemantics { }
+            )
+            if (!hasLanded) Text(stringResource(R.string.draw_skip), color = ColorPair.SECONDARY.foreground)
         }
     }
     val skip = {
@@ -140,8 +142,8 @@ private fun Reel(
 }
 
 @Composable
-private fun DrawChoices(onSee: () -> Unit, onAgain: () -> Unit, onPropose: () -> Unit) {
-    Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+private fun DrawChoices(onSee: () -> Unit, onAgain: () -> Unit, onPropose: () -> Unit, modifier: Modifier) {
+    Column(modifier, verticalArrangement = Arrangement.spacedBy(10.dp)) {
         BeefButton(stringResource(R.string.draw_see), onSee)
         BeefButton(stringResource(R.string.draw_propose_outing), onPropose, style = ButtonStyle.QUIET)
         BeefButton(stringResource(R.string.draw_again), onAgain, style = ButtonStyle.QUIET)

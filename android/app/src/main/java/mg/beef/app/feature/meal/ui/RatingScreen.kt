@@ -1,9 +1,12 @@
 package mg.beef.app.feature.meal.ui
 
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.relocation.BringIntoViewRequester
+import androidx.compose.foundation.relocation.bringIntoViewRequester
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.text.input.TextFieldLineLimits
@@ -15,6 +18,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.Saver
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -25,6 +30,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.flow.drop
+import kotlinx.coroutines.launch
 import kotlinx.serialization.json.Json
 import mg.beef.app.R
 import mg.beef.app.core.ui.BeefButton
@@ -34,6 +40,7 @@ import mg.beef.app.core.ui.ColorPair
 import mg.beef.app.core.ui.ErrorMessage
 import mg.beef.app.core.ui.PageFrame
 import mg.beef.app.core.ui.Segments
+import mg.beef.app.core.ui.SegmentsShape
 import mg.beef.app.feature.meal.domain.MAX_COMMENT
 import mg.beef.app.feature.meal.domain.MAX_SCORE
 import mg.beef.app.feature.meal.domain.Meal
@@ -53,55 +60,84 @@ class RatingEntry(val start: RatingDraft, val onKeep: (RatingDraft) -> Unit, val
 @Composable
 fun RatingScreen(meal: Meal, entry: RatingEntry, onClose: () -> Unit) {
     var draft by rememberSaveable(stateSaver = DraftSaver) { mutableStateOf(entry.start) }
-    var isMissingShown by rememberSaveable { mutableStateOf(false) }
+    // Les lignes restent marquées jusqu'à leur note ; le message part dès qu'on corrige.
+    var isMarked by rememberSaveable { mutableStateOf(false) }
+    var isRefused by rememberSaveable { mutableStateOf(false) }
+    val firstMissing = remember { BringIntoViewRequester() }
+    val scope = rememberCoroutineScope()
     val comment = rememberTextFieldState(draft.comment)
     val change = { changed: RatingDraft ->
         draft = changed
+        isRefused = false
         entry.onKeep(changed)
     }
     val currentChange by rememberUpdatedState { text: String -> change(draft.copy(comment = text)) }
     LaunchedEffect(comment) {
         snapshotFlow { comment.text.toString() }.drop(1).collect { currentChange(it) }
     }
-    val save = {
-        isMissingShown = true
-        if (draft.isComplete(meal)) entry.onSave(draft.copy(comment = comment.text.toString()))
+    val save: () -> Unit = {
+        if (draft.isComplete(meal)) {
+            entry.onSave(draft.copy(comment = comment.text.toString()))
+        } else {
+            isMarked = true
+            isRefused = true
+            scope.launch { firstMissing.bringIntoView() }
+        }
     }
     PageFrame(
         title = stringResource(R.string.rating_title),
         onClose = onClose,
         action = {
-            val isMissing = isMissingShown && !draft.isComplete(meal)
-            if (isMissing) ErrorMessage(stringResource(R.string.error_rating_incomplete))
+            if (isRefused) ErrorMessage(stringResource(R.string.error_rating_incomplete))
             BeefButton(stringResource(R.string.rating_save), save)
         }
     ) {
-        Column(
-            verticalArrangement = Arrangement.spacedBy(20.dp),
-            modifier = Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(horizontal = 20.dp)
-        ) {
-            Text(stringResource(R.string.rating_reason), color = ColorPair.SECONDARY.foreground)
-            RatingChoices(meal, draft, onChange = change)
+        RatingLines {
+            RatingChoices(meal, draft, firstMissing.takeIf { isMarked }, onChange = change)
             CommentField(comment)
         }
     }
 }
 
 @Composable
-private fun RatingChoices(meal: Meal, draft: RatingDraft, onChange: (RatingDraft) -> Unit) {
+private fun RatingLines(content: @Composable () -> Unit) {
+    Column(
+        verticalArrangement = Arrangement.spacedBy(20.dp),
+        modifier = Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(horizontal = 20.dp)
+    ) {
+        Text(stringResource(R.string.rating_reason), color = ColorPair.SECONDARY.foreground)
+        content()
+    }
+}
+
+/** [firstMissing] suit la première ligne sans note, et les fait toutes marquer. Nul : rien n'a encore été refusé. */
+@Composable
+private fun RatingChoices(
+    meal: Meal,
+    draft: RatingDraft,
+    firstMissing: BringIntoViewRequester?,
+    onChange: (RatingDraft) -> Unit
+) {
+    val criteria = meal.mode.criteria
+    val missingIndex = (meal.myDishes.map { draft.tastes[it.id] } + criteria.map { draft.scores[it] }).indexOf(null)
+    val markOf = { index: Int -> firstMissing?.let { MissingMark(it.takeIf { index == missingIndex }) } }
     Text(stringResource(R.string.rating_taste_title), style = BeefText.cardTitle)
-    meal.myDishes.forEach { dish ->
-        ScoreChoice(dish.name, draft.tastes[dish.id]) { score ->
+    meal.myDishes.forEachIndexed { index, dish ->
+        ScoreChoice(dish.name, draft.tastes[dish.id], markOf(index)) { score ->
             onChange(draft.copy(tastes = draft.tastes + (dish.id to score)))
         }
     }
     Text(stringResource(R.string.rating_meal_title), style = BeefText.cardTitle)
-    meal.mode.criteria.forEach { criterion ->
-        ScoreChoice(stringResource(criterion.label), draft.scores[criterion]) { score ->
+    criteria.forEachIndexed { index, criterion ->
+        val mark = markOf(meal.myDishes.size + index)
+        ScoreChoice(stringResource(criterion.label), draft.scores[criterion], mark) { score ->
             onChange(draft.copy(scores = draft.scores + (criterion to score)))
         }
     }
 }
+
+/** Ligne à montrer comme oubliée. [place] sert à y ramener l'écran. */
+private class MissingMark(val place: BringIntoViewRequester?)
 
 @Composable
 private fun CommentField(comment: TextFieldState) {
@@ -116,14 +152,20 @@ private fun CommentField(comment: TextFieldState) {
 }
 
 @Composable
-private fun ScoreChoice(label: String, score: Int?, onSelect: (Int) -> Unit) {
+private fun ScoreChoice(label: String, score: Int?, mark: MissingMark?, onSelect: (Int) -> Unit) {
+    val isMissing = score == null && mark != null
+    val outline = Modifier.border(2.dp, ColorPair.BODY.foreground, SegmentsShape)
     val descriptions = (1..MAX_SCORE).map { stringResource(R.string.score_description, label, it) }
-    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        Text(label, style = BeefText.label)
+    Column(
+        verticalArrangement = Arrangement.spacedBy(8.dp),
+        modifier = mark?.place?.let { Modifier.bringIntoViewRequester(it) } ?: Modifier
+    ) {
+        Text(if (isMissing) stringResource(R.string.rating_missing, label) else label, style = BeefText.label)
         Segments(
             labels = (1..MAX_SCORE).map(Int::toString),
             selected = score?.minus(1),
             onSelect = { onSelect(it + 1) },
+            modifier = if (isMissing) outline else Modifier,
             describe = descriptions::get
         )
     }

@@ -27,6 +27,7 @@ import mg.beef.app.core.ui.ColorPair
 import mg.beef.app.core.ui.confirm
 import mg.beef.app.feature.crew.ui.CrewActions
 import mg.beef.app.feature.crew.ui.CrewScreen
+import mg.beef.app.feature.crew.ui.InvitationNotice
 import mg.beef.app.feature.crew.ui.InvitePanel
 import mg.beef.app.feature.crew.ui.UnfinishedEntryDialog
 import mg.beef.app.feature.map.ui.ClosedMapScreen
@@ -34,6 +35,7 @@ import mg.beef.app.feature.navigation.BeefNavigation
 import mg.beef.app.feature.place.ui.PlacesViewModel
 import mg.beef.app.feature.session.data.pickGoogleAccount
 import mg.beef.app.feature.session.domain.Crew
+import mg.beef.app.feature.session.domain.Invitation
 import mg.beef.app.feature.session.domain.Session
 import mg.beef.app.feature.session.ui.SessionAction
 import mg.beef.app.feature.session.ui.SessionUiState
@@ -42,10 +44,10 @@ import mg.beef.app.feature.signin.ui.SignInScreen
 
 /**
  * L'état du compte et de la bande décide de l'écran : on ne revient pas en arrière dans ces étapes.
- * [invitedCode] vient d'un lien d'invitation.
+ * [invitation] vient d'un lien d'invitation.
  */
 @Composable
-fun BeefApp(invitedCode: String, viewModel: SessionViewModel = viewModel(factory = SessionViewModel.Factory)) {
+fun BeefApp(invitation: Invitation?, viewModel: SessionViewModel = viewModel(factory = SessionViewModel.Factory)) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     val haptics = LocalHapticFeedback.current
     var previousSession by remember { mutableStateOf(uiState.session) }
@@ -72,8 +74,9 @@ fun BeefApp(invitedCode: String, viewModel: SessionViewModel = viewModel(factory
         },
         label = "SessionScreen"
     ) { session ->
-        SessionScreen(session, uiState, invitedCode, viewModel)
+        SessionScreen(session, uiState, invitation?.code?.displayed.orEmpty(), viewModel)
     }
+    InvitationNotice(invitation, uiState.session)
 }
 
 private fun sessionScreenKey(session: Session): Any = when (session) {

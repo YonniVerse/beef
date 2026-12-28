@@ -53,12 +53,3 @@ val OutingAnswer.choice: Int
         OutingAnswer.MAYBE -> R.string.outing_maybe
         OutingAnswer.ABSENT -> R.string.outing_absent
     }
-
-@get:StringRes
-val OutingAnswer?.stateText: Int
-    get() = when (this) {
-        OutingAnswer.PRESENT -> R.string.outing_member_present
-        OutingAnswer.MAYBE -> R.string.outing_maybe
-        OutingAnswer.ABSENT -> R.string.outing_member_absent
-        null -> R.string.outing_member_pending
-    }

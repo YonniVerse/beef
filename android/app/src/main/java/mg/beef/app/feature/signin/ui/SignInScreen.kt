@@ -183,7 +183,11 @@ private fun SignInActions(
     Column(modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
         // La note de l'autre compte a sa propre question.
         val error = uiState.errorOf(SessionAction.SIGN_IN)?.takeIf { it != SessionError.UNFINISHED_ENTRY }
-        val messageRes = error?.message ?: if (isExpired) R.string.sign_in_expired else R.string.sign_in_reason
+        val messageRes = error?.message ?: when {
+            uiState.isAccountDeleted -> R.string.sign_in_account_deleted
+            isExpired -> R.string.sign_in_expired
+            else -> R.string.sign_in_reason
+        }
         SignInReason(stringResource(messageRes), isError = error != null)
         Spacer(Modifier.height(16.dp))
         val (labelRes, buttonState) = when {

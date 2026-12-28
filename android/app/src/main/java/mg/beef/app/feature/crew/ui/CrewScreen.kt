@@ -8,7 +8,11 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
+import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
@@ -16,6 +20,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.unit.dp
+import kotlinx.coroutines.flow.drop
 import mg.beef.app.R
 import mg.beef.app.core.ui.BeefButton
 import mg.beef.app.core.ui.BeefField
@@ -29,7 +34,7 @@ import mg.beef.app.feature.session.ui.SessionAction
 import mg.beef.app.feature.session.ui.SessionUiState
 import mg.beef.app.feature.session.ui.message
 
-/** [invitedCode] vient d'un lien d'invitation : il reste à confirmer. */
+/** [invitedCode] vient d'un lien d'invitation : il reste à confirmer, et c'est alors la première chose à faire. */
 @Composable
 fun CrewScreen(
     uiState: SessionUiState,
@@ -42,8 +47,20 @@ fun CrewScreen(
     ScreenColumn(modifier) {
         Text(stringResource(R.string.crew_title), Modifier.semantics { heading() }, style = BeefText.screenTitle)
         Text(stringResource(R.string.crew_reason))
-        CrewForm(CreateForm, uiState, onCreate, Modifier.padding(top = 12.dp))
-        CrewForm(JoinForm, uiState, onJoin, Modifier.padding(top = 28.dp), start = invitedCode)
+        val forms = if (invitedCode.isEmpty()) listOf(CreateForm, JoinForm) else listOf(JoinForm, CreateForm)
+        forms.forEachIndexed { index, form ->
+            key(form) {
+                CrewForm(
+                    form = form,
+                    uiState = uiState,
+                    onSubmit = if (form == JoinForm) onJoin else onCreate,
+                    onCorrect = actions.onDismissError,
+                    modifier = Modifier.padding(top = if (index == 0) 12.dp else 28.dp),
+                    start = if (form == JoinForm) invitedCode else "",
+                    buttonStyle = if (index == 0) ButtonStyle.MAIN else ButtonStyle.QUIET
+                )
+            }
+        }
         SignOutAction(uiState, actions, Modifier.padding(top = 28.dp))
     }
 }
@@ -66,7 +83,7 @@ fun SignOutAction(
         )
         ActionError(uiState, SessionAction.SIGN_OUT)
     }
-    UnfinishedEntryDialog(uiState, SessionAction.SIGN_OUT, { actions.onSignOut(true) }, actions.onKeepRating)
+    UnfinishedEntryDialog(uiState, SessionAction.SIGN_OUT, { actions.onSignOut(true) }, actions.onDismissError)
 }
 
 private class FormTexts(val title: Int, val label: Int, val submit: Int, val running: Int)
@@ -75,8 +92,7 @@ private class FormSpec(
     val action: SessionAction,
     val texts: FormTexts,
     val maxLength: Int,
-    val capitalization: KeyboardCapitalization,
-    val buttonStyle: ButtonStyle
+    val capitalization: KeyboardCapitalization
 )
 
 private val CreateForm = FormSpec(
@@ -88,8 +104,7 @@ private val CreateForm = FormSpec(
         running = R.string.crew_create_running
     ),
     maxLength = CrewName.MAX_LENGTH,
-    capitalization = KeyboardCapitalization.Sentences,
-    buttonStyle = ButtonStyle.MAIN
+    capitalization = KeyboardCapitalization.Sentences
 )
 
 private val JoinForm = FormSpec(
@@ -101,8 +116,7 @@ private val JoinForm = FormSpec(
         running = R.string.crew_join_running
     ),
     maxLength = InviteCode.MAX_TYPED_LENGTH,
-    capitalization = KeyboardCapitalization.Characters,
-    buttonStyle = ButtonStyle.QUIET
+    capitalization = KeyboardCapitalization.Characters
 )
 
 @Composable
@@ -110,12 +124,17 @@ private fun CrewForm(
     form: FormSpec,
     uiState: SessionUiState,
     onSubmit: (String) -> Unit,
-    modifier: Modifier = Modifier,
-    start: String = ""
+    onCorrect: () -> Unit,
+    modifier: Modifier,
+    start: String,
+    buttonStyle: ButtonStyle
 ) {
     // Un lien ouvert pendant que l'écran est là remplit aussi le champ.
     val typed = key(start) { rememberTextFieldState(start) }
     val submit = { onSubmit(typed.text.toString()) }
+    val error = uiState.errorOf(form.action)
+    val correct by rememberUpdatedState { if (error != null) onCorrect() }
+    LaunchedEffect(typed) { snapshotFlow { typed.text.toString() }.drop(1).collect { correct() } }
     Column(modifier, verticalArrangement = Arrangement.spacedBy(12.dp)) {
         Text(stringResource(form.texts.title), Modifier.semantics { heading() }, style = BeefText.cardTitle)
         BeefField(
@@ -123,7 +142,7 @@ private fun CrewForm(
             label = stringResource(form.texts.label),
             maxLength = form.maxLength,
             onSubmit = submit,
-            errorMessage = uiState.errorOf(form.action)?.let { stringResource(it.message) },
+            errorMessage = error?.let { stringResource(it.message) },
             keyboardOptions = KeyboardOptions(
                 capitalization = form.capitalization,
                 autoCorrectEnabled = false,
@@ -134,7 +153,7 @@ private fun CrewForm(
             text = stringResource(if (uiState.isRunning(form.action)) form.texts.running else form.texts.submit),
             onClick = submit,
             isEnabled = !uiState.isBusy,
-            style = form.buttonStyle
+            style = buttonStyle
         )
     }
 }

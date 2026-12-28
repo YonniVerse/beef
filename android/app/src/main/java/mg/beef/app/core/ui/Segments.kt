@@ -30,7 +30,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.em
 
-private val SegmentsShape = RoundedCornerShape(24.dp)
+val SegmentsShape = RoundedCornerShape(24.dp)
 
 private val PillInset = 2.dp
 private const val SHADOW_ALPHA = 0.14f

@@ -86,10 +86,11 @@ private fun RecordSteps(
         onClose = exits.onClose,
         action = {
             uiState.problem?.let { ErrorMessage(stringResource(it.message)) }
-            BeefButton(stringResource(uiState.step.action), viewModel::next)
+            // Au-dessus : le bouton du bas avance à chaque étape, un appui répété ne renvoie pas en arrière.
             if (uiState.step != RecordStep.CIRCUMSTANCES) {
                 BeefButton(stringResource(R.string.record_back), viewModel::back, style = ButtonStyle.QUIET)
             }
+            BeefButton(stringResource(uiState.step.action), viewModel::next)
         }
     ) {
         when (uiState.step) {

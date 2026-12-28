@@ -56,7 +56,7 @@ class SyncStore(private val database: BeefDatabase) {
         database.places().replaceFavorites(page.favorites.flatMap { it.toRows() })
         database.meals().deletePhotos(page.deletions.photoIds)
         page.deletions.mealIds.forEach { database.forgetMeal(it) }
-        database.plans().deleteOutings(page.deletions.outingIds)
+        database.plans().cancelOutings(page.deletions.outingIds)
         database.orders.save(page.orders.map { it.toRow() })
         page.deletions.orderIds.forEach { database.forgetOrder(it) }
         database.notifications.save(page.notifications.map { it.toRow() })

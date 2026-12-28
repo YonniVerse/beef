@@ -16,11 +16,12 @@ import androidx.compose.runtime.setValue
 import mg.beef.app.core.ui.BeefTheme
 import mg.beef.app.core.ui.LocalPhotoLoader
 import mg.beef.app.feature.order.data.readOrderLink
+import mg.beef.app.feature.session.domain.Invitation
 import mg.beef.app.feature.session.domain.InviteCode
 import org.maplibre.android.MapLibre
 
 class MainActivity : ComponentActivity() {
-    private var invitedCode by mutableStateOf("")
+    private var invitation by mutableStateOf<Invitation?>(null)
 
     override fun attachBaseContext(newBase: Context) {
         super.attachBaseContext(newBase)
@@ -37,18 +38,18 @@ class MainActivity : ComponentActivity() {
         }
         enableEdgeToEdge(statusBarStyle = barStyle, navigationBarStyle = barStyle)
         MapLibre.getInstance(this)
-        readInvitation(intent)
+        readInvitation(intent, isNew = savedInstanceState == null)
         // Recréée, l'activité garde l'ancienne demande : elle ne se suit qu'une fois.
         if (savedInstanceState == null) readOrder(intent)
         val photoLoader = (application as BeefApplication).services.photoLoader
         setContent {
-            CompositionLocalProvider(LocalPhotoLoader provides photoLoader) { BeefTheme { BeefApp(invitedCode) } }
+            CompositionLocalProvider(LocalPhotoLoader provides photoLoader) { BeefTheme { BeefApp(invitation) } }
         }
     }
 
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
-        readInvitation(intent)
+        readInvitation(intent, isNew = true)
         readOrder(intent)
     }
 
@@ -57,8 +58,8 @@ class MainActivity : ComponentActivity() {
     }
 
     /** Le lien vient de l'extérieur : seul un code bien formé en est gardé, et la personne le confirme. */
-    private fun readInvitation(intent: Intent) {
-        intent.dataString?.let(InviteCode::parse)?.let { invitedCode = it.displayed }
+    private fun readInvitation(intent: Intent, isNew: Boolean) {
+        intent.dataString?.let(InviteCode::parse)?.let { invitation = Invitation(it, isNew) }
     }
 
     /** À chaque retour dans l'app : ce que les autres ont ajouté arrive. */

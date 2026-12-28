@@ -28,8 +28,13 @@ enum class SessionAction { SIGN_IN, SIGN_OUT, CREATE_CREW, JOIN_CREW, REFRESH_CR
 @Immutable
 data class ActionStatus(val action: SessionAction, val error: SessionError? = null)
 
+/** [isAccountDeleted] : le compte vient d'être supprimé ici, et rien n'a été lancé depuis. */
 @Immutable
-data class SessionUiState(val session: Session, val status: ActionStatus? = null) {
+data class SessionUiState(
+    val session: Session,
+    val status: ActionStatus? = null,
+    val isAccountDeleted: Boolean = false
+) {
     val isBusy: Boolean get() = status != null && status.error == null
 
     fun isRunning(action: SessionAction): Boolean = isBusy && status?.action == action
@@ -39,11 +44,12 @@ data class SessionUiState(val session: Session, val status: ActionStatus? = null
 
 class SessionViewModel(private val repository: SessionRepository) : ViewModel() {
     private val status = MutableStateFlow<ActionStatus?>(null)
+    private val isAccountDeleted = MutableStateFlow(false)
 
     /** En mémoire seulement, le temps de répondre à la question. */
     private var heldBackToken: String? = null
 
-    val uiState: StateFlow<SessionUiState> = combine(repository.session, status, ::SessionUiState)
+    val uiState: StateFlow<SessionUiState> = combine(repository.session, status, isAccountDeleted, ::SessionUiState)
         .stateIn(viewModelScope, SharingStarted.Eagerly, SessionUiState(Session.Loading))
 
     /** Fermer l'écran de Google n'est pas une erreur : on revient simplement à la connexion. */
@@ -98,8 +104,11 @@ class SessionViewModel(private val repository: SessionRepository) : ViewModel() 
     private fun launchAction(action: SessionAction, block: suspend () -> SessionResult) {
         if (status.value?.error == null && status.value != null) return
         status.value = ActionStatus(action)
+        isAccountDeleted.value = false
         viewModelScope.launch {
-            status.value = when (val result = block()) {
+            val result = block()
+            isAccountDeleted.value = action == SessionAction.DELETE_ACCOUNT && result == SessionResult.Done
+            status.value = when (result) {
                 SessionResult.Done -> null
                 is SessionResult.Failed -> ActionStatus(action, result.error)
             }

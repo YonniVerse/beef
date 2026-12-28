@@ -65,7 +65,7 @@ fun DeleteAccountAction(session: SessionUiState, actions: CrewActions) {
         uiState = session,
         action = SessionAction.DELETE_ACCOUNT,
         onContinue = { actions.onDeleteAccount(true) },
-        onKeep = actions.onKeepRating
+        onKeep = actions.onDismissError
     )
     if (!isAsking) return
     val confirm = {

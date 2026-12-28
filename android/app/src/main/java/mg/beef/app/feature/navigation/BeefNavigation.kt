@@ -5,7 +5,6 @@ import androidx.compose.animation.EnterTransition
 import androidx.compose.animation.ExitTransition
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -33,7 +32,6 @@ import mg.beef.app.feature.crew.ui.CrewActions
 import mg.beef.app.feature.map.ui.MapActions
 import mg.beef.app.feature.map.ui.MapScreen
 import mg.beef.app.feature.map.ui.TopActions
-import mg.beef.app.feature.order.ui.OrderStrip
 import mg.beef.app.feature.outing.ui.OutingsExits
 import mg.beef.app.feature.outing.ui.OutingsScreen
 import mg.beef.app.feature.outing.ui.OutingsViewModel
@@ -135,14 +133,13 @@ private fun Home(
     orderLinks: OrderLinks,
     onAdd: () -> Unit
 ) {
-    val dock: @Composable (Boolean) -> Unit = { isOnTint ->
-        Column {
-            OrderStrip(orderLinks.orders, orderLinks::openStrip, isOnTint = isOnTint)
+    val dock: @Composable () -> Unit = {
+        HomeDock(orderLinks.orders, orderLinks::openStrip) { placed ->
             BeefDock(
                 current = backStack.last(),
                 onSelect = { backStack.switchTo(it) },
                 onRateMeal = { pages.add(RecordMealKey(uiState.selected?.id, isChosen = false)) },
-                isOnTint = isOnTint
+                modifier = placed
             )
         }
     }
@@ -150,10 +147,10 @@ private fun Home(
         backStack = backStack,
         mapScreen = {
             val actions = mapActions(viewModel, opening, pages, onAdd)
-            MapScreen(crew, uiState, rememberUnreadCount(), actions, dock = { dock(false) })
+            MapScreen(crew, uiState, rememberUnreadCount(), actions, dock)
         },
         outingsScreen = {
-            OutingsTab(crew, uiState.places + uiState.hiddenPlaces, pages, dock = { dock(false) })
+            OutingsTab(crew, uiState.places + uiState.hiddenPlaces, pages, dock)
         },
         // Sous un lieu ouvert, TalkBack ne doit lire que le lieu.
         modifier = if (opening.isOpen) Modifier.clearAndSetSemantics { } else Modifier

@@ -69,7 +69,7 @@ internal class ReceivedApplier(private val database: BeefDatabase) {
                 received.outing.toAnswerRows()
             )
 
-            is Received.OutingDeleted -> database.plans().deleteOutings(listOf(received.outingId))
+            is Received.OutingDeleted -> database.plans().cancelOutings(listOf(received.outingId))
 
             else -> error("Réponse de sortie inattendue")
         }

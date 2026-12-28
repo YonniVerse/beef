@@ -42,7 +42,7 @@ fun GoalPlacePicker(places: List<Place>, selectedId: String?, onPick: (String) -
     val query = typed.text.toString()
     val shown = remember(places, query, selectedId) { places.goalCandidates(query, selectedId) }
     Column(modifier, verticalArrangement = Arrangement.spacedBy(4.dp)) {
-        BeefField(typed, stringResource(R.string.goal_place), MAX_TYPED, onSubmit = { })
+        BeefField(typed, stringResource(R.string.goal_place), MAX_TYPED, onSubmit = { }, isSearch = true)
         Column(Modifier.selectableGroup().padding(top = 4.dp)) {
             shown.forEach { place -> GoalPlaceRow(place, place.id == selectedId) { onPick(place.id) } }
         }
@@ -75,10 +75,11 @@ private fun GoalPlaceRow(place: Place, isSelected: Boolean, onPick: () -> Unit) 
     ) {
         PhotoOrInitial(
             path = place.photo,
-            name = "",
+            name = place.name,
             tone = place.tone,
             modifier = Modifier.size(46.dp).clip(RoundedCornerShape(14.dp)),
-            size = PhotoSize.THUMBNAIL
+            size = PhotoSize.THUMBNAIL,
+            initialStyle = BeefText.label
         )
         Column(Modifier.weight(1f)) {
             Text(place.name, color = ColorPair.FIELD.foreground, style = BeefText.label)

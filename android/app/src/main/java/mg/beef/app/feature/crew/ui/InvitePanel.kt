@@ -17,6 +17,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalClipboard
@@ -40,7 +41,6 @@ import mg.beef.app.feature.session.domain.Crew
 import mg.beef.app.feature.session.domain.InviteCode
 import mg.beef.app.feature.session.ui.SessionAction
 import mg.beef.app.feature.session.ui.SessionUiState
-import mg.beef.app.feature.session.ui.message
 
 /** Sur le bas de la carte tant que la bande n'a qu'un membre : la seule chose à faire est d'inviter quelqu'un. */
 @Composable
@@ -52,6 +52,11 @@ fun InvitePanel(
     modifier: Modifier = Modifier
 ) {
     val isRunning = uiState.isRunning(SessionAction.REFRESH_CREW)
+    var hasLooked by rememberSaveable { mutableStateOf(false) }
+    val refresh = {
+        hasLooked = true
+        onRefresh()
+    }
     Column(
         verticalArrangement = Arrangement.spacedBy(12.dp),
         modifier = modifier.verticalScroll(rememberScrollState())
@@ -62,11 +67,13 @@ fun InvitePanel(
         InviteActions(crew)
         BeefButton(
             text = stringResource(if (isRunning) R.string.invite_refresh_running else R.string.invite_refresh_action),
-            onClick = onRefresh,
+            onClick = refresh,
             isEnabled = !uiState.isBusy,
             style = ButtonStyle.QUIET
         )
-        uiState.errorOf(SessionAction.REFRESH_CREW)?.let { ErrorMessage(stringResource(it.message)) }
+        // Quelqu'un d'arrivé aurait fermé ce panneau.
+        if (hasLooked && uiState.status == null) ErrorMessage(stringResource(R.string.invite_nobody))
+        ActionError(uiState, SessionAction.REFRESH_CREW)
         // Une bande créée par erreur empêcherait de rejoindre celle d'un pote.
         LeaveAction(uiState, actions)
     }

@@ -26,8 +26,8 @@ sealed interface NotificationTarget {
 }
 
 /**
- * [subjectAt] est l'heure du repas ou de la sortie, vide si le téléphone ne l'a pas ou plus. [target] est alors vide
- * aussi : il n'y a rien à ouvrir. Une sortie close par un repas ouvre ce repas.
+ * [subjectAt] et [placeName] sont l'heure et le lieu du repas ou de la sortie, vides si le téléphone ne les a pas.
+ * [target] est vide s'il n'y a rien à ouvrir, comme pour une sortie annulée. Une sortie close par un repas l'ouvre.
  */
 data class Notification(
     val id: String,
@@ -37,6 +37,7 @@ data class Notification(
     val occurredAt: Long,
     val isRead: Boolean,
     val subjectAt: Long? = null,
+    val placeName: String? = null,
     val target: NotificationTarget? = null
 )
 

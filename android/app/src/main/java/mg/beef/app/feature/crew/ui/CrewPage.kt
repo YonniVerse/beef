@@ -58,8 +58,9 @@ fun CrewPage(
     onOpenProfile: () -> Unit,
     onClose: () -> Unit
 ) {
-    PageFrame(crew.name, onClose) {
-        Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(horizontal = 20.dp)) {
+    // Hors du défilement : le départ se voit sans chercher, et la raison d'un refus n'est jamais coupée.
+    PageFrame(crew.name, onClose, action = { LeaveAction(uiState, actions, isLink = true) }) {
+        Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(20.dp, 0.dp, 20.dp, 20.dp)) {
             crew.members.forEach { member ->
                 MemberRow(member, crew, onOpenProfile)
                 RowDivider()
@@ -67,7 +68,6 @@ fun CrewPage(
             InviteRow(crew)
             GoalSection(goals, places, goalActions)
             goals.figures?.let { CrewFigureRows(it) }
-            Column(Modifier.padding(top = 28.dp, bottom = 20.dp)) { LeaveAction(uiState, actions, isLink = true) }
         }
     }
 }
@@ -141,7 +141,7 @@ fun LeaveAction(uiState: SessionUiState, actions: CrewActions, isLink: Boolean =
         BeefButton(text, { isAsking = true }, isEnabled = !uiState.isBusy, style = ButtonStyle.QUIET)
     }
     ActionError(uiState, SessionAction.LEAVE_CREW)
-    UnfinishedEntryDialog(uiState, SessionAction.LEAVE_CREW, { actions.onLeave(true) }, actions.onKeepRating)
+    UnfinishedEntryDialog(uiState, SessionAction.LEAVE_CREW, { actions.onLeave(true) }, actions.onDismissError)
     if (!isAsking) return
     val confirm = {
         isAsking = false

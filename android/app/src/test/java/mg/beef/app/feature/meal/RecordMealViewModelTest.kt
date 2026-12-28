@@ -170,7 +170,7 @@ class RecordMealViewModelTest {
     }
 }
 
-private class MemoryDrafts : MealDraftRepository {
+class MemoryDrafts : MealDraftRepository {
     var kept: MealDraft? = null
     var recordCount = 0
 

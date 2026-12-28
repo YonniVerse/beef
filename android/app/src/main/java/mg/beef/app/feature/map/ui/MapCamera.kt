@@ -35,9 +35,10 @@ class MapCamera {
         if (BeefMotion.isAllowed()) map?.easeCamera(update, BeefMotion.SURFACE_MILLIS) else map?.moveCamera(update)
     }
 
-    /** Pixels cachés par les commandes en haut et les fiches en bas : le centre du plan est au milieu du reste. */
-    fun keepClear(top: Int, bottom: Int) {
-        map?.moveCamera(CameraUpdateFactory.paddingTo(0.0, top.toDouble(), 0.0, bottom.toDouble()))
+    /** Le centre du plan est au milieu de ce que les commandes laissent voir. */
+    fun keepClear(cover: MapCover) {
+        val (left, top, bottom) = cover
+        map?.moveCamera(CameraUpdateFactory.paddingTo(left.toDouble(), top.toDouble(), 0.0, bottom.toDouble()))
     }
 
     fun placeNear(touch: PointF, places: List<Place>, maxDistance: Float): Place? {

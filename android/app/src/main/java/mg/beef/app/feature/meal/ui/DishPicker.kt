@@ -61,7 +61,8 @@ fun DishPicker(
     LazyColumn(contentPadding = PaddingValues(horizontal = 20.dp, vertical = 12.dp)) {
         item(key = "heading") { heading() }
         item(key = "search") {
-            BeefField(search, stringResource(R.string.menu_search_label), SEARCH_LENGTH, onSubmit = { })
+            val label = stringResource(R.string.menu_search_label)
+            BeefField(search, label, SEARCH_LENGTH, onSubmit = { }, isSearch = true)
         }
         items(rows, key = { it.key }, contentType = { it::class }) { row ->
             when (row) {

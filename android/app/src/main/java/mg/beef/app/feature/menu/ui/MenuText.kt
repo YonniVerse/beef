@@ -16,7 +16,10 @@ import mg.beef.app.feature.menu.domain.DishTag
 
 private val PriceDay = DateTimeFormatter.ofPattern("d MMMM yyyy", Locale.FRENCH)
 
-fun formatAmount(amount: Long): String = NumberFormat.getIntegerInstance(Locale.FRENCH).format(amount)
+/** Un seul pour toute la carte : en créer un par prix ralentissait le défilement. */
+private val Amount = NumberFormat.getIntegerInstance(Locale.FRENCH)
+
+fun formatAmount(amount: Long): String = Amount.format(amount)
 
 fun formatScore(score: Double): String {
     val isWhole = score % 1.0 == 0.0

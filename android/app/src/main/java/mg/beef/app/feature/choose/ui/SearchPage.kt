@@ -124,7 +124,8 @@ private fun SearchField(state: TextFieldState, modifier: Modifier) {
         label = stringResource(R.string.search_label),
         maxLength = SEARCH_LENGTH,
         onSubmit = { focusManager.clearFocus() },
-        modifier = modifier.focusRequester(focus)
+        modifier = modifier.focusRequester(focus),
+        isSearch = true
     )
 }
 

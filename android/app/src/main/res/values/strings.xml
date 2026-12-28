@@ -4,6 +4,7 @@
 
     <string name="sign_in_promise">Tous les restos de Diego, entre potes.</string>
     <string name="sign_in_reason">Ton compte Google sert à retrouver ta bande si tu changes de téléphone.</string>
+    <string name="sign_in_account_deleted">Ton compte est supprimé. Si tu reviens un jour, tu en ouvriras un nouveau.</string>
     <string name="sign_in_expired">Ta session s\'est fermée. Reconnecte-toi avec le même compte : tout ce que tu as saisi est gardé.</string>
     <string name="sign_out_action">Changer de compte</string>
     <string name="sign_out_running">Déconnexion en cours</string>
@@ -42,6 +43,11 @@
     <string name="crew_join_action">Rejoindre la bande</string>
     <string name="crew_join_running">Vérification du code</string>
 
+    <string name="invitation_other_title">Tu as déjà une bande</string>
+    <string name="invitation_other_reason">On n\'est que dans une bande à la fois. Pour entrer dans celle du lien, quitte d\'abord « %1$s » : le code sera déjà rempli.</string>
+    <string name="invitation_mine_title">Tu es déjà dans cette bande</string>
+    <string name="invitation_mine_reason">Ce lien est celui de ta bande. Il sert aux potes qui n\'y sont pas encore.</string>
+    <string name="invite_nobody">Personne n\'est encore arrivé. Renvoie le code à ton pote, puis regarde de nouveau.</string>
     <string name="invite_reason">Il manque au moins un pote pour enregistrer un repas. Envoie-lui ce code.</string>
     <string name="invite_code_description">Code d\'invitation : %1$s</string>
     <string name="invite_share_action">Partager le code</string>
@@ -132,6 +138,9 @@
     <string name="outing_absent">Je ne viens pas</string>
     <string name="outing_member_present">Vient</string>
     <string name="outing_member_absent">Ne vient pas</string>
+    <string name="outing_member_author">A proposé la sortie</string>
+    <string name="outing_author">Proposée par %1$s</string>
+    <string name="outing_author_self">Proposée par toi</string>
     <string name="outing_member_pending">N\'a pas encore répondu</string>
     <string name="refusal_photo_delete_title">Ta photo à « %1$s » n\'a pas été supprimée</string>
     <string name="refusal_photo_not_author">Seule la personne qui a ajouté une photo peut la supprimer.</string>
@@ -160,6 +169,7 @@
     <string name="refusal_favorite_title">Ton favori « %1$s » n\'a pas changé</string>
     <string name="refusal_favorite">Ce lieu n\'est plus sur la carte.</string>
     <string name="refusal_too_many_favorites">Tu as déjà 200 favoris. Retires-en un avant d\'en ajouter.</string>
+    <string name="search_clear">Vider la recherche</string>
     <string name="refusal_dismiss">J\'ai compris</string>
     <string name="map_attribution">© OpenStreetMap, Protomaps</string>
     <string name="map_attribution_action">Ouvrir la licence des données</string>
@@ -331,12 +341,14 @@
     <string name="rating_meal_title">Le repas</string>
     <string name="rating_comment_label">Commentaire, si tu veux</string>
     <string name="rating_save">Enregistrer ma note</string>
+    <string name="rating_missing">%1$s : à noter</string>
     <string name="error_rating_incomplete">Il manque une note. Remplis chaque ligne, puis enregistre.</string>
     <string name="score_description">%1$s : %2$d sur 5</string>
     <string name="score_description_text">%1$s : %2$s sur 5</string>
     <string name="score_missing">Pas noté</string>
     <string name="ratings_title">Les notes</string>
     <string name="ratings_comment">« %1$s »</string>
+    <string name="meal_reveal_open">Ouvrir la révélation</string>
     <string name="reveal_open">Voir les notes</string>
     <string name="reveal_back">Revenir au repas</string>
     <string name="reveal_self">Toi</string>
@@ -637,11 +649,14 @@
     <string name="notifications_choose">Choisir ce que tu reçois</string>
     <string name="notice_meal_to_rate">Un repas attend tes notes</string>
     <string name="notice_meal_to_rate_detail">Celui du %1$s.</string>
+    <string name="notice_meal_to_rate_detail_at">Celui du %1$s à « %2$s ».</string>
     <string name="notice_revealed">Les notes sont révélées</string>
     <string name="notice_revealed_detail">Ce sont celles du repas du %1$s.</string>
+    <string name="notice_revealed_detail_at">Ce sont celles du repas du %1$s à « %2$s ».</string>
     <string name="notice_photos_by">%1$s a ajouté des photos</string>
     <string name="notice_photos">De nouvelles photos sont là</string>
     <string name="notice_photos_detail">Elles sont avec le repas du %1$s.</string>
+    <string name="notice_photos_detail_at">Elles sont avec le repas du %1$s à « %2$s ».</string>
     <string name="notice_meal_gone">Ce repas n\'est pas sur ce téléphone.</string>
     <string name="notice_proposed_by">%1$s propose une sortie</string>
     <string name="notice_proposed">Une sortie est proposée</string>
@@ -650,6 +665,8 @@
     <string name="notice_cancelled_by">%1$s a annulé une sortie</string>
     <string name="notice_cancelled">Une sortie est annulée</string>
     <string name="notice_outing_detail">%1$s à %2$s.</string>
+    <string name="notice_outing_detail_at">%1$s à %2$s, à « %3$s ».</string>
+    <string name="notice_outing_gone_detail">%1$s Elle n\'est plus prévue.</string>
     <string name="notice_outing_gone">Elle n\'est plus prévue.</string>
     <string name="notice_goal">La bande a atteint un objectif</string>
     <string name="notice_goal_detail">Il est sur la page de la bande.</string>

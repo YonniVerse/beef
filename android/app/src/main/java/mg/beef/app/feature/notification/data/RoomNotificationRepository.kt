@@ -57,7 +57,10 @@ class RoomNotificationRepository(
         if (hasUnread) scheduler.request()
     }
 
-    override suspend fun forgetOld() = database.notifications.deleteBefore(oldest)
+    override suspend fun forgetOld() = database.withTransaction {
+        database.notifications.deleteBefore(oldest)
+        database.plans().forgetCancelledOutings()
+    }
 }
 
 /** Rend `null` pour un type que cette version ne sait pas dire. */
@@ -68,5 +71,7 @@ private fun NotificationRow.toNotification(): Notification? {
         NotificationSubject.OUTING -> outingId?.let(NotificationTarget::Outing) ?: mealId?.let(NotificationTarget::Meal)
         NotificationSubject.CREW -> NotificationTarget.Crew
     }
-    return with(notification) { Notification(id, type, subjectId, actorId, occurredAt, isSeen, subjectAt, target) }
+    return with(notification) {
+        Notification(id, type, subjectId, actorId, occurredAt, isSeen, subjectAt, placeName, target)
+    }
 }

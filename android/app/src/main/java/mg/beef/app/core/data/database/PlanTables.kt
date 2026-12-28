@@ -1,5 +1,6 @@
 package mg.beef.app.core.data.database
 
+import androidx.room.ColumnInfo
 import androidx.room.Dao
 import androidx.room.Embedded
 import androidx.room.Entity
@@ -11,14 +12,18 @@ import androidx.room.Relation
 import androidx.room.Transaction
 import androidx.room.Upsert
 
-/** Sortie prévue. [mealId] est le repas qui l'a close. */
+/**
+ * Sortie prévue. [mealId] est le repas qui l'a close. Annulée, elle reste avec [isCancelled] pour que ses notifications
+ * disent encore de quoi elles parlent.
+ */
 @Entity(tableName = "outings")
 data class OutingEntity(
     @PrimaryKey val id: String,
     val authorId: String,
     val plannedAt: Long,
     val placeId: String?,
-    val mealId: String?
+    val mealId: String?,
+    @ColumnInfo(defaultValue = "0") val isCancelled: Boolean = false
 )
 
 @Entity(
@@ -54,7 +59,7 @@ data class GoalEntity(
 @Dao
 interface PlanDao {
     @Transaction
-    @Query("SELECT * FROM outings WHERE mealId IS NULL")
+    @Query("SELECT * FROM outings WHERE mealId IS NULL AND isCancelled = 0")
     suspend fun openOutings(): List<OutingMemory>
 
     @Query("SELECT * FROM outings WHERE id = :id")
@@ -62,19 +67,32 @@ interface PlanDao {
 
     @Transaction
     suspend fun replaceOuting(outing: OutingEntity, answers: List<OutingAnswerEntity>) {
-        deleteOutings(listOf(outing.id))
-        insertOuting(outing)
+        saveOuting(outing)
+        deleteAnswers(listOf(outing.id))
         insertAnswers(answers)
     }
 
-    @Insert
-    suspend fun insertOuting(outing: OutingEntity)
+    @Upsert
+    suspend fun saveOuting(outing: OutingEntity)
 
     @Insert
     suspend fun insertAnswers(answers: List<OutingAnswerEntity>)
 
-    @Query("DELETE FROM outings WHERE id IN (:ids)")
-    suspend fun deleteOutings(ids: List<String>)
+    @Transaction
+    suspend fun cancelOutings(ids: List<String>) {
+        markCancelled(ids)
+        deleteAnswers(ids)
+    }
+
+    @Query("UPDATE outings SET isCancelled = 1 WHERE id IN (:ids)")
+    suspend fun markCancelled(ids: List<String>)
+
+    @Query("DELETE FROM outing_answers WHERE outingId IN (:ids)")
+    suspend fun deleteAnswers(ids: List<String>)
+
+    /** Plus aucune notification n'en parle. */
+    @Query("DELETE FROM outings WHERE isCancelled = 1 AND id NOT IN (SELECT subjectId FROM notifications)")
+    suspend fun forgetCancelledOutings()
 
     @Query("DELETE FROM outings")
     suspend fun clearOutings()
@@ -105,6 +123,6 @@ interface GoalDao {
     suspend fun delete(id: String)
 
     /** Prochaine sortie prévue dont le repas n'est pas encore enregistré. */
-    @Query("SELECT MIN(plannedAt) FROM outings WHERE mealId IS NULL AND plannedAt >= :now")
+    @Query("SELECT MIN(plannedAt) FROM outings WHERE mealId IS NULL AND isCancelled = 0 AND plannedAt >= :now")
     suspend fun nextOutingAt(now: Long): Long?
 }

@@ -31,6 +31,7 @@ import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.zIndex
 import mg.beef.app.R
 import mg.beef.app.core.ui.BeefButton
 import mg.beef.app.core.ui.BeefText
@@ -153,9 +154,9 @@ private fun RevealButtons(timeline: RevealTimeline, isWaiting: Boolean, onClose:
 
 private fun Modifier.readIf(isRead: Boolean): Modifier = if (isRead) this else clearAndSetSemantics { }
 
-/** Sans quitter l'écran : il garde sa place et reste mesuré. */
+/** Sans quitter l'écran : il garde sa place et reste mesuré. Passé dessous, il ne prend pas l'appui de l'autre. */
 private fun Modifier.shownIf(isShown: Boolean): Modifier =
-    readIf(isShown).graphicsLayer { alpha = if (isShown) 1f else 0f }
+    zIndex(if (isShown) 1f else 0f).readIf(isShown).graphicsLayer { alpha = if (isShown) 1f else 0f }
 
 @Composable
 private fun RevealHeading(placeName: String, day: String) {

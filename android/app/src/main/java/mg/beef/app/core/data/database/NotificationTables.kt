@@ -20,13 +20,15 @@ data class NotificationEntity(
 )
 
 /**
- * [isSeen] tient compte de ce qui attend l'envoi. [subjectAt] est l'heure du repas ou de la sortie, s'ils sont là.
+ * [isSeen] tient compte de ce qui attend l'envoi. [subjectAt] et [placeName] sont l'heure et le lieu du repas ou de la
+ * sortie, même annulée, si le téléphone les a.
  * [outingId] est une sortie encore prévue, [mealId] le repas dont on parle ou celui qui a clos la sortie.
  */
 data class NotificationRow(
     @Embedded val notification: NotificationEntity,
     val isSeen: Boolean,
     val subjectAt: Long?,
+    val placeName: String?,
     val outingId: String?,
     val mealId: String?
 )
@@ -36,18 +38,20 @@ interface NotificationDao {
     /** De la plus récente à la plus ancienne. Les identifiants suivent l'ordre d'arrivée, comme chez le serveur. */
     @Query(
         """
-        SELECT item.*, COALESCE(outing.plannedAt, meal.eatenAt) AS subjectAt, meal.id AS mealId,
-            CASE WHEN outing.mealId IS NULL THEN outing.id END AS outingId,
+        SELECT item.*, COALESCE(outing.plannedAt, meal.eatenAt) AS subjectAt, place.name AS placeName,
+            meal.id AS mealId,
+            CASE WHEN outing.mealId IS NULL AND outing.isCancelled = 0 AND outing.id NOT IN (
+                SELECT entry.parentId FROM outbox AS entry WHERE entry.kind IN ('DELETE_OUTING', 'LINK_OUTING_MEAL')
+            ) THEN outing.id END AS outingId,
             item.isRead OR EXISTS (
                 SELECT 1 FROM outbox AS entry
                 WHERE (entry.kind = 'READ_NOTIFICATION' AND entry.subjectId = item.id)
                     OR (entry.kind = 'READ_NOTIFICATIONS' AND entry.subjectId >= item.id)
             ) AS isSeen
         FROM notifications AS item
-        LEFT JOIN outings AS outing ON outing.id = item.subjectId AND outing.id NOT IN (
-            SELECT entry.parentId FROM outbox AS entry WHERE entry.kind IN ('DELETE_OUTING', 'LINK_OUTING_MEAL')
-        )
+        LEFT JOIN outings AS outing ON outing.id = item.subjectId
         LEFT JOIN meals AS meal ON meal.id = COALESCE(outing.mealId, item.subjectId)
+        LEFT JOIN places AS place ON place.id = COALESCE(outing.placeId, meal.placeId)
         WHERE item.occurredAt >= :since
         ORDER BY item.occurredAt DESC, item.id DESC
         """

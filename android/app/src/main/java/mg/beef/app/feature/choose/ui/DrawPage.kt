@@ -187,5 +187,6 @@ private fun SelectionSearch(state: TextFieldState) = BeefField(
     label = stringResource(R.string.draw_selection_label),
     maxLength = SEARCH_LENGTH,
     onSubmit = { },
-    modifier = Modifier.padding(bottom = 8.dp)
+    modifier = Modifier.padding(bottom = 8.dp),
+    isSearch = true
 )

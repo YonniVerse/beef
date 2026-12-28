@@ -14,11 +14,18 @@ import mg.beef.app.core.data.notificationJson
 import mg.beef.app.core.data.outingJson
 import mg.beef.app.core.data.placeJson
 import mg.beef.app.core.sync.SyncOutcome
+import mg.beef.app.core.ui.ScreenRule
 import mg.beef.app.feature.notification.data.RoomNotificationRepository
 import mg.beef.app.feature.notification.domain.NotificationTarget
+import mg.beef.app.feature.notification.ui.NotificationActions
+import mg.beef.app.feature.notification.ui.NotificationsScreen
 import mg.beef.app.feature.outing.data.RoomOutingRepository
+import mg.beef.app.feature.session.domain.Crew
+import mg.beef.app.feature.session.domain.CrewMember
+import mg.beef.app.feature.session.domain.InviteCode
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
@@ -26,11 +33,16 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 
+private const val OUTING = "Mardi 5 janvier à 19 h 00, à « p1 »."
+
 @RunWith(RobolectricTestRunner::class)
 @Config(application = Application::class, sdk = [36])
 class NotificationSendingTest {
     @get:Rule
     val phone = ServerRule()
+
+    @get:Rule
+    val screen = ScreenRule()
     private var now = "2026-12-20T10:00:00+03:00".toEpochMillis()
     private val repository by lazy { RoomNotificationRepository(phone.database, phone.scheduler) { now } }
     private val synchronizer by lazy { phone.synchronizer { 0 } }
@@ -89,7 +101,50 @@ class NotificationSendingTest {
         assertEquals(NotificationTarget.Outing("s1"), outingNotice().target)
 
         receiveOuting(cancelledIds = listOf("s1"))
-        assertEquals(null to null, outingNotice().run { target to subjectAt })
+        assertNull(outingNotice().target)
+        assertTrue(texts().toString(), "$OUTING Elle n'est plus prévue." in texts())
+    }
+
+    @Test
+    fun `une notification nomme le lieu que le téléphone connaît`() {
+        receiveOuting(outingJson("s1"))
+
+        assertTrue(texts().toString(), OUTING in texts())
+        assertTrue(texts().toString(), "Elles sont avec le repas du 12 décembre à « p1 »." in texts())
+    }
+
+    @Test
+    fun `une annulation dit de quelle sortie elle parle, même arrivée après elle`() {
+        receiveOuting(outingJson("s1"))
+        receiveOuting(cancelledIds = listOf("s1"))
+        answerPage(notificationJson("n6", "outing_cancelled", "s1", occurredAt = "2026-12-16T20:00:00+03:00"))
+        assertEquals(SyncOutcome.DONE, sync())
+
+        val texts = texts()
+        assertTrue(texts.toString(), "Ben a annulé une sortie" in texts)
+        assertEquals("Proposée puis annulée", 2, texts.count { it == "$OUTING Elle n'est plus prévue." })
+    }
+
+    @Test
+    fun `une sortie annulée s'oublie avec sa dernière notification`() {
+        receiveOuting(outingJson("s1"))
+        receiveOuting(cancelledIds = listOf("s1"))
+        val kept = { runBlocking { phone.database.plans().outing("s1") } }
+
+        runBlocking { repository.forgetOld() }
+        assertEquals("s1", kept()?.id)
+
+        now = "2027-04-01T10:00:00+03:00".toEpochMillis()
+        runBlocking { repository.forgetOld() }
+        assertNull(kept())
+    }
+
+    private fun texts(): List<String> {
+        val members = listOf(CrewMember(USER_ID, "Ana"), CrewMember("u2", "Ben"))
+        val crew = Crew("c1", "Bande", checkNotNull(InviteCode.parse("BEEF2345")), true, members, USER_ID)
+        val shown = notifications()
+        screen.show { NotificationsScreen(shown, crew, now, NotificationActions({ }, { }, { }, { })) }
+        return screen.texts()
     }
 
     @Test
@@ -97,7 +152,7 @@ class NotificationSendingTest {
         receiveOuting(outingJson("s1"))
         runBlocking { RoomOutingRepository(phone.database, phone.scheduler).cancel("s1") }
 
-        assertEquals(null to null, outingNotice().run { target to subjectAt })
+        assertNull(outingNotice().target)
     }
 
     @Test

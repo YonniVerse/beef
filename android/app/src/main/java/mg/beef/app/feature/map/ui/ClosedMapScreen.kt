@@ -36,10 +36,13 @@ fun ClosedMapScreen(uiState: PlacesUiState, modifier: Modifier = Modifier, panel
     var panelHeight by remember { mutableIntStateOf(0) }
     val isLandscape = LocalConfiguration.current.orientation == Configuration.ORIENTATION_LANDSCAPE
     val windowHeight = with(LocalDensity.current) { LocalWindowInfo.current.containerSize.height.toDp() }
-    LaunchedEffect(camera.map, panelHeight) { camera.keepClear(top = 0, bottom = if (isLandscape) 0 else panelHeight) }
+    LaunchedEffect(camera.map, panelHeight) {
+        camera.keepClear(MapCover(bottom = if (isLandscape) 0 else panelHeight))
+    }
 
     Box(modifier.fillMaxSize()) {
         PlaceMap(camera, uiState.copy(selectedId = null), onSelect = {}, Modifier.fillMaxSize())
+        StatusBarVeil()
         MapAttribution(
             Modifier
                 .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Top + WindowInsetsSides.Start))

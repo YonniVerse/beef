@@ -11,6 +11,8 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.relocation.BringIntoViewRequester
+import androidx.compose.foundation.relocation.bringIntoViewRequester
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -20,11 +22,13 @@ import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -57,10 +61,20 @@ fun PlacePicks(places: List<Place>, meals: List<CalendarMeal>, selectedId: Strin
     // L'ordre ne bouge pas quand on choisit : un lieu ne doit pas sauter sous le doigt.
     val suggested = remember(places, meals) { places.suggestedFor(selectedId, meals) }
     val shown = remember(places, suggested, typed) { if (typed.isBlank()) suggested else places.named(typed) }
-    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+    val view = remember { BringIntoViewRequester() }
+    LaunchedEffect(typed) {
+        if (typed.isBlank()) return@LaunchedEffect
+        // Le champ seul reste visible au-dessus du clavier : les lieux trouvés sont dessous, une fois mesurés.
+        withFrameNanos { }
+        view.bringIntoView()
+    }
+    Column(Modifier.bringIntoViewRequester(view), Arrangement.spacedBy(8.dp)) {
         val sides = Modifier.padding(horizontal = 20.dp)
         Text(stringResource(R.string.outing_place_label), sides, style = BeefText.label)
-        if (isSearching) BeefField(search, stringResource(R.string.outing_place_search), SEARCH_LENGTH, { }, sides)
+        if (isSearching) {
+            val label = stringResource(R.string.outing_place_search)
+            BeefField(search, label, SEARCH_LENGTH, { }, sides, isSearch = true)
+        }
         PlaceChips(shown, selectedId, onSelect, onSearch = { isSearching = true }.takeUnless { isSearching })
         if (typed.isNotBlank() && shown.isEmpty()) {
             Text(stringResource(R.string.outing_place_none), sides, color = ColorPair.SECONDARY.foreground)

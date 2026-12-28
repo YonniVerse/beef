@@ -4,11 +4,12 @@ import androidx.annotation.StringRes
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.sizeIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.Text
@@ -143,8 +144,10 @@ private fun CreditItem(credit: PhotoCredit) {
     Column(Modifier.fillMaxWidth()) {
         Text(stringResource(credit.dish), fontWeight = FontWeight.SemiBold)
         Text(credit.artist, color = ColorPair.SECONDARY.foreground)
-        CreditLink(stringResource(R.string.photo_credits_source)) { uriHandler.openUri(credit.pageUrl) }
-        CreditLink(stringResource(credit.license)) { uriHandler.openUri(credit.licenseUrl) }
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(24.dp)) {
+            CreditLink(stringResource(R.string.photo_credits_source)) { uriHandler.openUri(credit.pageUrl) }
+            CreditLink(stringResource(credit.license)) { uriHandler.openUri(credit.licenseUrl) }
+        }
     }
 }
 
@@ -155,7 +158,7 @@ private fun CreditLink(label: String, onOpen: () -> Unit) {
         textDecoration = TextDecoration.Underline,
         modifier = Modifier
             .clickable(onClick = onOpen)
-            .heightIn(min = 48.dp)
+            .sizeIn(minWidth = 48.dp, minHeight = 48.dp)
             .padding(vertical = 12.dp)
     )
 }

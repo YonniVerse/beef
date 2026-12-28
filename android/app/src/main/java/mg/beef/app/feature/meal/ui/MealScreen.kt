@@ -112,7 +112,7 @@ private fun MealAction(meal: Meal, viewModel: MealViewModel, onOpen: (MealPane) 
         }
 
         meal.stage == MealStage.REVEALED && !meal.isRevealSeen ->
-            BeefButton(stringResource(R.string.reveal_open), { onOpen(MealPane.Reveal) })
+            BeefButton(stringResource(R.string.meal_reveal_open), { onOpen(MealPane.Reveal) })
 
         meal.canCorrectRating ->
             BeefButton(stringResource(R.string.rating_correct), { onOpen(MealPane.Rating) }, style = ButtonStyle.QUIET)

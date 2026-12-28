@@ -172,7 +172,8 @@ class SynchronizerTest {
 
         answerPage(PageJson("k2", cancelledOutingIds = listOf("s1")))
         sync()
-        assertTrue((column("SELECT id FROM outings") + column("SELECT answer FROM outing_answers")).isEmpty())
+        assertEquals(0, runBlocking { phone.database.plans().openOutings() }.size)
+        assertEquals(emptyList<String>(), column("SELECT answer FROM outing_answers"))
     }
 
     @Test

@@ -1,7 +1,5 @@
 package mg.beef.app.feature.place.ui
 
-import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.res.stringResource
 import mg.beef.app.R
@@ -9,23 +7,12 @@ import mg.beef.app.core.domain.EntryKind
 import mg.beef.app.core.domain.OutingKinds
 import mg.beef.app.core.domain.Refusal
 import mg.beef.app.core.domain.RefusalReason
-import mg.beef.app.core.ui.BeefButton
-import mg.beef.app.core.ui.BeefText
-import mg.beef.app.core.ui.ColorPair
+import mg.beef.app.core.ui.NoticeDialog
 
 /** Une saisie a disparu : la personne doit savoir pourquoi, même si l'envoi a eu lieu sans elle. */
 @Composable
-fun RefusalDialog(refusal: Refusal, onDismiss: () -> Unit) {
-    AlertDialog(
-        onDismissRequest = onDismiss,
-        confirmButton = { BeefButton(stringResource(R.string.refusal_dismiss), onDismiss) },
-        title = { Text(refusal.titleText(), style = BeefText.sheetTitle) },
-        text = { Text(stringResource(refusal.explanation), style = BeefText.body) },
-        containerColor = ColorPair.BODY.background,
-        titleContentColor = ColorPair.BODY.foreground,
-        textContentColor = ColorPair.BODY.foreground
-    )
-}
+fun RefusalDialog(refusal: Refusal, onDismiss: () -> Unit) =
+    NoticeDialog(refusal.titleText(), stringResource(refusal.explanation), onDismiss)
 
 /** Une sortie dont le lieu est à décider n'a pas de nom à citer. */
 @Composable

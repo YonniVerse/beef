@@ -93,6 +93,19 @@ class SessionViewModelTest {
     }
 
     @Test
+    fun `une suppression réussie se dit, jusqu'à l'action suivante`() {
+        val viewModel = SessionViewModel(repository)
+        viewModel.deleteAccount()
+        assertFalse(viewModel.uiState.value.isAccountDeleted)
+
+        repository.answer.complete(SessionResult.Done)
+        assertTrue(viewModel.uiState.value.isAccountDeleted)
+
+        viewModel.signIn { GoogleAnswer.Cancelled }
+        assertFalse(viewModel.uiState.value.isAccountDeleted)
+    }
+
+    @Test
     fun `une note incomplète se garde en renonçant, ou se perd en confirmant`() {
         val viewModel = SessionViewModel(repository)
         repository.answer.complete(SessionResult.Failed(SessionError.UNFINISHED_ENTRY))

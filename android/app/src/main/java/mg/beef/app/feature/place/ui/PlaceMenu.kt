@@ -100,7 +100,7 @@ fun PlaceMenu(
 @Composable
 private fun MenuSearch(search: TextFieldState, modifier: Modifier) {
     CompositionLocalProvider(LocalContentColor provides TintedPage.text) {
-        BeefField(search, stringResource(R.string.menu_search_label), SEARCH_LENGTH, { }, modifier)
+        BeefField(search, stringResource(R.string.menu_search_label), SEARCH_LENGTH, { }, modifier, isSearch = true)
     }
 }
 

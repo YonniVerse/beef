@@ -1,0 +1,67 @@
+package mg.beef.app.feature.place
+
+import android.app.Application
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.toArgb
+import mg.beef.app.core.ui.ScreenRule
+import mg.beef.app.feature.choose.domain.PlaceDraw
+import mg.beef.app.feature.choose.ui.DrawStage
+import mg.beef.app.feature.place.domain.CityArea
+import mg.beef.app.feature.place.domain.Place
+import mg.beef.app.feature.place.domain.PlaceType
+import mg.beef.app.feature.place.ui.PlaceActions
+import mg.beef.app.feature.place.ui.PlaceEdits
+import mg.beef.app.feature.place.ui.PlaceScreen
+import mg.beef.app.feature.session.domain.Crew
+import mg.beef.app.feature.session.domain.CrewMember
+import mg.beef.app.feature.session.domain.InviteCode
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNotEquals
+import org.junit.Assert.assertTrue
+import org.junit.Rule
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
+import org.robolectric.annotation.GraphicsMode
+
+private const val BUTTON_HEIGHT = 58
+
+@RunWith(RobolectricTestRunner::class)
+@GraphicsMode(GraphicsMode.Mode.NATIVE)
+@Config(application = Application::class, sdk = [36], qualifiers = "w393dp-h786dp-mdpi")
+class PlaceScreensTest {
+    @get:Rule
+    val screen = ScreenRule()
+    private val place = Place("p1", "Le Lieu", PlaceType.RESTAURANT, CityArea.center)
+    private val members = listOf(CrewMember("ana", "Ana"))
+    private val crew = Crew("c1", "Bande", checkNotNull(InviteCode.parse("BEEF2345")), true, members, "ana")
+
+    /** Couleur du bouton, juste à gauche de son texte. */
+    private fun recordButtonColor(place: Place): Int {
+        val edits = PlaceEdits(onDish = { }, onPlace = { })
+        val actions = PlaceActions({ }, { }, edits, { }, { }, { })
+        screen.show { PlaceScreen(place, crew, hasOrder = false, actions) }
+        val text = screen.boundsOf("Noter un repas ici")
+        return screen.draw().getPixel(text.left.toInt() - 10, text.center.y.toInt())
+    }
+
+    @Test
+    fun `noter un repas est l'action principale d'un lieu ouvert`() =
+        assertEquals(Color.White.toArgb(), recordButtonColor(place))
+
+    @Test
+    fun `noter un repas passe au second plan dans un lieu fermé`() =
+        assertNotEquals(Color.White.toArgb(), recordButtonColor(place.copy(isClosed = true)))
+
+    @Test
+    fun `« Relancer » se voit en entier après le tirage`() {
+        screen.show { DrawStage(PlaceDraw(listOf(place)), crew, { }, { }, { }, { }) }
+        screen.tap("Touche pour passer")
+
+        val seen = screen.boundsOf("Voir le lieu").center.y
+        val again = screen.boundsOf("Relancer").center.y
+        assertTrue("$seen puis $again", again - seen >= 2 * BUTTON_HEIGHT)
+        assertTrue("$again", again + BUTTON_HEIGHT / 2 <= screen.draw().height)
+    }
+}
