@@ -2,7 +2,7 @@
 <resources xmlns:tools="http://schemas.android.com/tools" tools:locale="fr">
     <string name="app_name">Beef</string>
 
-    <string name="sign_in_promise">Goûtez toute la carte, entre potes.</string>
+    <string name="sign_in_promise">Note tes restos avec tes potes.</string>
     <string name="sign_in_reason">Ton compte Google sert à retrouver ta bande si tu changes de téléphone.</string>
     <string name="sign_in_account_deleted">Ton compte est supprimé. Si tu reviens un jour, tu en ouvriras un nouveau.</string>
     <string name="sign_in_expired">Ta session s\'est fermée. Reconnecte-toi avec le même compte : tout ce que tu as saisi est gardé.</string>

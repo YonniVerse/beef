@@ -20,7 +20,7 @@ class WordsTest {
     @Test
     fun `les mots choisis sont en place`() {
         val expected = mapOf(
-            "sign_in_promise" to "Goûtez toute la carte, entre potes.",
+            "sign_in_promise" to "Note tes restos avec tes potes.",
             "tab_map" to "Plan",
             "rate_meal_action" to "Ajouter un repas",
             "record_meal_here" to "Ajouter un repas ici",
