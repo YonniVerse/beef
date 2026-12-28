@@ -104,6 +104,21 @@ it('refuses a bad correction', function (array $change, int $status): void {
     'empty name' => [['name' => ' '], 422],
 ]);
 
+it('refuses admin-only place information in the app API', function (string $field, mixed $value): void {
+    $this->postJson('/api/v1/places', $this->place);
+
+    $response = $this->patchJson("/api/v1/places/{$this->place['id']}", [$field => $value])->assertUnprocessable();
+
+    expect($response->json("errors.$field"))->not->toBeEmpty();
+    assertMatchesContract($response, 'patch', '/places/{place}');
+})->with([
+    ['phone', '+261 34 00 000 00'],
+    ['openingHours', '08:00-18:00'],
+    ['isClosed', true],
+    ['photoCredit', 'Photographe'],
+    ['removePhoto', true],
+]);
+
 it('does not find an unknown place', function (string $id): void {
     $response = $this->patchJson("/api/v1/places/$id", ['name' => 'x'])->assertNotFound()->assertJsonPath('code', 'place_not_found');
 

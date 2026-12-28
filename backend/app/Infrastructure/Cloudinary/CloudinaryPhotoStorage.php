@@ -6,11 +6,13 @@ namespace App\Infrastructure\Cloudinary;
 
 use App\Domain\Photos\Contracts\PhotoStorage;
 use App\Domain\Photos\Exceptions\PhotoStorageUnavailable;
+use App\Domain\Places\Contracts\PlacePhotoStorage;
+use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Http\Client\Pool;
 use Illuminate\Http\Client\Response;
 use Illuminate\Support\Facades\Http;
 
-final class CloudinaryPhotoStorage implements PhotoStorage
+final class CloudinaryPhotoStorage implements PhotoStorage, PlacePhotoStorage
 {
     private const API = 'https://api.cloudinary.com/v1_1/';
 
@@ -83,15 +85,19 @@ final class CloudinaryPhotoStorage implements PhotoStorage
 
     public function delete(array $publicIds): void
     {
-        $responses = Http::pool(fn (Pool $pool): array => array_map(
-            fn (string $publicId) => $pool->timeout(10)->asForm()->post($this->endpoint('destroy'), $this->signed([
-                'invalidate' => 'true',
-                'public_id' => $publicId,
-                'timestamp' => (string) now()->timestamp,
-                'type' => self::DELIVERY_TYPE,
-            ])),
-            $publicIds,
-        ), self::DELETE_CONCURRENCY);
+        try {
+            $responses = Http::pool(fn (Pool $pool): array => array_map(
+                fn (string $publicId) => $pool->timeout(10)->asForm()->post($this->endpoint('destroy'), $this->signed([
+                    'invalidate' => 'true',
+                    'public_id' => $publicId,
+                    'timestamp' => (string) now()->timestamp,
+                    'type' => self::DELIVERY_TYPE,
+                ])),
+                $publicIds,
+            ), self::DELETE_CONCURRENCY);
+        } catch (ConnectionException) {
+            throw new PhotoStorageUnavailable;
+        }
 
         foreach ($responses as $response) {
             $result = $response instanceof Response && $response->successful() ? $response->json('result') : null;
@@ -103,9 +109,72 @@ final class CloudinaryPhotoStorage implements PhotoStorage
         }
     }
 
+    public function upload(string $publicId, string $contents, string $format): array
+    {
+        $parameters = [
+            'allowed_formats' => $format,
+            'overwrite' => 'false',
+            'public_id' => $publicId,
+            'timestamp' => (string) now()->timestamp,
+            'type' => 'upload',
+        ];
+        try {
+            $response = Http::timeout(10)->asMultipart()
+                ->attach('file', $contents, "place.$format")
+                ->post($this->endpoint('upload'), $this->signed($parameters));
+        } catch (ConnectionException) {
+            throw new PhotoStorageUnavailable;
+        }
+
+        $version = $response->json('version');
+        $returnedId = $response->json('public_id');
+        $returnedFormat = $response->json('format');
+        if (! $response->successful() || ! is_int($version) || ! is_string($returnedId) || ! is_string($returnedFormat)) {
+            throw new PhotoStorageUnavailable;
+        }
+
+        return ['publicId' => $returnedId, 'version' => $version, 'format' => $returnedFormat];
+    }
+
+    public function deletePlacePhoto(string $publicId): void
+    {
+        try {
+            $response = Http::timeout(10)->asForm()->post($this->endpoint('destroy'), $this->signed([
+                'invalidate' => 'true',
+                'public_id' => $publicId,
+                'timestamp' => (string) now()->timestamp,
+                'type' => 'upload',
+            ]));
+        } catch (ConnectionException) {
+            throw new PhotoStorageUnavailable;
+        }
+
+        if (! $response->successful() || ! in_array($response->json('result'), ['ok', 'not found'], true)) {
+            throw new PhotoStorageUnavailable;
+        }
+    }
+
+    public function placeUrl(string $publicId, int $version, string $format): string
+    {
+        return $this->deliveryUrl('', $publicId, $version, $format);
+    }
+
+    public function placeThumbnailUrl(string $publicId, int $version, string $format): string
+    {
+        return $this->deliveryUrl('c_fill,ar_16:9,q_auto,w_480', $publicId, $version, $format);
+    }
+
     private function endpoint(string $action): string
     {
         return self::API.$this->setting('cloud_name').'/image/'.$action;
+    }
+
+    private function deliveryUrl(string $transformation, string $publicId, int $version, string $format): string
+    {
+        $prefix = self::DELIVERY.$this->setting('cloud_name').'/image/upload/';
+        $path = ($transformation === '' ? '' : "$transformation/")."v$version/$publicId.$format";
+
+        return $prefix.$path;
     }
 
     /**

@@ -6,6 +6,13 @@ export type Place = {
     latitude: number;
     longitude: number;
     menu_items_exists: boolean;
+    aliases: string[];
+    phone: string | null;
+    opening_hours: string | null;
+    is_closed: boolean;
+    photo_url: string | null;
+    photo_thumbnail_url: string | null;
+    photo_credit: string | null;
 };
 export type MenuItem = {
     id: string;

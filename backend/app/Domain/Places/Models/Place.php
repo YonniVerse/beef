@@ -28,9 +28,16 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  * @property list<string> $aliases autres noms, pour la recherche
  * @property float $latitude
  * @property float $longitude
+ * @property string|null $phone
+ * @property string|null $opening_hours
+ * @property bool $is_closed
+ * @property string|null $photo_public_id
+ * @property int|null $photo_version
+ * @property string|null $photo_format
+ * @property string|null $photo_credit
  */
 // `district_id` n'existe plus en base : la migration 0008 l'écrit encore sur une base neuve.
-#[Fillable(['id', 'city_id', 'district_id', 'author_id', 'name', 'address', 'type', 'aliases', 'latitude', 'longitude'])]
+#[Fillable(['id', 'city_id', 'district_id', 'author_id', 'name', 'address', 'type', 'aliases', 'latitude', 'longitude', 'phone', 'opening_hours', 'is_closed', 'photo_public_id', 'photo_version', 'photo_format', 'photo_credit'])]
 #[Hidden(['author_id'])]
 #[UseFactory(PlaceFactory::class)]
 final class Place extends Model
@@ -38,7 +45,7 @@ final class Place extends Model
     /** @use HasFactory<PlaceFactory> */
     use HasFactory, HasUuids;
 
-    protected $attributes = ['address' => null, 'aliases' => '[]'];
+    protected $attributes = ['address' => null, 'aliases' => '[]', 'is_closed' => false];
 
     /** @return HasMany<MenuItem, $this> */
     public function menuItems(): HasMany
@@ -67,6 +74,9 @@ final class Place extends Model
     /** @return array<string, string> */
     protected function casts(): array
     {
-        return ['type' => PlaceType::class, 'aliases' => 'array', 'latitude' => 'float', 'longitude' => 'float'];
+        return [
+            'type' => PlaceType::class, 'aliases' => 'array', 'latitude' => 'float', 'longitude' => 'float',
+            'is_closed' => 'boolean', 'photo_version' => 'integer',
+        ];
     }
 }

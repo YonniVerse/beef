@@ -7,6 +7,7 @@ namespace App\Providers;
 use App\Domain\Accounts\Contracts\GoogleTokenVerifier;
 use App\Domain\Notifications\Contracts\PushSender;
 use App\Domain\Photos\Contracts\PhotoStorage;
+use App\Domain\Places\Contracts\PlacePhotoStorage;
 use App\Infrastructure\Cloudinary\CloudinaryPhotoStorage;
 use App\Infrastructure\Firebase\FirebasePushSender;
 use App\Infrastructure\Firebase\ServiceAccount;
@@ -26,6 +27,9 @@ final class AppServiceProvider extends ServiceProvider
     public function register(): void
     {
         $this->app->bind(PhotoStorage::class, fn (): PhotoStorage => new CloudinaryPhotoStorage(
+            (array) config('services.cloudinary'),
+        ));
+        $this->app->bind(PlacePhotoStorage::class, fn (): PlacePhotoStorage => new CloudinaryPhotoStorage(
             (array) config('services.cloudinary'),
         ));
 

@@ -58,6 +58,20 @@ it('gives everything by pages without a cursor, then nothing but the crew', func
         ->assertJsonPath('crew.id', $this->crew->id);
 });
 
+it('synchronizes place information and photo fields', function (): void {
+    $place = Place::firstOrFail();
+    $place->update(['phone' => '0340000000', 'opening_hours' => '08:00-18:00', 'is_closed' => true]);
+
+    $response = pull();
+    $synced = collect($response->json('places'))->firstWhere('id', $place->id);
+
+    assertMatchesContract($response, 'get', '/sync');
+    expect($synced)->toMatchArray([
+        'phone' => '0340000000', 'openingHours' => '08:00-18:00', 'isClosed' => true,
+        'photoUrl' => null, 'photoThumbnailUrl' => null, 'photoCredit' => null,
+    ]);
+});
+
 it('sends again a meal revealed by the deadline, without any write', function (): void {
     Rating::factory()->create(['meal_id' => $this->meal->id, 'user_id' => $this->user->id]);
     $cursor = collect(pullAll())->last()->json('nextCursor');

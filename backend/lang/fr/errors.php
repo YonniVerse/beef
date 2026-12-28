@@ -47,6 +47,7 @@ return [
     'photo_limit_reached' => 'Ce repas a déjà 20 photos.',
     'invalid_photo_proof' => 'L\'envoi de la photo n\'a pas pu être vérifié.',
     'photos_unavailable' => 'Les photos sont indisponibles. Réessaie plus tard.',
+    'place_photo_not_saved' => 'Les informations sont enregistrées, mais pas la photo. Réessaie dans un moment.',
     'outing_not_found' => 'Cette sortie est introuvable ou annulée.',
     'not_outing_author' => 'Seule la personne qui a proposé la sortie peut l\'annuler.',
     'outing_closed' => 'Le repas de cette sortie est enregistré, elle ne change plus.',

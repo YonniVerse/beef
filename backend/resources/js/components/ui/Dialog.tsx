@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 
-const dialogClassName = 'fixed inset-0 z-20 grid place-items-center overflow-y-auto bg-stone-950/50 p-4';
+const dialogClassName =
+    'fixed inset-0 z-20 grid grid-cols-[minmax(0,1fr)] place-items-center overflow-y-auto bg-stone-950/50 p-4';
 const dialogPanelClassName = 'my-auto w-full max-w-md rounded-xl bg-white p-6 shadow-xl';
 const dialogButtonClassName = [
     'mt-4 min-h-12 text-sm underline focus-visible:outline',

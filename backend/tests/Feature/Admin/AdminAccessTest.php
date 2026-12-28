@@ -39,5 +39,6 @@ it('adds private admin headers', function (): void {
         ->toContain("form-action 'self'")
         ->toContain("object-src 'none'")
         ->toContain('connect-src \'self\' https://accounts.google.com/gsi/')
+        ->toContain('img-src \'self\' data: blob: https://res.cloudinary.com;')
         ->toContain('style-src \'self\' \'unsafe-inline\' https://accounts.google.com/gsi/style');
 });
