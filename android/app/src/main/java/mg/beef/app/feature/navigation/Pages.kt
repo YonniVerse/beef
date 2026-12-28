@@ -24,10 +24,14 @@ import mg.beef.app.feature.crew.ui.CrewActions
 import mg.beef.app.feature.crew.ui.CrewPage
 import mg.beef.app.feature.meal.ui.MealExits
 import mg.beef.app.feature.meal.ui.MealScreen
+import mg.beef.app.feature.meal.ui.PlannedMeal
 import mg.beef.app.feature.meal.ui.RecordMealExits
 import mg.beef.app.feature.meal.ui.RecordMealScreen
 import mg.beef.app.feature.meal.ui.RecordStart
+import mg.beef.app.feature.meal.ui.toMillis
 import mg.beef.app.feature.menu.ui.DishScreen
+import mg.beef.app.feature.outing.domain.PlannedOuting
+import mg.beef.app.feature.outing.ui.OutingPage
 import mg.beef.app.feature.place.domain.Place
 import mg.beef.app.feature.place.ui.PlaceActions
 import mg.beef.app.feature.place.ui.PlaceScreen
@@ -41,15 +45,26 @@ data object NoPageKey : NavKey
 @Serializable
 data object CrewKey : NavKey
 
-/** [isChosen] : la saisie part de la page du lieu, qui s'impose alors. [orderId] : elle suit une commande servie. */
+/**
+ * [isChosen] : la saisie part d'un lieu connu, qui s'impose alors. [orderId] : elle suit une commande servie.
+ * [planned] : elle clôt une sortie.
+ */
 @Serializable
-data class RecordMealKey(val placeId: String?, val isChosen: Boolean, val orderId: String? = null) : NavKey
+data class RecordMealKey(
+    val placeId: String?,
+    val isChosen: Boolean,
+    val orderId: String? = null,
+    val planned: PlannedMeal? = null
+) : NavKey
 
 @Serializable
 data class MealKey(val mealId: String, val startsWithRating: Boolean = false) : NavKey
 
 @Serializable
 data class DishKey(val placeId: String, val dishId: String? = null) : NavKey
+
+@Serializable
+data class OutingKey(val outingId: String) : NavKey
 
 /** Pages de « Choisir où manger » : elles partagent la position, oubliée quand la dernière se ferme. */
 sealed interface ChooseKey : NavKey
@@ -119,9 +134,20 @@ fun Pages(pages: NavBackStack<NavKey>, context: PageContext, choose: ChooseViewM
                 val menu = latest.places.find { it.id == key.placeId }?.dishes.orEmpty()
                 DishScreen(key.placeId, menu, menu.find { it.id == key.dishId }, onClose = { pages.closePage(key) })
             }
+            entry<OutingKey> { key -> PlannedOutingPage(key, pages, latest) }
         },
         modifier = modifier
     )
+}
+
+@Composable
+private fun PlannedOutingPage(key: OutingKey, pages: NavBackStack<NavKey>, context: PageContext) {
+    val recordMeal = { outing: PlannedOuting ->
+        val planned = PlannedMeal(outing.id, outing.plannedAt.toMillis())
+        pages.add(RecordMealKey(outing.placeId, isChosen = outing.placeId != null, planned = planned))
+        Unit
+    }
+    OutingPage(key.outingId, context.places, context.crew, { pages.closePage(key) }, recordMeal)
 }
 
 @Composable
@@ -158,11 +184,13 @@ private fun RecordMealPage(key: RecordMealKey, pages: NavBackStack<NavKey>, cont
         onClose = { pages.closePage(key) },
         onRecorded = { mealId ->
             pages.closePage(key)
+            // La sortie est close : sa page n'a plus rien à montrer sous celle du repas.
+            pages.removeAll { it is OutingKey && it.outingId == key.planned?.outingId }
             pages.add(MealKey(mealId, startsWithRating = true))
         },
         onAddDish = { placeId -> pages.add(DishKey(placeId)) }
     )
     val memberIds = context.crew.members.map { it.id }.toSet()
-    val start = RecordStart(key.placeId, key.isChosen, memberIds, key.orderId)
+    val start = RecordStart(key.placeId, key.isChosen, memberIds, key.orderId, key.planned)
     RecordMealScreen(start, context.places, context.crew, exits)
 }

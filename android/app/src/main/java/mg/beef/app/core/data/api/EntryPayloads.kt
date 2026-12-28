@@ -72,3 +72,12 @@ data class UploadReceipt(
 
 @Serializable
 data class PhotoDeclarationPayload(val publicId: String, val version: Long, val format: String, val signature: String)
+
+@Serializable
+data class NewOutingPayload(val id: String, val plannedAt: String, val placeId: String? = null)
+
+@Serializable
+data class OutingAnswerPayload(val answer: String)
+
+@Serializable
+data class OutingMealPayload(val mealId: String)

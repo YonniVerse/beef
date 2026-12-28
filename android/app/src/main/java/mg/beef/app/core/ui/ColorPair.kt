@@ -21,6 +21,7 @@ enum class ColorPair(
     BODY(BeefPalette::ink, BeefPalette::paper, TEXT_CONTRAST),
     SECONDARY(BeefPalette::muted, BeefPalette::paper, TEXT_CONTRAST),
     FIELD(BeefPalette::ink, BeefPalette::wash, TEXT_CONTRAST),
+    SECONDARY_FIELD(BeefPalette::muted, BeefPalette::wash, TEXT_CONTRAST),
     BUTTON(BeefPalette::paper, BeefPalette::ink, TEXT_CONTRAST),
     PROGRESS(BeefPalette::red, BeefPalette::track, GRAPHIC_CONTRAST),
     TASTED_SPOT(BeefPalette::red, BeefPalette::land, GRAPHIC_CONTRAST),

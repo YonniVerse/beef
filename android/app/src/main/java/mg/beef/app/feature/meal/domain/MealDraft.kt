@@ -59,7 +59,9 @@ data class MealDraft(
     val provenPlaceId: String? = null,
     val photoIds: List<String> = emptyList(),
     /** Commande dont le repas prend la suite. */
-    val orderId: String? = null
+    val orderId: String? = null,
+    /** Sortie à clore avec ce repas. */
+    val outingId: String? = null
 ) {
     val isPositionProven: Boolean get() = mode.acceptsPosition && placeId != null && provenPlaceId == placeId
 

@@ -1,11 +1,13 @@
 package mg.beef.app.core.data.database
 
 import androidx.room.Dao
+import androidx.room.Embedded
 import androidx.room.Entity
 import androidx.room.ForeignKey
 import androidx.room.Insert
 import androidx.room.PrimaryKey
 import androidx.room.Query
+import androidx.room.Relation
 import androidx.room.Transaction
 
 /** Sortie prévue. [mealId] est le repas qui l'a close. */
@@ -27,6 +29,12 @@ data class OutingEntity(
 )
 data class OutingAnswerEntity(val outingId: String, val userId: String, val answer: String)
 
+class OutingMemory(
+    @Embedded val outing: OutingEntity,
+    @Relation(parentColumn = "id", entityColumn = "outingId")
+    val answers: List<OutingAnswerEntity>
+)
+
 /** Objectif actif, avec l'avancée calculée par le serveur. */
 @Entity(tableName = "goals")
 data class GoalEntity(
@@ -45,6 +53,13 @@ data class GoalEntity(
 @Dao
 interface PlanDao {
     @Transaction
+    @Query("SELECT * FROM outings WHERE mealId IS NULL")
+    suspend fun openOutings(): List<OutingMemory>
+
+    @Query("SELECT * FROM outings WHERE id = :id")
+    suspend fun outing(id: String): OutingEntity?
+
+    @Transaction
     suspend fun replaceOuting(outing: OutingEntity, answers: List<OutingAnswerEntity>) {
         deleteOutings(listOf(outing.id))
         insertOuting(outing)
@@ -62,7 +77,10 @@ interface PlanDao {
 
     @Query("DELETE FROM outings")
     suspend fun clearOutings()
+}
 
+@Dao
+interface GoalDao {
     @Transaction
     suspend fun replaceGoals(goals: List<GoalEntity>) {
         clearGoals()

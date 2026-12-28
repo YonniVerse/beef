@@ -83,6 +83,66 @@
     <string name="tab_outings">Sorties</string>
     <string name="rate_meal_action">Noter un repas</string>
     <string name="close_action">Fermer</string>
+    <string name="calendar_tab">Calendrier</string>
+    <string name="album_tab">Album</string>
+    <string name="calendar_empty_month">Rien de prévu en %1$s.</string>
+    <string name="calendar_last_meal">Votre dernier repas date du %1$s.</string>
+    <string name="calendar_plan_date">Prévoir le %1$s</string>
+    <string name="calendar_plan_other">Prévoir une autre sortie</string>
+    <string name="calendar_today">aujourd\'hui</string>
+    <string name="calendar_meal">repas à %1$s</string>
+    <string name="calendar_outing">sortie prévue, %1$s</string>
+    <string name="calendar_more">+%1$d</string>
+    <string name="album_empty">Les photos des repas de la bande apparaîtront ici.</string>
+    <string name="photo_position">Photo %1$d sur %2$d</string>
+    <string name="photo_position_more">%1$s, et %2$d autres</string>
+    <string name="photo_added_by">%1$s, ajoutée par %2$s</string>
+    <string name="photo_author_self">toi</string>
+    <string name="photo_author_gone">une personne partie de la bande</string>
+    <string name="photo_save">Enregistrer</string>
+    <string name="photo_saving">Enregistrement</string>
+    <string name="photo_saved">Enregistrée</string>
+    <string name="photo_save_failed">La photo n\'a pas pu être enregistrée. Vérifie le réseau et la place libre, puis réessaie.</string>
+    <string name="photo_delete">Supprimer</string>
+    <string name="photo_delete_title">Supprimer ta photo ?</string>
+    <string name="photo_delete_reason">Elle disparaîtra aussi de l\'album des autres.</string>
+    <string name="photo_delete_cancel">Garder la photo</string>
+    <string name="outing_plan_title">Prévoir une sortie</string>
+    <string name="outing_edit_title">Modifier la sortie</string>
+    <string name="outing_moment">%1$s, %2$s</string>
+    <string name="outing_today">Aujourd\'hui, %1$s</string>
+    <string name="outing_time_label">Heure</string>
+    <string name="outing_place_label">Lieu, si vous l\'avez déjà choisi</string>
+    <string name="outing_place_search">Rechercher un lieu</string>
+    <string name="outing_place_to_decide">À décider</string>
+    <string name="outing_place_other">Autre lieu</string>
+    <string name="outing_place_none">Aucun lieu ne porte ce nom.</string>
+    <string name="outing_place_unknown">Lieu à décider</string>
+    <string name="outing_notice">Chacun recevra une notification et pourra répondre.</string>
+    <string name="outing_save_action">Proposer à la bande</string>
+    <string name="outing_save_changes">Enregistrer les changements</string>
+    <string name="outing_edit_action">Modifier la sortie</string>
+    <string name="outing_cancel_action">Annuler la sortie</string>
+    <string name="outing_cancel_title">Annuler cette sortie ?</string>
+    <string name="outing_cancel_reason">La sortie sera retirée du calendrier de toute la bande.</string>
+    <string name="outing_cancel_keep">Garder la sortie</string>
+    <string name="outing_record_meal">Enregistrer le repas</string>
+    <string name="outing_present">Je viens</string>
+    <string name="outing_maybe">Peut-être</string>
+    <string name="outing_absent">Je ne viens pas</string>
+    <string name="outing_member_present">Vient</string>
+    <string name="outing_member_absent">Ne vient pas</string>
+    <string name="outing_member_pending">N\'a pas encore répondu</string>
+    <string name="refusal_photo_delete_title">Ta photo à « %1$s » n\'a pas été supprimée</string>
+    <string name="refusal_photo_not_author">Seule la personne qui a ajouté une photo peut la supprimer.</string>
+    <string name="refusal_outing_title">La sortie « %1$s » n\'a pas changé</string>
+    <string name="refusal_outing_unnamed">Ta sortie n\'a pas changé</string>
+    <string name="refusal_outing">Le serveur a refusé cette sortie. Vérifie qu\'elle est encore ouverte, puis réessaie.</string>
+    <string name="refusal_outing_gone">Cette sortie a été annulée.</string>
+    <string name="refusal_outing_closed">Cette sortie est déjà close.</string>
+    <string name="refusal_outing_not_author">Seule la personne qui a proposé cette sortie peut l\'annuler.</string>
+    <string name="refusal_crew_not_ready">Il faut être au moins deux dans la bande.</string>
+    <string name="refusal_outing_limit">La bande a déjà trop de sorties prévues.</string>
 
     <string name="places_waiting">Les lieux arrivent. La première fois, compte une minute, avec du réseau.</string>
     <string name="refusal_title">« %1$s » n\'a pas été ajouté</string>
@@ -129,11 +189,6 @@
     <string name="dish_tasted">Goûté</string>
     <string name="dish_rating_description">Note : %1$s sur 5</string>
 
-    <string name="outings_title">Nos sorties</string>
-    <string name="outings_empty">Vos repas s\'afficheront ici, avec leurs photos et ceux qui étaient là. Choisis un lieu pour préparer le premier.</string>
-    <string name="open_map_action">Choisir un lieu sur la carte</string>
-    <string name="outing_open_meal">Voir le repas</string>
-    <string name="outing_pending">%1$s. Sera envoyé au retour du réseau.</string>
     <string name="outing_open_place">Voir le lieu</string>
 
     <string name="add_place_title">Ajouter un lieu</string>
@@ -423,7 +478,6 @@
     <string name="draw_result">Le hasard a choisi %1$s.</string>
     <string name="draw_see">Voir le lieu</string>
     <string name="draw_again">Relancer</string>
-
     <string name="place_closed">Fermé définitivement. %1$s</string>
     <string name="place_closed_name">%1$s (fermé)</string>
     <string name="place_call">Appeler le %1$s</string>
@@ -476,4 +530,5 @@
     <string name="order_notice_forgotten_reason">Le chrono tourne depuis plus de trois heures. Indique la durée de l\'attente.</string>
     <string name="refusal_order_title">Le chrono à « %1$s » n\'a pas été gardé</string>
     <string name="refusal_order">La commande a peut-être changé, ou l\'heure de ton téléphone n\'est pas juste. Vérifie les deux, puis recommence.</string>
+    <string name="draw_propose_outing">En faire une sortie</string>
 </resources>

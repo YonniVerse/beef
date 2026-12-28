@@ -57,6 +57,12 @@ fun orderJson(
 ) = """{"id":"$id","authorId":"$authorId","placeId":"p1","mode":"takeaway","startedAt":"$startedAt",
     "stoppedAt":${stoppedAt?.let { "\"$it\"" }},"isStopped":$isStopped}"""
 
+/** Sortie proposée par Ben au lieu `p1`. [answers] associe une personne à sa réponse. */
+fun outingJson(id: String, authorId: String = "u2", mealId: String? = null, answers: Map<String, String> = emptyMap()) =
+    """{"id":"$id","authorId":"$authorId","plannedAt":"2027-01-05T19:00:00+03:00","placeId":"p1",
+    "mealId":${mealId?.let { "\"$it\"" }},
+    "answers":[${answers.entries.joinToString { """{"userId":"${it.key}","answer":"${it.value}"}""" }}]}"""
+
 /** Page de `/sync` ; chaque liste est du JSON déjà écrit. */
 data class PageJson(
     val cursor: String,

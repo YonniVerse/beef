@@ -4,6 +4,7 @@ import androidx.room.withTransaction
 import mg.beef.app.core.data.api.BeefJson
 import mg.beef.app.core.data.api.NewMealPayload
 import mg.beef.app.core.data.api.NewParticipantPayload
+import mg.beef.app.core.data.api.OutingMealPayload
 import mg.beef.app.core.data.api.toWireDate
 import mg.beef.app.core.data.database.BeefDatabase
 import mg.beef.app.core.data.database.MealDishEaterEntity
@@ -12,6 +13,7 @@ import mg.beef.app.core.data.database.MealEntity
 import mg.beef.app.core.data.database.MealParticipantEntity
 import mg.beef.app.core.data.database.MealRows
 import mg.beef.app.core.data.database.queue
+import mg.beef.app.core.data.database.requeue
 import mg.beef.app.core.data.photo.PhotoFiles
 import mg.beef.app.core.domain.EntryKind
 import mg.beef.app.core.sync.SyncScheduler
@@ -65,6 +67,11 @@ class RoomMealDraftRepository(
             database.meals().replace(draft.toRows(payload))
             database.queue(EntryKind.RECORD_MEAL, draft.id, BeefJson.encodeToString(payload))
             draft.photoIds.forEach { database.queue(EntryKind.ADD_PHOTO, it, EMPTY_PROGRESS, draft.id) }
+            // Après le repas, à part : une sortie annulée entre-temps ne le fait pas refuser.
+            draft.outingId?.let {
+                val link = BeefJson.encodeToString(OutingMealPayload(draft.id))
+                database.requeue(EntryKind.LINK_OUTING_MEAL, it, link, it)
+            }
             remove(draft)
         }
         scheduler.request()

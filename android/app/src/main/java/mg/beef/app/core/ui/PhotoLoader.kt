@@ -46,6 +46,15 @@ class PhotoLoader(private val client: OkHttpClient, private val ioDispatcher: Co
             decode(url, size)?.let { LoadedPhoto(it, it.tint()) }?.also { cache.put(keyOf(url, size), it) }
         }
 
+    /** Les octets tels que reçus, sans réduction ni nouvelle compression. Nul si la photo ne peut pas être lue. */
+    suspend fun original(url: String): ByteArray? = withContext(ioDispatcher) {
+        try {
+            download(url).takeIf { it.isNotEmpty() }
+        } catch (_: IOException) {
+            null
+        }
+    }
+
     private fun keyOf(url: String, size: PhotoSize) = "$size $url"
 
     private suspend fun decode(url: String, size: PhotoSize): Bitmap? = try {

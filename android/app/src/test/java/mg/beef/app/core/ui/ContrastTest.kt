@@ -67,6 +67,7 @@ class ContrastTest {
         lightestTints.forEach { tint ->
             assertReadable(TintedPage.track.compositeOver(tint), GRAPHIC)
             assertReadable(TintedPage.selectedTab.compositeOver(washOf(tint)), TEXT)
+            assertReadable(TintedPage.selectedTab.compositeOver(tint), TEXT)
         }
         assertTrue(contrast(TintedPage.buttonText, TintedPage.button) >= TEXT)
     }

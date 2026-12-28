@@ -245,7 +245,7 @@ class AccountRepositoryTest {
             phone.receivedRequests()
         )
         assertEquals(Session.WithoutCrew, session())
-        assertTrue(runBlocking { phone.database.meals().observeMemories().first() }.isEmpty())
+        assertTrue(runBlocking { phone.database.meals().memories() }.isEmpty())
     }
 
     @Test

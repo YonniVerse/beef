@@ -25,15 +25,29 @@ interface MealPageDao {
     @Query("SELECT menuItemId FROM meal_dish_eaters WHERE mealId = :mealId AND userId = :userId")
     suspend fun dishIdsOf(mealId: String, userId: String): List<String>
 
-    /** Photos de la bande, celles du repas le plus récent d'abord. */
+    /** Photos de la bande, celles du repas le plus récent d'abord. Celle qu'on vient d'effacer ne se montre plus. */
     @Query(
         """
         SELECT meal.placeId, photo.thumbnailUrl
         FROM photos AS photo INNER JOIN meals AS meal ON meal.id = photo.mealId
+        WHERE photo.id NOT IN (SELECT subjectId FROM outbox WHERE kind = 'DELETE_PHOTO')
         ORDER BY meal.eatenAt DESC, photo.id
         """
     )
     fun observePhotos(): Flow<List<PlacePhoto>>
+
+    @Query(
+        """
+        SELECT photo.id, photo.mealId, photo.authorId, photo.thumbnailUrl, photo.url,
+            meal.eatenAt, place.name AS placeName
+        FROM photos AS photo
+        INNER JOIN meals AS meal ON meal.id = photo.mealId
+        INNER JOIN places AS place ON place.id = meal.placeId
+        WHERE photo.id NOT IN (SELECT subjectId FROM outbox WHERE kind = 'DELETE_PHOTO')
+        ORDER BY meal.eatenAt DESC, photo.id
+        """
+    )
+    suspend fun albumPhotos(): List<AlbumPhotoRow>
 
     /** Attente et frais des repas de la bande, pour dire ce qui est habituel dans chaque lieu. */
     @Query(
@@ -46,5 +60,15 @@ interface MealPageDao {
 }
 
 data class PlacePhoto(val placeId: String, val thumbnailUrl: String)
+
+data class AlbumPhotoRow(
+    val id: String,
+    val mealId: String,
+    val authorId: String,
+    val thumbnailUrl: String,
+    val url: String,
+    val eatenAt: Long,
+    val placeName: String
+)
 
 data class MealExtrasRow(val placeId: String, val waitMinutes: Int?, val packagingFee: Long?, val deliveryFee: Long?)

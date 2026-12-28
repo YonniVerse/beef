@@ -44,7 +44,7 @@ class MergedMealTest {
         repeat(2) { rule.answer(503) }
         assertEquals(SyncOutcome.RETRY_LATER, phone.sync())
 
-        val memories = runBlocking { rule.database.meals().observeMemories().first() }
+        val memories = runBlocking { rule.database.meals().memories() }
         assertEquals(listOf("m2"), memories.map { it.meal.id })
         assertTrue(phone.waiting("m1").isEmpty())
         val kinds = listOf(EntryKind.ADD_PHOTO, EntryKind.FILL_SHARE, EntryKind.RATE_MEAL)
@@ -83,7 +83,7 @@ class MergedMealTest {
         phone.answerMeal(kept)
         assertEquals(SyncOutcome.DONE, phone.sync())
 
-        assertEquals(1, runBlocking { rule.database.meals().observeMemories().first() }.size)
+        assertEquals(1, runBlocking { rule.database.meals().memories() }.size)
         assertEquals("m2", phone.meal("m1").id)
     }
 }

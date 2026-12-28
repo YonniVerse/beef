@@ -44,7 +44,12 @@ import mg.beef.app.feature.session.domain.Crew
 
 private const val SEARCH_LENGTH = 60
 
-class DrawExits(val onClose: () -> Unit, val onOpenPlace: (String) -> Unit, val onPickPoint: () -> Unit)
+class DrawExits(
+    val onClose: () -> Unit,
+    val onOpenPlace: (String) -> Unit,
+    val onPickPoint: () -> Unit,
+    val onProposeOuting: (String) -> Unit
+)
 
 /** Laisser faire le hasard : parmi quoi tirer, puis le tirage par-dessus. */
 @Composable
@@ -76,7 +81,9 @@ fun DrawPage(places: List<Place>, crew: Crew, viewModel: ChooseViewModel, uiStat
             }
         }
         uiState.draw?.let { draw ->
-            DrawStage(draw, crew, viewModel::closeDraw, onAgain = { viewModel.draw(candidates) }, exits.onOpenPlace)
+            DrawStage(draw, crew, viewModel::closeDraw, onAgain = {
+                viewModel.draw(candidates)
+            }, exits.onOpenPlace, exits.onProposeOuting)
         }
     }
 }

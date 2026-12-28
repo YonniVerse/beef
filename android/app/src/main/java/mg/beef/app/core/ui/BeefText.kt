@@ -59,6 +59,14 @@ object BeefText {
     val face: TextStyle
         @Composable @ReadOnlyComposable
         get() = label.copy(fontSize = cappedSize(14, 16), lineHeight = 1.em)
+
+    /** Une date dans la grille du calendrier. */
+    val day: TextStyle
+        @Composable @ReadOnlyComposable
+        get() = label.copy(fontSize = cappedSize(16, 24), lineHeight = 1.em)
+    val badge: TextStyle
+        @Composable @ReadOnlyComposable
+        get() = label.copy(fontWeight = FontWeight.Bold, fontSize = cappedSize(13, 16), lineHeight = 1.2.em)
     val attribution: TextStyle
         @Composable @ReadOnlyComposable
         get() = body.copy(fontSize = cappedSize(12, 15))

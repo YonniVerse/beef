@@ -12,6 +12,7 @@ import mg.beef.app.feature.meal.domain.MealDraft
 import mg.beef.app.feature.meal.domain.MealDraftRepository
 import mg.beef.app.feature.meal.domain.MealMode
 import mg.beef.app.feature.meal.domain.MealProblem
+import mg.beef.app.feature.meal.ui.PlannedMeal
 import mg.beef.app.feature.meal.ui.PositionStatus
 import mg.beef.app.feature.meal.ui.RecordMealViewModel
 import mg.beef.app.feature.meal.ui.RecordStart
@@ -56,14 +57,15 @@ class RecordMealViewModelTest {
         placeId: String?,
         isChosen: Boolean,
         canLocate: Boolean = true,
-        orderId: String? = null
+        orderId: String? = null,
+        planned: PlannedMeal? = null
     ): RecordMealViewModel {
         val locator = {
             locateCount++
             fix
         }
         return RecordMealViewModel(drafts, places, orders, { locator() }) { NOW }
-            .apply { start(RecordStart(placeId, isChosen, members, orderId), canLocate) }
+            .apply { start(RecordStart(placeId, isChosen, members, orderId, planned), canLocate) }
     }
 
     private val RecordMealViewModel.draft get() = checkNotNull(uiState.value.draft)
@@ -123,6 +125,26 @@ class RecordMealViewModelTest {
         assertEquals("ici", open("loin", isChosen = true, orderId = "o1").draft.placeId)
         first.restart()
         assertEquals("loin" to 20, first.draft.run { placeId to extras.waitMinutes })
+    }
+
+    @Test
+    fun `une sortie donne son lieu et son heure au repas, même recommencé`() {
+        val viewModel = open("loin", isChosen = true, planned = PlannedMeal("s1", plannedAt = 3_000))
+        assertEquals(Triple("loin", 3_000L, "s1"), viewModel.draft.run { Triple(placeId, eatenAt, outingId) })
+
+        viewModel.restart()
+        assertEquals(Triple("loin", 3_000L, "s1"), viewModel.draft.run { Triple(placeId, eatenAt, outingId) })
+
+        val early = open("loin", isChosen = true, planned = PlannedMeal("s1", plannedAt = NOW + 1))
+        assertEquals("Un repas ne se note pas dans le futur", NOW, early.draft.eatenAt)
+    }
+
+    @Test
+    fun `un repas déjà rempli dans un autre lieu ne clôt pas la sortie`() {
+        drafts.kept = MealDraft("m1", "ana", NOW, "ici").withShare("ana", listOf(DishChoice("d1")))
+
+        assertNull(open("loin", isChosen = true, planned = PlannedMeal("s1", 3_000)).draft.outingId)
+        assertEquals("s1", open("ici", isChosen = true, planned = PlannedMeal("s1", 3_000)).draft.outingId)
     }
 
     @Test

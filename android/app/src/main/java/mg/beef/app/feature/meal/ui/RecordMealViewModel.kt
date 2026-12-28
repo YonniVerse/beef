@@ -15,6 +15,7 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
+import kotlinx.serialization.Serializable
 import mg.beef.app.BeefApplication
 import mg.beef.app.core.data.newId
 import mg.beef.app.feature.addplace.data.GpsLocator
@@ -48,18 +49,36 @@ data class RecordMealUiState(
     val recordedId: String? = null
 )
 
+/** Sortie que le repas va clore, et l'heure prévue. */
+@Serializable
+data class PlannedMeal(val outingId: String, val plannedAt: Long)
+
 /**
  * D'où part la saisie. [placeId] s'impose si [isChosen] ; sinon le lieu le plus proche passe devant lui.
  * [orderId] est la commande qui vient d'être servie : elle remplit déjà le lieu, le mode, l'heure et l'attente.
+ * [planned] est la sortie dont le repas prend le lieu et l'heure.
  */
 data class RecordStart(
     val placeId: String?,
     val isChosen: Boolean,
     val memberIds: Set<String>,
-    val orderId: String? = null
+    val orderId: String? = null,
+    val planned: PlannedMeal? = null
 ) {
     /** Le brouillon d'une commande garde le lieu corrigé par la personne. */
     val imposedPlaceId: String? get() = placeId.takeIf { isChosen && orderId == null }
+
+    /** Un repas déjà rempli dans un autre lieu n'est pas celui de la sortie : il continue sans la clore. */
+    fun fill(draft: MealDraft, now: Long): MealDraft = when {
+        planned == null -> draft
+
+        draft.shares.isEmpty() ->
+            draft.copy(outingId = planned.outingId, eatenAt = minOf(planned.plannedAt, now))
+
+        placeId == null || placeId == draft.placeId -> draft.copy(outingId = planned.outingId)
+
+        else -> draft
+    }
 }
 
 class RecordMealViewModel(
@@ -73,6 +92,7 @@ class RecordMealViewModel(
     val uiState: StateFlow<RecordMealUiState> = mutableUiState.asStateFlow()
     private val oneWriteAtATime = Mutex()
     private var recording: Job? = null
+    private var start: RecordStart? = null
 
     /** Ouvrir la page ne commence pas un repas : rien n'est gardé avant la première saisie. */
     private var isStarted = false
@@ -84,6 +104,7 @@ class RecordMealViewModel(
     /** Reprend le brouillon s'il y en a un. [canLocate] : la position est déjà permise, on ne la demande pas ici. */
     fun start(start: RecordStart, canLocate: Boolean) {
         if (uiState.value.draft != null) return
+        this.start = start
         viewModelScope.launch {
             val kept = drafts.load(start.orderId)?.keepOnly(start.memberIds)
             isStarted = kept != null
@@ -92,7 +113,7 @@ class RecordMealViewModel(
                 kept.shares.isEmpty() -> start.imposedPlaceId?.let(kept::at) ?: kept
                 else -> kept
             }
-            mutableUiState.update { it.copy(draft = draft) }
+            mutableUiState.update { it.copy(draft = start.fill(draft, now())) }
             if (canLocate && draft.mode.acceptsPosition) locate(isPlaceProposed = kept == null && !start.isChosen)
         }
     }
@@ -107,7 +128,7 @@ class RecordMealViewModel(
         viewModelScope.launch {
             oneWriteAtATime.withLock { drafts.discard(old) }
             isStarted = false
-            val fresh = newDraft(old.placeId, old.orderId)
+            val fresh = newDraft(old.placeId, old.orderId).let { start?.fill(it, now()) ?: it }
             mutableUiState.update { it.copy(draft = fresh, step = RecordStep.CIRCUMSTANCES, problem = null) }
         }
     }

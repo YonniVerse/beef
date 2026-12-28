@@ -15,7 +15,6 @@ import mg.beef.app.core.data.goalJson
 import mg.beef.app.core.data.mealJson
 import mg.beef.app.core.data.placeJson
 import mg.beef.app.core.domain.RefusalReason
-import mg.beef.app.feature.outing.data.RoomOutingRepository
 import mg.beef.app.feature.place.data.RoomPlaceRepository
 import mg.beef.app.feature.place.domain.CityArea
 import mg.beef.app.feature.place.domain.Place
@@ -107,11 +106,10 @@ class SynchronizerTest {
         answerPage(PageJson("k2", deletedPhotoIds = listOf("f1")))
         sync()
 
-        val memory = runBlocking { phone.database.meals().observeMemories().first().single() }
+        val memory = runBlocking { phone.database.meals().memories().single() }
         assertEquals(listOf("f2"), memory.photos.map { it.id })
         assertEquals(25 to 1000L, memory.meal.waitMinutes to memory.meal.packagingFee)
-        val outing = runBlocking { RoomOutingRepository(phone.database.meals()).outings().first().single() }
-        assertEquals(listOf("Ana", "Ben"), outing.members.map { it.name })
+        assertEquals(listOf("Ana", "Ben"), memory.participants.map { it.name })
     }
 
     @Test
@@ -132,9 +130,7 @@ class SynchronizerTest {
         assertEquals(
             "Les anciens repas restent",
             1,
-            runBlocking {
-                phone.database.meals().observeMemories().first()
-            }.size
+            runBlocking { phone.database.meals().memories() }.size
         )
     }
 

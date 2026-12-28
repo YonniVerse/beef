@@ -9,6 +9,7 @@ import okhttp3.Request
 class EntryApi(private val client: ApiClient) {
     val meals = MealApi(client)
     val orders = OrderApi(client)
+    val outings = OutingApi(client)
 
     suspend fun addPlace(body: String): ApiResult<PlacePayload> = client.sendSignedIn(post("places", body), ::readData)
 
@@ -30,6 +31,10 @@ class EntryApi(private val client: ApiClient) {
         val proof = PhotoDeclarationPayload(receipt.publicId, receipt.version, receipt.format, receipt.signature)
         return client.sendSignedIn(post("meals/$mealId/photos", BeefJson.encodeToString(proof)), ::readData)
     }
+
+    suspend fun deletePhoto(photoId: String): ApiResult<Unit> = client.sendSignedIn(
+        client.request("photos/$photoId").delete()
+    ) {}
 
     private fun post(path: String, body: String): Request.Builder = client.request(path).post(body.toJsonBody())
 }

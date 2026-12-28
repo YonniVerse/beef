@@ -63,7 +63,14 @@ private val SlipStep = 366.dp
 
 /** Le tirage : dix fiches défilent et s'arrêtent sur le lieu déjà choisi. Un toucher passe à la fin. */
 @Composable
-fun DrawStage(draw: PlaceDraw, crew: Crew, onClose: () -> Unit, onAgain: () -> Unit, onOpenPlace: (String) -> Unit) {
+fun DrawStage(
+    draw: PlaceDraw,
+    crew: Crew,
+    onClose: () -> Unit,
+    onAgain: () -> Unit,
+    onOpenPlace: (String) -> Unit,
+    onProposeOuting: (String) -> Unit
+) {
     BackHandler(onBack = onClose)
     Box(
         Modifier
@@ -72,7 +79,7 @@ fun DrawStage(draw: PlaceDraw, crew: Crew, onClose: () -> Unit, onAgain: () -> U
             .background(ColorPair.BODY.background)
             .safeDrawingPadding()
     ) {
-        key(draw) { Reel(draw, crew, onAgain, onOpenPlace) }
+        key(draw) { Reel(draw, crew, onAgain, onOpenPlace, onProposeOuting) }
         RoundButton(
             icon = R.drawable.ic_close,
             description = stringResource(R.string.close_action),
@@ -83,7 +90,13 @@ fun DrawStage(draw: PlaceDraw, crew: Crew, onClose: () -> Unit, onAgain: () -> U
 }
 
 @Composable
-private fun Reel(draw: PlaceDraw, crew: Crew, onAgain: () -> Unit, onOpenPlace: (String) -> Unit) {
+private fun Reel(
+    draw: PlaceDraw,
+    crew: Crew,
+    onAgain: () -> Unit,
+    onOpenPlace: (String) -> Unit,
+    onProposeOuting: (String) -> Unit
+) {
     val end = draw.slips.lastIndex.toFloat()
     // Si le téléphone tourne après l'arrêt, le tirage ne se rejoue pas.
     var hasLanded by rememberSaveable { mutableStateOf(false) }
@@ -110,7 +123,9 @@ private fun Reel(draw: PlaceDraw, crew: Crew, onAgain: () -> Unit, onOpenPlace: 
         Slips(draw.slips, crew, Modifier.weight(1f).spoken(result.takeIf { hasLanded })) { position.value }
         Box(Modifier.fillMaxWidth().height(152.dp).padding(horizontal = 20.dp), contentAlignment = Alignment.Center) {
             if (hasLanded) {
-                DrawChoices(onSee = { onOpenPlace(draw.winner.id) }, onAgain)
+                DrawChoices(onSee = {
+                    onOpenPlace(draw.winner.id)
+                }, onAgain, onPropose = { onProposeOuting(draw.winner.id) })
             } else {
                 Text(stringResource(R.string.draw_skip), color = ColorPair.SECONDARY.foreground)
             }
@@ -125,9 +140,10 @@ private fun Reel(draw: PlaceDraw, crew: Crew, onAgain: () -> Unit, onOpenPlace: 
 }
 
 @Composable
-private fun DrawChoices(onSee: () -> Unit, onAgain: () -> Unit) {
+private fun DrawChoices(onSee: () -> Unit, onAgain: () -> Unit, onPropose: () -> Unit) {
     Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
         BeefButton(stringResource(R.string.draw_see), onSee)
+        BeefButton(stringResource(R.string.draw_propose_outing), onPropose, style = ButtonStyle.QUIET)
         BeefButton(stringResource(R.string.draw_again), onAgain, style = ButtonStyle.QUIET)
     }
 }

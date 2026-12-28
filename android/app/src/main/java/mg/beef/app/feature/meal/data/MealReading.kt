@@ -19,6 +19,7 @@ import mg.beef.app.feature.meal.domain.MealRating
 /** Le repas reçu, avec par-dessus ce que j'ai changé et qui n'est pas encore parti. */
 fun MealDetails.toMeal(context: MealContext): Meal {
     val facts = factsWith(context.pending)
+    val deletedPhotoIds = context.pending.filter { it.kind == EntryKind.DELETE_PHOTO }.map { it.subjectId }
     return Meal(
         id = meal.id,
         authorId = meal.authorId,
@@ -32,7 +33,8 @@ fun MealDetails.toMeal(context: MealContext): Meal {
         extras = facts.extras,
         ratings = ratings.map { it.toRating(eaters) },
         pendingRating = context.pending.lastOrNull { it.kind == EntryKind.RATE_MEAL }?.toRating(context.selfId),
-        photos = photos.sortedBy { it.id }.map { MealPhoto(it.id, it.thumbnailUrl, it.url, it.authorId) } +
+        photos = photos.filterNot { it.id in deletedPhotoIds }.sortedBy { it.id }
+            .map { MealPhoto(it.id, it.thumbnailUrl, it.url, it.authorId) } +
             context.pending.filter { it.kind == EntryKind.ADD_PHOTO }.map { it.toPhoto(context) },
         isSent = meal.revealsAt != null,
         isRevealed = meal.isRevealed,

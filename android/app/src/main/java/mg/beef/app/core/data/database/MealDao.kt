@@ -5,7 +5,6 @@ import androidx.room.Insert
 import androidx.room.Query
 import androidx.room.Transaction
 import androidx.room.Upsert
-import kotlinx.coroutines.flow.Flow
 
 @Dao
 interface MealDao {
@@ -22,7 +21,7 @@ interface MealDao {
         ORDER BY meal.eatenAt DESC
         """
     )
-    fun observeMemories(): Flow<List<MealMemory>>
+    suspend fun memories(): List<MealMemory>
 
     /** Le serveur envoie toujours un repas entier : ce qui n'y est plus disparaît avec l'ancien. */
     @Transaction

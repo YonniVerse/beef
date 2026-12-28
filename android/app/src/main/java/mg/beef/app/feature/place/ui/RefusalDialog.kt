@@ -6,6 +6,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.res.stringResource
 import mg.beef.app.R
 import mg.beef.app.core.domain.EntryKind
+import mg.beef.app.core.domain.OutingKinds
 import mg.beef.app.core.domain.Refusal
 import mg.beef.app.core.domain.RefusalReason
 import mg.beef.app.core.ui.BeefButton
@@ -18,12 +19,20 @@ fun RefusalDialog(refusal: Refusal, onDismiss: () -> Unit) {
     AlertDialog(
         onDismissRequest = onDismiss,
         confirmButton = { BeefButton(stringResource(R.string.refusal_dismiss), onDismiss) },
-        title = { Text(stringResource(refusal.title, refusal.label), style = BeefText.sheetTitle) },
+        title = { Text(refusal.titleText(), style = BeefText.sheetTitle) },
         text = { Text(stringResource(refusal.explanation), style = BeefText.body) },
         containerColor = ColorPair.BODY.background,
         titleContentColor = ColorPair.BODY.foreground,
         textContentColor = ColorPair.BODY.foreground
     )
+}
+
+/** Une sortie dont le lieu est à décider n'a pas de nom à citer. */
+@Composable
+private fun Refusal.titleText(): String = if (kind in OutingKinds && label.isEmpty()) {
+    stringResource(R.string.refusal_outing_unnamed)
+} else {
+    stringResource(title, label)
 }
 
 private val Refusal.title: Int
@@ -41,6 +50,11 @@ private val Refusal.title: Int
         EntryKind.RATE_MEAL -> R.string.refusal_rating_title
 
         EntryKind.DELETE_MEAL -> R.string.refusal_delete_title
+
+        EntryKind.DELETE_PHOTO -> R.string.refusal_photo_delete_title
+
+        EntryKind.ADD_OUTING, EntryKind.CHANGE_OUTING, EntryKind.ANSWER_OUTING,
+        EntryKind.LINK_OUTING_MEAL, EntryKind.DELETE_OUTING -> R.string.refusal_outing_title
 
         EntryKind.JOIN_MEAL, EntryKind.LEAVE_MEAL -> R.string.refusal_presence_title
 
@@ -77,6 +91,18 @@ private val Refusal.explanation: Int
 
         RefusalReason.IN_FUTURE -> R.string.refusal_in_future
 
+        RefusalReason.PHOTO_NOT_AUTHOR -> R.string.refusal_photo_not_author
+
+        RefusalReason.OUTING_GONE -> R.string.refusal_outing_gone
+
+        RefusalReason.OUTING_CLOSED -> R.string.refusal_outing_closed
+
+        RefusalReason.OUTING_NOT_AUTHOR -> R.string.refusal_outing_not_author
+
+        RefusalReason.CREW_NOT_READY -> R.string.refusal_crew_not_ready
+
+        RefusalReason.OUTING_LIMIT -> R.string.refusal_outing_limit
+
         RefusalReason.OTHER -> kind.unexplained
     }
 
@@ -97,6 +123,9 @@ private val EntryKind.unexplained: Int
 
         EntryKind.START_ORDER, EntryKind.STOP_ORDER, EntryKind.CORRECT_ORDER, EntryKind.ABANDON_ORDER ->
             R.string.refusal_order
+
+        EntryKind.ADD_OUTING, EntryKind.CHANGE_OUTING, EntryKind.ANSWER_OUTING,
+        EntryKind.LINK_OUTING_MEAL, EntryKind.DELETE_OUTING -> R.string.refusal_outing
 
         else -> R.string.refusal_change
     }

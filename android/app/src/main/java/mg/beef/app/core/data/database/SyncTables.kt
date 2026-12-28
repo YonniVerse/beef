@@ -78,7 +78,7 @@ interface SyncStateDao {
 }
 
 @Dao
-interface OutboxDao {
+interface OutboxDao : OutboxRemovalDao {
     @Insert
     suspend fun add(entry: OutboxEntity)
 
@@ -106,17 +106,30 @@ interface OutboxDao {
     )
     suspend fun replaceId(oldId: String, newId: String)
 
-    @Query("DELETE FROM outbox WHERE parentId = :parentId")
+    @Query("SELECT * FROM outbox WHERE kind IN (:kinds) ORDER BY position")
+    suspend fun ofKinds(kinds: Set<EntryKind>): List<OutboxEntity>
+
+    @Query("SELECT COUNT(*) FROM outbox WHERE isReady = :isReady")
+    suspend fun count(isReady: Boolean = true): Int
+}
+
+/** Ce qui quitte la file : parti, refusé, remplacé ou abandonné. */
+interface OutboxRemovalDao {
+    /** Le lien entre une sortie et son repas dépend des deux : sans le repas, la sortie redevient prévue. */
+    @Query(
+        """
+        DELETE FROM outbox WHERE parentId = :parentId
+            OR (kind = 'LINK_OUTING_MEAL' AND INSTR(body, :parentId) > 0)
+        """
+    )
     suspend fun removeDependents(parentId: String)
 
     @Query("DELETE FROM outbox WHERE kind = :kind AND subjectId = :subjectId AND parentId IS :parentId")
     suspend fun removeEntry(kind: EntryKind, subjectId: String, parentId: String?)
 
-    @Query("SELECT COUNT(*) FROM outbox WHERE isReady = :isReady")
-    suspend fun count(isReady: Boolean = true): Int
-
+    /** Rend 0 si la saisie avait déjà quitté la file, annulée ou remplacée pendant son envoi. */
     @Query("DELETE FROM outbox WHERE position = :position")
-    suspend fun remove(position: Long)
+    suspend fun remove(position: Long): Int
 
     @Query("DELETE FROM outbox WHERE crewId IS NOT :crewId")
     suspend fun removeOutside(crewId: String?)

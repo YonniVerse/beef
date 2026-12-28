@@ -27,16 +27,18 @@ import androidx.navigation3.ui.NavDisplay
 import kotlinx.serialization.Serializable
 import mg.beef.app.R
 import mg.beef.app.feature.addplace.ui.AddPlaceSheet
+import mg.beef.app.feature.album.ui.AlbumViewModel
 import mg.beef.app.feature.choose.ui.ChooseViewModel
 import mg.beef.app.feature.crew.ui.CrewActions
 import mg.beef.app.feature.map.ui.MapActions
 import mg.beef.app.feature.map.ui.MapScreen
 import mg.beef.app.feature.map.ui.TopActions
 import mg.beef.app.feature.order.ui.OrderStrip
-import mg.beef.app.feature.outing.ui.EmptyOutingsScreen
+import mg.beef.app.feature.outing.ui.OutingsExits
 import mg.beef.app.feature.outing.ui.OutingsScreen
 import mg.beef.app.feature.outing.ui.OutingsViewModel
 import mg.beef.app.feature.place.domain.CityArea
+import mg.beef.app.feature.place.domain.Place
 import mg.beef.app.feature.place.ui.PlaceActions
 import mg.beef.app.feature.place.ui.PlaceOpening
 import mg.beef.app.feature.place.ui.PlaceOverlay
@@ -146,7 +148,7 @@ private fun Home(
             MapScreen(crew, uiState, actions, dock = { dock(false) })
         },
         outingsScreen = {
-            OutingsTab(crew, { pages.add(MealKey(it)) }, { backStack.switchTo(MapKey) }, dock)
+            OutingsTab(crew, uiState.places, pages, dock = { dock(false) })
         },
         // Sous un lieu ouvert, TalkBack ne doit lire que le lieu.
         modifier = if (opening.isOpen) Modifier.clearAndSetSemantics { } else Modifier
@@ -205,17 +207,19 @@ private fun Tabs(
 }
 
 @Composable
-private fun OutingsTab(
-    crew: Crew,
-    onOpenMeal: (String) -> Unit,
-    onOpenMap: () -> Unit,
-    dock: @Composable (Boolean) -> Unit
-) {
-    val viewModel: OutingsViewModel = viewModel(factory = OutingsViewModel.Factory)
-    val outings = viewModel.outings.collectAsStateWithLifecycle().value ?: return
-    if (outings.isEmpty()) {
-        EmptyOutingsScreen(onOpenMap, dock = { dock(false) })
-    } else {
-        OutingsScreen(outings, crew, onOpenMeal, dock = { dock(true) })
-    }
+private fun OutingsTab(crew: Crew, places: List<Place>, pages: MutableList<NavKey>, dock: @Composable () -> Unit) {
+    val exits = OutingsExits(
+        onOpenCrew = { pages.add(CrewKey) },
+        onOpenMeal = { pages.add(MealKey(it)) },
+        onOpenOuting = { pages.add(OutingKey(it)) }
+    )
+    OutingsScreen(
+        crew = crew,
+        places = places,
+        viewModel = viewModel(factory = OutingsViewModel.Factory),
+        album = viewModel(factory = AlbumViewModel.Factory),
+        exits = exits,
+        isOnTop = pages.size == 1,
+        dock = dock
+    )
 }

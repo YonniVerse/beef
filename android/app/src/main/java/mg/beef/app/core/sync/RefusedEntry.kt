@@ -3,33 +3,49 @@ package mg.beef.app.core.sync
 import mg.beef.app.core.data.database.BeefDatabase
 import mg.beef.app.core.data.database.OutboxEntity
 import mg.beef.app.core.domain.EntryKind
+import mg.beef.app.core.domain.OutingKinds
 
 /** Rend le nom à donner à la personne. Un changement de repas s'efface seul : il n'était que dans la file. */
-suspend fun BeefDatabase.withdraw(entry: OutboxEntity): String = when (entry.kind) {
-    EntryKind.ADD_PLACE -> places().nameOf(entry.subjectId).also {
-        places().delete(entry.subjectId)
+suspend fun BeefDatabase.withdraw(entry: OutboxEntity): String = when {
+    entry.kind == EntryKind.ADD_PLACE -> withdrawPlace(entry.subjectId)
+
+    entry.kind == EntryKind.ADD_FAVORITE || entry.kind == EntryKind.REMOVE_FAVORITE ->
+        places().nameOf(entry.subjectId)
+
+    entry.kind == EntryKind.ADD_DISH -> withdrawDish(entry.subjectId)
+
+    entry.kind == EntryKind.CORRECT_DISH -> withdrawDishCorrection(entry.subjectId)
+
+    entry.kind == EntryKind.RECORD_MEAL -> withdrawMeal(entry.subjectId)
+
+    entry.kind == EntryKind.DELETE_MEAL -> meals().placeNameOf(entry.subjectId).also {
+        forgetUnknownMeal(entry.subjectId)
     }
 
-    EntryKind.ADD_FAVORITE, EntryKind.REMOVE_FAVORITE -> places().nameOf(entry.subjectId)
+    entry.kind == EntryKind.START_ORDER -> withdrawOrder(entry.subjectId)
 
-    EntryKind.ADD_DISH -> menu().dish(entry.subjectId)?.name.also {
-        menu().delete(entry.subjectId)
-    }
-
-    // La carte garde la correction jusqu'à la prochaine réception complète : on relit donc tout.
-    EntryKind.CORRECT_DISH -> menu().dish(entry.subjectId)?.name.also { syncState().saveCursor(null) }
-
-    EntryKind.RECORD_MEAL -> meals().placeNameOf(entry.subjectId).also {
-        outbox().removeDependents(entry.subjectId)
-        meals().delete(entry.subjectId)
-    }
-
-    EntryKind.DELETE_MEAL -> meals().placeNameOf(entry.subjectId).also { forgetUnknownMeal(entry.subjectId) }
-
-    EntryKind.START_ORDER -> withdrawOrder(entry.subjectId)
+    entry.kind in OutingKinds -> withdrawOuting(entry)
 
     else -> placeNameOfParent(entry)
 }.orEmpty()
+
+private suspend fun BeefDatabase.withdrawPlace(id: String): String? = places().nameOf(id).also {
+    places().delete(id)
+}
+
+private suspend fun BeefDatabase.withdrawDish(id: String): String? = menu().dish(id)?.name.also {
+    menu().delete(id)
+}
+
+// La carte garde la correction jusqu'à la prochaine réception complète : on relit donc tout.
+private suspend fun BeefDatabase.withdrawDishCorrection(id: String): String? = menu().dish(id)?.name.also {
+    syncState().saveCursor(null)
+}
+
+private suspend fun BeefDatabase.withdrawMeal(id: String): String? = meals().placeNameOf(id).also {
+    outbox().removeDependents(id)
+    meals().delete(id)
+}
 
 private suspend fun BeefDatabase.withdrawOrder(orderId: String): String? =
     orders.placeNameOf(orderId).also { forgetOrder(orderId) }

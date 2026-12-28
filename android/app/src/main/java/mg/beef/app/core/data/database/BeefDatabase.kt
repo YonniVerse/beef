@@ -67,6 +67,8 @@ abstract class BeefDatabase : RoomDatabase() {
 
     abstract fun plans(): PlanDao
 
+    abstract val goals: GoalDao
+
     abstract fun syncState(): SyncStateDao
 
     abstract fun outbox(): OutboxDao

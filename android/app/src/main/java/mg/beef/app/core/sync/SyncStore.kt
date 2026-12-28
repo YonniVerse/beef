@@ -5,11 +5,11 @@ import mg.beef.app.core.data.api.ApiResult
 import mg.beef.app.core.data.api.BeefJson
 import mg.beef.app.core.data.api.SyncPayload
 import mg.beef.app.core.data.database.BeefDatabase
-import mg.beef.app.core.data.database.FavoriteEntity
 import mg.beef.app.core.data.database.OutboxEntity
 import mg.beef.app.core.data.database.RefusalEntity
 import mg.beef.app.core.data.database.SyncStateEntity
 import mg.beef.app.core.domain.EntryKind
+import mg.beef.app.core.domain.OutingKinds
 
 /** Écritures de la synchronisation. Chacune est entière ou n'a pas lieu. */
 class SyncStore(private val database: BeefDatabase) {
@@ -46,7 +46,7 @@ class SyncStore(private val database: BeefDatabase) {
         database.menu().save(page.menuItems.map { it.toRow() })
         page.meals.forEach { database.receiveMeal(it) }
         page.outings.forEach { database.plans().replaceOuting(it.toRow(), it.toAnswerRows()) }
-        database.plans().replaceGoals(page.goals.map { it.toRow() })
+        database.goals.replaceGoals(page.goals.map { it.toRow() })
         database.places().replaceFavorites(page.favorites.flatMap { it.toRows() })
         database.meals().deletePhotos(page.deletions.photoIds)
         page.deletions.mealIds.forEach { database.forgetMeal(it) }
@@ -63,33 +63,7 @@ class SyncStore(private val database: BeefDatabase) {
 
     suspend fun onSent(entry: OutboxEntity, received: Received) = database.withTransaction {
         outbox.remove(entry.position)
-        when (received) {
-            is Received.Place -> database.places().savePlaces(listOf(received.place.toRow()))
-
-            is Received.Favorite -> state.current()?.let {
-                val favorite = FavoriteEntity(it.userId, received.placeId)
-                val places = database.places()
-                if (received.isFavorite) places.insertFavorites(listOf(favorite)) else places.removeFavorite(favorite)
-            }
-
-            is Received.Dishes -> database.menu().save(received.dishes.map { it.toRow() })
-
-            is Received.Meal -> {
-                database.receiveAnswer(entry.parentId ?: entry.subjectId, received.meal)
-                database.closeOrderOf(entry, received.meal)
-            }
-
-            is Received.Order -> database.receiveOrder(entry.subjectId, received.order)
-
-            is Received.OrderGone -> database.forgetOrder(received.orderId)
-
-            is Received.MealDeleted -> database.meals().delete(received.mealId)
-
-            // Un changement de bande pendant l'envoi a pu retirer le repas.
-            is Received.Photo -> if (database.meals().count(received.mealId) > 0) {
-                database.meals().savePhoto(received.photo.toRow(received.mealId))
-            }
-        }
+        ReceivedApplier(database).apply(entry, received)
     }
 
     /**
@@ -97,13 +71,15 @@ class SyncStore(private val database: BeefDatabase) {
      * déjà ce lieu ou ce plat, la suite de la file l'utilise : un repas ne se perd pas pour un doublon.
      */
     suspend fun onRefused(entry: OutboxEntity, refusal: ApiResult.Refused) = database.withTransaction {
-        outbox.remove(entry.position)
+        val isStillWanted = outbox.remove(entry.position) > 0
+        // Annulée ou changée pendant son envoi : la suite de la file dira ce qu'il en est.
+        if (!isStillWanted && entry.kind in OutingKinds) return@withTransaction
         val label = database.withdraw(entry)
         val isAddition = entry.kind == EntryKind.ADD_PLACE || entry.kind == EntryKind.ADD_DISH
         if (isAddition && refusal.existingId != null) database.useExisting(entry, refusal.existingId)
         val isMerged = entry.kind == EntryKind.ADD_DISH && refusal.existingId != null
         if (!isMerged) database.syncState().addRefusal(RefusalEntity(entry.kind, label, refusal.code))
-        val mealId = entry.parentId ?: return@withTransaction
+        val mealId = entry.parentId?.takeUnless { entry.kind in OutingKinds } ?: return@withTransaction
         // Un seul avis suffit pour tout ce qui attendait un repas disparu.
         if (refusal.code == MEAL_NOT_FOUND) database.outbox().removeDependents(mealId)
         if (refusal.code == MEAL_NOT_FOUND) database.meals().delete(mealId) else database.alignRating(mealId)
@@ -118,6 +94,6 @@ suspend fun BeefDatabase.clearReceived() {
     places().clearFavorites()
     meals().clearReceived()
     plans().clearOutings()
-    plans().clearGoals()
+    goals.clearGoals()
     orders.clearReceived()
 }
