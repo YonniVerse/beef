@@ -6,11 +6,13 @@ namespace App\Infrastructure\Cloudinary;
 
 use App\Domain\Photos\Contracts\PhotoStorage;
 use App\Domain\Photos\Exceptions\PhotoStorageUnavailable;
+use App\Domain\Places\Contracts\PlacePhotoStorage;
+use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Http\Client\Pool;
 use Illuminate\Http\Client\Response;
 use Illuminate\Support\Facades\Http;
 
-final class CloudinaryPhotoStorage implements PhotoStorage
+final class CloudinaryPhotoStorage implements PhotoStorage, PlacePhotoStorage
 {
     private const API = 'https://api.cloudinary.com/v1_1/';
 
@@ -26,29 +28,25 @@ final class CloudinaryPhotoStorage implements PhotoStorage
     private const DELETE_CONCURRENCY = 10;
 
     // Réduit l'image avant son stockage : Cloudinary ne sait pas refuser un envoi signé trop lourd.
-    private const UPLOAD_TRANSFORMATION = 'c_limit,h_2048,w_2048';
+    // `q_95` : le téléphone a déjà compressé, une seconde perte se verrait.
+    private const UPLOAD_TRANSFORMATION = 'c_limit,h_2048,q_95,w_2048';
 
-    private const THUMBNAIL_TRANSFORMATION = 'c_limit,q_auto,w_480';
+    private const SQUARE_TRANSFORMATION = 'c_fill,g_center,h_512,q_95,w_512';
+
+    // L'album, la révélation et les fiches l'affichent sur presque toute la largeur d'un téléphone.
+    private const THUMBNAIL_TRANSFORMATION = 'c_limit,q_auto,w_960';
 
     /** @param array<mixed> $config */
     public function __construct(private readonly array $config) {}
 
     public function authorizeUpload(string $publicId): array
     {
-        $timestamp = now()->timestamp;
+        return $this->authorize($publicId, self::UPLOAD_TRANSFORMATION);
+    }
 
-        return [
-            'uploadUrl' => $this->endpoint('upload'),
-            'fields' => $this->signed([
-                'allowed_formats' => 'jpg,webp',
-                'overwrite' => 'false',
-                'public_id' => $publicId,
-                'timestamp' => (string) $timestamp,
-                'transformation' => self::UPLOAD_TRANSFORMATION,
-                'type' => self::DELIVERY_TYPE,
-            ]),
-            'expiresAt' => now()->addSeconds(self::UPLOAD_SECONDS)->toIso8601String(),
-        ];
+    public function authorizeSquareUpload(string $publicId): array
+    {
+        return $this->authorize($publicId, self::SQUARE_TRANSFORMATION);
     }
 
     public function isGenuine(string $publicId, int $version, string $signature): bool
@@ -83,15 +81,19 @@ final class CloudinaryPhotoStorage implements PhotoStorage
 
     public function delete(array $publicIds): void
     {
-        $responses = Http::pool(fn (Pool $pool): array => array_map(
-            fn (string $publicId) => $pool->timeout(10)->asForm()->post($this->endpoint('destroy'), $this->signed([
-                'invalidate' => 'true',
-                'public_id' => $publicId,
-                'timestamp' => (string) now()->timestamp,
-                'type' => self::DELIVERY_TYPE,
-            ])),
-            $publicIds,
-        ), self::DELETE_CONCURRENCY);
+        try {
+            $responses = Http::pool(fn (Pool $pool): array => array_map(
+                fn (string $publicId) => $pool->timeout(10)->asForm()->post($this->endpoint('destroy'), $this->signed([
+                    'invalidate' => 'true',
+                    'public_id' => $publicId,
+                    'timestamp' => (string) now()->timestamp,
+                    'type' => self::DELIVERY_TYPE,
+                ])),
+                $publicIds,
+            ), self::DELETE_CONCURRENCY);
+        } catch (ConnectionException) {
+            throw new PhotoStorageUnavailable;
+        }
 
         foreach ($responses as $response) {
             $result = $response instanceof Response && $response->successful() ? $response->json('result') : null;
@@ -103,9 +105,91 @@ final class CloudinaryPhotoStorage implements PhotoStorage
         }
     }
 
+    public function upload(string $publicId, string $contents, string $format): array
+    {
+        $parameters = [
+            'allowed_formats' => $format,
+            'overwrite' => 'false',
+            'public_id' => $publicId,
+            'timestamp' => (string) now()->timestamp,
+            'type' => 'upload',
+        ];
+        try {
+            $response = Http::timeout(10)->asMultipart()
+                ->attach('file', $contents, "place.$format")
+                ->post($this->endpoint('upload'), $this->signed($parameters));
+        } catch (ConnectionException) {
+            throw new PhotoStorageUnavailable;
+        }
+
+        $version = $response->json('version');
+        $returnedId = $response->json('public_id');
+        $returnedFormat = $response->json('format');
+        if (! $response->successful() || ! is_int($version) || ! is_string($returnedId) || ! is_string($returnedFormat)) {
+            throw new PhotoStorageUnavailable;
+        }
+
+        return ['publicId' => $returnedId, 'version' => $version, 'format' => $returnedFormat];
+    }
+
+    public function deletePlacePhoto(string $publicId): void
+    {
+        try {
+            $response = Http::timeout(10)->asForm()->post($this->endpoint('destroy'), $this->signed([
+                'invalidate' => 'true',
+                'public_id' => $publicId,
+                'timestamp' => (string) now()->timestamp,
+                'type' => 'upload',
+            ]));
+        } catch (ConnectionException) {
+            throw new PhotoStorageUnavailable;
+        }
+
+        if (! $response->successful() || ! in_array($response->json('result'), ['ok', 'not found'], true)) {
+            throw new PhotoStorageUnavailable;
+        }
+    }
+
+    public function placeUrl(string $publicId, int $version, string $format): string
+    {
+        return $this->deliveryUrl('', $publicId, $version, $format);
+    }
+
+    public function placeThumbnailUrl(string $publicId, int $version, string $format): string
+    {
+        return $this->deliveryUrl('c_fill,ar_16:9,q_auto,w_960', $publicId, $version, $format);
+    }
+
+    /** @return array{uploadUrl: string, fields: array<string, string>, expiresAt: string} */
+    private function authorize(string $publicId, string $transformation): array
+    {
+        $timestamp = now()->timestamp;
+
+        return [
+            'uploadUrl' => $this->endpoint('upload'),
+            'fields' => $this->signed([
+                'allowed_formats' => 'jpg,webp',
+                'overwrite' => 'false',
+                'public_id' => $publicId,
+                'timestamp' => (string) $timestamp,
+                'transformation' => $transformation,
+                'type' => self::DELIVERY_TYPE,
+            ]),
+            'expiresAt' => now()->addSeconds(self::UPLOAD_SECONDS)->toIso8601String(),
+        ];
+    }
+
     private function endpoint(string $action): string
     {
         return self::API.$this->setting('cloud_name').'/image/'.$action;
+    }
+
+    private function deliveryUrl(string $transformation, string $publicId, int $version, string $format): string
+    {
+        $prefix = self::DELIVERY.$this->setting('cloud_name').'/image/upload/';
+        $path = ($transformation === '' ? '' : "$transformation/")."v$version/$publicId.$format";
+
+        return $prefix.$path;
     }
 
     /**

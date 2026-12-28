@@ -28,10 +28,14 @@ final class SyncResource extends JsonResource
             'menuItems' => MenuItemResource::collection($page->menuItems),
             'meals' => MealResource::collection($page->meals),
             'outings' => OutingResource::collection($page->outings),
+            'orders' => OrderResource::collection($page->orders),
             'goals' => GoalResource::collection($page->goals),
             'favorites' => $page->favorites,
             'notifications' => NotificationResource::collection($page->notifications),
-            'deletions' => ['photoIds' => $page->deletedPhotoIds, 'outingIds' => $page->cancelledOutingIds],
+            'deletions' => [
+                'photoIds' => $page->deletedPhotoIds, 'outingIds' => $page->cancelledOutingIds,
+                'mealIds' => $page->deletedMealIds, 'orderIds' => $page->deletedOrderIds,
+            ],
         ];
     }
 }

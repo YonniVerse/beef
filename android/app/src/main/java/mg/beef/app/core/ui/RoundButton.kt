@@ -13,6 +13,8 @@ import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.dp
 
+private const val ROUND_PRESSED_SCALE = 0.92f
+
 /** Commande flottante, posée sur la carte ou sur une photo. */
 @Composable
 fun RoundButton(@DrawableRes icon: Int, description: String, onClick: () -> Unit, modifier: Modifier = Modifier) {
@@ -20,7 +22,7 @@ fun RoundButton(@DrawableRes icon: Int, description: String, onClick: () -> Unit
         contentAlignment = Alignment.Center,
         modifier = modifier
             .size(48.dp)
-            .pressable(onClick)
+            .pressable(onClick, pressedScale = ROUND_PRESSED_SCALE)
             .shadow(6.dp, CircleShape)
             .background(ColorPair.BODY.background)
     ) {

@@ -3,6 +3,7 @@ package mg.beef.app.core.ui
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.graphics.toArgb
+import mg.beef.app.core.ui.theme.ColorTheme
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -11,7 +12,9 @@ private const val TEXT = 4.5f
 private const val GRAPHIC = 3f
 
 class ContrastTest {
-    private val palettes = mapOf("clair" to LightPalette, "sombre" to DarkPalette)
+    private val palettes = ColorTheme.entries.flatMap { theme ->
+        listOf("${theme.label} clair" to theme.palette(false), "${theme.label} sombre" to theme.palette(true))
+    }
 
     /** Teintes les plus claires que [tintOf] puisse rendre, pour des photos de toutes les couleurs. */
     private val lightestTints = listOf(
@@ -32,7 +35,7 @@ class ContrastTest {
     }
 
     @Test
-    fun `chaque couple atteint son contraste minimal dans les deux thèmes`() {
+    fun `chaque couple atteint son contraste minimal dans tous les thèmes, en clair et en sombre`() {
         val tooWeak = palettes.flatMap { (theme, palette) ->
             ColorPair.entries.mapNotNull { pair ->
                 val ratio = contrast(pair.foregroundOf(palette), pair.backgroundOf(palette))
@@ -67,14 +70,30 @@ class ContrastTest {
         lightestTints.forEach { tint ->
             assertReadable(TintedPage.track.compositeOver(tint), GRAPHIC)
             assertReadable(TintedPage.selectedTab.compositeOver(washOf(tint)), TEXT)
+            assertReadable(TintedPage.selectedTab.compositeOver(tint), TEXT)
         }
         assertTrue(contrast(TintedPage.buttonText, TintedPage.button) >= TEXT)
+    }
+
+    @Test
+    fun `la part gagnée se détache du fond et du reste de la barre`() {
+        (lightestTints + PlaceTones.all).forEach { tint ->
+            assertTrue(contrast(TintedPage.gained, TintedPage.track.compositeOver(tint)) >= GRAPHIC)
+        }
     }
 
     @Test
     fun `les fonds des lieux sans photo et des initiales portent un texte blanc`() {
         PlaceTones.all.forEach { assertReadable(it, TINT_CONTRAST) }
         MemberColors.forEach { assertReadable(it, TEXT) }
+    }
+
+    @Test
+    fun `le voile de l'accueil est plus clair en bas que la maquette et reste lisible sur du blanc`() {
+        assertTrue(HomeVeil.BOTTOM_ALPHA < HomeVeil.MOCKUP_BOTTOM_ALPHA)
+        assertReadable(HomeVeil.scrim.copy(alpha = HomeVeil.MID_ALPHA).compositeOver(Color.White), TEXT)
+        assertReadable(HomeVeil.scrim.copy(alpha = HomeVeil.BOTTOM_ALPHA).compositeOver(Color.White), TEXT)
+        assertTrue(contrast(HomeVeil.mark, HomeVeil.backdrop) >= GRAPHIC)
     }
 
     private fun assertReadable(background: Color, minimum: Float) {

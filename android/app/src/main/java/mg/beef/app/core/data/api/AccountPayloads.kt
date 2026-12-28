@@ -10,7 +10,14 @@ import mg.beef.app.core.data.database.CrewWithMembers
 data class Envelope<T>(val data: T)
 
 @Serializable
-data class ErrorPayload(val code: String? = null, val errors: JsonObject? = null) {
+data class ErrorPayload(
+    val code: String? = null,
+    val errors: JsonObject? = null,
+    val placeId: String? = null,
+    val menuItemId: String? = null
+) {
+    val existingId: String? get() = menuItemId ?: placeId
+
     /** Une saisie invalide n'a pas de code dans le contrat, mais la liste de ses erreurs. */
     val refusalCode: String? get() = code ?: errors?.let { "invalid" }
 }

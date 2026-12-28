@@ -11,11 +11,20 @@ import androidx.compose.ui.Modifier
 import kotlinx.coroutines.CancellationException
 import mg.beef.app.core.ui.LightSystemIcons
 import mg.beef.app.feature.place.domain.Place
+import mg.beef.app.feature.session.domain.Crew
 
-/** Page du lieu, posée au-dessus du plan qui reste vivant dessous. */
+/** Page du lieu, posée au-dessus du plan qui reste vivant dessous. [isOnTop] : aucune autre page ne la couvre. */
 @Composable
-fun PlaceOverlay(opening: PlaceOpening, place: Place, modifier: Modifier = Modifier) {
-    PredictiveBackHandler(enabled = opening.isOpen) { events ->
+fun PlaceOverlay(
+    opening: PlaceOpening,
+    place: Place,
+    crew: Crew,
+    hasOrder: Boolean,
+    actions: PlaceActions,
+    isOnTop: Boolean,
+    modifier: Modifier = Modifier
+) {
+    PredictiveBackHandler(enabled = opening.isOpen && isOnTop) { events ->
         try {
             events.collect { opening.previewBack(it.progress) }
             opening.close()
@@ -24,9 +33,9 @@ fun PlaceOverlay(opening: PlaceOpening, place: Place, modifier: Modifier = Modif
             throw cancellation
         }
     }
-    if (opening.isOpen) LightSystemIcons()
+    if (opening.isOpen && isOnTop) LightSystemIcons()
     Box(modifier.fillMaxSize().growFrom(opening)) {
-        PlaceScreen(place, opening::close)
+        PlaceScreen(place, crew, hasOrder, actions)
         // Toucher la page pendant qu'elle se referme la rouvre.
         if (!opening.isOpen) ReopenArea(opening::reopen)
     }

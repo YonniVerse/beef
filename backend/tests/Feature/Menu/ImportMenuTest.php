@@ -122,7 +122,7 @@ it('computes additions, changes and retirements, and keeps the past meals', func
     expect(importCard(cardWith([dishNamed('Végétarienne', 2000), dishNamed('Royale')])))->toBe([1, 1, 1])
         ->and($known->refresh()->only('name', 'sizes'))->toBe(['name' => 'Végétarienne', 'sizes' => [['label' => null, 'price' => 2000]]])
         ->and($gone->refresh()->is_retired)->toBeTrue()
-        ->and($meal->dishes()->pluck('price', 'menu_item_id')->all())->toEqual([$known->id => 10000, $gone->id => 10000]);
+        ->and($meal->eatings()->pluck('price', 'menu_item_id')->all())->toEqual([$known->id => 10000, $gone->id => 10000]);
 });
 
 it('changes nothing when replayed', function (): void {

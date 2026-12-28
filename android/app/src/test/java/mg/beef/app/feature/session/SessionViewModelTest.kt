@@ -91,22 +91,71 @@ class SessionViewModelTest {
         assertEquals(SessionError.INVALID_CREW_NAME, viewModel.uiState.value.errorOf(SessionAction.CREATE_CREW))
         assertEquals(0, repository.callCount)
     }
+
+    @Test
+    fun `une suppression réussie se dit, jusqu'à l'action suivante`() {
+        val viewModel = SessionViewModel(repository)
+        viewModel.deleteAccount()
+        assertFalse(viewModel.uiState.value.isAccountDeleted)
+
+        repository.answer.complete(SessionResult.Done)
+        assertTrue(viewModel.uiState.value.isAccountDeleted)
+
+        viewModel.signIn { GoogleAnswer.Cancelled }
+        assertFalse(viewModel.uiState.value.isAccountDeleted)
+    }
+
+    @Test
+    fun `une note incomplète se garde en renonçant, ou se perd en confirmant`() {
+        val viewModel = SessionViewModel(repository)
+        repository.answer.complete(SessionResult.Failed(SessionError.UNFINISHED_ENTRY))
+
+        viewModel.signOut()
+        assertEquals(SessionError.UNFINISHED_ENTRY, viewModel.uiState.value.errorOf(SessionAction.SIGN_OUT))
+        viewModel.dismissError()
+        assertNull(viewModel.uiState.value.status)
+
+        viewModel.signOut(losesUnfinished = true)
+        assertEquals(listOf(false, true), repository.acceptedLosses)
+    }
+
+    @Test
+    fun `la note d'un autre compte retient la connexion, sans redemander le compte ensuite`() {
+        val viewModel = SessionViewModel(repository)
+        repository.answer.complete(SessionResult.Failed(SessionError.UNFINISHED_ENTRY))
+        viewModel.signIn { GoogleAnswer.Chosen("jeton") }
+        viewModel.signInAnyway()
+
+        assertEquals(listOf("jeton" to false, "jeton" to true), repository.signIns)
+
+        viewModel.signIn { GoogleAnswer.Chosen("jeton") }
+        viewModel.dismissError()
+        viewModel.signInAnyway()
+        assertEquals(3, repository.callCount)
+    }
 }
 
 private class ControlledRepository : SessionRepository {
     override val session = MutableStateFlow<Session>(Session.SignedOut())
     val answer = CompletableDeferred<SessionResult>()
     var callCount = 0
+    val acceptedLosses = mutableListOf<Boolean>()
+    val signIns = mutableListOf<Pair<String, Boolean>>()
 
-    override suspend fun signIn(idToken: String) = call()
+    override suspend fun signIn(idToken: String, losesUnfinished: Boolean) =
+        call().also { signIns += idToken to losesUnfinished }
 
-    override suspend fun signOut() = call()
+    override suspend fun signOut(losesUnfinished: Boolean) = call().also { acceptedLosses += losesUnfinished }
 
     override suspend fun createCrew(name: CrewName) = call()
 
     override suspend fun joinCrew(code: InviteCode) = call()
 
     override suspend fun refreshCrew() = call()
+
+    override suspend fun leaveCrew(losesUnfinished: Boolean) = call().also { acceptedLosses += losesUnfinished }
+
+    override suspend fun deleteAccount(losesUnfinished: Boolean) = call().also { acceptedLosses += losesUnfinished }
 
     private suspend fun call(): SessionResult {
         callCount++

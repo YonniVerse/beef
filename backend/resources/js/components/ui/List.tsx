@@ -1,0 +1,5 @@
+import type { ReactNode } from 'react';
+
+export function List({ children }: { children: ReactNode }) {
+    return <ul className="divide-y divide-stone-200">{children}</ul>;
+}

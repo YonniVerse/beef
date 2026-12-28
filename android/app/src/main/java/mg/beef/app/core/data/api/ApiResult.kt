@@ -7,8 +7,11 @@ enum class Outage { OFFLINE, SERVER, THROTTLED }
 sealed interface ApiResult<out T> {
     data class Success<T>(val value: T) : ApiResult<T>
 
-    /** Refus définitif : la même demande donnerait la même réponse. */
-    data class Refused(val code: String) : ApiResult<Nothing>
+    /**
+     * Refus définitif : la même demande donnerait la même réponse.
+     * [existingId] désigne ce que le serveur avait déjà, pour un doublon.
+     */
+    data class Refused(val code: String, val existingId: String? = null) : ApiResult<Nothing>
 
     /** Session absente ou fermée. */
     data object Unauthenticated : ApiResult<Nothing>

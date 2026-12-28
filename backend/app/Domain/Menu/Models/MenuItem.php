@@ -14,6 +14,7 @@ use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Carbon;
 
 /**
  * @property string $id
@@ -29,10 +30,12 @@ use Illuminate\Database\Eloquent\Model;
  * @property string|null $note
  * @property bool $is_counted compte dans la progression
  * @property bool $is_retired
+ * @property bool $is_from_community
+ * @property Carbon|null $price_changed_at
  */
 #[Fillable([
     'id', 'place_id', 'author_id', 'name', 'category', 'sizes', 'ingredients', 'section', 'position', 'tags', 'note', 'is_counted',
-    'is_retired',
+    'is_retired', 'is_from_community', 'price_changed_at',
 ])]
 #[Hidden(['author_id'])]
 #[UseFactory(MenuItemFactory::class)]
@@ -43,7 +46,8 @@ final class MenuItem extends Model
 
     protected $attributes = [
         'sizes' => '[{"label":null,"price":null}]', 'ingredients' => null, 'section' => null, 'position' => 0, 'tags' => '[]',
-        'note' => null, 'is_counted' => true, 'is_retired' => false,
+        'note' => null, 'is_counted' => true, 'is_retired' => false, 'is_from_community' => false,
+        'price_changed_at' => null,
     ];
 
     /** Rang d'un plat ajouté au bout de la carte. */
@@ -73,7 +77,8 @@ final class MenuItem extends Model
     {
         return [
             'category' => MenuCategory::class, 'sizes' => 'array', 'position' => 'integer', 'tags' => 'array',
-            'is_counted' => 'boolean', 'is_retired' => 'boolean',
+            'is_counted' => 'boolean', 'is_retired' => 'boolean', 'is_from_community' => 'boolean',
+            'price_changed_at' => 'datetime',
         ];
     }
 }

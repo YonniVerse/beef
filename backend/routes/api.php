@@ -6,12 +6,15 @@ use App\Http\Controllers\Api\V1\AuthController;
 use App\Http\Controllers\Api\V1\CrewController;
 use App\Http\Controllers\Api\V1\GoalController;
 use App\Http\Controllers\Api\V1\MealController;
+use App\Http\Controllers\Api\V1\MealShareController;
 use App\Http\Controllers\Api\V1\MenuItemController;
 use App\Http\Controllers\Api\V1\NotificationController;
+use App\Http\Controllers\Api\V1\OrderController;
 use App\Http\Controllers\Api\V1\OutingController;
 use App\Http\Controllers\Api\V1\PhotoController;
 use App\Http\Controllers\Api\V1\PlaceController;
 use App\Http\Controllers\Api\V1\ProfileController;
+use App\Http\Controllers\Api\V1\ProfilePhotoController;
 use App\Http\Controllers\Api\V1\SyncController;
 use Illuminate\Support\Facades\Route;
 
@@ -37,6 +40,11 @@ Route::middleware(['auth:sanctum', 'throttle:account'])->group(function (): void
     Route::get('meals', [MealController::class, 'index']);
     Route::post('meals', [MealController::class, 'store'])->middleware('throttle:write');
     Route::get('meals/{meal}', [MealController::class, 'show']);
+
+    Route::post('orders', [OrderController::class, 'store'])->middleware('throttle:write');
+    Route::put('orders/{order}/stop', [OrderController::class, 'stop'])->middleware('throttle:write');
+    Route::patch('orders/{order}', [OrderController::class, 'update'])->middleware('throttle:write');
+    Route::delete('orders/{order}', [OrderController::class, 'destroy'])->middleware('throttle:write');
     Route::put('meals/{meal}/rating', [MealController::class, 'rate'])->middleware('throttle:write');
 
     Route::post('meals/{meal}/photos/signature', [PhotoController::class, 'sign'])->middleware('throttle:write');
@@ -47,6 +55,10 @@ Route::middleware(['auth:sanctum', 'throttle:account'])->group(function (): void
         Route::put('places/{place}/favorite', [PlaceController::class, 'addFavorite']);
         Route::delete('places/{place}/favorite', [PlaceController::class, 'removeFavorite']);
         Route::patch('meals/{meal}', [MealController::class, 'update']);
+        Route::delete('meals/{meal}', [MealController::class, 'destroy']);
+        Route::put('meals/{meal}/dishes', [MealShareController::class, 'update']);
+        Route::put('meals/{meal}/participation', [MealShareController::class, 'join']);
+        Route::delete('meals/{meal}/participation', [MealShareController::class, 'leave']);
         Route::post('outings', [OutingController::class, 'store']);
         Route::patch('outings/{outing}', [OutingController::class, 'update']);
         Route::delete('outings/{outing}', [OutingController::class, 'destroy']);
@@ -62,6 +74,9 @@ Route::middleware(['auth:sanctum', 'throttle:account'])->group(function (): void
         Route::put('devices/current', [NotificationController::class, 'registerDevice']);
         Route::patch('profile', [ProfileController::class, 'update']);
         Route::delete('profile', [ProfileController::class, 'destroy']);
+        Route::post('profile/photo/signature', [ProfilePhotoController::class, 'sign']);
+        Route::put('profile/photo', [ProfilePhotoController::class, 'update']);
+        Route::delete('profile/photo', [ProfilePhotoController::class, 'destroy']);
         Route::put('profile/notifications', [ProfileController::class, 'switchTopic']);
     });
 

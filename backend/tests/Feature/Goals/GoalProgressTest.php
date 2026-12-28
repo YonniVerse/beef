@@ -5,9 +5,9 @@ declare(strict_types=1);
 use App\Domain\Accounts\Models\User;
 use App\Domain\Crews\Models\CrewMember;
 use App\Domain\Goals\Models\Goal;
+use App\Domain\Meals\Models\Meal;
 use App\Domain\Menu\Models\MenuItem;
 use App\Domain\Outings\Models\Outing;
-use Illuminate\Support\Str;
 use Laravel\Sanctum\Sanctum;
 
 beforeEach(function (): void {
@@ -26,13 +26,10 @@ function goalNow(Goal $goal): array
 function recordMealWith(User ...$participants): void
 {
     $item = MenuItem::first() ?? MenuItem::factory()->create();
-    $ids = array_map(fn (User $user): string => $user->id, $participants);
 
-    test()->postJson('/api/v1/meals', [
-        'id' => (string) Str::uuid7(), 'placeId' => $item->place_id, 'eatenAt' => now()->toIso8601String(),
-        'mode' => 'on_site', 'proofType' => 'position', 'participantIds' => $ids,
-        'dishes' => [['menuItemId' => $item->id, 'eaterIds' => $ids]],
-    ])->assertCreated();
+    // Au-delà de deux heures d'écart, deux repas au même endroit restent distincts.
+    $eatenAt = now()->subHours(3 * Meal::count())->toIso8601String();
+    test()->postJson('/api/v1/meals', openingOf($item, $participants, ['eatenAt' => $eatenAt]))->assertCreated();
 }
 
 it('counts meals of the current month and year in Antananarivo time', function (): void {

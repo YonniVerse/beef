@@ -7,7 +7,6 @@ use App\Domain\Meals\Models\Meal;
 use App\Domain\Menu\Models\MenuItem;
 use App\Domain\Places\Models\Place;
 use Illuminate\Support\Facades\Schema;
-use Illuminate\Support\Str;
 use Laravel\Sanctum\Sanctum;
 
 beforeEach(function (): void {
@@ -15,17 +14,14 @@ beforeEach(function (): void {
     $this->crew = crewOf($this->user, $this->mate);
     Sanctum::actingAs($this->user);
     $this->item = MenuItem::factory()->create(['sizes' => [['label' => null, 'price' => 12000]]]);
-    $this->meal = [
-        'id' => (string) Str::uuid7(), 'placeId' => $this->item->place_id, 'eatenAt' => now()->subHour()->toIso8601String(),
-        'mode' => 'on_site', 'proofType' => 'position', 'participantIds' => [$this->user->id, $this->mate->id],
-        'dishes' => [['menuItemId' => $this->item->id, 'eaterIds' => [$this->user->id, $this->mate->id]]],
-    ];
+    $this->meal = openingOf($this->item, [$this->user, $this->mate], ['eatenAt' => now()->subHour()->toIso8601String()]);
 });
 
 it('records a meal without any position', function (): void {
     $response = $this->postJson('/api/v1/meals', [...$this->meal, 'latitude' => -12.27, 'longitude' => 49.29])
         ->assertCreated()
-        ->assertJsonPath('data.dishes.0.price', 12000)
+        ->assertJsonPath('data.participants.0.dishes.0.price', 12000)
+        ->assertJsonPath('data.authorId', $this->user->id)
         ->assertJsonPath('data.isRevealed', false)
         ->assertJsonCount(2, 'data.participants');
 
@@ -50,9 +46,11 @@ it('returns the same meal when replayed, even after a participant left', functio
     $this->postJson('/api/v1/meals', $this->meal);
     $this->crew->members()->where('user_id', $this->mate->id)->delete();
 
-    $response = $this->postJson('/api/v1/meals', [...$this->meal, 'dishes' => [[...$this->meal['dishes'][0], 'price' => 1]]])->assertOk()
-        ->assertJsonPath('data.dishes.0.price', 12000)
-        ->assertJsonCount(1, 'data.dishes');
+    $changed = $this->meal;
+    $changed['participants'][0]['dishes'][0]['price'] = 1;
+    $response = $this->postJson('/api/v1/meals', $changed)->assertOk()
+        ->assertJsonPath('data.participants.0.dishes.0.price', 12000)
+        ->assertJsonCount(1, 'data.participants.0.dishes');
 
     assertMatchesContract($response, 'post', '/meals');
     expect(Meal::count())->toBe(1);
@@ -74,9 +72,9 @@ it('refuses a meal that breaks a rule', function (Closure $change, string $code)
     assertMatchesContract($response, 'post', '/meals');
     expect(Meal::count())->toBe(0);
 })->with([
-    'one participant' => [fn (): array => ['participantIds' => [$this->user->id]], 'invalid_participants'],
-    'without the author' => [fn (): array => ['participantIds' => [$this->mate->id, $this->stranger->id]], 'invalid_participants'],
-    'with a stranger' => [fn (): array => ['participantIds' => [$this->user->id, $this->stranger->id]], 'invalid_participants'],
+    'one participant' => [fn (): array => ['participants' => [['id' => $this->user->id]]], 'invalid_participants'],
+    'without the author' => [fn (): array => ['participants' => [['id' => $this->mate->id], ['id' => $this->stranger->id]]], 'invalid_participants'],
+    'with a stranger' => [fn (): array => ['participants' => [['id' => $this->user->id], ['id' => $this->stranger->id]]], 'invalid_participants'],
     'delivery with a position' => [fn (): array => ['mode' => 'delivery'], 'invalid_proof'],
     'delivery with a photo position' => [fn (): array => ['mode' => 'delivery', 'proofType' => 'photo_position'], 'invalid_proof'],
     'in the future' => [fn (): array => ['eatenAt' => now()->addMinutes(6)->toIso8601String()], 'meal_in_future'],
@@ -86,7 +84,8 @@ it('refuses malformed input', function (array $change): void {
     $this->postJson('/api/v1/meals', [...$this->meal, ...$change])->assertUnprocessable()->assertJsonStructure(['errors']);
 })->with([
     [['eatenAt' => 'tomorrow']], [['eatenAt' => '0000-12-01T12:00:00Z']], [['placeId' => 'abc']], [['placeId' => '01940000-0000-7000-8000-00000000ffff']],
-    [['mode' => 'picnic']], [['dishes' => []]], [['dishes' => [['menuItemId' => 'abc', 'eaterIds' => []]]]],
+    [['mode' => 'picnic']], [['participants' => []]], [['participants' => [['id' => 'abc']]]],
+    [['participants' => [['id' => '01940000-0000-7000-8000-00000000ffff', 'dishes' => [['menuItemId' => 'abc']]]]]],
 ]);
 
 it('waits for a second crew member', function (): void {
@@ -101,36 +100,49 @@ it('copies the price so that the card can change later', function (): void {
     $this->postJson('/api/v1/meals', $this->meal)->assertCreated();
     $this->item->update(['sizes' => [['label' => null, 'price' => 15000]]]);
 
-    $this->getJson("/api/v1/meals/{$this->meal['id']}")->assertJsonPath('data.dishes.0.price', 12000);
+    $this->getJson("/api/v1/meals/{$this->meal['id']}")->assertJsonPath('data.participants.0.dishes.0.price', 12000);
 });
 
 it('keeps the price actually paid when the phone gives it', function (): void {
-    $this->meal['dishes'][0]['price'] = 9000;
+    $this->meal['participants'][0]['dishes'][0]['price'] = 9000;
 
-    $this->postJson('/api/v1/meals', $this->meal)->assertCreated()->assertJsonPath('data.dishes.0.price', 9000);
+    $this->postJson('/api/v1/meals', $this->meal)->assertCreated()->assertJsonPath('data.participants.0.dishes.0.price', 9000);
 });
 
-it('refuses dishes that do not add up', function (Closure $dishes): void {
+it('refuses a dish of another card or given twice', function (Closure $dishes): void {
     $elsewhere = MenuItem::factory()->create(['place_id' => Place::orderByDesc('id')->firstOrFail()->id]);
-    $change = ['dishes' => $dishes->call($this, $elsewhere->id)];
-
-    $response = $this->postJson('/api/v1/meals', [...$this->meal, ...$change])
-        ->assertUnprocessable()->assertJsonPath('code', 'invalid_dishes');
+    $this->meal['participants'][1]['dishes'] = dishesSent(...$dishes->call($this, $elsewhere));
+    $response = $this->postJson('/api/v1/meals', $this->meal)->assertUnprocessable()->assertJsonPath('code', 'invalid_dishes');
 
     assertMatchesContract($response, 'post', '/meals');
     expect(Meal::count())->toBe(0);
 })->with([
-    'a participant ate nothing' => [fn (): array => [['menuItemId' => $this->item->id, 'eaterIds' => [$this->user->id]]]],
-    'eater not at the meal' => [fn (): array => [['menuItemId' => $this->item->id, 'eaterIds' => [$this->user->id, $this->mate->id, $this->stranger->id]]]],
-    'card of another place' => [fn (string $id): array => [['menuItemId' => $id, 'eaterIds' => [$this->user->id, $this->mate->id]]]],
+    'card of another place' => [fn (MenuItem $elsewhere): array => [$elsewhere]],
+    'twice' => [fn (): array => [$this->item, $this->item]],
 ]);
+
+it('opens a meal without any dish', function (): void {
+    $response = $this->postJson('/api/v1/meals', [
+        ...$this->meal, 'participants' => [['id' => $this->user->id, 'dishes' => []], ['id' => $this->mate->id]],
+    ])->assertCreated();
+
+    assertMatchesContract($response, 'post', '/meals');
+    expect(shareIn($response, $this->user))->toMatchArray(['filledById' => null, 'dishes' => []]);
+});
+
+it('tells who entered the dishes of each person', function (): void {
+    $response = $this->postJson('/api/v1/meals', $this->meal)->assertCreated();
+
+    expect(shareIn($response, $this->user)['filledById'])->toBe($this->user->id)
+        ->and(shareIn($response, $this->mate)['filledById'])->toBe($this->user->id);
+});
 
 it('keeps the chosen size and the price paid', function (array $sent, ?string $label, ?int $price): void {
     $this->item->update(['sizes' => [['label' => 'PM', 'price' => 5000], ['label' => 'GM', 'price' => 8000]]]);
-    $this->meal['dishes'][0] = [...$this->meal['dishes'][0], ...$sent];
+    $this->meal['participants'][0]['dishes'][0] += $sent;
 
     $response = $this->postJson('/api/v1/meals', $this->meal)->assertCreated()
-        ->assertJsonPath('data.dishes.0.sizeLabel', $label)->assertJsonPath('data.dishes.0.price', $price);
+        ->assertJsonPath('data.participants.0.dishes.0.sizeLabel', $label)->assertJsonPath('data.participants.0.dishes.0.price', $price);
     assertMatchesContract($response, 'post', '/meals');
 })->with([
     'price of the size' => [['sizeLabel' => 'GM'], 'GM', 8000],

@@ -11,6 +11,7 @@ use App\Domain\Outings\Models\Outing;
 use App\Domain\Photos\Models\Photo;
 use App\Domain\Places\Models\Place;
 use App\Domain\Ratings\Models\Rating;
+use Illuminate\Database\QueryException;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Testing\TestResponse;
@@ -57,6 +58,20 @@ it('gives everything by pages without a cursor, then nothing but the crew', func
         ->assertJsonPath('crew.id', $this->crew->id);
 });
 
+it('synchronizes place information and photo fields', function (): void {
+    $place = Place::firstOrFail();
+    $place->update(['phone' => '0340000000', 'opening_hours' => '08:00-18:00', 'is_closed' => true]);
+
+    $response = pull();
+    $synced = collect($response->json('places'))->firstWhere('id', $place->id);
+
+    assertMatchesContract($response, 'get', '/sync');
+    expect($synced)->toMatchArray([
+        'phone' => '0340000000', 'openingHours' => '08:00-18:00', 'isClosed' => true,
+        'photoUrl' => null, 'photoThumbnailUrl' => null, 'photoCredit' => null,
+    ]);
+});
+
 it('sends again a meal revealed by the deadline, without any write', function (): void {
     Rating::factory()->create(['meal_id' => $this->meal->id, 'user_id' => $this->user->id]);
     $cursor = collect(pullAll())->last()->json('nextCursor');
@@ -82,10 +97,11 @@ it('never loses a write still in progress during a read', function (): void {
 
 it('reveals older ratings as soon as I rate', function (): void {
     Rating::factory()->create(['meal_id' => $this->meal->id, 'user_id' => $this->mate->id, 'comment' => 'secret']);
+    $item = eat($this->meal, [$this->user]);
     $pages = pullAll();
     expect($pages[0]->json('meals.0.ratings'))->toBe([]);
 
-    $this->putJson("/api/v1/meals/{$this->meal->id}/rating", onSiteScores())->assertOk();
+    $this->putJson("/api/v1/meals/{$this->meal->id}/rating", onSiteScores(4, $item))->assertOk();
 
     expect(pull(end($pages)->json('nextCursor'))->json('meals.0.ratings.*.comment'))->toContain('secret');
 });
@@ -279,4 +295,87 @@ it('sends a meal again when its wait is corrected', function (): void {
 
     $this->patchJson("/api/v1/meals/{$this->meal->id}", ['waitMinutes' => 25])->assertOk();
     pull($cursor)->assertJsonPath('meals.*.id', [$this->meal->id])->assertJsonPath('meals.0.waitMinutes', 25);
+});
+
+it('sends a meal again when its shares or its participants change', function (): void {
+    $item = MenuItem::factory()->create();
+    $watcher = User::factory()->create();
+    CrewMember::factory()->for($this->crew)->for($watcher)->create();
+    $cursor = collect(pullAll())->last()->json('nextCursor');
+
+    $this->putJson("/api/v1/meals/{$this->meal->id}/dishes", ['dishes' => dishesSent($item)])->assertOk();
+    $filled = pull($cursor)->assertJsonPath('meals.*.id', [$this->meal->id]);
+    expect(collect($filled->json('meals.0.participants'))->firstWhere('id', $this->user->id)['dishes'])->toHaveCount(1);
+    assertMatchesContract($filled, 'get', '/sync');
+
+    Sanctum::actingAs($watcher);
+    $this->putJson("/api/v1/meals/{$this->meal->id}/participation")->assertOk();
+    Sanctum::actingAs($this->user);
+    $joined = pull($filled->json('nextCursor'))->assertJsonCount(3, 'meals.0.participants');
+
+    Sanctum::actingAs($watcher);
+    $this->deleteJson("/api/v1/meals/{$this->meal->id}/participation")->assertOk();
+    Sanctum::actingAs($this->user);
+    pull($joined->json('nextCursor'))->assertJsonCount(2, 'meals.0.participants');
+});
+
+it('sends the deletion of a meal, of its photos and the reopening of its outing', function (): void {
+    Http::fake(['api.cloudinary.com/*' => Http::response(['result' => 'ok'])]);
+    $photo = Photo::factory()->create(['meal_id' => $this->meal->id, 'author_id' => $this->user->id]);
+    $outing = Outing::factory()->create(['crew_id' => $this->crew->id, 'author_id' => $this->user->id, 'meal_id' => $this->meal->id]);
+    $cursor = collect(pullAll())->last()->json('nextCursor');
+
+    $this->deleteJson("/api/v1/meals/{$this->meal->id}")->assertNoContent();
+
+    Sanctum::actingAs($this->mate);
+    $mine = collect(pullAll())->last();
+    // Un téléphone vide n'a rien à effacer.
+    $mine->assertJsonPath('deletions.mealIds', [])->assertJsonPath('meals', []);
+
+    Sanctum::actingAs($this->user);
+    $response = pull($cursor)->assertJsonPath('deletions.mealIds', [$this->meal->id])
+        ->assertJsonPath('deletions.photoIds', [$photo->id])->assertJsonPath('meals', [])
+        ->assertJsonPath('outings.0.id', $outing->id)->assertJsonPath('outings.0.mealId', null);
+    assertMatchesContract($response, 'get', '/sync');
+    pull($response->json('nextCursor'))->assertJsonPath('deletions.mealIds', []);
+});
+
+it('never tells another crew about a deleted meal', function (): void {
+    Sanctum::actingAs($this->stranger);
+    $cursor = collect(pullAll())->last()->json('nextCursor');
+    Sanctum::actingAs($this->user);
+    $this->deleteJson("/api/v1/meals/{$this->meal->id}")->assertNoContent();
+
+    Sanctum::actingAs($this->stranger);
+    pull($cursor)->assertJsonPath('deletions.mealIds', []);
+});
+
+it('makes simultaneous writes on the meals of a crew wait for each other', function (string $method, string $path): void {
+    config(['database.connections.writer' => config('database.connections.pgsql')]);
+    $item = MenuItem::factory()->create();
+    $other = DB::connection('writer');
+    $other->beginTransaction();
+    $other->table('crews')->where('id', $this->crew->id)->lockForUpdate()->get();
+    DB::statement("set lock_timeout = '100ms'");
+    $input = [...openingOf($item, [$this->user, $this->mate]), 'dishes' => dishesSent($item)];
+    $send = fn (): TestResponse => $this->json($method, '/api/v1/meals'.str_replace('{meal}', $this->meal->id, $path), $input);
+
+    // Bloquée tant que l'autre écriture n'a pas fini, donc jamais décidée sur un état dépassé.
+    $this->withoutExceptionHandling();
+    expect($send)->toThrow(QueryException::class, 'lock timeout');
+    $other->rollBack();
+    expect($send()->isSuccessful())->toBeTrue();
+    $other->disconnect();
+})->with([['POST', ''], ['PUT', '/{meal}/dishes'], ['PUT', '/{meal}/participation'], ['DELETE', '/{meal}']]);
+
+it('makes one meal of two openings sent by two phones', function (): void {
+    $item = MenuItem::factory()->create(['place_id' => Place::whereNot('type', 'spot')->orderByDesc('id')->firstOrFail()->id]);
+    $cursor = collect(pullAll())->last()->json('nextCursor');
+    [$first, $second] = [openingOf($item, [$this->user, $this->mate]), openingOf($item, [$this->mate, $this->user])];
+    $this->postJson('/api/v1/meals', $first)->assertCreated();
+    Sanctum::actingAs($this->mate);
+    $this->postJson('/api/v1/meals', $second)->assertOk();
+
+    Sanctum::actingAs($this->user);
+    pull($cursor)->assertJsonPath('meals.*.id', [$first['id']])->assertJsonPath('deletions.mealIds', []);
 });

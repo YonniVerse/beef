@@ -3,19 +3,55 @@ package mg.beef.app
 import android.content.Context
 import java.io.File
 import java.util.concurrent.TimeUnit
+import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.launch
+import mg.beef.app.core.data.api.ApiClient
 import mg.beef.app.core.data.api.BeefApi
+import mg.beef.app.core.data.api.EntryApi
 import mg.beef.app.core.data.database.BeefDatabase
+import mg.beef.app.core.data.network.PhoneNetwork
+import mg.beef.app.core.data.photo.GalleryStore
+import mg.beef.app.core.data.photo.PhotoFiles
+import mg.beef.app.core.data.photo.PhotoUploader
 import mg.beef.app.core.data.session.KeystoreCipher
 import mg.beef.app.core.data.session.TokenStore
+import mg.beef.app.core.sync.EntrySender
 import mg.beef.app.core.sync.SyncStore
 import mg.beef.app.core.sync.Synchronizer
 import mg.beef.app.core.sync.WorkSyncScheduler
 import mg.beef.app.core.ui.PhotoLoader
+import mg.beef.app.feature.album.data.DevicePhotoExporter
+import mg.beef.app.feature.album.data.RoomAlbumRepository
+import mg.beef.app.feature.album.domain.AlbumRepository
+import mg.beef.app.feature.crew.data.PreferencesWaitingMemory
+import mg.beef.app.feature.crew.domain.WaitingMemory
+import mg.beef.app.feature.goal.data.RoomGoalRepository
+import mg.beef.app.feature.goal.domain.GoalRepository
+import mg.beef.app.feature.meal.data.DevicePhotoImports
+import mg.beef.app.feature.meal.data.RoomMealDraftRepository
+import mg.beef.app.feature.meal.data.RoomMealEditRepository
+import mg.beef.app.feature.meal.data.RoomMealRepository
+import mg.beef.app.feature.meal.domain.MealDraftRepository
+import mg.beef.app.feature.meal.domain.MealEditRepository
+import mg.beef.app.feature.meal.domain.MealRepository
+import mg.beef.app.feature.meal.domain.PhotoImports
+import mg.beef.app.feature.menu.data.RoomMenuRepository
+import mg.beef.app.feature.menu.domain.MenuRepository
+import mg.beef.app.feature.notification.data.RoomNotificationRepository
+import mg.beef.app.feature.notification.domain.NotificationRepository
+import mg.beef.app.feature.order.data.OrderNotices
+import mg.beef.app.feature.order.data.RoomOrderRepository
+import mg.beef.app.feature.order.domain.OrderLink
+import mg.beef.app.feature.order.domain.OrderRepository
 import mg.beef.app.feature.outing.data.RoomOutingRepository
 import mg.beef.app.feature.outing.domain.OutingRepository
 import mg.beef.app.feature.place.data.RoomPlaceRepository
 import mg.beef.app.feature.place.domain.PlaceRepository
+import mg.beef.app.feature.profile.data.RoomProfileRepository
+import mg.beef.app.feature.profile.domain.ProfileRepository
 import mg.beef.app.feature.session.data.AccountRepository
 import mg.beef.app.feature.session.data.AccountStore
 import mg.beef.app.feature.session.data.forgetGoogleAccount
@@ -34,20 +70,64 @@ class AppServices(context: Context) {
         .connectTimeout(CONNECT_SECONDS, TimeUnit.SECONDS)
         .readTimeout(WAKE_UP_SECONDS, TimeUnit.SECONDS)
         .build()
+    val network = PhoneNetwork(context)
     private val database = BeefDatabase.open(context)
 
     // Hors de toute sauvegarde Android, comme la clé qui le chiffre.
     private val tokens = TokenStore(File(context.noBackupFilesDir, "session"), KeystoreCipher(), Dispatchers.IO)
-    private val api = BeefApi(BuildConfig.API_URL, client, tokens, Dispatchers.IO)
+    private val apiClient = ApiClient(BuildConfig.API_URL, client, tokens, Dispatchers.IO, network::isOnline)
+    private val api = BeefApi(apiClient)
+    private val entryApi = EntryApi(apiClient)
+    private val syncStore = SyncStore(database)
 
+    val photoFiles = PhotoFiles(File(context.filesDir, "photos"), Dispatchers.IO)
+    val galleryStore = GalleryStore(context)
+    val photoImports: PhotoImports =
+        DevicePhotoImports(context, photoFiles, DevicePhotoExporter(context), galleryStore)
     val syncScheduler = WorkSyncScheduler(context)
-    val synchronizer = Synchronizer(api, SyncStore(database), System::currentTimeMillis)
-    val sessionRepository =
-        AccountRepository(api, tokens, AccountStore(database), syncScheduler) { forgetGoogleAccount(context) }
-    val placeRepository: PlaceRepository = RoomPlaceRepository(database, syncScheduler)
-    val outingRepository: OutingRepository = RoomOutingRepository(database.meals())
+    val synchronizer = Synchronizer(
+        api = api,
+        store = syncStore,
+        sender = EntrySender(entryApi, PhotoUploader(client, Dispatchers.IO), photoFiles, syncStore::saveProgress),
+        now = System::currentTimeMillis
+    )
+    val sessionRepository = AccountRepository(
+        api = api,
+        tokens = tokens,
+        store = AccountStore(database, photoFiles),
+        scheduler = syncScheduler,
+        sendPending = { synchronizer.run() },
+        forgetGoogleAccount = { forgetGoogleAccount(context) }
+    )
+    val waitingMemory: WaitingMemory = PreferencesWaitingMemory(context)
+    val placeRepository: PlaceRepository = RoomPlaceRepository(database, syncScheduler, Dispatchers.Default)
+    val menuRepository: MenuRepository = RoomMenuRepository(database, syncScheduler)
+    val mealDraftRepository: MealDraftRepository =
+        RoomMealDraftRepository(database, photoFiles, syncScheduler, System::currentTimeMillis)
+    val mealRepository: MealRepository = RoomMealRepository(database, entryApi.meals, photoFiles, syncScheduler)
+    val mealEditRepository: MealEditRepository = RoomMealEditRepository(database, syncScheduler)
+    val orderRepository: OrderRepository = RoomOrderRepository(database, syncScheduler)
+    val goalRepository: GoalRepository = RoomGoalRepository(database, syncScheduler, System::currentTimeMillis)
+    val notificationRepository: NotificationRepository =
+        RoomNotificationRepository(database, syncScheduler, System::currentTimeMillis)
+    val profileRepository: ProfileRepository =
+        RoomProfileRepository(database, entryApi.profile, photoFiles, syncScheduler)
+    val orderNotices = OrderNotices(context, orderRepository, System::currentTimeMillis)
+
+    /** Commande touchée dans une notification, jusqu'à ce que l'app l'ouvre. */
+    val orderLink = MutableStateFlow<OrderLink?>(null)
+    val outingRepository: OutingRepository = RoomOutingRepository(database, syncScheduler)
+    val albumRepository: AlbumRepository = RoomAlbumRepository(database, mealRepository, photoFiles, syncScheduler)
     val photoLoader = PhotoLoader(
         client.newBuilder().cache(Cache(File(context.cacheDir, "photos"), PHOTO_CACHE_BYTES)).build(),
         Dispatchers.IO
     )
+
+    init {
+        CoroutineScope(SupervisorJob() + Dispatchers.Default).launch { orderNotices.follow() }
+    }
+
+    /** Une fois par passage réussi, rien ne presse. */
+    suspend fun deleteOrphanPhotos() =
+        photoFiles.deleteOrphans(System.currentTimeMillis(), database.mealDrafts()::isPhotoUsed)
 }

@@ -31,9 +31,20 @@ android {
         minSdk = 26
         targetSdk = 36
         versionCode = 1
-        versionName = "0.1.0"
+        versionName = "1.0.0"
         // Identifiant public du client Web. Absent, comme en CI, l'app se compile et la connexion le dit.
         buildConfigField("String", "GOOGLE_CLIENT_ID", "\"${buildSetting("beef.googleClientId").orEmpty()}\"")
+    }
+
+    // La clé reste hors du dépôt. Sans elle, l'APK de version se construit, non signé.
+    val keystorePath = providers.environmentVariable("BEEF_KEYSTORE_PATH").orNull
+    val releaseSigning = keystorePath?.let { path ->
+        signingConfigs.create("release") {
+            storeFile = file(path)
+            storePassword = providers.environmentVariable("BEEF_KEYSTORE_PASSWORD").get()
+            keyAlias = "beef"
+            keyPassword = providers.environmentVariable("BEEF_KEYSTORE_PASSWORD").get()
+        }
     }
 
     buildTypes {
@@ -47,6 +58,7 @@ android {
             if (isMeasure) proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"))
         }
         release {
+            signingConfig = releaseSigning
             buildConfigField("String", "API_URL", "\"${apiUrl.orEmpty()}\"")
             isMinifyEnabled = true
             isShrinkResources = true
@@ -72,7 +84,18 @@ android {
     // Robolectric lit les ressources et les schémas de la base.
     // Seul le build debug les emporte, pour les tests de migration.
     sourceSets.named("debug") { assets.directories.add("$projectDir/schemas") }
-    testOptions { unitTests.isIncludeAndroidResources = true }
+    testOptions {
+        unitTests.isIncludeAndroidResources = true
+        unitTests.all { test ->
+            // Les heures attendues sont celles de Diego, quel que soit le réglage de la machine.
+            test.systemProperty("user.timezone", "Indian/Antananarivo")
+            // La CI tourne avec --quiet : sans cela, elle ne dit pas quel test échoue.
+            test.testLogging.quiet {
+                events("failed")
+                exceptionFormat = org.gradle.api.tasks.testing.logging.TestExceptionFormat.FULL
+            }
+        }
+    }
 
     lint {
         warningsAsErrors = true
@@ -146,6 +169,7 @@ dependencies {
     implementation(libs.androidx.credentials)
     implementation(libs.androidx.credentials.play)
     implementation(libs.googleid)
+    implementation(libs.androidx.exifinterface)
 
     testImplementation(libs.junit)
     testImplementation(libs.kotlinx.coroutines.test)

@@ -20,6 +20,7 @@ final class DeleteAccount
 
     public function __construct(
         private readonly ErasePhotos $erasePhotos,
+        private readonly SaveProfilePhoto $savePhoto,
         private readonly LeaveCrew $leaveCrew,
     ) {}
 
@@ -29,6 +30,8 @@ final class DeleteAccount
         while (($photos = $this->nextPhotos($user))->isNotEmpty()) {
             $this->erasePhotos->handle($photos);
         }
+
+        $this->savePhoto->handle($user, null);
 
         DB::transaction(function () use ($user): void {
             $this->leaveCrew->handle($user);
@@ -40,6 +43,7 @@ final class DeleteAccount
             ]);
             // Après la mise à jour, dont le verrou arrête un ajout de favori en cours.
             DB::table('favorites')->where('user_id', $user->id)->delete();
+            DB::table('contributions')->where('author_id', $user->id)->update(['author_id' => null]);
         }, self::DEADLOCK_ATTEMPTS);
     }
 

@@ -36,9 +36,10 @@ it('never shows the others ratings to a participant who has not rated', function
 });
 
 it('shows every rating once I have rated a revealed meal', function (): void {
+    $item = eat($this->meal, [$this->user]);
     $this->travel(48)->hours();
 
-    $response = $this->putJson("/api/v1/meals/{$this->meal->id}/rating", onSiteScores())
+    $response = $this->putJson("/api/v1/meals/{$this->meal->id}/rating", onSiteScores(4, $item))
         ->assertOk()->assertJsonCount(2, 'data.ratings');
 
     assertMatchesContract($response, 'put', '/meals/{meal}/rating');
@@ -102,6 +103,7 @@ it('refuses every new route without a token', function (string $method, string $
     assertMatchesContract($response, strtolower($method), $path);
 })->with([
     ['GET', '/places'], ['POST', '/places'], ['GET', '/meals'], ['POST', '/meals'],
-    ['GET', '/meals/{meal}'], ['PUT', '/meals/{meal}/rating'], ['GET', '/crews/current/progress'], ['POST', '/places/{place}/menu-items'],
+    ['GET', '/meals/{meal}'], ['DELETE', '/meals/{meal}'], ['PUT', '/meals/{meal}/dishes'],
+    ['PUT', '/meals/{meal}/participation'], ['DELETE', '/meals/{meal}/participation'], ['PUT', '/meals/{meal}/rating'], ['GET', '/crews/current/progress'], ['POST', '/places/{place}/menu-items'],
     ['PATCH', '/places/{place}'], ['PATCH', '/menu-items/{menuItem}'],
 ]);

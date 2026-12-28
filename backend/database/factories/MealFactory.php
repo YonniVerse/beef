@@ -26,6 +26,7 @@ final class MealFactory extends Factory
             'mode' => 'on_site',
             'proof_type' => 'position',
             'is_whole_crew' => false,
+            'member_ids' => [],
         ];
     }
 }

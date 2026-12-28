@@ -12,6 +12,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.text.TextStyle
 
 /** Photo recadrée, ou fond uni avec l'initiale du nom. Le nom est toujours écrit à côté : TalkBack ignore l'image. */
 @Composable
@@ -20,7 +21,8 @@ fun PhotoOrInitial(
     name: String,
     tone: Color,
     modifier: Modifier = Modifier,
-    size: PhotoSize = PhotoSize.FULL
+    size: PhotoSize = PhotoSize.FULL,
+    initialStyle: TextStyle = BeefText.initial
 ) {
     val photo = rememberPhoto(path, size)
     if (photo != null) {
@@ -28,7 +30,7 @@ fun PhotoOrInitial(
         Image(image, contentDescription = null, contentScale = ContentScale.Crop, modifier = modifier)
     } else {
         Box(modifier.background(tone).clearAndSetSemantics { }, contentAlignment = Alignment.Center) {
-            if (path == null) Text(initialOf(name), color = TintedPage.text, style = BeefText.initial)
+            if (path == null) Text(initialOf(name), color = TintedPage.text, style = initialStyle)
         }
     }
 }

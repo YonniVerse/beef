@@ -25,6 +25,7 @@ class AccountRepository(
     private val tokens: TokenStore,
     private val store: AccountStore,
     private val scheduler: SyncScheduler,
+    private val sendPending: suspend () -> Unit,
     private val forgetGoogleAccount: suspend () -> Unit
 ) : SessionRepository {
     override val session: Flow<Session> = store.observe(tokens.token)
@@ -32,36 +33,45 @@ class AccountRepository(
     // Une création sans réponse a pu réussir : la rejouer avec le même identifiant ne crée pas de deuxième bande.
     private var draft: NewCrewPayload? = null
 
-    override suspend fun signIn(idToken: String): SessionResult = when (val result = api.signIn(idToken)) {
-        is ApiResult.Success -> openSession(result.value)
+    /** Une suppression sans réponse a pu réussir : la demande suivante trouve alors une session fermée. */
+    private var isDeletionUncertain = false
+
+    override suspend fun signIn(idToken: String, losesUnfinished: Boolean): SessionResult = when (
+        val result = api.signIn(idToken)
+    ) {
+        is ApiResult.Success -> openSession(result.value, losesUnfinished)
         is ApiResult.Refused, ApiResult.Unauthenticated -> failed(SessionError.SIGN_IN_REFUSED)
         is ApiResult.Unavailable -> failed(result.outage.toError())
     }
 
     /** La bande est lue avant d'ouvrir la session, pour ne pas montrer à tort l'écran de création. */
-    suspend fun openSession(opened: SessionPayload): SessionResult {
+    suspend fun openSession(opened: SessionPayload, losesUnfinished: Boolean = false): SessionResult {
         val result = api.currentCrew(opened.token)
         return when {
-            result is ApiResult.Success -> keepSession(opened, result.value.toRows())
-            result.saysNoCrew() -> keepSession(opened, crew = null)
+            result is ApiResult.Success -> keepSession(opened, result.value.toRows(), losesUnfinished)
+            result.saysNoCrew() -> keepSession(opened, crew = null, losesUnfinished)
             else -> result.toFailure()
         }
     }
 
-    private suspend fun keepSession(opened: SessionPayload, crew: CrewWithMembers?): SessionResult {
-        if (!store.open(opened.user.id, crew)) {
+    private suspend fun keepSession(
+        opened: SessionPayload,
+        crew: CrewWithMembers?,
+        losesUnfinished: Boolean
+    ): SessionResult {
+        store.open(opened.user.id, crew, losesUnfinished)?.let { refusal ->
             api.closeSession(opened.token)
-            return failed(SessionError.OTHER_ACCOUNT_PENDING)
+            return failed(refusal)
         }
         tokens.save(opened.token)
         scheduler.request()
         return SessionResult.Done
     }
 
-    override suspend fun signOut(): SessionResult {
-        if (store.hasPendingEntries()) {
-            scheduler.request()
-            return failed(SessionError.ENTRIES_PENDING)
+    override suspend fun signOut(losesUnfinished: Boolean): SessionResult {
+        store.refusalToLeave(losesUnfinished)?.let {
+            if (it == SessionError.ENTRIES_PENDING) scheduler.request()
+            return failed(it)
         }
         scheduler.cancel()
         tokens.current()?.let {
@@ -82,13 +92,42 @@ class AccountRepository(
     override suspend fun joinCrew(code: InviteCode): SessionResult = enterCrew(api.joinCrew(code.value))
 
     override suspend fun refreshCrew(): SessionResult {
+        val askedId = store.currentCrewId()
         val result = api.currentCrew()
-        if (result.saysNoCrew()) {
-            store.saveCrew(null)
-            scheduler.request()
-            return SessionResult.Done
+        val crew = when {
+            result is ApiResult.Success -> result.value.toRows()
+            result.saysNoCrew() -> null
+            else -> return result.toFailure()
         }
-        return enterCrew(result)
+        if (store.updateCrew(askedId, crew)) scheduler.request()
+        return SessionResult.Done
+    }
+
+    override suspend fun leaveCrew(losesUnfinished: Boolean): SessionResult {
+        if (store.hasPendingEntries()) sendPending()
+        store.refusalToLeave(losesUnfinished)?.let { return failed(it) }
+        val result = api.leaveCrew()
+        if (result is ApiResult.Success) {
+            store.leaveCrew()
+            scheduler.request()
+        }
+        return result.toSessionResult()
+    }
+
+    override suspend fun deleteAccount(losesUnfinished: Boolean): SessionResult {
+        if (store.hasPendingEntries()) sendPending()
+        store.refusalToLeave(losesUnfinished)?.let { return failed(it) }
+        val result = api.deleteAccount()
+        val isAlreadyDone = isDeletionUncertain && result is ApiResult.Unauthenticated
+        isDeletionUncertain = result is ApiResult.Unavailable
+        val isDeleted = result is ApiResult.Success || isAlreadyDone
+        if (isDeleted) {
+            scheduler.cancel()
+            tokens.current()?.let { tokens.forget(it) }
+            store.erase()
+            forgetGoogleAccount()
+        }
+        return if (isDeleted) SessionResult.Done else result.toFailure()
     }
 
     private suspend fun enterCrew(result: ApiResult<CrewPayload>): SessionResult {
@@ -100,6 +139,8 @@ class AccountRepository(
 }
 
 private fun ApiResult<*>.saysNoCrew() = this is ApiResult.Refused && code == NO_CREW
+
+private fun ApiResult<*>.toSessionResult() = if (this is ApiResult.Success) SessionResult.Done else toFailure()
 
 private fun failed(error: SessionError) = SessionResult.Failed(error)
 

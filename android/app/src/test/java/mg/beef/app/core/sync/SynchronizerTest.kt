@@ -2,6 +2,7 @@ package mg.beef.app.core.sync
 
 import android.app.Application
 import java.util.concurrent.TimeUnit
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import mg.beef.app.core.data.PageJson
@@ -9,13 +10,15 @@ import mg.beef.app.core.data.ServerRule
 import mg.beef.app.core.data.USER_ID
 import mg.beef.app.core.data.crewJson
 import mg.beef.app.core.data.database.SyncStateEntity
+import mg.beef.app.core.data.dishJson
 import mg.beef.app.core.data.goalJson
 import mg.beef.app.core.data.mealJson
 import mg.beef.app.core.data.placeJson
-import mg.beef.app.feature.outing.data.RoomOutingRepository
+import mg.beef.app.core.domain.RefusalReason
 import mg.beef.app.feature.place.data.RoomPlaceRepository
 import mg.beef.app.feature.place.domain.CityArea
 import mg.beef.app.feature.place.domain.Place
+import mg.beef.app.feature.place.domain.PlaceContact
 import mg.beef.app.feature.place.domain.PlaceType
 import mockwebserver3.MockResponse
 import mockwebserver3.SocketEffect
@@ -38,8 +41,8 @@ class SynchronizerTest {
     @get:Rule
     val phone = ServerRule()
     private var now = 1_000_000L
-    private val places by lazy { RoomPlaceRepository(phone.database, phone.scheduler) }
-    private val synchronizer by lazy { Synchronizer(phone.api, SyncStore(phone.database)) { now } }
+    private val places by lazy { RoomPlaceRepository(phone.database, phone.scheduler, Dispatchers.Default) }
+    private val synchronizer by lazy { phone.synchronizer { now } }
 
     @Before
     fun signIn() = runBlocking {
@@ -87,11 +90,9 @@ class SynchronizerTest {
 
     @Test
     fun `un repas arrive avec ses frais, ses notes visibles et ses photos`() {
-        val dish = """{"id":"d1","placeId":"p1","name":"Reine","category":"pizza","price":32000,
-            "ingredients":null,"isRetired":true}"""
         val lists = mapOf(
             "places" to listOf(placeJson("p1")),
-            "menuItems" to listOf(dish),
+            "menuItems" to listOf(dishJson("d1", "Reine", isRetired = true)),
             "meals" to listOf(mealJson("m1", photoIds = listOf("f1", "f2")))
         )
         answerPage(PageJson("k1", lists = lists))
@@ -105,11 +106,32 @@ class SynchronizerTest {
         answerPage(PageJson("k2", deletedPhotoIds = listOf("f1")))
         sync()
 
-        val memory = runBlocking { phone.database.meals().observeMemories().first().single() }
+        val memory = runBlocking { phone.database.meals().memories().single() }
         assertEquals(listOf("f2"), memory.photos.map { it.id })
         assertEquals(25 to 1000L, memory.meal.waitMinutes to memory.meal.packagingFee)
-        val outing = runBlocking { RoomOutingRepository(phone.database.meals()).outings().first().single() }
-        assertEquals(listOf("Ana", "Ben"), outing.members.map { it.name })
+        assertEquals(listOf("Ana", "Ben"), memory.participants.map { it.name })
+    }
+
+    @Test
+    fun `les infos de l'administration arrivent, et la photo passe devant celle des repas`() {
+        val facts = """"phone":"032 00","openingHours":"Lundi\nMardi","isClosed":true,"photoUrl":"https://x/g",
+            "photoThumbnailUrl":"https://x/v","photoCredit":"Ana","""
+        val lists = mapOf(
+            "places" to listOf(placeJson("p1").replaceFirst("{", "{$facts")),
+            "meals" to listOf(mealJson("m1", photoIds = listOf("f1")))
+        )
+        answerPage(PageJson("k1", lists = lists))
+        sync()
+
+        val place = runBlocking { places.places.first().single() }
+        assertEquals(PlaceContact("032 00", "Lundi\nMardi"), place.contact)
+        assertEquals("https://x/v" to "https://x/g", place.photo to place.largePhoto)
+        assertEquals("Ana" to true, place.photoCredit to place.isClosed)
+        assertEquals(
+            "Les anciens repas restent",
+            1,
+            runBlocking { phone.database.meals().memories() }.size
+        )
     }
 
     @Test
@@ -150,7 +172,8 @@ class SynchronizerTest {
 
         answerPage(PageJson("k2", cancelledOutingIds = listOf("s1")))
         sync()
-        assertTrue((column("SELECT id FROM outings") + column("SELECT answer FROM outing_answers")).isEmpty())
+        assertEquals(0, runBlocking { phone.database.plans().openOutings() }.size)
+        assertEquals(emptyList<String>(), column("SELECT answer FROM outing_answers"))
     }
 
     @Test
@@ -259,7 +282,7 @@ class SynchronizerTest {
         assertEquals(SyncOutcome.DONE, sync())
 
         assertEquals(0, pendingCount())
-        assertEquals("Un", runBlocking { places.refusal.first() }?.placeName)
+        assertEquals("Un", runBlocking { places.refusal.first() }?.label)
     }
 
     @Test
@@ -275,7 +298,7 @@ class SynchronizerTest {
 
         assertEquals(listOf("Neuf"), placeNames())
         val refusal = runBlocking { places.refusal.first() }
-        assertEquals("Doublon" to true, refusal?.placeName to refusal?.isDuplicate)
+        assertEquals("Doublon" to RefusalReason.DUPLICATE, refusal?.label to refusal?.reason)
     }
 
     @Test

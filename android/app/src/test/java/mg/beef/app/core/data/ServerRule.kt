@@ -5,13 +5,21 @@ import androidx.room.Room
 import java.io.File
 import java.util.concurrent.TimeUnit
 import kotlinx.coroutines.Dispatchers
+import mg.beef.app.core.data.api.ApiClient
 import mg.beef.app.core.data.api.BeefApi
+import mg.beef.app.core.data.api.EntryApi
 import mg.beef.app.core.data.database.BeefDatabase
+import mg.beef.app.core.data.photo.PhotoFiles
+import mg.beef.app.core.data.photo.PhotoUploader
 import mg.beef.app.core.data.session.TokenCipher
 import mg.beef.app.core.data.session.TokenStore
+import mg.beef.app.core.sync.EntrySender
 import mg.beef.app.core.sync.SyncScheduler
+import mg.beef.app.core.sync.SyncStore
+import mg.beef.app.core.sync.Synchronizer
 import mockwebserver3.MockResponse
 import mockwebserver3.MockWebServer
+import mockwebserver3.RecordedRequest
 import okhttp3.OkHttpClient
 import org.junit.rules.ExternalResource
 import org.junit.rules.TemporaryFolder
@@ -28,6 +36,14 @@ class ServerRule : ExternalResource() {
         private set
     lateinit var api: BeefApi
         private set
+    lateinit var entryApi: EntryApi
+        private set
+    lateinit var photos: PhotoFiles
+        private set
+    private lateinit var client: OkHttpClient
+
+    /** Ce qu'Android dit du réseau, que le serveur réponde ou non. */
+    var isOnline = true
 
     override fun before() {
         folder.create()
@@ -35,9 +51,20 @@ class ServerRule : ExternalResource() {
         val context: Context = RuntimeEnvironment.getApplication()
         database = Room.inMemoryDatabaseBuilder(context, BeefDatabase::class.java).build()
         tokens = TokenStore(File(folder.root, "session"), ReversingCipher, Dispatchers.IO)
-        val client = OkHttpClient.Builder().readTimeout(1, TimeUnit.SECONDS).build()
-        api = BeefApi(server.url("/api/v1/").toString(), client, tokens, Dispatchers.IO)
+        client = OkHttpClient.Builder().readTimeout(1, TimeUnit.SECONDS).build()
+        val apiClient = ApiClient(server.url("/api/v1/").toString(), client, tokens, Dispatchers.IO) { isOnline }
+        api = BeefApi(apiClient)
+        entryApi = EntryApi(apiClient)
+        photos = PhotoFiles(File(folder.root, "photos"), Dispatchers.IO)
     }
+
+    fun synchronizer(now: () -> Long): Synchronizer {
+        val store = SyncStore(database)
+        return Synchronizer(api, store, sender(store), now)
+    }
+
+    fun sender(store: SyncStore) =
+        EntrySender(entryApi, PhotoUploader(client, Dispatchers.IO), photos, store::saveProgress)
 
     override fun after() {
         database.close()
@@ -53,8 +80,10 @@ class ServerRule : ExternalResource() {
 
     /** « POST /places », dans l'ordre d'arrivée. */
     fun receivedRequests(): List<String> = generateSequence { server.takeRequest(0, TimeUnit.SECONDS) }
-        .map { "${it.method} ${it.url.encodedPath.removePrefix("/api/v1")}" }.toList()
+        .map { it.line() }.toList()
 }
+
+fun RecordedRequest.line() = "$method ${url.encodedPath.removePrefix("/api/v1")}"
 
 class CountingScheduler : SyncScheduler {
     var requestCount = 0

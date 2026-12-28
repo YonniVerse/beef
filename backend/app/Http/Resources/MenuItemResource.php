@@ -27,6 +27,8 @@ final class MenuItemResource extends JsonResource
             'note' => $this->note,
             'isCounted' => $this->is_counted,
             'isRetired' => $this->is_retired,
+            'isFromCommunity' => $this->is_from_community,
+            'priceChangedAt' => $this->price_changed_at?->toIso8601String(),
         ];
     }
 }

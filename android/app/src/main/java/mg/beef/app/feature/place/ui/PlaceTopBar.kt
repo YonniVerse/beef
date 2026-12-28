@@ -26,15 +26,17 @@ import mg.beef.app.R
 import mg.beef.app.core.ui.BeefText
 import mg.beef.app.core.ui.RoundButton
 import mg.beef.app.core.ui.TintedPage
+import mg.beef.app.core.ui.nameLines
+import mg.beef.app.feature.place.domain.Place
 
 private val ColoringDistance = 60.dp
 
 /** La barre prend sa couleur au rythme du doigt, juste quand le grand titre passe dessous. */
 @Composable
 fun PlaceTopBar(
-    name: String,
+    place: Place,
     tint: Color,
-    onClose: () -> Unit,
+    actions: PlaceActions,
     scrolled: Density.() -> Float,
     titleTop: Dp,
     modifier: Modifier = Modifier
@@ -51,17 +53,19 @@ fun PlaceTopBar(
             .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Top + WindowInsetsSides.Horizontal))
             .padding(horizontal = 16.dp, vertical = 10.dp)
     ) {
-        RoundButton(R.drawable.ic_close, stringResource(R.string.close_action), onClose)
+        RoundButton(R.drawable.ic_close, stringResource(R.string.close_action), actions.onClose)
         Text(
-            text = name,
+            text = place.name,
             color = TintedPage.text,
             style = BeefText.cardTitle,
-            maxLines = 1,
+            maxLines = nameLines(),
             overflow = TextOverflow.Ellipsis,
             // Le grand titre est déjà lu par TalkBack.
             modifier = Modifier
+                .weight(1f)
                 .clearAndSetSemantics { }
                 .graphicsLayer { alpha = shownShare(size.height) }
         )
+        FavoriteButton(place.isFavorite, actions.onFavorite)
     }
 }

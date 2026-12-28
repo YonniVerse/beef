@@ -31,6 +31,7 @@ private fun hanken(weight: FontWeight) = Font(
 
 object BeefText {
     val body = TextStyle(fontFamily = Hanken, fontSize = 16.sp, lineHeight = 1.4.em)
+    val small = body.copy(fontSize = 14.sp)
     val label = body.copy(fontWeight = FontWeight.SemiBold)
     val action = label.copy(fontSize = 17.sp, lineHeight = 1.2.em)
     val rating = label.copy(fontWeight = FontWeight.Bold, fontSize = 20.sp, fontFeatureSettings = "tnum")
@@ -59,6 +60,14 @@ object BeefText {
     val face: TextStyle
         @Composable @ReadOnlyComposable
         get() = label.copy(fontSize = cappedSize(14, 16), lineHeight = 1.em)
+
+    /** Une date dans la grille du calendrier. */
+    val day: TextStyle
+        @Composable @ReadOnlyComposable
+        get() = label.copy(fontSize = cappedSize(16, 24), lineHeight = 1.em)
+    val badge: TextStyle
+        @Composable @ReadOnlyComposable
+        get() = label.copy(fontWeight = FontWeight.Bold, fontSize = cappedSize(13, 16), lineHeight = 1.2.em)
     val attribution: TextStyle
         @Composable @ReadOnlyComposable
         get() = body.copy(fontSize = cappedSize(12, 15))

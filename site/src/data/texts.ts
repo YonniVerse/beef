@@ -1,14 +1,14 @@
 import { release } from './release';
 
 export const texts = {
-    title: 'Beef, goûter toute la carte entre potes',
+    title: 'Beef, note tes restos avec tes potes',
     description:
-        'Une application Android pour goûter toute la carte de vos restos à plusieurs, noter chaque plat et garder les photos.',
+        "Une application Android pour noter les plats de tes restos avec tes potes, garder les photos et voir ce qu'il vous reste à goûter.",
     skip: 'Aller au contenu',
     download: release.isPublished ? 'Télécharger' : 'Bientôt disponible',
     hero: {
         name: 'Beef',
-        pitch: 'Goûtez toute la carte de vos restos, entre potes.',
+        pitch: 'Note tes restos avec tes potes.',
         button: 'Télécharger pour Android',
         facts: `Android ${release.minimumAndroid} ou plus récent, ${release.sizeInMegabytes} Mo.`,
         discover: 'Voir comment ça marche',

@@ -40,7 +40,7 @@ final class CreateGoal
             }
 
             if ($goal->place_id !== null) {
-                Place::lockEatery($goal->place_id);
+                Place::lockEateryForCrew($goal->place_id, $crew->id);
             }
 
             $goal->save();

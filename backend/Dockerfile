@@ -15,11 +15,20 @@ RUN addgroup -g "${GID}" beef \
 ENV SERVER_NAME=:8000
 USER beef
 
+FROM node:26.13.1-alpine AS frontend
+WORKDIR /app
+COPY package.json package-lock.json ./
+RUN npm ci --no-audit --no-fund
+COPY resources ./resources
+COPY vite.config.ts tsconfig.json ./
+RUN npm run build
+
 FROM base AS vendor
 COPY --from=composer:2.11.4 /usr/bin/composer /usr/local/bin/composer
 COPY composer.json composer.lock ./
 RUN composer install --no-dev --no-scripts --no-autoloader --prefer-dist --no-interaction --no-progress
 COPY . .
+COPY --from=frontend /app/public/build /app/public/build
 RUN composer dump-autoload --optimize --classmap-authoritative --no-dev
 
 FROM base AS production

@@ -4,6 +4,7 @@ import androidx.room.Dao
 import androidx.room.Embedded
 import androidx.room.Entity
 import androidx.room.ForeignKey
+import androidx.room.ForeignKey.Companion.CASCADE
 import androidx.room.Insert
 import androidx.room.PrimaryKey
 import androidx.room.Query
@@ -41,8 +42,15 @@ interface CrewDao {
     @Query("SELECT * FROM crews LIMIT 1")
     fun observe(): Flow<CrewWithMembers?>
 
+    @Transaction
+    @Query("SELECT * FROM crews LIMIT 1")
+    suspend fun current(): CrewWithMembers?
+
     @Query("SELECT id FROM crews LIMIT 1")
     suspend fun currentId(): String?
+
+    @Query("SELECT * FROM crew_members")
+    suspend fun members(): List<CrewMemberEntity>
 
     /** Une bande nulle efface celle du téléphone. */
     @Transaction

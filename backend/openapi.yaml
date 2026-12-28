@@ -279,8 +279,9 @@ paths:
         '200': {description: 'Lieu corrigé', content: {application/json: {schema: {$ref: '#/components/schemas/PlaceEnvelope'}}}}
         '429': {$ref: '#/components/responses/TooManyAttempts'}
         '401': {$ref: '#/components/responses/Unauthenticated'}
+        '403': {description: 'not_place_author', content: {application/json: {schema: {$ref: '#/components/schemas/Error'}}}}
         '404': {description: 'place_not_found', content: {application/json: {schema: {$ref: '#/components/schemas/Error'}}}}
-        '409': {description: 'place_in_use : un lieu qui a une carte, un repas, un favori ou un objectif ne devient pas un spot', content: {application/json: {schema: {$ref: '#/components/schemas/Error'}}}}
+        '409': {description: 'place_verified ou place_in_use : un lieu vérifié ne se modifie plus, un lieu utilisé ne devient pas un spot', content: {application/json: {schema: {$ref: '#/components/schemas/Error'}}}}
         '422': {description: 'place_out_of_city ou saisie invalide', content: {application/json: {schema: {oneOf: [{$ref: '#/components/schemas/Error'}, {$ref: '#/components/schemas/ValidationError'}]}}}}
   /places/{place}/favorite:
     put:
@@ -374,33 +375,34 @@ paths:
         '404': {description: 'no_crew', content: {application/json: {schema: {$ref: '#/components/schemas/Error'}}}}
         '422': {description: 'invalid_cursor', content: {application/json: {schema: {$ref: '#/components/schemas/Error'}}}}
     post:
-      summary: 'Enregistre un repas, rejouable'
+      summary: 'Ouvre un repas, rejouable'
+      description: 'Même bande, même lieu, même mode et moins de 2 h d''écart avec un repas déjà ouvert : le serveur réunit les deux et répond 200 avec le repas gardé, dont l''id diffère de celui envoyé. L''id envoyé reste accepté par toutes les routes. Les participants et les plats s''additionnent ; attente, frais et endroit déjà connus restent.'
       requestBody:
         required: true
         content:
           application/json:
             schema:
               type: object
-              required: [id, placeId, eatenAt, mode, proofType, participantIds, dishes]
+              required: [id, placeId, eatenAt, mode, proofType, participants]
               properties:
                 id: {type: string, format: uuid}
                 placeId: {type: string, format: uuid}
                 eatenAt: {type: string, format: date-time}
                 mode: {type: string, enum: [on_site, takeaway, delivery]}
                 proofType: {type: string, enum: [position, photo_position, photo]}
+                orderId: {type: string, format: uuid, nullable: true, description: 'Commande à emporter ou livrée, facultative'}
                 waitMinutes: {type: integer, minimum: 0, maximum: 600, nullable: true, description: 'Hors place seulement'}
                 packagingFee: {type: integer, minimum: 0, maximum: 100000000, nullable: true, description: 'Ariary, hors place seulement'}
                 deliveryFee: {type: integer, minimum: 0, maximum: 100000000, nullable: true, description: 'Ariary, en livraison seulement'}
                 eatenAtPlaceId: {type: string, format: uuid, nullable: true, description: 'Où on a mangé, hors place seulement'}
-                participantIds: {type: array, minItems: 2, maxItems: 50, items: {type: string, format: uuid}}
-                dishes:
+                participants:
                   type: array
-                  description: 'Chaque participant a mangé au moins un plat de la carte du lieu. Sans price, le prix de la carte est copié.'
-                  minItems: 1
-                  maxItems: 100
-                  items: {type: object, additionalProperties: false, required: [menuItemId, eaterIds], properties: {menuItemId: {type: string, format: uuid}, sizeLabel: {type: string, maxLength: 40, nullable: true}, price: {type: integer, minimum: 0, maximum: 100000000, nullable: true}, eaterIds: {type: array, minItems: 1, maxItems: 50, items: {type: string, format: uuid}}}}
+                  description: 'Qui était là, avec ses plats de la carte du lieu. Sans plat, la personne les ajoute elle-même. Sans price, le prix de la carte est copié.'
+                  minItems: 2
+                  maxItems: 50
+                  items: {type: object, required: [id], properties: {id: {type: string, format: uuid}, dishes: {type: array, maxItems: 100, items: {$ref: '#/components/schemas/DishChoice'}}}}
       responses:
-        '200': {description: 'Repas déjà enregistré', content: {application/json: {schema: {$ref: '#/components/schemas/MealEnvelope'}}}}
+        '200': {description: 'Repas déjà enregistré, ou réuni à un repas déjà ouvert', content: {application/json: {schema: {$ref: '#/components/schemas/MealEnvelope'}}}}
         '201': {description: 'Repas enregistré', content: {application/json: {schema: {$ref: '#/components/schemas/MealEnvelope'}}}}
         '429': {$ref: '#/components/responses/TooManyAttempts'}
         '401': {$ref: '#/components/responses/Unauthenticated'}
@@ -417,7 +419,7 @@ paths:
         '401': {$ref: '#/components/responses/Unauthenticated'}
         '404': {description: 'no_crew ou meal_not_found', content: {application/json: {schema: {$ref: '#/components/schemas/Error'}}}}
     patch:
-      summary: 'Corrige l''attente, les frais et l''endroit où on a mangé : tout participant, avant ou après la révélation. Un champ nul est effacé'
+      summary: 'Corrige l''heure, l''attente, les frais et l''endroit où on a mangé : tout participant, avant ou après la révélation. Un champ nul est effacé, sauf l''heure'
       parameters: [{name: meal, in: path, required: true, schema: {type: string}}]
       requestBody:
         required: true
@@ -427,6 +429,7 @@ paths:
               type: object
               additionalProperties: false
               properties:
+                eatenAt: {type: string, format: date-time}
                 waitMinutes: {type: integer, minimum: 0, maximum: 600, nullable: true, description: 'Hors place seulement'}
                 packagingFee: {type: integer, minimum: 0, maximum: 100000000, nullable: true, description: 'Ariary, hors place seulement'}
                 deliveryFee: {type: integer, minimum: 0, maximum: 100000000, nullable: true, description: 'Ariary, en livraison seulement'}
@@ -437,10 +440,55 @@ paths:
         '401': {$ref: '#/components/responses/Unauthenticated'}
         '403': {description: 'not_a_participant', content: {application/json: {schema: {$ref: '#/components/schemas/Error'}}}}
         '404': {description: 'no_crew ou meal_not_found', content: {application/json: {schema: {$ref: '#/components/schemas/Error'}}}}
-        '422': {description: 'invalid_extras ou saisie invalide', content: {application/json: {schema: {oneOf: [{$ref: '#/components/schemas/Error'}, {$ref: '#/components/schemas/ValidationError'}]}}}}
+        '422': {description: 'invalid_extras, meal_in_future ou saisie invalide', content: {application/json: {schema: {oneOf: [{$ref: '#/components/schemas/Error'}, {$ref: '#/components/schemas/ValidationError'}]}}}}
+    delete:
+      summary: 'Supprime un repas ouvert par erreur, rejouable : son auteur, tant que personne d''autre n''a rien rempli'
+      description: 'Ses photos sont effacées et sa sortie redevient prévue. Un identifiant supprimé ne peut plus être ouvert.'
+      parameters: [{name: meal, in: path, required: true, schema: {type: string}}]
+      responses:
+        '204': {description: 'Repas supprimé'}
+        '429': {$ref: '#/components/responses/TooManyAttempts'}
+        '401': {$ref: '#/components/responses/Unauthenticated'}
+        '403': {description: 'not_meal_author', content: {application/json: {schema: {$ref: '#/components/schemas/Error'}}}}
+        '404': {description: 'no_crew ou meal_not_found', content: {application/json: {schema: {$ref: '#/components/schemas/Error'}}}}
+        '409': {description: 'meal_shared', content: {application/json: {schema: {$ref: '#/components/schemas/Error'}}}}
+        '503': {description: 'photos_unavailable', content: {application/json: {schema: {$ref: '#/components/schemas/Error'}}}}
+  /meals/{meal}/dishes:
+    put:
+      summary: 'Remplace les plats d''une personne : les miens, ou ceux d''un autre participant avec userId'
+      description: 'Un plat gardé conserve sa note de goût. Pour quelqu''un d''autre, l''envoi est accepté sans effet dès que cette personne a rempli ou confirmé sa part. Après la révélation, seuls passent le rejeu à l''identique et la première saisie d''une personne pour elle-même. Une liste vide, pour ma part seulement, la remet à « rien de saisi » tant que je n''ai pas noté et que le repas n''est pas révélé.'
+      parameters: [{name: meal, in: path, required: true, schema: {type: string}}]
+      requestBody: {required: true, content: {application/json: {schema: {type: object, additionalProperties: false, required: [dishes], properties: {userId: {type: string, format: uuid, nullable: true, description: 'Absent : ma part'}, dishes: {type: array, maxItems: 100, items: {$ref: '#/components/schemas/DishChoice'}}}}}}}
+      responses:
+        '200': {description: 'Repas avec cette part', content: {application/json: {schema: {$ref: '#/components/schemas/MealEnvelope'}}}}
+        '429': {$ref: '#/components/responses/TooManyAttempts'}
+        '401': {$ref: '#/components/responses/Unauthenticated'}
+        '403': {description: 'not_a_participant, pour moi ou pour userId', content: {application/json: {schema: {$ref: '#/components/schemas/Error'}}}}
+        '404': {description: 'no_crew ou meal_not_found', content: {application/json: {schema: {$ref: '#/components/schemas/Error'}}}}
+        '409': {description: 'meal_revealed ou share_rated', content: {application/json: {schema: {$ref: '#/components/schemas/Error'}}}}
+        '422': {description: 'invalid_dishes ou saisie invalide', content: {application/json: {schema: {oneOf: [{$ref: '#/components/schemas/Error'}, {$ref: '#/components/schemas/ValidationError'}]}}}}
+  /meals/{meal}/participation:
+    put:
+      summary: 'J''y étais, rejouable, jusqu''à la révélation'
+      parameters: [{name: meal, in: path, required: true, schema: {type: string}}]
+      responses:
+        '200': {description: 'Repas avec moi', content: {application/json: {schema: {$ref: '#/components/schemas/MealEnvelope'}}}}
+        '429': {$ref: '#/components/responses/TooManyAttempts'}
+        '401': {$ref: '#/components/responses/Unauthenticated'}
+        '404': {description: 'no_crew ou meal_not_found', content: {application/json: {schema: {$ref: '#/components/schemas/Error'}}}}
+        '409': {description: 'meal_revealed', content: {application/json: {schema: {$ref: '#/components/schemas/Error'}}}}
+    delete:
+      summary: 'Je n''y étais pas, rejouable : tant que je n''ai rien rempli et qu''il reste deux personnes'
+      parameters: [{name: meal, in: path, required: true, schema: {type: string}}]
+      responses:
+        '200': {description: 'Repas sans moi', content: {application/json: {schema: {$ref: '#/components/schemas/MealEnvelope'}}}}
+        '429': {$ref: '#/components/responses/TooManyAttempts'}
+        '401': {$ref: '#/components/responses/Unauthenticated'}
+        '404': {description: 'no_crew ou meal_not_found', content: {application/json: {schema: {$ref: '#/components/schemas/Error'}}}}
+        '409': {description: 'share_filled ou too_few_participants', content: {application/json: {schema: {$ref: '#/components/schemas/Error'}}}}
   /meals/{meal}/rating:
     put:
-      summary: 'Note le repas'
+      summary: 'Note le repas, ce qui confirme mes plats'
       parameters: [{name: meal, in: path, required: true, schema: {type: string}}]
       requestBody:
         required: true
@@ -464,7 +512,7 @@ paths:
         '403': {description: 'not_a_participant', content: {application/json: {schema: {$ref: '#/components/schemas/Error'}}}}
         '404': {description: 'no_crew ou meal_not_found', content: {application/json: {schema: {$ref: '#/components/schemas/Error'}}}}
         '409': {description: 'rating_locked', content: {application/json: {schema: {$ref: '#/components/schemas/Error'}}}}
-        '422': {description: 'invalid_criteria ou saisie invalide', content: {application/json: {schema: {oneOf: [{$ref: '#/components/schemas/Error'}, {$ref: '#/components/schemas/ValidationError'}]}}}}
+        '422': {description: 'no_dishes, invalid_criteria ou saisie invalide', content: {application/json: {schema: {oneOf: [{$ref: '#/components/schemas/Error'}, {$ref: '#/components/schemas/ValidationError'}]}}}}
   /meals/{meal}/photos/signature:
     post:
       summary: 'Autorise un envoi direct vers Cloudinary'
@@ -503,6 +551,65 @@ paths:
         '403': {description: 'not_photo_author', content: {application/json: {schema: {$ref: '#/components/schemas/Error'}}}}
         '404': {description: 'no_crew ou photo_not_found', content: {application/json: {schema: {$ref: '#/components/schemas/Error'}}}}
         '503': {description: 'photos_unavailable', content: {application/json: {schema: {$ref: '#/components/schemas/Error'}}}}
+  /orders:
+    post:
+      summary: 'Lance une commande à emporter ou livrée, rejouable'
+      description: 'Même bande, même lieu et même mode : une commande encore ouverte est réunie. Le départ le plus ancien reste et l''autre identifiant devient un alias.'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [id, placeId, mode, startedAt]
+              properties:
+                id: {type: string, format: uuid}
+                placeId: {type: string, format: uuid}
+                mode: {type: string, enum: [takeaway, delivery]}
+                startedAt: {type: string, format: date-time, description: 'Heure du téléphone'}
+      responses:
+        '200': {description: 'Commande déjà lancée ou réunie', content: {application/json: {schema: {$ref: '#/components/schemas/OrderEnvelope'}}}}
+        '201': {description: 'Commande lancée', content: {application/json: {schema: {$ref: '#/components/schemas/OrderEnvelope'}}}}
+        '429': {$ref: '#/components/responses/TooManyAttempts'}
+        '401': {$ref: '#/components/responses/Unauthenticated'}
+        '404': {description: 'no_crew, place_not_found ou order_not_found', content: {application/json: {schema: {$ref: '#/components/schemas/Error'}}}}
+        '422': {description: 'order_in_future ou saisie invalide', content: {application/json: {schema: {oneOf: [{$ref: '#/components/schemas/Error'}, {$ref: '#/components/schemas/ValidationError'}]}}}}
+  /orders/{order}/stop:
+    put:
+      summary: 'Arrête une commande, rejouable'
+      description: 'Le premier arrêt reçu reste. stoppedAt nul signifie que la durée est inconnue ; le serveur ne l''invente pas.'
+      parameters: [{name: order, in: path, required: true, schema: {type: string, format: uuid}}]
+      requestBody: {required: true, content: {application/json: {schema: {type: object, additionalProperties: false, required: [stoppedAt], properties: {stoppedAt: {type: string, format: date-time, nullable: true}}}}}}
+      responses:
+        '200': {description: 'Commande arrêtée', content: {application/json: {schema: {$ref: '#/components/schemas/OrderEnvelope'}}}}
+        '429': {$ref: '#/components/responses/TooManyAttempts'}
+        '401': {$ref: '#/components/responses/Unauthenticated'}
+        '404': {description: 'no_crew ou order_not_found', content: {application/json: {schema: {$ref: '#/components/schemas/Error'}}}}
+        '409': {description: 'order_closed', content: {application/json: {schema: {$ref: '#/components/schemas/Error'}}}}
+        '422': {description: 'stop_before_start, order_in_future ou saisie invalide', content: {application/json: {schema: {oneOf: [{$ref: '#/components/schemas/Error'}, {$ref: '#/components/schemas/ValidationError'}]}}}}
+  /orders/{order}:
+    patch:
+      summary: 'Corrige le départ ou l''arrêt de la commande'
+      description: 'Tout membre peut corriger les heures tant que la commande n''est pas liée à un repas. Le dernier changement gagne.'
+      parameters: [{name: order, in: path, required: true, schema: {type: string, format: uuid}}]
+      requestBody: {required: true, content: {application/json: {schema: {type: object, additionalProperties: false, properties: {startedAt: {type: string, format: date-time}, stoppedAt: {type: string, format: date-time, nullable: true}}}}}}
+      responses:
+        '200': {description: 'Commande corrigée', content: {application/json: {schema: {$ref: '#/components/schemas/OrderEnvelope'}}}}
+        '429': {$ref: '#/components/responses/TooManyAttempts'}
+        '401': {$ref: '#/components/responses/Unauthenticated'}
+        '404': {description: 'no_crew ou order_not_found', content: {application/json: {schema: {$ref: '#/components/schemas/Error'}}}}
+        '409': {description: 'order_closed', content: {application/json: {schema: {$ref: '#/components/schemas/Error'}}}}
+        '422': {description: 'stop_before_start, order_in_future ou saisie invalide', content: {application/json: {schema: {oneOf: [{$ref: '#/components/schemas/Error'}, {$ref: '#/components/schemas/ValidationError'}]}}}}
+    delete:
+      summary: 'Abandonne une commande, rejouable'
+      parameters: [{name: order, in: path, required: true, schema: {type: string, format: uuid}}]
+      responses:
+        '204': {description: 'Commande abandonnée'}
+        '429': {$ref: '#/components/responses/TooManyAttempts'}
+        '401': {$ref: '#/components/responses/Unauthenticated'}
+        '404': {description: 'no_crew ou order_not_found', content: {application/json: {schema: {$ref: '#/components/schemas/Error'}}}}
+        '409': {description: 'order_closed', content: {application/json: {schema: {$ref: '#/components/schemas/Error'}}}}
   /outings:
     post:
       summary: 'Propose une sortie, rejouable. Une sortie annulée ne revient pas'
@@ -517,19 +624,18 @@ paths:
         '422': {description: 'Saisie invalide', content: {application/json: {schema: {$ref: '#/components/schemas/ValidationError'}}}}
   /outings/{outing}:
     patch:
-      summary: 'Modifie une sortie : son auteur, ou tout membre si l''auteur est parti'
+      summary: 'Modifie une sortie : tout membre, la bande est prévenue'
       parameters: [{name: outing, in: path, required: true, schema: {type: string}}]
       requestBody: {required: true, content: {application/json: {schema: {type: object, additionalProperties: false, properties: {plannedAt: {type: string, format: date-time}, placeId: {type: string, format: uuid, nullable: true}}}}}}
       responses:
         '200': {description: 'Sortie modifiée', content: {application/json: {schema: {$ref: '#/components/schemas/OutingEnvelope'}}}}
         '429': {$ref: '#/components/responses/TooManyAttempts'}
         '401': {$ref: '#/components/responses/Unauthenticated'}
-        '403': {description: 'not_outing_author', content: {application/json: {schema: {$ref: '#/components/schemas/Error'}}}}
         '404': {description: 'no_crew ou outing_not_found', content: {application/json: {schema: {$ref: '#/components/schemas/Error'}}}}
         '409': {description: 'outing_closed ou outing_limit_reached', content: {application/json: {schema: {$ref: '#/components/schemas/Error'}}}}
         '422': {description: 'Saisie invalide', content: {application/json: {schema: {$ref: '#/components/schemas/ValidationError'}}}}
     delete:
-      summary: 'Annule une sortie, rejouable. Mêmes droits que la modification'
+      summary: 'Annule une sortie, rejouable : son auteur, ou tout membre si l''auteur est parti'
       parameters: [{name: outing, in: path, required: true, schema: {type: string}}]
       responses:
         '204': {description: 'Sortie annulée'}
@@ -642,6 +748,32 @@ paths:
         '429': {$ref: '#/components/responses/TooManyAttempts'}
         '401': {$ref: '#/components/responses/Unauthenticated'}
         '503': {description: 'photos_unavailable : le compte existe encore, refaire la demande', content: {application/json: {schema: {$ref: '#/components/schemas/Error'}}}}
+  /profile/photo/signature:
+    post:
+      summary: 'Autorise l''envoi direct de sa photo de profil, recadrée en carré de 512 px'
+      responses:
+        '200': {description: 'Envoi signé', content: {application/json: {schema: {type: object, additionalProperties: false, required: [data], properties: {data: {type: object, additionalProperties: false, required: [uploadUrl, fields, expiresAt], properties: {uploadUrl: {type: string}, fields: {type: object, additionalProperties: {type: string}}, expiresAt: {type: string, format: date-time}}}}}}}}
+        '429': {$ref: '#/components/responses/TooManyAttempts'}
+        '401': {$ref: '#/components/responses/Unauthenticated'}
+        '503': {description: 'photos_unavailable', content: {application/json: {schema: {$ref: '#/components/schemas/Error'}}}}
+  /profile/photo:
+    put:
+      summary: 'Déclare sa photo de profil envoyée et efface la précédente, rejouable'
+      requestBody: {required: true, content: {application/json: {schema: {type: object, required: [publicId, version, format, signature], properties: {publicId: {type: string, maxLength: 200}, version: {type: integer, minimum: 1}, format: {type: string, enum: [jpg, webp]}, signature: {type: string, maxLength: 64}}}}}}
+      responses:
+        '200': {description: 'Photo changée, à une nouvelle adresse', content: {application/json: {schema: {$ref: '#/components/schemas/ProfileEnvelope'}}}}
+        '429': {$ref: '#/components/responses/TooManyAttempts'}
+        '401': {$ref: '#/components/responses/Unauthenticated'}
+        '404': {description: 'photo_not_found : photo déjà remplacée ou retirée', content: {application/json: {schema: {$ref: '#/components/schemas/Error'}}}}
+        '422': {description: 'invalid_photo_proof ou saisie invalide', content: {application/json: {schema: {oneOf: [{$ref: '#/components/schemas/Error'}, {$ref: '#/components/schemas/ValidationError'}]}}}}
+        '503': {description: 'photos_unavailable : la photo précédente reste en place, refaire la demande', content: {application/json: {schema: {$ref: '#/components/schemas/Error'}}}}
+    delete:
+      summary: 'Retire sa photo de profil et efface le fichier, rejouable'
+      responses:
+        '200': {description: 'Photo retirée', content: {application/json: {schema: {$ref: '#/components/schemas/ProfileEnvelope'}}}}
+        '429': {$ref: '#/components/responses/TooManyAttempts'}
+        '401': {$ref: '#/components/responses/Unauthenticated'}
+        '503': {description: 'photos_unavailable : la photo reste en place, refaire la demande', content: {application/json: {schema: {$ref: '#/components/schemas/Error'}}}}
   /profile/notifications:
     put:
       summary: 'Active ou coupe un type de notification, rejouable'
@@ -740,6 +872,7 @@ components:
             avatarUrl:
               type: 'string'
               nullable: true
+              description: 'Photo choisie dans l''application, WebP de 512 px, adresse sans expiration. Nul : montrer les initiales'
     Crew:
       type: 'object'
       additionalProperties: false
@@ -796,6 +929,7 @@ components:
               avatarUrl:
                 type: 'string'
                 nullable: true
+                description: 'Photo choisie dans l''application, WebP de 512 px, adresse sans expiration. Nul : montrer les initiales'
     CrewEnvelope:
       type: 'object'
       additionalProperties: false
@@ -807,7 +941,7 @@ components:
     Place:
       type: object
       additionalProperties: false
-      required: [id, name, address, type, aliases, latitude, longitude]
+      required: [id, name, address, type, aliases, latitude, longitude, phone, openingHours, isClosed, photoUrl, photoThumbnailUrl, photoCredit, isFromCommunity, isVerified, isHidden, isPending, isMine]
       properties:
         id: {type: string, format: uuid}
         name: {type: string}
@@ -816,6 +950,17 @@ components:
         aliases: {type: array, maxItems: 5, items: {type: string, minLength: 1, maxLength: 80}, description: 'Autres noms, pour la recherche'}
         latitude: {type: number}
         longitude: {type: number}
+        phone: {type: string, maxLength: 40, nullable: true}
+        openingHours: {type: string, maxLength: 2000, nullable: true}
+        isClosed: {type: boolean}
+        photoUrl: {type: string, format: uri, nullable: true}
+        photoThumbnailUrl: {type: string, format: uri, nullable: true}
+        photoCredit: {type: string, maxLength: 300, nullable: true}
+        isFromCommunity: {type: boolean, description: 'Ajouté par un membre, jamais par un import ou l admin'}
+        isVerified: {type: boolean, description: 'Vérifié par l admin : plus modifiable par un membre'}
+        isHidden: {type: boolean, description: 'Masqué de la carte, encore envoyé par la synchronisation'}
+        isPending: {type: boolean, description: 'En attente d accord, visible par la bande de son auteur seulement'}
+        isMine: {type: boolean, description: 'Ajouté par la personne connectée. L identifiant de l auteur n est jamais rendu'}
     PlaceEnvelope:
       type: object
       additionalProperties: false
@@ -825,10 +970,11 @@ components:
     Meal:
       type: object
       additionalProperties: false
-      required: [id, placeId, eatenAt, mode, proofType, waitMinutes, packagingFee, deliveryFee, eatenAtPlaceId, participants, dishes, isRevealed, revealsAt, ratedUserIds, ratings, photos]
+      required: [id, authorId, placeId, eatenAt, mode, proofType, waitMinutes, packagingFee, deliveryFee, eatenAtPlaceId, participants, isRevealed, revealsAt, ratedUserIds, ratings, photos]
       properties:
         photos: {type: array, items: {$ref: '#/components/schemas/Photo'}}
         id: {type: string, format: uuid}
+        authorId: {type: string, format: uuid, description: 'Qui a ouvert le repas'}
         placeId: {type: string, format: uuid}
         eatenAt: {type: string, format: date-time}
         mode: {type: string, enum: [on_site, takeaway, delivery]}
@@ -837,29 +983,59 @@ components:
         packagingFee: {type: integer, minimum: 0, maximum: 100000000, nullable: true, description: 'Ariary, hors place seulement'}
         deliveryFee: {type: integer, minimum: 0, maximum: 100000000, nullable: true, description: 'Ariary, en livraison seulement'}
         eatenAtPlaceId: {type: string, format: uuid, nullable: true, description: 'Où on a mangé, hors place seulement'}
-        participants: {type: array, items: {type: object, additionalProperties: false, required: [id, name, avatarUrl], properties: {id: {type: string, format: uuid}, name: {type: string}, avatarUrl: {type: string, nullable: true}}}}
-        dishes: {type: array, items: {type: object, additionalProperties: false, required: [menuItemId, sizeLabel, price, eaterIds], properties: {menuItemId: {type: string, format: uuid}, sizeLabel: {type: string, maxLength: 40, nullable: true}, price: {type: integer, minimum: 0, maximum: 100000000, nullable: true}, eaterIds: {type: array, items: {type: string, format: uuid}}}}}
+        participants:
+          type: array
+          items:
+            type: object
+            additionalProperties: false
+            required: [id, name, avatarUrl, filledById, dishes]
+            properties:
+              id: {type: string, format: uuid}
+              name: {type: string}
+              avatarUrl: {type: string, nullable: true, description: 'Photo choisie dans l''application. Nul aussi pour une personne qui n''est plus dans la bande'}
+              filledById: {type: string, format: uuid, nullable: true, description: 'Qui a saisi ses plats. Nul : personne. Égal à id : part confirmée, elle seule la modifie.'}
+              dishes: {type: array, items: {type: object, additionalProperties: false, required: [menuItemId, sizeLabel, price], properties: {menuItemId: {type: string, format: uuid}, sizeLabel: {type: string, maxLength: 40, nullable: true}, price: {type: integer, minimum: 0, maximum: 100000000, nullable: true}}}}
         isRevealed: {type: boolean}
         revealsAt: {type: string, format: date-time}
-        ratedUserIds: {type: array, items: {type: string, format: uuid}}
+        ratedUserIds: {type: array, items: {type: string, format: uuid}, description: 'Notes complètes seulement : un plat ajouté après la note en retire la personne jusqu''à ce qu''il soit noté'}
         ratings: {type: array, items: {type: object, additionalProperties: false, required: [userId, tastes, quantity, price, ambiance, welcome, service, comment], properties: {userId: {type: string, format: uuid}, tastes: {type: array, items: {$ref: '#/components/schemas/Taste'}}, quantity: {type: integer, minimum: 1, maximum: 5, nullable: true}, price: {type: integer, minimum: 1, maximum: 5, nullable: true}, ambiance: {type: integer, minimum: 1, maximum: 5, nullable: true}, welcome: {type: integer, minimum: 1, maximum: 5, nullable: true}, service: {type: integer, minimum: 1, maximum: 5, nullable: true}, comment: {type: string, nullable: true}}}}
+    DishChoice: {type: object, additionalProperties: false, required: [menuItemId], properties: {menuItemId: {type: string, format: uuid}, sizeLabel: {type: string, maxLength: 40, nullable: true}, price: {type: integer, minimum: 0, maximum: 100000000, nullable: true}}}
     MealEnvelope:
       type: object
       additionalProperties: false
       required: [data]
       properties:
         data: {$ref: '#/components/schemas/Meal'}
+    Order:
+      type: object
+      additionalProperties: false
+      required: [id, authorId, placeId, mode, startedAt, stoppedAt, isStopped, mealId]
+      properties:
+        id: {type: string, format: uuid}
+        authorId: {type: string, format: uuid}
+        placeId: {type: string, format: uuid}
+        mode: {type: string, enum: [takeaway, delivery]}
+        startedAt: {type: string, format: date-time}
+        stoppedAt: {type: string, format: date-time, nullable: true}
+        isStopped: {type: boolean}
+        mealId: {type: string, format: uuid, nullable: true}
+    OrderEnvelope:
+      type: object
+      additionalProperties: false
+      required: [data]
+      properties:
+        data: {$ref: '#/components/schemas/Order'}
     Taste:
       type: object
       additionalProperties: false
       required: [menuItemId, score]
       properties:
         menuItemId: {type: string, format: uuid}
-        score: {type: integer, minimum: 1, maximum: 5, nullable: true}
+        score: {type: integer, minimum: 1, maximum: 5}
     MenuItem:
       type: object
       additionalProperties: false
-      required: [id, placeId, name, category, sizes, ingredients, section, position, tags, note, isCounted, isRetired]
+      required: [id, placeId, name, category, sizes, ingredients, section, position, tags, note, isCounted, isRetired, isFromCommunity, priceChangedAt]
       properties:
         id: {type: string, format: uuid}
         placeId: {type: string, format: uuid}
@@ -873,6 +1049,8 @@ components:
         note: {type: string, nullable: true, description: 'Remarque courte'}
         isCounted: {type: boolean, description: 'Compte dans la progression. Décidé par le serveur'}
         isRetired: {type: boolean}
+        isFromCommunity: {type: boolean, description: 'Ajouté par un membre, jamais par un import ou l admin'}
+        priceChangedAt: {type: string, format: date-time, nullable: true, description: 'Dernier changement de prix par un membre ou l admin, nul pour un import'}
     MenuSize:
       type: object
       additionalProperties: false
@@ -989,7 +1167,7 @@ components:
       required: [id, type, subjectId, actorId, occurredAt, isRead]
       properties:
         id: {type: string, format: uuid}
-        type: {type: string, enum: [meal_to_rate, ratings_revealed, outing_proposed, outing_changed, outing_cancelled, goal_achieved, member_joined, photos_added]}
+        type: {type: string, enum: [meal_to_rate, ratings_revealed, outing_proposed, outing_changed, outing_cancelled, goal_achieved, member_joined, photos_added], description: 'meal_to_rate invite à ajouter ses plats, puis à noter'}
         subjectId: {type: string, format: uuid, description: 'Repas, sortie, objectif ou nouveau membre, selon le type'}
         actorId: {type: string, format: uuid, nullable: true, description: 'Nul pour un objectif, ou si plusieurs personnes ont ajouté des photos'}
         occurredAt: {type: string, format: date-time}
@@ -1007,7 +1185,7 @@ components:
             id: {type: string, format: uuid}
             name: {type: string}
             email: {type: string}
-            avatarUrl: {type: string, nullable: true}
+            avatarUrl: {type: string, nullable: true, description: 'Photo choisie dans l''application, WebP de 512 px, adresse sans expiration. Nul : montrer les initiales'}
             mealCount: {type: integer, minimum: 0}
             dishCount: {type: integer, minimum: 0, description: 'Plats différents'}
             photoCount: {type: integer, minimum: 0}
@@ -1015,17 +1193,18 @@ components:
     SyncPage:
       type: object
       additionalProperties: false
-      required: [reset, hasMore, nextCursor, crew, places, menuItems, meals, outings, goals, favorites, notifications, deletions]
+      required: [reset, hasMore, nextCursor, crew, places, menuItems, meals, outings, orders, goals, favorites, notifications, deletions]
       properties:
         reset: {type: boolean}
         hasMore: {type: boolean}
         nextCursor: {type: string}
         crew: {type: object, nullable: true, allOf: [{$ref: '#/components/schemas/Crew'}]}
-        places: {type: array, items: {$ref: '#/components/schemas/Place'}}
-        menuItems: {type: array, items: {$ref: '#/components/schemas/MenuItem'}}
+        places: {type: array, description: 'Un lieu masqué reste envoyé pour être retiré de la carte ; un lieu en attente n est envoyé qu à la bande de son auteur', items: {$ref: '#/components/schemas/Place'}}
+        menuItems: {type: array, description: 'Les plats d un lieu en attente ne sont envoyés qu à la bande de son auteur', items: {$ref: '#/components/schemas/MenuItem'}}
         meals: {type: array, items: {$ref: '#/components/schemas/Meal'}}
         outings: {type: array, items: {$ref: '#/components/schemas/Outing'}}
+        orders: {type: array, items: {$ref: '#/components/schemas/Order'}}
         goals: {type: array, description: 'Tous les objectifs actifs, à chaque page : la liste remplace celle du téléphone, un objectif absent est retiré', items: {$ref: '#/components/schemas/Goal'}}
         favorites: {type: array, description: 'Tous les favoris du lecteur et de sa bande, à chaque page : la liste remplace celle du téléphone. Une personne sans favori est absente', items: {type: object, additionalProperties: false, required: [userId, placeIds], properties: {userId: {type: string, format: uuid}, placeIds: {type: array, maxItems: 200, items: {type: string, format: uuid}}}}}
         notifications: {type: array, items: {$ref: '#/components/schemas/Notification'}}
-        deletions: {type: object, additionalProperties: false, required: [photoIds, outingIds], properties: {photoIds: {type: array, items: {type: string, format: uuid}}, outingIds: {type: array, items: {type: string, format: uuid}}}}
+        deletions: {type: object, additionalProperties: false, required: [photoIds, outingIds, mealIds, orderIds], properties: {mealIds: {type: array, items: {type: string, format: uuid}, description: 'Effacer aussi les notifications de ces repas'}, photoIds: {type: array, items: {type: string, format: uuid}}, outingIds: {type: array, items: {type: string, format: uuid}}, orderIds: {type: array, items: {type: string, format: uuid}}}}

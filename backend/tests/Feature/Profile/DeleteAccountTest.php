@@ -83,3 +83,16 @@ it('deletes an account without crew nor photo, even without photo storage', func
 
     expect($loner->fresh()->google_id)->toBeNull();
 });
+
+it('keeps the dishes this person chose, for them and for others', function (): void {
+    Http::fake(['api.cloudinary.com/*' => Http::response(['result' => 'ok'])]);
+    $item = eat($this->meal, [$this->user]);
+    $this->putJson("/api/v1/meals/{$this->meal->id}/dishes", ['userId' => $this->mate->id, 'dishes' => dishesSent($item)])->assertOk();
+    $this->deleteJson('/api/v1/profile')->assertNoContent();
+
+    app('auth')->forgetGuards();
+    $response = $this->withToken($this->mate->createToken('android')->plainTextToken)->getJson("/api/v1/meals/{$this->meal->id}")->assertOk();
+    expect(shareIn($response, $this->user)['dishes'])->toHaveCount(1)
+        ->and(shareIn($response, $this->mate))->toMatchArray(['filledById' => $this->user->id])
+        ->and(shareIn($response, $this->mate)['dishes'])->toHaveCount(1);
+});

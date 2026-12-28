@@ -95,6 +95,7 @@ final class JwtGoogleTokenVerifier implements GoogleTokenVerifier
             email: (string) $claims->email,
             name: Str::limit((string) ($claims->name ?? Str::before($claims->email, '@')), 100, ''),
             avatarUrl: isset($claims->picture) ? (string) $claims->picture : null,
+            isEmailVerified: true,
         );
     }
 }

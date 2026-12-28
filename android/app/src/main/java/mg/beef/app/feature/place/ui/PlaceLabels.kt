@@ -29,16 +29,27 @@ val Place.tone: Color
         PlaceType.STREET_FOOD -> PlaceTones.streetFood
     }
 
-/** « Pizzeria, 85 rue Colbert », ou le type seul si l'adresse manque. */
+/** « Pizzeria, 85 rue Colbert », ou le type seul si l'adresse manque. Un lieu fermé le dit d'abord. */
 @Composable
 fun Place.subtitle(): String {
-    val kind = stringResource(if (servesPizza) R.string.type_pizzeria else type.label)
+    val type = stringResource(if (servesPizza) R.string.type_pizzeria else type.label)
+    val kind = if (isClosed) stringResource(R.string.place_closed, type) else type
     return address?.let { stringResource(R.string.place_kind_and_address, kind, it) } ?: kind
 }
+
+/** D'où vient le lieu. Un lieu importé et pas encore vérifié ne dit rien. */
+@Composable
+fun Place.originSentence(): String? = when {
+    isHidden -> R.string.place_hidden
+    origin.isPending -> R.string.place_pending
+    origin.isVerified -> R.string.place_verified
+    origin.isFromCommunity -> R.string.place_from_community
+    else -> null
+}?.let { stringResource(it) }
 
 @Composable
 fun Place.progressSentence(): String = if (isFullyTasted) {
     stringResource(R.string.menu_fully_tasted)
 } else {
-    pluralStringResource(R.plurals.tasted_dishes, tastedCount, tastedCount, dishes.size)
+    pluralStringResource(R.plurals.tasted_dishes, tastedCount, tastedCount, countedCount)
 }

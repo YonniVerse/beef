@@ -15,7 +15,8 @@ beforeEach(function (): void {
     [$this->user, $this->mate] = User::factory()->count(2)->create()->all();
     $this->crew = crewOf($this->user, $this->mate);
     $this->spot = Place::where('name', 'Place Joffre')->sole();
-    $this->restaurant = Place::factory()->create();
+    $this->spot->update(['author_id' => $this->user->id]);
+    $this->restaurant = Place::factory()->create(['author_id' => $this->user->id]);
     Sanctum::actingAs($this->user);
 });
 
@@ -68,12 +69,8 @@ it('refuses a card, a favorite and a card goal for a spot', function (): void {
 });
 
 it('refuses a meal ordered from a spot', function (string $mode): void {
-    $ids = [$this->user->id, $this->mate->id];
-    $response = $this->postJson('/api/v1/meals', [
-        'id' => (string) Str::uuid7(), 'placeId' => $this->spot->id, 'eatenAt' => now()->subHour()->toIso8601String(),
-        'mode' => $mode, 'proofType' => 'photo', 'participantIds' => $ids,
-        'dishes' => [['menuItemId' => MenuItem::factory()->create()->id, 'eaterIds' => $ids]],
-    ])->assertUnprocessable()->assertJsonPath('code', 'place_is_spot');
+    $opening = openingOf(MenuItem::factory()->create(), [$this->user, $this->mate], ['placeId' => $this->spot->id, 'mode' => $mode, 'proofType' => 'photo']);
+    $response = $this->postJson('/api/v1/meals', $opening)->assertUnprocessable()->assertJsonPath('code', 'place_is_spot');
 
     assertMatchesContract($response, 'post', '/meals');
     expect(Meal::count())->toBe(0);

@@ -21,19 +21,32 @@ use Laravel\Sanctum\HasApiTokens;
  * @property string $name
  * @property string|null $email
  * @property string|null $avatar_url
+ * @property string|null $photo_public_id photo choisie, séparée de celle de Google
  * @property Carbon|null $deleted_at
+ * @property bool $is_adding_blocked
  */
-#[Fillable(['google_id', 'name', 'email', 'avatar_url', 'deleted_at'])]
+#[Fillable(['google_id', 'name', 'email', 'avatar_url', 'photo_public_id', 'deleted_at', 'is_adding_blocked'])]
 #[UseFactory(UserFactory::class)]
 final class User extends Authenticatable
 {
     /** @use HasFactory<UserFactory> */
     use HasApiTokens, HasFactory, HasUuids;
 
+    protected $rememberTokenName = null;
+
+    // Un compte tout juste créé n'est pas relu : sans cette valeur, son profil ne pourrait pas s'écrire.
+    protected $attributes = ['photo_public_id' => null];
+
     /** @return array<string, string> */
     protected function casts(): array
     {
-        return ['deleted_at' => 'datetime'];
+        return ['deleted_at' => 'datetime', 'is_adding_blocked' => 'boolean'];
+    }
+
+    /** Le préfixe lie l'envoi à la personne qui l'a demandé. */
+    public function photoPublicIdPrefix(): string
+    {
+        return "beef/profiles/{$this->id}/";
     }
 
     /** @return HasOne<CrewMember, $this> */

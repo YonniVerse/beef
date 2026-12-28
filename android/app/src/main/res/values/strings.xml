@@ -2,13 +2,35 @@
 <resources xmlns:tools="http://schemas.android.com/tools" tools:locale="fr">
     <string name="app_name">Beef</string>
 
-    <string name="sign_in_promise">Tous les restos de Diego, entre potes.</string>
+    <string name="sign_in_promise">Note tes restos avec tes potes.</string>
     <string name="sign_in_reason">Ton compte Google sert à retrouver ta bande si tu changes de téléphone.</string>
+    <string name="sign_in_account_deleted">Ton compte est supprimé. Si tu reviens un jour, tu en ouvriras un nouveau.</string>
     <string name="sign_in_expired">Ta session s\'est fermée. Reconnecte-toi avec le même compte : tout ce que tu as saisi est gardé.</string>
     <string name="sign_out_action">Changer de compte</string>
     <string name="sign_out_running">Déconnexion en cours</string>
     <string name="sign_in_action">Continuer avec Google</string>
     <string name="sign_in_running">Connexion en cours</string>
+    <string name="sign_in_done">Connecté</string>
+    <string name="photo_credits_action">Crédits des photos</string>
+    <string name="photo_credits_title">Crédits des photos</string>
+    <string name="photo_credits_intro">Photos d\'illustration, recadrées et allégées. Aucune ne montre un restaurant de Diego.</string>
+    <string name="photo_credits_source">Voir sur Wikimedia Commons</string>
+    <string name="credit_license_cc0">CC0</string>
+    <string name="credit_license_cc_by_2">CC BY 2.0</string>
+    <string name="credit_license_cc_by_4">CC BY 4.0</string>
+    <string name="credit_license_public_domain">Domaine public</string>
+    <string name="credit_dish_pizza1">Pizza rouge</string>
+    <string name="credit_dish_pizza2">Pizza blanche</string>
+    <string name="credit_dish_pizza3">Pizza, vue de près</string>
+    <string name="credit_dish_burger1">Burger au sésame et frites</string>
+    <string name="credit_dish_burger2">Burger au fromage</string>
+    <string name="credit_dish_brochettes1">Brochettes au poivron</string>
+    <string name="credit_dish_brochettes2">Brochettes sur la braise</string>
+    <string name="credit_dish_langoustes">Fruits de mer grillés</string>
+    <string name="credit_dish_brochettes3">Brochettes de bœuf haché</string>
+    <string name="credit_dish_samosas">Samosas</string>
+    <string name="credit_dish_curry">Curry et pois chiches</string>
+    <string name="credit_dish_pates">Pâtes à la viande</string>
 
     <string name="crew_title">Ma bande</string>
     <string name="crew_reason">On goûte et on note à plusieurs. Crée ta bande ou entre dans celle d\'un pote.</string>
@@ -21,21 +43,51 @@
     <string name="crew_join_action">Rejoindre la bande</string>
     <string name="crew_join_running">Vérification du code</string>
 
+    <string name="invitation_other_title">Tu as déjà une bande</string>
+    <string name="invitation_other_reason">On n\'est que dans une bande à la fois. Pour entrer dans celle du lien, quitte d\'abord « %1$s » : le code sera déjà rempli.</string>
+    <string name="invitation_mine_title">Tu es déjà dans cette bande</string>
+    <string name="invitation_mine_reason">Ce lien est celui de ta bande. Il sert aux potes qui n\'y sont pas encore.</string>
+    <string name="waiting_line">En attente de ton pote</string>
+    <string name="waiting_service_down">Beef ne répond pas</string>
+    <string name="waiting_offline_retry">Pas de réseau. Nouvel essai automatique.</string>
+    <string name="waiting_service_down_retry">Beef ne répond pas. Nouvel essai automatique.</string>
+    <string name="waiting_invite">Inviter</string>
+    <string name="waiting_explore">Découvrir les restaurants</string>
+    <string name="arrival_one">%1$s est là</string>
+    <string name="arrival_several">%1$s sont là</string>
+    <string name="arrival_next">La bande est prête pour un repas.</string>
+    <string name="crew_too_small_title">Il faut être deux</string>
+    <string name="crew_too_small_reason">Un repas, une commande ou une sortie se fait à deux au moins. Invite un pote pour commencer.</string>
+    <string name="crew_too_small_later">Plus tard</string>
+    <string name="crew_too_small_goals">Il faut être deux pour choisir un objectif. Invite un pote pour commencer.</string>
     <string name="invite_reason">Il manque au moins un pote pour enregistrer un repas. Envoie-lui ce code.</string>
     <string name="invite_code_description">Code d\'invitation : %1$s</string>
     <string name="invite_share_action">Partager le code</string>
     <string name="invite_copy_action">Copier le code</string>
     <string name="invite_copied">Code copié</string>
-    <string name="invite_refresh_action">Voir si quelqu\'un est arrivé</string>
-    <string name="invite_refresh_running">Vérification en cours</string>
-    <string name="invite_message">Rejoins « %1$s » sur Beef avec le code %2$s.</string>
+    <string name="invite_message">Rejoins « %1$s » sur Beef avec le code %2$s. Si Beef est installé, tu peux aussi ouvrir %3$s</string>
+
+    <string name="member_self">%1$s (toi)</string>
+    <string name="crew_invite_title">Inviter un pote</string>
+    <string name="crew_leave_action">Quitter la bande</string>
+    <string name="crew_leave_running">Départ en cours</string>
+    <string name="crew_leave_cancel">Rester dans la bande</string>
+    <string name="crew_leave_title">Quitter la bande ?</string>
+    <string name="crew_leave_reason">Tu ne verras plus ses repas ni ses photos. Pour revenir, il te faudra le code d\'invitation.</string>
 
     <string name="error_offline">Pas de réseau. Vérifie ta connexion, puis réessaie.</string>
-    <string name="error_service_unavailable">Le service ne répond pas. Réessaie dans une minute.</string>
+    <string name="error_service_unavailable">Beef ne répond pas pour le moment. Réessaie dans un instant.</string>
     <string name="error_sign_in_refused">Google n\'a pas confirmé ton compte. Réessaie.</string>
     <string name="error_sign_in_not_configured">Cette version de Beef a été préparée sans la connexion Google.</string>
     <string name="error_no_google_account">Aucun compte Google sur ce téléphone. Ajoutes-en un dans les réglages, puis réessaie.</string>
     <string name="error_other_account_pending">Des saisies d\'un autre compte attendent sur ce téléphone. Reconnecte-toi d\'abord avec lui pour les envoyer.</string>
+    <string name="error_unfinished_rating">Tu as commencé une note ou un repas sans l\'enregistrer. Cette saisie n\'est que sur ce téléphone : si tu continues, elle sera perdue. Une note se reprend dans « Sorties », un repas avec « Ajouter un repas ».</string>
+    <string name="rating_unfinished_title">Une saisie n\'est pas finie</string>
+    <string name="rating_keep">Garder la saisie</string>
+    <string name="rating_lose_sign_out">Me déconnecter quand même</string>
+    <string name="rating_lose_sign_in">Me connecter quand même</string>
+    <string name="rating_of_other_account">Quelqu\'un d\'autre a commencé une note ou un repas avec ce téléphone. Cette saisie n\'est nulle part ailleurs : si tu continues, elle sera perdue. Pour la garder, reconnecte-toi avec son compte.</string>
+    <string name="rating_lose_leave">Quitter quand même</string>
     <string name="error_entries_pending">Des saisies ne sont pas encore envoyées. Attends d\'avoir du réseau, puis réessaie.</string>
     <string name="error_invalid_crew_name">Donne un nom à ta bande, 40 caractères au plus.</string>
     <string name="error_invalid_invite_code">Le code compte 8 lettres ou chiffres, sans 0, 1, I, L ni O.</string>
@@ -43,15 +95,136 @@
     <string name="error_already_in_crew">Tu fais déjà partie d\'une bande.</string>
     <string name="error_too_many_attempts">Trop d\'essais à la suite. Attends un peu avant de réessayer.</string>
 
-    <string name="tab_map">Carte</string>
+    <string name="tab_map">Plan</string>
     <string name="tab_outings">Sorties</string>
-    <string name="rate_meal_action">Noter un repas</string>
+    <string name="rate_meal_action">Ajouter un repas</string>
     <string name="close_action">Fermer</string>
+    <string name="calendar_tab">Calendrier</string>
+    <string name="album_tab">Album</string>
+    <string name="calendar_empty_month">Rien de prévu en %1$s.</string>
+    <string name="calendar_last_meal">Votre dernier repas date du %1$s.</string>
+    <string name="calendar_plan_date">Prévoir le %1$s</string>
+    <string name="calendar_plan_other">Prévoir une autre sortie</string>
+    <string name="calendar_today">aujourd\'hui</string>
+    <string name="calendar_meal">repas à %1$s</string>
+    <string name="calendar_outing">sortie prévue, %1$s</string>
+    <string name="calendar_more">+%1$d</string>
+    <string name="album_empty">Les photos des repas de la bande apparaîtront ici.</string>
+    <string name="photos_add">Ajouter des photos</string>
+    <string name="photos_add_to_meal">Ajouter des photos à ce repas</string>
+    <string name="album_no_meal">Une photo va toujours avec un repas. Ajoute ton premier repas, ses photos apparaîtront ici.</string>
+    <string name="album_not_there">Seules les personnes présentes à un repas peuvent y ajouter des photos.</string>
+    <string name="photos_which_meal">À quel repas ?</string>
+    <string name="photos_older_meals">Voir des repas plus anciens</string>
+    <string name="photos_no_room_title">Ce repas n\'a plus de place</string>
+    <string name="photos_no_room_reason">Il a déjà ses 20 photos, ou il n\'est plus dans l\'album. Tes photos restent dans ton téléphone.</string>
+    <string name="photos_keep_reason">Un repas garde 20 photos au plus. Touche une photo pour la garder ou la laisser de côté.</string>
+    <string name="photos_keep_none">Choisis au moins une photo.</string>
+    <string name="photo_waiting">Photo %1$d sur %2$d, en attente d\'envoi</string>
+    <string name="photo_switch">Garder ou laisser de côté</string>
+    <string name="gallery_title">Garder aussi la photo dans ta galerie ?</string>
+    <string name="gallery_reason">Beef peut y copier chaque photo que tu prends dans l\'app. Tu pourras changer d\'avis dans les réglages.</string>
+    <string name="gallery_keep">Garder dans la galerie</string>
+    <string name="gallery_skip">Non merci</string>
+    <string name="gallery_failed">La photo est dans Beef, mais pas dans ta galerie. Vérifie la place libre de ton téléphone.</string>
+    <string name="gallery_setting">Copier dans la galerie</string>
+    <string name="gallery_setting_reason">Les photos prises depuis Beef.</string>
+    <plurals name="photos_waiting">
+        <item quantity="one">%1$d photo en attente d\'envoi</item>
+        <item quantity="many">%1$d photos en attente d\'envoi</item>
+        <item quantity="other">%1$d photos en attente d\'envoi</item>
+    </plurals>
+    <plurals name="photos_room">
+        <item quantity="one">Il reste %1$d place</item>
+        <item quantity="many">Il reste %1$d places</item>
+        <item quantity="other">Il reste %1$d places</item>
+    </plurals>
+    <plurals name="photos_too_many">
+        <item quantity="one">Il y a %1$d photo de trop.</item>
+        <item quantity="many">Il y a %1$d photos de trop.</item>
+        <item quantity="other">Il y a %1$d photos de trop.</item>
+    </plurals>
+    <plurals name="photos_kept">
+        <item quantity="one">%1$d photo gardée.</item>
+        <item quantity="many">%1$d photos gardées.</item>
+        <item quantity="other">%1$d photos gardées.</item>
+    </plurals>
+    <plurals name="photos_add_count">
+        <item quantity="one">Ajouter %1$d photo</item>
+        <item quantity="many">Ajouter %1$d photos</item>
+        <item quantity="other">Ajouter %1$d photos</item>
+    </plurals>
+    <string name="photo_position">Photo %1$d sur %2$d</string>
+    <string name="photo_position_more">%1$s, et %2$d autres</string>
+    <string name="photo_added_by">%1$s, ajoutée par %2$s</string>
+    <string name="photo_author_self">toi</string>
+    <string name="photo_author_gone">une personne partie de la bande</string>
+    <string name="photo_save">Enregistrer</string>
+    <string name="photo_saving">Enregistrement</string>
+    <string name="photo_saved">Enregistrée</string>
+    <string name="photo_save_failed">La photo n\'a pas pu être enregistrée. Vérifie le réseau et la place libre, puis réessaie.</string>
+    <string name="photo_delete">Supprimer</string>
+    <string name="photo_delete_action">Supprimer la photo</string>
+    <string name="photo_delete_title">Supprimer ta photo ?</string>
+    <string name="photo_delete_reason">Elle disparaîtra aussi de l\'album des autres.</string>
+    <string name="photo_delete_cancel">Garder la photo</string>
+    <string name="outing_plan_title">Prévoir une sortie</string>
+    <string name="outing_edit_title">Modifier la sortie</string>
+    <string name="outing_moment">%1$s, %2$s</string>
+    <string name="outing_today">Aujourd\'hui, %1$s</string>
+    <string name="outing_time_label">Heure</string>
+    <string name="outing_place_label">Lieu, si vous l\'avez déjà choisi</string>
+    <string name="outing_place_search">Rechercher un lieu</string>
+    <string name="outing_place_to_decide">À décider</string>
+    <string name="outing_place_other">Autre lieu</string>
+    <string name="outing_place_none">Aucun lieu ne porte ce nom.</string>
+    <string name="outing_place_unknown">Lieu à décider</string>
+    <string name="outing_notice">Chacun recevra une notification et pourra répondre.</string>
+    <string name="outing_save_action">Proposer à la bande</string>
+    <string name="outing_save_changes">Enregistrer les changements</string>
+    <string name="outing_edit_action">Modifier la sortie</string>
+    <string name="outing_cancel_action">Annuler la sortie</string>
+    <string name="outing_cancel_title">Annuler cette sortie ?</string>
+    <string name="outing_cancel_reason">La sortie sera retirée du calendrier de toute la bande.</string>
+    <string name="outing_cancel_keep">Garder la sortie</string>
+    <string name="outing_record_meal">Ajouter le repas</string>
+    <string name="outing_present">Je viens</string>
+    <string name="outing_maybe">Peut-être</string>
+    <string name="outing_absent">Je ne viens pas</string>
+    <string name="outing_member_present">Vient</string>
+    <string name="outing_member_absent">Ne vient pas</string>
+    <string name="outing_member_author">A proposé la sortie</string>
+    <string name="outing_author">Proposée par %1$s</string>
+    <string name="outing_author_self">Proposée par toi</string>
+    <string name="outing_member_pending">N\'a pas encore répondu</string>
+    <string name="refusal_photo_delete_title">Ta photo à « %1$s » n\'a pas été supprimée</string>
+    <string name="refusal_photo_not_author">Seule la personne qui a ajouté une photo peut la supprimer.</string>
+    <string name="refusal_outing_title">La sortie « %1$s » n\'a pas changé</string>
+    <string name="refusal_outing_unnamed">Ta sortie n\'a pas changé</string>
+    <string name="refusal_outing">Le serveur a refusé cette sortie. Vérifie qu\'elle est encore ouverte, puis réessaie.</string>
+    <string name="refusal_outing_gone">Cette sortie a été annulée.</string>
+    <string name="refusal_outing_closed">Cette sortie est déjà close.</string>
+    <string name="refusal_outing_not_author">Seule la personne qui a proposé cette sortie peut l\'annuler.</string>
+    <string name="refusal_crew_not_ready">Il faut être au moins deux dans la bande.</string>
+    <string name="refusal_outing_limit">La bande a déjà trop de sorties prévues.</string>
 
     <string name="places_waiting">Les lieux arrivent. La première fois, compte une minute, avec du réseau.</string>
     <string name="refusal_title">« %1$s » n\'a pas été ajouté</string>
-    <string name="refusal_duplicate">Ce lieu est déjà sur la carte, au même endroit.</string>
+    <string name="refusal_duplicate">Ce lieu est déjà sur le plan, au même endroit.</string>
     <string name="refusal_other">Le serveur a refusé ce lieu. Vérifie qu\'il est bien à Diego Suarez, puis ajoute-le de nouveau.</string>
+    <string name="refusal_correction_title">La correction de « %1$s » n\'a pas été gardée</string>
+    <string name="refusal_correction_duplicate">Un autre plat de cette carte porte déjà ce nom.</string>
+    <string name="refusal_dish">Le serveur a refusé cette saisie. Vérifie le plat sur la carte, puis réessaie.</string>
+    <string name="refusal_meal_title">Le repas à « %1$s » n\'a pas été enregistré</string>
+    <string name="refusal_meal">Le serveur l\'a refusé. Quelqu\'un a peut-être quitté la bande, ou la carte a changé. Il faut le saisir de nouveau.</string>
+    <string name="refusal_photo_title">Une photo du repas à « %1$s » n\'est pas partie</string>
+    <string name="refusal_photo">Le repas a peut-être déjà ses 20 photos, ou la photo est illisible.</string>
+    <string name="refusal_rating_title">Ta note du repas à « %1$s » n\'a pas été gardée</string>
+    <string name="refusal_rating">Tes plats ont peut-être changé. Ouvre le repas pour la refaire.</string>
+    <string name="refusal_favorite_title">Ton favori « %1$s » n\'a pas changé</string>
+    <string name="refusal_favorite">Ce lieu n\'est plus sur le plan.</string>
+    <string name="refusal_too_many_favorites">Tu as déjà 200 favoris. Retires-en un avant d\'en ajouter.</string>
+    <string name="search_clear">Vider la recherche</string>
     <string name="refusal_dismiss">J\'ai compris</string>
     <string name="map_attribution">© OpenStreetMap, Protomaps</string>
     <string name="map_attribution_action">Ouvrir la licence des données</string>
@@ -64,7 +237,7 @@
     <string name="type_street_food">Cuisine de rue</string>
     <string name="place_kind_and_address">%1$s, %2$s</string>
 
-    <string name="menu_missing">Carte à relever</string>
+    <string name="menu_missing">Pas encore de carte</string>
     <string name="menu_missing_reason">Personne n\'a encore relevé la carte. Les plats s\'afficheront ici, avec ce qu\'il reste à goûter.</string>
     <string name="menu_fully_tasted">Toute la carte est goûtée</string>
     <plurals name="tasted_short">
@@ -77,17 +250,13 @@
         <item quantity="many">%1$d plats goûtés sur %2$d</item>
         <item quantity="other">%1$d plats goûtés sur %2$d</item>
     </plurals>
-    <string name="dish_to_taste">À goûter</string>
     <string name="dish_tasted">Goûté</string>
     <string name="dish_rating_description">Note : %1$s sur 5</string>
 
-    <string name="outings_title">Nos sorties</string>
-    <string name="outings_empty">Vos repas s\'afficheront ici, avec leurs photos et ceux qui étaient là. Choisis un lieu pour préparer le premier.</string>
-    <string name="open_map_action">Choisir un lieu sur la carte</string>
     <string name="outing_open_place">Voir le lieu</string>
 
     <string name="add_place_title">Ajouter un lieu</string>
-    <string name="add_place_action">Ajouter à la carte</string>
+    <string name="add_place_action">Ajouter ce lieu</string>
     <string name="place_name_label">Nom du lieu</string>
     <string name="place_type_label">Type de lieu</string>
     <string name="location_searching">Recherche de ta position. Tu peux déjà déplacer le plan.</string>
@@ -97,4 +266,661 @@
     <string name="location_not_found">Position introuvable. Déplace le plan pour mettre le repère sur le lieu.</string>
     <string name="error_invalid_place_name">Donne un nom au lieu, 80 caractères au plus.</string>
     <string name="error_place_already_known">Un lieu du même nom est déjà là, à moins de 100 m. Si c\'en est un autre, ajoute-le de nouveau.</string>
+
+    <string name="amount_ariary">%1$s Ar</string>
+    <string name="step_less">Moins : %1$s</string>
+    <string name="step_more">Plus : %1$s</string>
+
+    <string name="category_starter">Entrée</string>
+    <string name="category_pizza">Pizza</string>
+    <string name="category_main">Plat</string>
+    <string name="category_dessert">Dessert</string>
+    <string name="category_drink">Boisson</string>
+    <string name="category_other">Supplément</string>
+    <string name="tag_no_pork">Sans porc</string>
+    <string name="tag_vegetarian">Végétarien</string>
+    <string name="menu_search_label">Chercher dans la carte</string>
+    <string name="menu_search_empty">Aucun plat ne correspond à cette recherche.</string>
+    <string name="menu_section_unnamed">Autres plats</string>
+    <string name="menu_section_progress">%1$s, %2$d sur %3$d</string>
+    <string name="menu_section_close">Replier</string>
+    <plurals name="menu_section_open">
+        <item quantity="one">Voir %1$d ligne</item>
+        <item quantity="many">Voir les %1$d lignes</item>
+        <item quantity="other">Voir les %1$d lignes</item>
+    </plurals>
+
+    <string name="dish_add_title">Ajouter un plat</string>
+    <string name="dish_add_action">Ajouter ce plat</string>
+    <string name="dish_correct_title">Corriger le plat</string>
+    <string name="dish_correct_action">Enregistrer la correction</string>
+    <string name="dish_shared_reason">La carte est la même pour toutes les bandes. Recopie ce qui est imprimé.</string>
+    <string name="dish_name_label">Nom du plat</string>
+    <string name="dish_category_label">Catégorie</string>
+    <string name="dish_size_label">Taille</string>
+    <string name="dish_price_label">Prix en ariary</string>
+    <string name="dish_size_add">Ajouter une taille</string>
+    <string name="dish_size_remove">Retirer la dernière</string>
+    <string name="dish_ingredients_label">Ingrédients</string>
+    <string name="dish_section_label">Section de la carte</string>
+    <string name="dish_tags_label">Étiquettes</string>
+    <string name="dish_note_label">Remarque courte</string>
+    <string name="error_dish_name">Donne un nom au plat, 80 caractères au plus.</string>
+    <string name="error_dish_size_names">Dès deux tailles, donne à chacune un nom différent.</string>
+    <string name="error_dish_price">Écris les prix en chiffres seulement, ou laisse le champ vide.</string>
+    <string name="error_dish_already_known">Un plat de cette carte porte déjà ce nom.</string>
+
+    <string name="record_meal_here">Ajouter un repas ici</string>
+    <string name="record_continue">Continuer</string>
+    <string name="record_back">Revenir en arrière</string>
+    <string name="record_save">Enregistrer le repas</string>
+    <string name="record_restart">Recommencer à zéro</string>
+    <string name="record_place_label">Lieu</string>
+    <string name="record_place_missing">Choisir le lieu</string>
+    <string name="record_change">%1$s, changer</string>
+    <string name="record_day_label">Jour</string>
+    <string name="record_hour_label">Heure</string>
+    <string name="record_people_label">Qui était là</string>
+    <string name="record_dishes_title">Tes plats</string>
+    <string name="record_eater_label">Les plats de qui ?</string>
+    <string name="record_eater">%1$s, %2$d</string>
+    <string name="record_size">Taille</string>
+    <string name="record_proof_title">La preuve</string>
+    <string name="mode_on_site">Sur place</string>
+    <string name="mode_takeaway">À emporter</string>
+    <string name="mode_delivery">Livré</string>
+    <string name="pick_place_title">Choisir le lieu</string>
+    <string name="pick_none">Aucun nom ne ressemble à « %1$s ».</string>
+    <string name="pick_search_label">Chercher un nom</string>
+    <string name="pick_distance">À %1$d m</string>
+    <string name="extras_wait_label">Attente</string>
+    <string name="extras_wait_value">%1$d min</string>
+    <string name="extras_unknown">Non indiquée</string>
+    <string name="extras_packaging_label">Emballage, en ariary</string>
+    <string name="extras_delivery_label">Livraison, en ariary</string>
+    <string name="extras_spot_label">Où avez-vous mangé ?</string>
+    <string name="extras_spot_missing">Choisir un endroit</string>
+    <string name="extras_optional">Remplis seulement ce que tu sais.</string>
+
+    <string name="proof_position_title">Ta position</string>
+    <string name="proof_position_reason">Si tu es encore sur place, ta position suffit. Elle reste sur ton téléphone.</string>
+    <string name="proof_position_searching">Recherche de ta position.</string>
+    <string name="proof_position_found">Tu es bien sur place. La preuve est faite.</string>
+    <string name="proof_position_far">Tu n\'es pas à côté de ce lieu. Ajoute une photo du repas.</string>
+    <string name="proof_position_missing">Position introuvable. Réessaie dehors, ou ajoute une photo du repas.</string>
+    <string name="proof_position_refused">Beef n\'a pas accès à ta position. Ajoute une photo du repas.</string>
+    <string name="proof_position_action">Utiliser ma position</string>
+    <string name="proof_photo_reason">Une photo du repas sert aussi de preuve. Sa position est retirée avant l\'envoi.</string>
+    <string name="proof_delivery_reason">Pour une livraison, une photo du repas sert de preuve. Sa position est retirée avant l\'envoi.</string>
+    <string name="photos_title">Photos</string>
+    <string name="photos_pending">Des photos attendent encore leur envoi.</string>
+    <string name="photo_take">Prendre une photo</string>
+    <string name="photo_choose">En choisir</string>
+    <string name="photo_choose_one">En choisir une</string>
+    <string name="photo_importing">Préparation en cours</string>
+    <string name="photo_unreadable">Une photo n\'a pas pu être lue. Essaie avec une autre.</string>
+    <string name="photo_number">Photo %1$d</string>
+    <string name="photo_open">Voir en grand</string>
+    <string name="photo_remove">Retirer</string>
+    <string name="photo_remove_hint">Touche une photo pour la retirer.</string>
+    <string name="error_meal_place">Choisis d\'abord le lieu.</string>
+    <string name="error_meal_future">Ce moment n\'est pas encore passé. Corrige le jour ou l\'heure.</string>
+    <string name="error_meal_people">Un repas se partage à deux au moins. Coche ceux qui étaient là.</string>
+    <string name="proof_delivery_title">Une photo du repas</string>
+    <string name="error_meal_photo">Ajoute une photo du repas.</string>
+    <string name="error_meal_proof">Il manque une preuve : ta position sur place, ou une photo du repas.</string>
+
+    <string name="meal_moment">%1$s à %2$s</string>
+    <string name="meal_dishes_title">Ce que vous avez mangé</string>
+    <string name="fact_spot">Mangé à : %1$s</string>
+    <string name="fact_wait">Attente : %1$d min</string>
+    <string name="fact_packaging">Emballage : %1$s</string>
+    <string name="fact_delivery">Livraison : %1$s</string>
+    <string name="status_to_rate">Note ce repas pour voir les notes des autres.</string>
+    <string name="status_revealed">Les notes sont là.</string>
+    <string name="status_meal_pending">Le repas partira au retour du réseau. Les notes arriveront ensuite.</string>
+    <string name="status_rating_pending">Ta note partira au retour du réseau. Les autres arriveront ensuite.</string>
+    <string name="status_waiting_server">Les notes arriveront dès que le serveur les donnera.</string>
+    <plurals name="status_waiting">
+        <item quantity="one">On attend la note de %1$s. Sans elle, les notes s\'ouvriront le %2$s.</item>
+        <item quantity="many">On attend les notes de %1$s. Sans elles, les notes s\'ouvriront le %2$s.</item>
+        <item quantity="other">On attend les notes de %1$s. Sans elles, les notes s\'ouvriront le %2$s.</item>
+    </plurals>
+
+    <string name="criterion_quantity">Quantité</string>
+    <string name="criterion_price">Rapport qualité-prix</string>
+    <string name="criterion_ambiance">Ambiance</string>
+    <string name="criterion_welcome">Accueil</string>
+    <string name="criterion_service">Service</string>
+    <string name="rating_open">Noter ce repas</string>
+    <string name="rating_correct">Corriger ma note</string>
+    <string name="rating_title">Ta note</string>
+    <string name="rating_reason">De 1 à 5. Les autres la verront quand tout le monde aura noté.</string>
+    <string name="rating_taste_title">Le goût de tes plats</string>
+    <string name="rating_meal_title">Le repas</string>
+    <string name="rating_comment_label">Commentaire, si tu veux</string>
+    <string name="rating_save">Enregistrer ma note</string>
+    <string name="rating_missing">%1$s : à noter</string>
+    <string name="error_rating_incomplete">Il manque une note. Remplis chaque ligne, puis enregistre.</string>
+    <string name="score_description">%1$s : %2$d, %3$s</string>
+    <string name="score_description_text">%1$s : %2$s sur 5</string>
+    <!-- De 1 à 5, dans l'ordre. -->
+    <string-array name="scores_common">
+        <item>Mauvais</item>
+        <item>Bof</item>
+        <item>Pas mal</item>
+        <item>Bon</item>
+        <item>Excellent</item>
+    </string-array>
+    <string-array name="scores_ambiance">
+        <item>Mauvaise</item>
+        <item>Bof</item>
+        <item>Pas mal</item>
+        <item>Bonne</item>
+        <item>Excellente</item>
+    </string-array>
+    <string-array name="scores_quantity">
+        <item>Trop peu</item>
+        <item>Un peu juste</item>
+        <item>Correcte</item>
+        <item>Copieuse</item>
+        <item>Très copieuse</item>
+    </string-array>
+    <string-array name="scores_price">
+        <item>Beaucoup trop cher</item>
+        <item>Un peu cher</item>
+        <item>Correct</item>
+        <item>Bon prix</item>
+        <item>Très bon prix</item>
+    </string-array>
+    <string name="score_missing">Pas noté</string>
+    <string name="ratings_title">Les plats</string>
+    <string name="ratings_comments_title">Les commentaires</string>
+    <string name="ratings_line">%1$s %2$s</string>
+    <string name="ratings_comment">« %1$s »</string>
+    <string name="meal_reveal_open">Ouvrir la révélation</string>
+    <string name="reveal_open">Voir les notes</string>
+    <string name="reveal_back">Revenir au repas</string>
+    <string name="reveal_self">Toi</string>
+    <string name="reveal_average">Le goût moyen de la bande.</string>
+    <string name="reveal_favorite">%1$s a préféré.</string>
+    <string name="reveal_no_new_dish">Aucun nouveau plat, %1$d sur %2$d</string>
+    <plurals name="reveal_new_dishes">
+        <item quantity="one">%1$d nouveau plat, %2$d sur %3$d</item>
+        <item quantity="many">%1$d nouveaux plats, %2$d sur %3$d</item>
+        <item quantity="other">%1$d nouveaux plats, %2$d sur %3$d</item>
+    </plurals>
+    <string name="reveal_not_rated">%1$s n\'a pas noté</string>
+    <plurals name="reveal_ready">
+        <item quantity="one">%1$d personne a noté.</item>
+        <item quantity="many">%1$d personnes ont noté.</item>
+        <item quantity="other">%1$d personnes ont noté.</item>
+    </plurals>
+
+    <string name="record_dishes_reason">Choisis tes plats, ou fais-le plus tard. Les autres rempliront les leurs.</string>
+    <string name="record_help">Choisir aussi pour un autre</string>
+    <string name="status_to_fill">Choisis tes plats, puis note-les pour voir les notes des autres.</string>
+    <string name="status_to_fill_late">Les notes sont déjà ouvertes. Choisis tes plats, puis note-les pour les voir.</string>
+    <string name="status_to_rate_late">Les notes sont déjà ouvertes. Donne les tiennes pour les voir.</string>
+    <string name="status_to_finish">Tes plats ont changé. Il manque le goût de : %1$s.</string>
+    <string name="rating_finish">Finir ma note</string>
+    <string name="share_open">Choisir mes plats</string>
+    <string name="share_edit">Changer mes plats</string>
+    <string name="share_fill_for">Choisir pour %1$s</string>
+    <string name="share_edit_for">Changer les plats de %1$s</string>
+    <string name="share_title">Tes plats</string>
+    <string name="share_title_for">Les plats de %1$s</string>
+    <string name="share_reason">Toute la table les verra, sans tes notes.</string>
+    <string name="share_reason_for">Pour dépanner. Dès que cette personne remplira ses plats, sa version remplacera la tienne.</string>
+    <string name="share_save">Enregistrer ces plats</string>
+    <string name="share_clear">Retirer tous mes plats</string>
+    <string name="error_share_empty">Choisis au moins un plat.</string>
+    <string name="share_empty">Aucun plat choisi pour l\'instant.</string>
+    <string name="share_filled_by">Plats choisis par %1$s</string>
+    <string name="share_filled_by_me">Plats choisis par toi</string>
+    <string name="share_filled_by_someone">Plats choisis par quelqu\'un d\'autre</string>
+    <string name="share_take_too">Moi aussi</string>
+    <string name="share_take_too_spoken">Moi aussi, j\'ai mangé : %1$s</string>
+    <string name="presence_join">J\'y étais</string>
+    <string name="presence_leave">Je n\'y étais pas</string>
+    <string name="facts_open">Corriger l\'heure ou les détails</string>
+    <string name="facts_title">Le repas</string>
+    <string name="facts_reason">Ces informations sont communes. Ta correction remplace celle des autres.</string>
+    <string name="facts_save">Enregistrer la correction</string>
+    <string name="meal_delete">Supprimer le repas</string>
+    <string name="meal_delete_cancel">Garder le repas</string>
+    <string name="meal_delete_title">Supprimer ce repas ?</string>
+    <string name="meal_delete_reason">Il disparaîtra pour toute la bande, avec tes plats, ta note et tes photos.</string>
+    <string name="refusal_share_title">Les plats choisis à « %1$s » n\'ont pas été gardés</string>
+    <string name="refusal_presence_title">Ta présence à « %1$s » n\'a pas changé</string>
+    <string name="refusal_facts_title">La correction du repas à « %1$s » n\'a pas été gardée</string>
+    <string name="refusal_delete_title">Le repas à « %1$s » n\'a pas été supprimé</string>
+    <string name="refusal_change">Le repas a changé entre-temps. Ouvre-le pour voir où il en est.</string>
+    <string name="refusal_meal_gone">Ce repas a été supprimé.</string>
+    <string name="refusal_revealed">Les notes étaient déjà révélées.</string>
+    <string name="refusal_already_rated">Tu as déjà noté ce repas : garde au moins un plat.</string>
+    <string name="refusal_already_filled">Tu as déjà rempli quelque chose dans ce repas.</string>
+    <string name="refusal_too_few">Il doit rester au moins deux personnes.</string>
+    <string name="refusal_not_author">Seule la personne qui a ouvert le repas peut le supprimer.</string>
+    <string name="refusal_filled_by_others">Quelqu\'un d\'autre a déjà rempli quelque chose.</string>
+    <string name="refusal_not_present">Tu n\'es pas, ou plus, dans ce repas.</string>
+    <string name="refusal_in_future">L\'heure choisie n\'est pas encore passée.</string>
+
+    <string name="search_title">Où manger ?</string>
+    <string name="search_label">Un lieu, un plat ou un type</string>
+    <string name="search_wanted">Les envies de la bande</string>
+    <string name="search_all">Tous les lieux</string>
+    <string name="search_dish">%1$s à la carte</string>
+    <string name="search_none">Aucun lieu trouvé pour « %1$s ».</string>
+    <string name="search_none_both">Aucun lieu trouvé pour « %1$s » avec ces filtres.</string>
+    <string name="search_none_filters">Aucun lieu ne correspond à ces filtres.</string>
+    <string name="add_place_named">Ajouter « %1$s »</string>
+    <string name="search_add_reason">S\'il existe, tu peux l\'ajouter quand tu es sur place.</string>
+    <string name="filter_favorites">Favoris</string>
+    <string name="filter_untested">Jamais testés</string>
+    <string name="filter_unfinished">Carte à finir</string>
+    <string name="filter_clear">Retirer les filtres</string>
+    <string name="place_none">Aucun lieu</string>
+    <plurals name="place_count">
+        <item quantity="one">%1$d lieu</item>
+        <item quantity="many">%1$d lieux</item>
+        <item quantity="other">%1$d lieux</item>
+    </plurals>
+    <string name="distance_meters">%1$d m</string>
+    <string name="distance_kilometers">%1$.1f km</string>
+
+    <string name="map_zoom_in">Agrandir le plan</string>
+    <string name="map_zoom_out">Réduire le plan</string>
+    <string name="locate_action">Revenir à moi</string>
+    <string name="locate_refused">Beef n\'a pas accès à ta position. Le plan et la liste marchent sans elle. Si tu donnes l\'accès, ta position reste sur ton téléphone.</string>
+    <string name="locate_not_found">Ta position est introuvable pour l\'instant. Près d\'une fenêtre ou dehors, elle se trouve mieux.</string>
+    <string name="locate_out_of_city">Tu es hors de Diego Suarez, et le plan s\'arrête à la ville.</string>
+    <string name="panel_name">Panneau des lieux</string>
+    <string name="panel_at_summary">Replié</string>
+    <string name="panel_at_half">À moitié ouvert</string>
+    <string name="panel_at_full">Ouvert en entier</string>
+    <string name="panel_open_list">Liste</string>
+    <string name="panel_open_all">Tout voir</string>
+    <string name="panel_back_to_map">Plan</string>
+    <string name="panel_back_to_map_spoken">Replier et voir le plan</string>
+    <string name="panel_resume">À reprendre</string>
+    <string name="panel_start">Par où commencer ?</string>
+    <string name="panel_start_reason">Aucune carte entamée</string>
+    <string name="panel_all_near">Tous les lieux, du plus proche au plus loin</string>
+    <string name="panel_ready_menus">Leur carte est déjà relevée</string>
+    <plurals name="dishes_left">
+        <item quantity="one">encore %1$d plat</item>
+        <item quantity="many">encore %1$d plats</item>
+        <item quantity="other">encore %1$d plats</item>
+    </plurals>
+    <plurals name="dishes_left_of">
+        <item quantity="one">Encore %1$d plat sur %2$d</item>
+        <item quantity="many">Encore %1$d plats sur %2$d</item>
+        <item quantity="other">Encore %1$d plats sur %2$d</item>
+    </plurals>
+    <plurals name="dishes_to_taste">
+        <item quantity="one">%1$d plat à goûter</item>
+        <item quantity="many">%1$d plats à goûter</item>
+        <item quantity="other">%1$d plats à goûter</item>
+    </plurals>
+    <string name="peek_close">Fermer la fiche</string>
+    <plurals name="peek_next">
+        <item quantity="one">Voir le suivant, %1$d lieu ici</item>
+        <item quantity="many">Voir le suivant, %1$d lieux ici</item>
+        <item quantity="other">Voir le suivant, %1$d lieux ici</item>
+    </plurals>
+
+    <string name="favorite_add">Mettre en favori</string>
+    <string name="favorite_remove">Retirer des favoris</string>
+    <string name="fans_none">Personne ne l\'a encore mis en favori.</string>
+    <string name="fans_self">Toi</string>
+    <string name="fans_only_self">Tu as envie d\'y aller.</string>
+    <string name="fans_with_self">%1$s avez envie d\'y aller.</string>
+    <string name="fans_one">%1$s a envie d\'y aller.</string>
+    <string name="fans_several">%1$s ont envie d\'y aller.</string>
+    <string name="names_and">%1$s et %2$s</string>
+
+    <string name="usual_wait">Attente habituelle : %1$s</string>
+    <string name="usual_packaging">Emballage habituel : %1$s</string>
+    <string name="usual_delivery">Livraison habituelle : %1$s</string>
+    <string name="usual_line">%1$s, %2$s</string>
+    <string name="minutes">%1$d min</string>
+    <plurals name="usual_basis">
+        <item quantity="one">sur %1$d repas</item>
+        <item quantity="many">sur %1$d repas</item>
+        <item quantity="other">sur %1$d repas</item>
+    </plurals>
+
+    <string name="around_title">Autour de moi</string>
+    <string name="around_count">%1$s à moins de %2$s</string>
+    <string name="around_count_city">%1$s dans toute la ville</string>
+    <string name="around_none">Rien d\'aussi près. Essaie un rayon plus large.</string>
+    <string name="around_searching">Recherche de ta position.</string>
+    <string name="around_refused">Beef n\'a pas accès à ta position. Tu peux chercher autour d\'un point du plan. Si tu donnes l\'accès, ta position reste sur ton téléphone.</string>
+    <string name="around_not_found">Ta position est introuvable pour l\'instant. Tu peux chercher autour d\'un point du plan.</string>
+    <string name="around_out_of_city">Tu es hors de Diego Suarez. Tu peux chercher autour d\'un point du plan.</string>
+    <string name="around_move_map">Déplace le plan sous le repère.</string>
+    <string name="around_pick_point">Choisir un point</string>
+    <string name="around_confirm_point">Chercher autour d\'ici</string>
+    <string name="around_allow">Donner l\'accès</string>
+    <string name="around_retry">Réessayer</string>
+    <string name="radius_close">200 m</string>
+    <string name="radius_walk">500 m</string>
+    <string name="radius_far">1 km</string>
+    <string name="radius_city">La ville</string>
+
+    <string name="draw_action">Au hasard</string>
+    <string name="draw_title">Laisser faire le hasard</string>
+    <string name="draw_favorites">Favoris</string>
+    <string name="draw_around">Autour</string>
+    <string name="draw_selection">Ma sélection</string>
+    <string name="draw_with_bars">Avec les bars</string>
+    <string name="draw_selection_label">Trouver un lieu à cocher</string>
+    <string name="draw_start">Tirer parmi %1$s</string>
+    <string name="draw_start_empty">Tirer un lieu</string>
+    <string name="draw_see_only">Voir ce lieu</string>
+    <string name="draw_only_one">Un seul lieu possible : %1$s. Pas besoin de tirer au sort.</string>
+    <string name="draw_pick_two">Coche au moins deux lieux.</string>
+    <string name="draw_no_favorite">Aucun lieu à tirer dans les favoris. Choisis un rayon, ou coche des lieux.</string>
+    <string name="draw_no_position">Beef ne connaît pas ta position. Choisis un point sur le plan.</string>
+    <string name="draw_skip">Touche pour passer</string>
+    <string name="draw_result">Le hasard a choisi %1$s.</string>
+    <string name="draw_see">Voir le lieu</string>
+    <string name="draw_again">Relancer</string>
+    <string name="place_closed">Fermé définitivement. %1$s</string>
+    <string name="place_closed_name">%1$s (fermé)</string>
+    <string name="place_call">Appeler le %1$s</string>
+    <string name="place_no_dialer">Cet appareil n\'a pas d\'app pour téléphoner.</string>
+    <string name="place_hours">Horaires</string>
+    <string name="place_photo_credit">Photo : %1$s</string>
+
+    <string name="order_start">Chrono</string>
+    <string name="order_open">Commande</string>
+    <string name="order_start_spoken">Lancer le chrono</string>
+    <string name="order_open_spoken">Voir la commande</string>
+    <string name="order_ask">Tu viens de commander ?</string>
+    <string name="order_ask_reason">Le chrono part dès que tu choisis. Il continue si tu fermes Beef.</string>
+    <string name="order_started">%1$s, commandé %2$s</string>
+    <string name="order_moment_today">à %1$s</string>
+    <string name="order_author">Lancé par %1$s</string>
+    <string name="order_stopped">Servi %1$s</string>
+    <string name="order_stopped_unknown">Servi, sans durée connue</string>
+    <string name="order_served">C\'est servi</string>
+    <string name="order_record">Ajouter le repas</string>
+    <string name="order_correct">Corriger les heures</string>
+    <string name="order_start_label">Heure de la commande</string>
+    <string name="order_stop_label">Heure du service</string>
+    <string name="order_abandon">Abandonner la commande</string>
+    <string name="order_abandon_cancel">Garder la commande</string>
+    <string name="order_abandon_title">Abandonner cette commande ?</string>
+    <string name="order_abandon_reason">Elle disparaîtra pour toute la bande, et l\'attente ne sera pas gardée. Le repas pourra quand même être ajouté.</string>
+    <string name="order_forgotten">Le chrono tourne depuis plus de trois heures. Combien de temps avez-vous attendu ?</string>
+    <string name="order_keep_wait">Garder cette durée</string>
+    <string name="order_unknown_wait">Je ne sais plus</string>
+    <string name="order_tell_wait">Indiquer la durée</string>
+    <string name="order_to_finish">Repas à ajouter</string>
+    <string name="order_still_running">Le chrono tourne encore</string>
+    <string name="order_to_finish_at">%1$s, repas à ajouter</string>
+    <string name="order_still_running_at">%1$s, le chrono tourne encore</string>
+    <string name="order_rate">Ajouter</string>
+    <string name="order_check">Vérifier</string>
+    <string name="order_see">Voir</string>
+    <string name="order_list_title">Les commandes</string>
+    <string name="order_list_empty">Aucune commande à suivre.</string>
+    <string name="order_gone">Cette commande n\'est plus à suivre.</string>
+    <plurals name="order_count">
+        <item quantity="one">%1$d commande</item>
+        <item quantity="many">%1$d commandes</item>
+        <item quantity="other">%1$d commandes</item>
+    </plurals>
+    <string name="error_order_no_wait">Indique la durée, ou choisis « Je ne sais plus ».</string>
+    <string name="error_order_future">Cette heure n\'est pas encore passée.</string>
+    <string name="error_order_inverted">Le service ne peut pas être avant la commande.</string>
+    <string name="order_channel">Commandes en cours</string>
+    <string name="order_notice_running">Vous attendez votre commande</string>
+    <string name="order_notice_running_reason">Le chrono est lancé.</string>
+    <string name="order_notice_forgotten">Avez-vous été servis ?</string>
+    <string name="order_notice_forgotten_reason">Le chrono tourne depuis plus de trois heures. Indique la durée de l\'attente.</string>
+    <string name="refusal_order_title">Le chrono à « %1$s » n\'a pas été gardé</string>
+    <string name="refusal_order">La commande a peut-être changé, ou l\'heure de ton téléphone n\'est pas juste. Vérifie les deux, puis recommence.</string>
+    <string name="draw_propose_outing">En faire une sortie</string>
+
+    <!-- Communauté -->
+    <string name="place_from_community">Ajouté par la communauté</string>
+    <string name="place_verified">Vérifié</string>
+    <string name="place_pending">En attente de validation, visible par ta bande</string>
+    <string name="place_hidden">Retiré du plan. Vos anciens repas restent là.</string>
+    <string name="place_edit_title">Modifier le lieu</string>
+    <string name="place_address_label">Adresse, si tu la connais</string>
+    <string name="place_edit_position">Déplace le plan pour mettre le repère sur le lieu.</string>
+    <string name="error_place_out_of_city">Le repère est hors de Diego Suarez. Ramène-le sur le lieu.</string>
+    <string name="dish_price_changed">Prix changé le %1$s</string>
+    <string name="refusal_not_place_author">Seule la personne qui a ajouté ce lieu peut le modifier. Les anciennes informations sont revenues.</string>
+    <string name="refusal_place_verified">Ce lieu a été vérifié depuis : il ne se modifie plus. Les informations vérifiées sont revenues.</string>
+    <string name="refusal_place">Vérifie le nom et la place du repère, puis recommence.</string>
+
+    <!-- Objectifs -->
+    <string-array name="goal_counts">
+        <item>une</item>
+        <item>deux</item>
+        <item>trois</item>
+        <item>quatre</item>
+        <item>cinq</item>
+        <item>six</item>
+        <item>sept</item>
+        <item>huit</item>
+        <item>neuf</item>
+        <item>dix</item>
+        <item>onze</item>
+        <item>douze</item>
+    </string-array>
+    <string name="goals_title">Vos objectifs</string>
+    <string name="goals_title_short">Objectifs</string>
+    <string name="goals_empty">Une sortie par mois, toute une carte à goûter : choisissez ce que vous voulez atteindre ensemble.</string>
+    <string name="goal_choose">Choisir un objectif</string>
+    <string name="goal_change_title">Changer l\'objectif</string>
+    <string name="goal_choose_this">Choisir cet objectif</string>
+    <string name="goal_save">Enregistrer l\'objectif</string>
+    <string name="goal_card">Goûter toute la carte de %1$s</string>
+    <string name="goal_card_unknown">Goûter toute une carte</string>
+    <string name="goal_whole_month">Tous réunis, %1$s fois par mois</string>
+    <string name="goal_whole_year">Tous réunis, %1$s fois par an</string>
+    <string name="goal_uncounted">Le compte arrivera avec le réseau.</string>
+    <string name="goal_period">en %1$s</string>
+    <string name="goal_done">C\'est fait %1$s. Le compte repart %2$s.</string>
+    <string name="goal_count">%1$d sur %2$d %3$s. %4$s</string>
+    <string name="goal_restart">Le compte repart %1$s.</string>
+    <string name="goal_next_outing">La sortie du %1$s comptera une fois le repas enregistré.</string>
+    <string name="goal_card_empty">Sa carte doit d\'abord être relevée.</string>
+    <string name="goal_card_done">Toute la carte est goûtée.</string>
+    <string name="goal_card_waiting_one">%1$s attend encore.</string>
+    <string name="goal_card_waiting_two">%1$s et %2$s attendent encore.</string>
+    <string name="goal_kind_outings">Sortir ensemble</string>
+    <string name="goal_kind_card">Goûter une carte</string>
+    <string name="goal_target">Combien de fois</string>
+    <string name="goal_monthly">Par mois</string>
+    <string name="goal_yearly">Par an</string>
+    <string name="goal_whole">Tous réunis</string>
+    <string name="goal_whole_reason">Le repas compte seulement si toute la bande est là.</string>
+    <string name="goal_place">Quel restaurant</string>
+    <string name="goal_place_no_card">Sa carte doit d\'abord être relevée</string>
+    <string name="goal_no_place">Aucun lieu ne correspond.</string>
+    <string name="goal_reason">Le compte se fait à partir des repas enregistrés.</string>
+    <string name="goal_already_followed">La bande suit déjà cet objectif.</string>
+    <string name="goal_remove">Retirer l\'objectif</string>
+    <string name="goal_keep">Garder l\'objectif</string>
+    <string name="goal_remove_title">Retirer cet objectif ?</string>
+    <string name="goal_remove_reason">Il disparaîtra pour toute la bande. Vos repas restent.</string>
+    <string name="refusal_goal_title">L\'objectif n\'a pas été gardé</string>
+    <string name="refusal_goal_change_title">L\'objectif n\'a pas changé</string>
+    <string name="refusal_too_many_goals">La bande suit déjà 20 objectifs. Retirez-en un pour en choisir un autre.</string>
+    <string name="refusal_goal_gone">Quelqu\'un a retiré cet objectif entre-temps.</string>
+    <string name="refusal_goal">Le lieu ou le nombre choisi ne convient pas. Choisis à nouveau l\'objectif.</string>
+    <plurals name="goal_outings_month">
+        <item quantity="one">%1$s sortie par mois</item>
+        <item quantity="many">%1$s sorties par mois</item>
+        <item quantity="other">%1$s sorties par mois</item>
+    </plurals>
+    <plurals name="goal_outings_year">
+        <item quantity="one">%1$s sortie par an</item>
+        <item quantity="many">%1$s sorties par an</item>
+        <item quantity="other">%1$s sorties par an</item>
+    </plurals>
+    <plurals name="goal_times">
+        <item quantity="one">%1$d fois</item>
+        <item quantity="many">%1$d fois</item>
+        <item quantity="other">%1$d fois</item>
+    </plurals>
+    <plurals name="goal_card_count">
+        <item quantity="one">%1$d plat goûté sur %2$d.</item>
+        <item quantity="many">%1$d plats goûtés sur %2$d.</item>
+        <item quantity="other">%1$d plats goûtés sur %2$d.</item>
+    </plurals>
+    <plurals name="goal_place_count">
+        <item quantity="one">%1$d sur %2$d déjà goûté</item>
+        <item quantity="many">%1$d sur %2$d déjà goûtés</item>
+        <item quantity="other">%1$d sur %2$d déjà goûtés</item>
+    </plurals>
+
+    <!-- Notifications -->
+    <string name="notifications_title">Notifications</string>
+    <string name="notifications_read">Déjà lues</string>
+    <string name="notifications_read_all">Tout marquer comme lu</string>
+    <string name="notifications_empty">Tu n\'as rien reçu pour l\'instant. Les sorties proposées, les repas à noter et les nouvelles photos arriveront ici.</string>
+    <string name="notifications_choose">Choisir ce que tu reçois</string>
+    <string name="notice_meal_to_rate">Un repas attend tes notes</string>
+    <string name="notice_meal_to_rate_detail">Celui du %1$s.</string>
+    <string name="notice_meal_to_rate_detail_at">Celui du %1$s à « %2$s ».</string>
+    <string name="notice_revealed">Les notes sont révélées</string>
+    <string name="notice_revealed_detail">Ce sont celles du repas du %1$s.</string>
+    <string name="notice_revealed_detail_at">Ce sont celles du repas du %1$s à « %2$s ».</string>
+    <string name="notice_photos_by">%1$s a ajouté des photos</string>
+    <string name="notice_photos">De nouvelles photos sont là</string>
+    <string name="notice_photos_detail">Elles sont avec le repas du %1$s.</string>
+    <string name="notice_photos_detail_at">Elles sont avec le repas du %1$s à « %2$s ».</string>
+    <string name="notice_meal_gone">Ce repas n\'est pas sur ce téléphone.</string>
+    <string name="notice_proposed_by">%1$s propose une sortie</string>
+    <string name="notice_proposed">Une sortie est proposée</string>
+    <string name="notice_changed_by">%1$s a changé une sortie</string>
+    <string name="notice_changed">Une sortie a changé</string>
+    <string name="notice_cancelled_by">%1$s a annulé une sortie</string>
+    <string name="notice_cancelled">Une sortie est annulée</string>
+    <string name="notice_outing_detail">%1$s à %2$s.</string>
+    <string name="notice_outing_detail_at">%1$s à %2$s, à « %3$s ».</string>
+    <string name="notice_outing_gone_detail">%1$s Elle n\'est plus prévue.</string>
+    <string name="notice_outing_gone">Elle n\'est plus prévue.</string>
+    <string name="notice_goal">La bande a atteint un objectif</string>
+    <string name="notice_goal_detail">Il est sur la page de la bande.</string>
+    <string name="notice_joined_by">%1$s a rejoint la bande</string>
+    <string name="notice_joined">Quelqu\'un a rejoint la bande</string>
+    <string name="notice_joined_detail">Vous pouvez manger ensemble.</string>
+    <string name="notice_just_now">À l\'instant</string>
+    <string name="notice_minutes_ago">Il y a %1$d min</string>
+    <string name="notice_today">Aujourd\'hui, %1$s</string>
+    <string name="notice_yesterday">Hier, %1$s</string>
+    <string name="refusal_read_title">Tes notifications n\'ont pas été marquées comme lues</string>
+    <string name="refusal_personal">Vérifie ce que tu as choisi, puis recommence.</string>
+    <plurals name="notifications_unread">
+        <item quantity="one">%1$d non lue</item>
+        <item quantity="many">%1$d non lues</item>
+        <item quantity="other">%1$d non lues</item>
+    </plurals>
+    <plurals name="notifications_bell">
+        <item quantity="one">Notifications, %1$d non lue</item>
+        <item quantity="many">Notifications, %1$d non lues</item>
+        <item quantity="other">Notifications, %1$d non lues</item>
+    </plurals>
+
+    <!-- Profil et bande -->
+    <string name="profile_title">Ton profil</string>
+    <string name="profile_name">Ton nom</string>
+    <string name="profile_photo_change">Changer la photo</string>
+    <string name="profile_photo_title">Ta photo de profil</string>
+    <string name="profile_photo_reason">Seule ta bande la voit.</string>
+    <string name="profile_photo_remove">Retirer la photo</string>
+    <string name="profile_photo_waiting">Ta photo attend son envoi.</string>
+    <string name="crop_title">Cadre ta photo</string>
+    <string name="crop_hint">Déplace et agrandis la photo avec les doigts, ou avec les boutons.</string>
+    <string name="crop_description">Ta photo dans le cercle</string>
+    <string name="crop_zoom">Taille</string>
+    <string name="crop_zoom_value">%1$d\u00A0%%</string>
+    <string name="crop_position">Position</string>
+    <string name="crop_left">Déplacer vers la gauche</string>
+    <string name="crop_up">Déplacer vers le haut</string>
+    <string name="crop_down">Déplacer vers le bas</string>
+    <string name="crop_right">Déplacer vers la droite</string>
+    <string name="crop_use">Utiliser cette photo</string>
+    <string name="profile_rename">Changer le nom</string>
+    <string name="profile_rename_save">Enregistrer ce nom</string>
+    <string name="error_invalid_person_name">Écris un nom de 1 à 40 lettres.</string>
+    <string name="profile_figures">Tes repas</string>
+    <string name="theme_title">Apparence</string>
+    <string name="theme_phone">Comme le téléphone</string>
+    <string name="theme_light">Clair</string>
+    <string name="theme_dark">Sombre</string>
+    <string name="colors_title">Couleurs</string>
+    <string name="profile_topics_reason">Elles arrivent dans l\'app, sans faire sonner ton téléphone.</string>
+    <string name="profile_topics_waiting">Tes choix arriveront avec le réseau.</string>
+    <string name="topic_meals_to_rate">Repas à noter</string>
+    <string name="topic_ratings_revealed">Notes révélées</string>
+    <string name="topic_outings">Sorties proposées ou modifiées</string>
+    <string name="topic_members">Nouveaux membres</string>
+    <string name="topic_photos">Nouvelles photos</string>
+    <string name="profile_crew">Ta bande</string>
+    <string name="profile_account">Compte</string>
+    <string name="profile_sign_out">Se déconnecter</string>
+    <string name="profile_about">À propos</string>
+    <string name="profile_version">Beef, version %1$s</string>
+    <string name="profile_delete">Supprimer mon compte</string>
+    <string name="profile_delete_running">Suppression en cours</string>
+    <string name="profile_delete_cancel">Garder mon compte</string>
+    <string name="profile_delete_title">Supprimer ton compte ?</string>
+    <string name="profile_delete_reason">Ton nom et tes photos seront effacés pour toujours. Tes notes restent dans les repas de la bande, sous « Ancien membre ».</string>
+    <string name="rating_lose_delete">Supprimer quand même</string>
+    <string name="refusal_name_title">Ton nom n\'a pas changé</string>
+    <string name="refusal_self_photo_title">Ta photo de profil n\'a pas changé</string>
+    <string name="refusal_self_photo">Elle est peut-être illisible. Ta bande voit toujours la précédente, ou tes initiales. Essaie avec une autre.</string>
+    <string name="refusal_topic_title">Ce réglage n\'a pas changé</string>
+    <string name="crew_settings">Réglages</string>
+    <string name="crew_settings_detail">Apparence, photos, notifications et compte</string>
+    <string name="crew_offline">Hors ligne</string>
+    <string name="crew_open_profile">Voir ton profil</string>
+    <string name="crew_invite_code">Code %1$s</string>
+    <string name="crew_invite_share">Partager</string>
+    <string name="crew_figures">Vos chiffres</string>
+    <plurals name="profile_crew_size">
+        <item quantity="one">%1$d membre</item>
+        <item quantity="many">%1$d membres</item>
+        <item quantity="other">%1$d membres</item>
+    </plurals>
+    <plurals name="profile_meals">
+        <item quantity="one">%1$d repas avec la bande</item>
+        <item quantity="many">%1$d repas avec la bande</item>
+        <item quantity="other">%1$d repas avec la bande</item>
+    </plurals>
+    <plurals name="profile_dishes">
+        <item quantity="one">%1$d plat goûté</item>
+        <item quantity="many">%1$d plats goûtés</item>
+        <item quantity="other">%1$d plats goûtés</item>
+    </plurals>
+    <plurals name="profile_photos">
+        <item quantity="one">%1$d photo ajoutée à l\'album</item>
+        <item quantity="many">%1$d photos ajoutées à l\'album</item>
+        <item quantity="other">%1$d photos ajoutées à l\'album</item>
+    </plurals>
+    <plurals name="crew_meals">
+        <item quantity="one">%1$d repas ensemble</item>
+        <item quantity="many">%1$d repas ensemble</item>
+        <item quantity="other">%1$d repas ensemble</item>
+    </plurals>
+    <plurals name="crew_places">
+        <item quantity="one">%1$d lieu essayé</item>
+        <item quantity="many">%1$d lieux essayés</item>
+        <item quantity="other">%1$d lieux essayés</item>
+    </plurals>
+    <plurals name="crew_photos">
+        <item quantity="one">%1$d photo dans l\'album</item>
+        <item quantity="many">%1$d photos dans l\'album</item>
+        <item quantity="other">%1$d photos dans l\'album</item>
+    </plurals>
 </resources>

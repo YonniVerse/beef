@@ -20,6 +20,20 @@
         "type": "FeatureCollection",
         "features": []
       }
+    },
+    "here": {
+      "type": "geojson",
+      "data": {
+        "type": "FeatureCollection",
+        "features": []
+      }
+    },
+    "leaving-place": {
+      "type": "geojson",
+      "data": {
+        "type": "FeatureCollection",
+        "features": []
+      }
     }
   },
   "layers": [
@@ -369,7 +383,7 @@
         "isTasted"
       ],
       "paint": {
-        "circle-color": "{{red}}",
+        "circle-color": "{{tasted}}",
         "circle-radius": [
           "interpolate",
           [
@@ -385,6 +399,17 @@
         ],
         "circle-stroke-color": "{{paper}}",
         "circle-stroke-width": 3
+      }
+    },
+    {
+      "id": "here",
+      "type": "circle",
+      "source": "here",
+      "paint": {
+        "circle-color": "{{ink}}",
+        "circle-radius": 7,
+        "circle-stroke-color": "{{paper}}",
+        "circle-stroke-width": 4
       }
     },
     {
@@ -424,6 +449,38 @@
       }
     },
     {
+      "id": "leaving-place",
+      "type": "symbol",
+      "source": "leaving-place",
+      "layout": {
+        "text-font": [
+          "noto-sans-medium"
+        ],
+        "text-field": [
+          "get",
+          "name"
+        ],
+        "text-size": 14,
+        "text-max-width": 9,
+        "icon-image": ["get", "pin"],
+        "icon-anchor": "bottom",
+        "icon-allow-overlap": true,
+        "icon-ignore-placement": true,
+        "text-anchor": "top",
+        "text-offset": [
+          0,
+          0.8
+        ],
+        "text-allow-overlap": true,
+        "text-ignore-placement": true
+      },
+      "paint": {
+        "text-color": "{{ink}}",
+        "text-halo-color": "{{land}}",
+        "text-halo-width": 1.8
+      }
+    },
+    {
       "id": "selected-place",
       "type": "symbol",
       "source": "selected-place",
@@ -437,7 +494,7 @@
         ],
         "text-size": 14,
         "text-max-width": 9,
-        "icon-image": "selected-pin",
+        "icon-image": ["get", "pin"],
         "icon-anchor": "bottom",
         "icon-allow-overlap": true,
         "icon-ignore-placement": false,

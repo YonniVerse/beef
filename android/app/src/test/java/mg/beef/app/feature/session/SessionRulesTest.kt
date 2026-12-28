@@ -14,6 +14,14 @@ class SessionRulesTest {
     }
 
     @Test
+    fun `un code se retrouve dans le lien, ou dans le message entier`() {
+        val code = checkNotNull(InviteCode.parse("BEEF2345"))
+        assertEquals(code, InviteCode.parse(code.link))
+        assertEquals(code, InviteCode.parse("Rejoins « Bande » avec le code BEEF 2345, ou ouvre ${code.link}"))
+        assertNull(InviteCode.parse("beef://rejoindre/AUTRE"))
+    }
+
+    @Test
     fun `un code trop court ou avec un signe ambigu est refusé`() {
         listOf("", "BEEF234", "BEEF23456", "BEEF2340", "BEEF234O", "BEEF2341", "BEEF234I", "BEEF234L")
             .forEach { assertNull(it, InviteCode.parse(it)) }

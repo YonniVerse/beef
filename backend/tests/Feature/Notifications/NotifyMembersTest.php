@@ -21,18 +21,6 @@ beforeEach(function (): void {
     Sanctum::actingAs($this->user);
 });
 
-/** @return array<string, mixed> repas de deux personnes, au même plat */
-function mealInput(MenuItem $item, User ...$eaters): array
-{
-    $ids = array_map(fn (User $user): string => $user->id, $eaters);
-
-    return [
-        'id' => (string) Str::uuid7(), 'placeId' => $item->place_id, 'eatenAt' => now()->toIso8601String(),
-        'mode' => 'on_site', 'proofType' => 'position', 'participantIds' => $ids,
-        'dishes' => [['menuItemId' => $item->id, 'eaterIds' => $ids]],
-    ];
-}
-
 /** @return array<string, int|string> */
 function provenUpload(string $mealId, User $author): array
 {
@@ -42,7 +30,7 @@ function provenUpload(string $mealId, User $author): array
 }
 
 it('asks the other participants to rate a new meal, once', function (): void {
-    $input = mealInput(MenuItem::factory()->create(), $this->user, $this->mate);
+    $input = openingOf(MenuItem::factory()->create(), [$this->user, $this->mate]);
 
     $this->postJson('/api/v1/meals', $input)->assertCreated();
     $this->postJson('/api/v1/meals', $input)->assertOk();
@@ -54,12 +42,13 @@ it('asks the other participants to rate a new meal, once', function (): void {
 
 it('tells the participants when the last rating reveals the others', function (): void {
     $meal = mealOf($this->crew, [$this->user, $this->mate]);
-    $this->putJson("/api/v1/meals/{$meal->id}/rating", onSiteScores())->assertOk();
+    $item = eat($meal, [$this->user, $this->mate]);
+    $this->putJson("/api/v1/meals/{$meal->id}/rating", onSiteScores(4, $item))->assertOk();
     expect(notified())->toBe([]);
 
     Sanctum::actingAs($this->mate);
-    $this->putJson("/api/v1/meals/{$meal->id}/rating", onSiteScores())->assertOk();
-    $this->putJson("/api/v1/meals/{$meal->id}/rating", onSiteScores())->assertOk();
+    $this->putJson("/api/v1/meals/{$meal->id}/rating", onSiteScores(4, $item))->assertOk();
+    $this->putJson("/api/v1/meals/{$meal->id}/rating", onSiteScores(4, $item))->assertOk();
 
     expect(notified())->toBe(['ratings_revealed' => [$this->user->id]]);
 });
@@ -67,9 +56,10 @@ it('tells the participants when the last rating reveals the others', function ()
 it('says nothing about a rating given after the deadline', function (): void {
     $meal = mealOf($this->crew, [$this->user, $this->mate]);
     Rating::factory()->create(['meal_id' => $meal->id, 'user_id' => $this->mate->id]);
+    $item = eat($meal, [$this->user]);
     $this->travel(48)->hours();
 
-    $this->putJson("/api/v1/meals/{$meal->id}/rating", onSiteScores())->assertOk();
+    $this->putJson("/api/v1/meals/{$meal->id}/rating", onSiteScores(4, $item))->assertOk();
 
     expect(notified())->toBe([]);
 });
@@ -98,8 +88,9 @@ it('tells everyone, the author too, when a meal achieves a goal', function (): v
     Goal::factory()->create(['crew_id' => $this->crew->id, 'target' => 5]);
     $item = MenuItem::factory()->create();
 
-    $this->postJson('/api/v1/meals', mealInput($item, $this->user, $this->mate))->assertCreated();
-    $this->postJson('/api/v1/meals', mealInput($item, $this->user, $this->mate))->assertCreated();
+    $this->postJson('/api/v1/meals', openingOf($item, [$this->user, $this->mate]))->assertCreated();
+    $earlier = ['eatenAt' => now()->subHours(3)->toIso8601String()];
+    $this->postJson('/api/v1/meals', openingOf($item, [$this->user, $this->mate], $earlier))->assertCreated();
 
     expect(notified()['goal_achieved'])->toBe([$this->user->id, $this->mate->id, $this->watcher->id])
         ->and(Notification::where('type', 'goal_achieved')->pluck('subject_id')->unique()->all())->toBe([$goal->id]);

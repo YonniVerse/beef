@@ -8,6 +8,7 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import mg.beef.app.core.data.database.BeefDatabase
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -26,7 +27,11 @@ class BeefDatabaseTest {
     fun `la première base publiée s'ouvre avec la version actuelle, saisies en attente comprises`() {
         helper.createDatabase(BeefDatabase.NAME, 1).use {
             it.execSQL("INSERT INTO places VALUES ('p1', 'Un', NULL, 'bar', '[]', -12.28, 49.29)")
-            it.execSQL("INSERT INTO outbox (crewId, kind, subjectId, body) VALUES (NULL, 'ADD_PLACE', 'p1', '{}')")
+            it.execSQL("INSERT INTO meal_drafts VALUES ('c1', '{\"id\":\"m1\"}')")
+            it.execSQL("INSERT INTO sync_state VALUES ('u1', 'k1', 0, 1)")
+            it.execSQL(
+                "INSERT INTO outbox (crewId, kind, subjectId, body, isReady) VALUES (NULL, 'ADD_PLACE', 'p1', '{}', 1)"
+            )
         }
         val context: Context = RuntimeEnvironment.getApplication()
 
@@ -34,7 +39,37 @@ class BeefDatabaseTest {
 
         runBlocking {
             assertEquals("p1", database.outbox().next()?.subjectId)
+            assertEquals("{\"id\":\"m1\"}", database.mealDrafts().ofCrew("c1").single().body)
+            assertNull("Les commandes déjà ouvertes doivent arriver", database.syncState().current()?.cursor)
             assertEquals("Un", database.places().observePlaces().first().single().name)
+        }
+        database.close()
+    }
+
+    @Test
+    fun `la deuxième base s'ouvre sans perdre une saisie et relit tout pour connaître les lieux de la communauté`() {
+        helper.createDatabase(BeefDatabase.NAME, 2).use {
+            it.execSQL(
+                "INSERT INTO places (id, name, type, aliases, latitude, longitude) " +
+                    "VALUES ('p1', 'Un', 'bar', '[]', -12.28, 49.29)"
+            )
+            it.execSQL("INSERT INTO meal_drafts (crewId, body) VALUES ('c1', '{\"id\":\"m1\"}')")
+            it.execSQL("INSERT INTO rating_drafts VALUES ('m2', '{}')")
+            it.execSQL("INSERT INTO sync_state VALUES ('u1', 'k1', 0, 1)")
+            it.execSQL(
+                "INSERT INTO outbox (crewId, kind, subjectId, body, isReady) VALUES (NULL, 'ADD_PLACE', 'p1', '{}', 1)"
+            )
+        }
+
+        val database = BeefDatabase.open(RuntimeEnvironment.getApplication())
+
+        runBlocking {
+            assertEquals("p1", database.outbox().next()?.subjectId)
+            assertEquals("{\"id\":\"m1\"}", database.mealDrafts().ofCrew("c1").single().body)
+            assertEquals("{}", database.ratingDrafts.body("m2"))
+            assertNull("Les étiquettes déjà passées doivent arriver", database.syncState().current()?.cursor)
+            val place = database.places().observePlaces().first().single()
+            assertEquals("Un" to false, place.name to (place.isHidden || place.isFromCommunity || place.isVerified))
         }
         database.close()
     }

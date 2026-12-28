@@ -2,5 +2,7 @@
 <resources>
     <style name="Theme.Beef" parent="android:Theme.Material.NoActionBar">
         <item name="android:windowBackground">@color/paper</item>
+        <!-- Avant Android 12, l'aperçu d'ouverture suit le téléphone et non le thème choisi dans Beef : il ferait un éclair. -->
+        <item name="android:windowDisablePreview">true</item>
     </style>
 </resources>

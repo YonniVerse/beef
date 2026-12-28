@@ -72,6 +72,13 @@ it('leaves no write route without its own limit', function (): void {
     expect($unprotected)->toBe([]);
 });
 
+it('limits every change of a meal like the other writes', function (string $method, string $path): void {
+    $route = collect(Route::getRoutes()->getRoutes())
+        ->first(fn ($route): bool => $route->uri() === "api/v1/meals/{meal}$path" && in_array($method, $route->methods(), true));
+
+    expect($route->gatherMiddleware())->toContain('throttle:write');
+})->with([['PATCH', ''], ['DELETE', ''], ['PUT', '/dishes'], ['PUT', '/participation'], ['DELETE', '/participation'], ['PUT', '/rating']]);
+
 it('ignores a forged address when limiting sign in', function (): void {
     for ($attempt = 1; $attempt <= 10; $attempt++) {
         postJson('/api/v1/auth/google', [], ['X-Forwarded-For' => "10.9.8.$attempt, 203.0.113.7"])->assertUnprocessable();

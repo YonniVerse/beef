@@ -19,6 +19,12 @@ final class UpdatePlaceRequest extends PlaceRequest
             ...self::ALIASES_RULES,
             'latitude' => ['required_with:longitude', 'numeric', 'between:-90,90'],
             'longitude' => ['required_with:latitude', 'numeric', 'between:-180,180'],
+            'phone' => ['prohibited'],
+            'openingHours' => ['prohibited'],
+            'isClosed' => ['prohibited'],
+            'photo' => ['prohibited'],
+            'photoCredit' => ['prohibited'],
+            'removePhoto' => ['prohibited'],
         ];
     }
 }
