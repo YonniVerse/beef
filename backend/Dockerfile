@@ -35,7 +35,9 @@ FROM base AS production
 COPY docker/php.production.ini /usr/local/etc/php/conf.d/zzz-production.ini
 COPY --from=vendor --chown=www-data:www-data /app /app
 COPY --chmod=0755 docker/entrypoint.sh /usr/local/bin/beef-entrypoint
-RUN chown -R www-data:www-data /data/caddy /config/caddy
+# L'image donne à FrankenPHP le droit d'ouvrir les ports sous 1024. Render l'interdit, et le programme ne démarre plus.
+RUN setcap -r /usr/local/bin/frankenphp \
+    && chown -R www-data:www-data /data/caddy /config/caddy
 USER www-data
 ENTRYPOINT ["beef-entrypoint"]
 CMD ["frankenphp", "run", "--config", "/etc/frankenphp/Caddyfile"]
