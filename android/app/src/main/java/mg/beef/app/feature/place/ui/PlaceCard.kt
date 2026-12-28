@@ -30,6 +30,7 @@ import mg.beef.app.core.ui.ColorPair
 import mg.beef.app.core.ui.PhotoOrInitial
 import mg.beef.app.core.ui.PhotoSize
 import mg.beef.app.core.ui.ProgressBar
+import mg.beef.app.core.ui.nameLines
 import mg.beef.app.core.ui.pressable
 import mg.beef.app.feature.place.domain.Place
 import mg.beef.app.feature.session.domain.Crew
@@ -48,7 +49,7 @@ class CardBounds {
     fun current(): Rect? = coordinates?.takeIf { it.isAttached }?.boundsInRoot()
 }
 
-/** Fiche d'un lieu. [isCompact] met la photo à gauche quand la hauteur manque. */
+/** Fiche d'un lieu. [isCompact] met la photo à gauche quand la hauteur manque ; sans photo, la fiche est plus basse. */
 @Composable
 fun PlaceCard(
     place: Place,
@@ -66,10 +67,12 @@ fun PlaceCard(
         .shadow(10.dp, RoundedCornerShape(CardRadius))
         .background(ColorPair.BODY.background)
     Box(surface) {
-        if (isCompact) {
+        if (place.photo == null) {
+            CardText(place, Modifier.padding(end = HeartSpace))
+        } else if (isCompact) {
             Row(Modifier.height(112.dp), verticalAlignment = Alignment.CenterVertically) {
                 PhotoOrInitial(place.photo, place.name, place.tone, Modifier.size(112.dp), PhotoSize.MEDIUM)
-                CardText(place, Modifier.padding(end = HeartSpace))
+                CardText(place, Modifier.padding(end = HeartSpace), lines = 1)
             }
         } else {
             Column {
@@ -84,9 +87,9 @@ fun PlaceCard(
 }
 
 @Composable
-private fun CardText(place: Place, modifier: Modifier = Modifier) {
+private fun CardText(place: Place, modifier: Modifier = Modifier, lines: Int = nameLines()) {
     Column(modifier.padding(start = 18.dp, end = 18.dp, top = 12.dp, bottom = 16.dp)) {
-        Text(place.name, style = BeefText.cardTitle, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        Text(place.name, style = BeefText.cardTitle, maxLines = lines, overflow = TextOverflow.Ellipsis)
         Text(
             text = place.subtitle(),
             color = ColorPair.SECONDARY.foreground,
@@ -94,14 +97,14 @@ private fun CardText(place: Place, modifier: Modifier = Modifier) {
             overflow = TextOverflow.Ellipsis,
             modifier = Modifier.padding(top = 2.dp, bottom = 8.dp)
         )
-        CardProgress(place)
+        CardProgress(place, lines)
     }
 }
 
 @Composable
-private fun CardProgress(place: Place) {
+private fun CardProgress(place: Place, lines: Int) {
     if (place.dishes.isEmpty()) {
-        Text(stringResource(R.string.menu_missing), style = BeefText.label, maxLines = 1)
+        Text(stringResource(R.string.menu_missing), style = BeefText.label, maxLines = lines)
         return
     }
     Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {

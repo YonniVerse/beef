@@ -24,13 +24,13 @@ import mg.beef.app.core.ui.BeefButton
 import mg.beef.app.core.ui.BeefText
 import mg.beef.app.core.ui.BottomSheet
 import mg.beef.app.core.ui.ColorPair
+import mg.beef.app.core.ui.ConfirmDialog
+import mg.beef.app.core.ui.DialogChoice
 import mg.beef.app.core.ui.ErrorMessage
 import mg.beef.app.core.ui.Segments
 import mg.beef.app.core.ui.Stepper
 import mg.beef.app.core.ui.SwitchRow
 import mg.beef.app.core.ui.TextLink
-import mg.beef.app.feature.crew.ui.ConfirmDialog
-import mg.beef.app.feature.crew.ui.DialogChoice
 import mg.beef.app.feature.goal.domain.Goal
 import mg.beef.app.feature.goal.domain.GoalPeriod
 import mg.beef.app.feature.goal.domain.GoalPlan
@@ -138,8 +138,7 @@ private fun RemoveGoal(onRemove: () -> Unit) {
     ConfirmDialog(
         title = R.string.goal_remove_title,
         reason = R.string.goal_remove_reason,
-        main = DialogChoice(R.string.goal_remove, onRemove),
-        other = DialogChoice(R.string.goal_keep) { isAsking = false },
-        onDismiss = { isAsking = false }
+        keep = DialogChoice(R.string.goal_keep) { isAsking = false },
+        destroy = DialogChoice(R.string.goal_remove, onRemove)
     )
 }

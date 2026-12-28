@@ -39,7 +39,7 @@ fun ProofStep(
     ) {
         if (draft.mode.acceptsPosition) PositionProof(draft, position, onLocate)
         Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-            Text(stringResource(R.string.photos_title), style = BeefText.cardTitle)
+            if (draft.mode.acceptsPosition) Text(stringResource(R.string.photos_title), style = BeefText.cardTitle)
             val reason = if (draft.mode.acceptsPosition) R.string.proof_photo_reason else R.string.proof_delivery_reason
             Text(stringResource(reason), color = ColorPair.SECONDARY.foreground)
             PhotoGrid(

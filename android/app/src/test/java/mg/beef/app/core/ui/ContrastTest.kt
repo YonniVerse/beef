@@ -73,6 +73,13 @@ class ContrastTest {
     }
 
     @Test
+    fun `la part gagnée se détache du fond et du reste de la barre`() {
+        (lightestTints + PlaceTones.all).forEach { tint ->
+            assertTrue(contrast(TintedPage.gained, TintedPage.track.compositeOver(tint)) >= GRAPHIC)
+        }
+    }
+
+    @Test
     fun `les fonds des lieux sans photo et des initiales portent un texte blanc`() {
         PlaceTones.all.forEach { assertReadable(it, TINT_CONTRAST) }
         MemberColors.forEach { assertReadable(it, TEXT) }

@@ -36,6 +36,7 @@ import mg.beef.app.feature.album.ui.AlbumScreen
 import mg.beef.app.feature.album.ui.AlbumViewModel
 import mg.beef.app.feature.album.ui.rememberPhotoOpening
 import mg.beef.app.feature.map.ui.CrewChips
+import mg.beef.app.feature.map.ui.CrewStatus
 import mg.beef.app.feature.outing.domain.Calendar
 import mg.beef.app.feature.outing.domain.OutingMoment
 import mg.beef.app.feature.outing.domain.PlanStart
@@ -46,7 +47,7 @@ import mg.beef.app.feature.session.domain.Crew
 @Composable
 fun OutingsScreen(
     crew: Crew,
-    unreadCount: Int,
+    status: CrewStatus,
     places: List<Place>,
     viewModel: OutingsViewModel,
     album: AlbumViewModel,
@@ -62,7 +63,7 @@ fun OutingsScreen(
         // Sous une photo ouverte, TalkBack ne doit lire que la photo.
         Column(if (opening.isOpen) Modifier.clearAndSetSemantics { } else Modifier) {
             OutingsHeader(
-                chips = { CrewChips(crew, unreadCount, exits.onOpenCrew, exits.onOpenNotifications) },
+                chips = { CrewChips(crew, status, exits.onOpenCrew, exits.onOpenNotifications) },
                 tab = tab,
                 onSelect = { tab = it }
             )

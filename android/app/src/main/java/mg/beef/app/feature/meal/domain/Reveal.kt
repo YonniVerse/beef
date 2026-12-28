@@ -4,7 +4,12 @@ package mg.beef.app.feature.meal.domain
 data class RevealCard(val userId: String, val name: String, val score: Double?)
 
 /** [favorite] est la personne qui a préféré le repas, si elle est seule en tête. */
-data class Reveal(val cards: List<RevealCard>, val average: Double?, val favorite: RevealCard?)
+data class Reveal(
+    val cards: List<RevealCard>,
+    val average: Double?,
+    val favorite: RevealCard?,
+    val gain: MealGain? = null
+)
 
 /** Ma carte vient en dernier : je connais déjà ma note. */
 fun Meal.toReveal(): Reveal {
@@ -17,6 +22,7 @@ fun Meal.toReveal(): Reveal {
     return Reveal(
         cards = cards,
         average = scored.mapNotNull { it.score }.takeIf { it.isNotEmpty() }?.average(),
-        favorite = scored.firstOrNull()?.takeIf { isLeaderAlone }
+        favorite = scored.firstOrNull()?.takeIf { isLeaderAlone },
+        gain = gain
     )
 }

@@ -97,11 +97,14 @@ fun OutingScreen(
                 Column(Modifier.background(tint).windowInsetsPadding(sides).padding(horizontal = 20.dp)) {
                     AnswerChoice(outing.answers[crew.selfId], actions.onAnswer)
                     OutingMembers(outing, crew, Modifier.padding(top = 14.dp))
-                    OutingLinks(outing, crew, today, actions)
+                    OutingLinks(outing, crew, actions)
                 }
             }
-            val bottom = Modifier.windowInsetsPadding(sides).navigationBarsPadding()
-            MomentButton(outing.isDue(today), actions, bottom.padding(horizontal = 20.dp, vertical = 14.dp))
+            RecordMealButton(
+                isDue = outing.isDue(today),
+                onRecordMeal = actions.onRecordMeal,
+                modifier = Modifier.windowInsetsPadding(sides).navigationBarsPadding()
+            )
         }
         RoundButton(
             icon = R.drawable.ic_close,
@@ -157,17 +160,23 @@ private fun AnswerChoice(answer: OutingAnswer?, onAnswer: (OutingAnswer) -> Unit
     style = SegmentStyle.ON_TINT
 )
 
+/** Avant le jour venu, seule la place de la barre du téléphone reste en bas. */
 @Composable
-private fun MomentButton(isDue: Boolean, actions: OutingActions, modifier: Modifier) {
-    val text = stringResource(if (isDue) R.string.outing_record_meal else R.string.outing_edit_action)
-    BeefButton(text, if (isDue) actions.onRecordMeal else actions.onChange, modifier, style = ButtonStyle.ON_TINT)
+private fun RecordMealButton(isDue: Boolean, onRecordMeal: () -> Unit, modifier: Modifier) {
+    if (!isDue) return Spacer(modifier)
+    BeefButton(
+        text = stringResource(R.string.outing_record_meal),
+        onClick = onRecordMeal,
+        modifier = modifier.padding(horizontal = 20.dp, vertical = 14.dp),
+        style = ButtonStyle.ON_TINT
+    )
 }
 
-/** Gestes rares, en retrait : ils défilent avec la page. */
+/** Gestes rares, en retrait sous les réponses : ils défilent avec la page. */
 @Composable
-private fun OutingLinks(outing: PlannedOuting, crew: Crew, today: LocalDate, actions: OutingActions) {
+private fun OutingLinks(outing: PlannedOuting, crew: Crew, actions: OutingActions) {
     FlowRow(Modifier.padding(top = 10.dp, bottom = 12.dp)) {
-        if (outing.isDue(today)) OutingLink(stringResource(R.string.outing_edit_action), actions.onChange)
+        OutingLink(stringResource(R.string.outing_edit_action), actions.onChange)
         if (outing.canCancel(crew)) OutingLink(stringResource(R.string.outing_cancel_action), actions.onCancel)
     }
 }

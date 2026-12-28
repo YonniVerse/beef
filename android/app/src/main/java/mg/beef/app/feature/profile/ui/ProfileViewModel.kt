@@ -12,6 +12,8 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import mg.beef.app.BeefApplication
+import mg.beef.app.core.data.display.ThemeStore
+import mg.beef.app.core.domain.ThemeChoice
 import mg.beef.app.feature.profile.domain.NotificationTopic
 import mg.beef.app.feature.profile.domain.PersonFigures
 import mg.beef.app.feature.profile.domain.PersonName
@@ -19,12 +21,20 @@ import mg.beef.app.feature.profile.domain.ProfileRepository
 
 /** [mutedTopics] nul : le serveur n'a pas encore donné les réglages. */
 @Immutable
-data class ProfileUiState(val figures: PersonFigures? = null, val mutedTopics: Set<NotificationTopic>? = null)
+data class ProfileUiState(
+    val figures: PersonFigures? = null,
+    val mutedTopics: Set<NotificationTopic>? = null,
+    val theme: ThemeChoice = ThemeChoice.PHONE
+)
 
-class ProfileViewModel(private val selfId: String, private val repository: ProfileRepository) : ViewModel() {
+class ProfileViewModel(
+    private val selfId: String,
+    private val repository: ProfileRepository,
+    private val themes: ThemeStore
+) : ViewModel() {
     val uiState: StateFlow<ProfileUiState> =
-        combine(repository.figuresOf(selfId), repository.mutedTopics, ::ProfileUiState)
-            .stateIn(viewModelScope, SharingStarted.Eagerly, ProfileUiState())
+        combine(repository.figuresOf(selfId), repository.mutedTopics, themes.theme, ::ProfileUiState)
+            .stateIn(viewModelScope, SharingStarted.Eagerly, ProfileUiState(theme = themes.theme.value))
 
     init {
         viewModelScope.launch { repository.refresh() }
@@ -38,10 +48,13 @@ class ProfileViewModel(private val selfId: String, private val repository: Profi
         viewModelScope.launch { repository.switchTopic(topic, isEnabled) }
     }
 
+    fun chooseTheme(theme: ThemeChoice) = themes.choose(theme)
+
     companion object {
         fun factory(selfId: String) = viewModelFactory {
             initializer {
-                ProfileViewModel(selfId, (this[APPLICATION_KEY] as BeefApplication).services.profileRepository)
+                val application = this[APPLICATION_KEY] as BeefApplication
+                ProfileViewModel(selfId, application.services.profileRepository, application.themeStore)
             }
         }
     }

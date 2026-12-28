@@ -40,7 +40,7 @@ class TopActions(
 fun MapScreen(
     crew: Crew,
     uiState: PlacesUiState,
-    unreadCount: Int,
+    status: CrewStatus,
     actions: MapActions,
     dock: @Composable () -> Unit,
     modifier: Modifier = Modifier
@@ -53,7 +53,7 @@ fun MapScreen(
         PlaceMap(camera, uiState, actions.onFocus, Modifier.fillMaxSize())
         MapControls(
             onCover = { change -> cover = change(cover) },
-            top = { TopControls(crew, unreadCount, actions.top, it) },
+            top = { TopControls(crew, status, actions.top, it) },
             cards = {
                 if (uiState.places.isNotEmpty()) LinkedCards(camera, crew, uiState, actions)
                 if (uiState.isLoaded && uiState.places.isEmpty()) {

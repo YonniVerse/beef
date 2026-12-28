@@ -10,6 +10,9 @@ import androidx.compose.ui.unit.dp
 private val ShortHeight = 520.dp
 private val WideWidth = 600.dp
 
+/** Au-delà, deux commandes ne tiennent plus sur une ligne, ni un nom un peu long. */
+private const val LARGE_FONT_SCALE = 1.3f
+
 @Composable
 @ReadOnlyComposable
 fun windowSize(): DpSize {
@@ -26,3 +29,12 @@ fun isWideWindow(): Boolean = windowSize().let { it.height < ShortHeight && it.w
 @Composable
 @ReadOnlyComposable
 fun isShortWindow(): Boolean = windowSize().height < ShortHeight
+
+@Composable
+@ReadOnlyComposable
+fun isLargeText(): Boolean = LocalDensity.current.fontScale > LARGE_FONT_SCALE
+
+/** En grand texte, un nom prend deux lignes avant d'être coupé. */
+@Composable
+@ReadOnlyComposable
+fun nameLines(): Int = if (isLargeText()) 2 else 1

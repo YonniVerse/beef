@@ -1,12 +1,10 @@
 package mg.beef.app.feature.profile.ui
 
 import androidx.annotation.StringRes
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.relocation.BringIntoViewRequester
 import androidx.compose.foundation.relocation.bringIntoViewRequester
@@ -32,6 +30,7 @@ import mg.beef.app.core.ui.BeefText
 import mg.beef.app.core.ui.ButtonStyle
 import mg.beef.app.core.ui.ColorPair
 import mg.beef.app.core.ui.FigureRow
+import mg.beef.app.core.ui.LinkRow
 import mg.beef.app.core.ui.PageFrame
 import mg.beef.app.core.ui.RowDivider
 import mg.beef.app.core.ui.Section
@@ -46,7 +45,7 @@ import mg.beef.app.feature.session.domain.Crew
 import mg.beef.app.feature.session.ui.MemberFaces
 import mg.beef.app.feature.session.ui.SessionUiState
 
-/** Mon compte, puis mes réglages par catégories. [startsAtSettings] : ouvert pour choisir ses notifications. */
+/** Mon compte, puis mes réglages par catégories. [start] : la catégorie à montrer d'abord. */
 @Composable
 fun ProfileScreen(
     crew: Crew,
@@ -54,20 +53,23 @@ fun ProfileScreen(
     uiState: ProfileUiState,
     crewActions: CrewActions,
     actions: ProfileActions,
-    startsAtSettings: Boolean = false
+    start: ProfilePart = ProfilePart.TOP
 ) {
-    val settings = remember { BringIntoViewRequester() }
-    var hasScrolled by rememberSaveable { mutableStateOf(!startsAtSettings) }
+    val parts = remember { ProfilePart.entries.associateWith { BringIntoViewRequester() } }
+    var hasScrolled by rememberSaveable { mutableStateOf(start == ProfilePart.TOP) }
+    // Une fois les réglages reçus : la page ne bouge plus ensuite.
     LaunchedEffect(uiState.mutedTopics != null) {
         if (hasScrolled || uiState.mutedTopics == null) return@LaunchedEffect
-        settings.bringIntoView()
+        parts.getValue(start).bringIntoView()
         hasScrolled = true
     }
+    val placeOf = { part: ProfilePart -> Modifier.bringIntoViewRequester(parts.getValue(part)) }
     PageFrame(stringResource(R.string.profile_title), actions.onClose) {
         Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(horizontal = 20.dp)) {
             Identity(crew, actions.onRename)
             uiState.figures?.let { Figures(it) }
-            TopicSwitches(uiState.mutedTopics, actions.onSwitch, Modifier.bringIntoViewRequester(settings))
+            ThemeChoices(uiState.theme, actions.onTheme, placeOf(ProfilePart.SETTINGS))
+            TopicSwitches(uiState.mutedTopics, actions.onSwitch, placeOf(ProfilePart.NOTIFICATIONS))
             Section(stringResource(R.string.profile_crew)) {
                 val members = pluralStringResource(R.plurals.profile_crew_size, crew.members.size, crew.members.size)
                 LinkRow(crew.name, members, actions.onOpenCrew)
@@ -142,11 +144,3 @@ private val NotificationTopic.label: Int
         NotificationTopic.MEMBERS -> R.string.topic_members
         NotificationTopic.PHOTOS -> R.string.topic_photos
     }
-
-@Composable
-private fun LinkRow(title: String, detail: String, onOpen: () -> Unit) {
-    Column(Modifier.fillMaxWidth().clickable(onClick = onOpen).heightIn(min = 56.dp).padding(vertical = 6.dp)) {
-        Text(title, style = BeefText.label)
-        Text(detail, color = ColorPair.SECONDARY.foreground)
-    }
-}

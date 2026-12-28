@@ -27,8 +27,11 @@ import mg.beef.app.core.ui.BeefButton
 import mg.beef.app.core.ui.BeefText
 import mg.beef.app.core.ui.ButtonStyle
 import mg.beef.app.core.ui.ColorPair
+import mg.beef.app.core.ui.ConfirmDialog
+import mg.beef.app.core.ui.DialogChoice
 import mg.beef.app.core.ui.ErrorMessage
 import mg.beef.app.core.ui.FigureRow
+import mg.beef.app.core.ui.LinkRow
 import mg.beef.app.core.ui.PageFrame
 import mg.beef.app.core.ui.RowDivider
 import mg.beef.app.core.ui.Section
@@ -55,14 +58,20 @@ fun CrewPage(
     goals: GoalsUiState,
     places: List<Place>,
     goalActions: GoalActions,
-    onOpenProfile: () -> Unit,
+    exits: CrewExits,
     onClose: () -> Unit
 ) {
     // Hors du défilement : le départ se voit sans chercher, et la raison d'un refus n'est jamais coupée.
     PageFrame(crew.name, onClose, action = { LeaveAction(uiState, actions, isLink = true) }) {
         Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(20.dp, 0.dp, 20.dp, 20.dp)) {
+            LinkRow(
+                stringResource(R.string.crew_settings),
+                stringResource(R.string.crew_settings_detail),
+                exits.onOpenSettings
+            )
+            RowDivider()
             crew.members.forEach { member ->
-                MemberRow(member, crew, onOpenProfile)
+                MemberRow(member, crew, exits.onOpenProfile)
                 RowDivider()
             }
             InviteRow(crew)
@@ -150,9 +159,8 @@ fun LeaveAction(uiState: SessionUiState, actions: CrewActions, isLink: Boolean =
     ConfirmDialog(
         title = R.string.crew_leave_title,
         reason = R.string.crew_leave_reason,
-        main = DialogChoice(R.string.crew_leave_action, confirm),
-        other = DialogChoice(R.string.crew_leave_cancel) { isAsking = false },
-        onDismiss = { isAsking = false }
+        keep = DialogChoice(R.string.crew_leave_cancel) { isAsking = false },
+        destroy = DialogChoice(R.string.crew_leave_action, confirm)
     )
 }
 

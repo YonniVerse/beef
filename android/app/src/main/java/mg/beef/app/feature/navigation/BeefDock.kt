@@ -26,7 +26,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
@@ -37,12 +36,10 @@ import mg.beef.app.core.ui.BeefText
 import mg.beef.app.core.ui.ButtonStyle
 import mg.beef.app.core.ui.ColorPair
 import mg.beef.app.core.ui.TintedPage
+import mg.beef.app.core.ui.isLargeText
 import mg.beef.app.core.ui.isWideWindow
 import mg.beef.app.feature.order.domain.Order
 import mg.beef.app.feature.order.ui.OrderStrip
-
-/** Au-delà de cette taille de texte, onglets et bouton ne tiennent plus sur une ligne. */
-private const val STACKING_FONT_SCALE = 1.3f
 
 /** Largeur de la barre, pour une part de commande en cours. */
 private const val DOCK_SHARE = 1.4f
@@ -68,7 +65,7 @@ fun BeefDock(
         val style = if (isOnTint) ButtonStyle.ON_TINT else ButtonStyle.MAIN
         BeefButton(stringResource(R.string.rate_meal_action), onRateMeal, it, style = style)
     }
-    if (LocalDensity.current.fontScale > STACKING_FONT_SCALE && !isWideWindow()) {
+    if (isLargeText() && !isWideWindow()) {
         Column(inner, verticalArrangement = Arrangement.spacedBy(10.dp)) {
             Tabs(current, onSelect, isOnTint)
             button(Modifier)

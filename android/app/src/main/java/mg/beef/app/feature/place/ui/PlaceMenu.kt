@@ -4,9 +4,8 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.WindowInsetsSides
-import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.displayCutout
-import androidx.compose.foundation.layout.navigationBars
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.windowInsetsPadding
@@ -27,6 +26,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import mg.beef.app.R
 import mg.beef.app.core.ui.BeefButton
@@ -44,18 +44,20 @@ private const val SEARCH_LENGTH = 60
 /** En dessous, la carte se lit d'un coup d'œil. */
 private const val SEARCHABLE_COUNT = 10
 
-/** La dernière ligne reste au-dessus des deux boutons fixes. */
-private val FixedButtonHeight = 174.dp
-
-/** Carte du lieu, une ligne par élément pour défiler sans saccade. [heading] vient avant, dans la même liste. */
+/**
+ * Carte du lieu, une ligne par élément pour défiler sans saccade. [heading] vient avant et [footer] après, dans la même
+ * liste. [bottom] garde la dernière ligne au-dessus des boutons fixes.
+ */
 @Composable
 fun PlaceMenu(
     place: Place,
     tint: Color,
     list: LazyListState,
-    actions: PlaceActions,
-    modifier: Modifier = Modifier,
-    heading: @Composable () -> Unit
+    edits: PlaceEdits,
+    bottom: Dp,
+    heading: @Composable () -> Unit,
+    footer: @Composable (Modifier) -> Unit,
+    modifier: Modifier = Modifier
 ) {
     val search = rememberTextFieldState()
     var openSections by rememberSaveable { mutableStateOf(emptySet<String>()) }
@@ -63,8 +65,7 @@ fun PlaceMenu(
     val rows = remember(place.dishes, query, openSections) { place.dishes.toMenuRows(query, openSections) }
     val sides = WindowInsets.displayCutout.only(WindowInsetsSides.Horizontal)
     val line = Modifier.background(tint).windowInsetsPadding(sides).padding(horizontal = 20.dp)
-    val bottom = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding() + FixedButtonHeight
-    LazyColumn(modifier, list, PaddingValues(bottom = bottom)) {
+    LazyColumn(modifier.fillMaxSize(), list, PaddingValues(bottom = bottom)) {
         item(key = "title", contentType = "title") { heading() }
         if (place.dishes.size > SEARCHABLE_COUNT) {
             item(key = "search", contentType = "search") {
@@ -73,13 +74,14 @@ fun PlaceMenu(
         }
         items(rows, key = { it.key }, contentType = { it::class }) { row ->
             when (row) {
-                is MenuRow.Item -> DishRow(row.dish, { actions.edits.onDish(row.dish) }, line)
+                is MenuRow.Item -> DishRow(row.dish, { edits.onDish(row.dish) }, line)
 
                 is MenuRow.Section -> MenuSectionRow(
                     section = row,
                     color = TintedPage.text,
                     onToggle = { openSections = openSections.toggle(row.name.orEmpty()) },
-                    modifier = line
+                    modifier = line,
+                    showsProgress = true
                 )
             }
         }
@@ -87,13 +89,10 @@ fun PlaceMenu(
             item(key = "none") { Text(stringResource(R.string.menu_search_empty), line, color = TintedPage.text) }
         }
         item(key = "add", contentType = "add") {
-            BeefButton(
-                text = stringResource(R.string.dish_add_title),
-                onClick = { actions.edits.onDish(null) },
-                modifier = line.padding(top = 20.dp),
-                style = ButtonStyle.QUIET_ON_TINT
-            )
+            val text = stringResource(R.string.dish_add_title)
+            BeefButton(text, { edits.onDish(null) }, line.padding(top = 20.dp), style = ButtonStyle.QUIET_ON_TINT)
         }
+        item(key = "footer", contentType = "footer") { footer(line) }
     }
 }
 

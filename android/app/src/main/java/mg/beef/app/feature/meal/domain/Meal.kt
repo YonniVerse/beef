@@ -46,7 +46,10 @@ data class MealRating(
 /** Ce qui m'attend dans un repas. Je choisis mes plats, puis je note, et alors seulement je vois les autres notes. */
 enum class MealStage { TO_FILL, TO_RATE, WAITING, REVEALED }
 
-/** [ratings] ne contient que ce que le serveur accepte de montrer. [pendingRating] est ma note pas encore envoyée. */
+/**
+ * [ratings] ne contient que ce que le serveur accepte de montrer. [pendingRating] est ma note pas encore envoyée.
+ * [gain] manque si le téléphone ne sait pas ce que le repas a ajouté.
+ */
 data class Meal(
     val id: String,
     val authorId: String,
@@ -64,7 +67,8 @@ data class Meal(
     val isSent: Boolean = true,
     val isRevealed: Boolean = false,
     val revealsAt: LocalDateTime? = null,
-    val isRevealSeen: Boolean = false
+    val isRevealSeen: Boolean = false,
+    val gain: MealGain? = null
 ) {
     val self: MealPerson? get() = people.find { it.id == selfId }
     val myDishes: List<MealDish> get() = self?.dishes.orEmpty()

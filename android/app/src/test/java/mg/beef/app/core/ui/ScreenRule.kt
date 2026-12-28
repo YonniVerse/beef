@@ -87,6 +87,9 @@ class ScreenRule : ExternalResource() {
 
     fun texts(): List<String> = nodes().flatMap { it.texts() }
 
+    /** Sans ce qui est posé d'avance et caché à TalkBack. */
+    fun spokenTexts(): List<String> = nodes(isMerged = true).flatMap { it.texts() }
+
     /** Partie visible de ce texte : vide s'il est hors de l'écran ou défilé plus loin. */
     fun boundsOf(text: String): Rect = nodeOf(text).boundsInRoot
 
@@ -96,6 +99,10 @@ class ScreenRule : ExternalResource() {
     fun isShown(text: String): Boolean = nodes().any { text in it.texts() && !it.boundsInRoot.isEmpty }
 
     fun isDescribed(description: String): Boolean = nodes().any { description in it.descriptions() }
+
+    /** Texte du choix coché, comme TalkBack le lit avec son état. */
+    fun selectedText(): String = nodes().single { it.config.getOrNull(SemanticsProperties.Selected) == true }
+        .children.firstNotNullOf { it.texts().firstOrNull() }
 
     /** Un vrai doigt : ce qui est posé par-dessus reçoit l'appui. */
     fun tap(text: String) {
@@ -138,10 +145,10 @@ class ScreenRule : ExternalResource() {
         ?: error("« $text » absent de ${texts()}")
 
     /** Les dialogues et les panneaux ont leur propre fenêtre. */
-    private fun nodes(): List<SemanticsNode> = WindowInspector.getGlobalWindowViews()
+    private fun nodes(isMerged: Boolean = false): List<SemanticsNode> = WindowInspector.getGlobalWindowViews()
         .flatMap { it.roots() }
         .onEach { it.measureAndLayoutForTest() }
-        .flatMap { it.semanticsOwner.getAllSemanticsNodes(mergingEnabled = false) }
+        .flatMap { it.semanticsOwner.getAllSemanticsNodes(mergingEnabled = isMerged) }
 
     private fun SemanticsNode.texts() = config.getOrNull(SemanticsProperties.Text).orEmpty().map { it.text }
 

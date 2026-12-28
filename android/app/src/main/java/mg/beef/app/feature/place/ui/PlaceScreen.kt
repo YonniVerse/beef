@@ -20,13 +20,14 @@ import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.res.stringResource
@@ -35,9 +36,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import mg.beef.app.R
-import mg.beef.app.core.ui.BeefButton
 import mg.beef.app.core.ui.BeefText
-import mg.beef.app.core.ui.ButtonStyle
 import mg.beef.app.core.ui.PhotoOrInitial
 import mg.beef.app.core.ui.ProgressBar
 import mg.beef.app.core.ui.TextLink
@@ -46,14 +45,14 @@ import mg.beef.app.core.ui.photoScrim
 import mg.beef.app.core.ui.rememberPhoto
 import mg.beef.app.feature.meal.domain.MealMode
 import mg.beef.app.feature.menu.domain.Dish
-import mg.beef.app.feature.order.ui.OrderStartSheet
 import mg.beef.app.feature.place.domain.Place
 import mg.beef.app.feature.session.domain.Crew
 
 private const val PHOTO_SCROLL_SHARE = 0.55f
-private const val TITLE_HEIGHT_SHARE = 0.42f
-private val MaxTitleTop = 300.dp
+private const val TITLE_HEIGHT_SHARE = 0.3f
+private val MaxTitleTop = 240.dp
 private val PhotoBelowTitle = 130.dp
+private val SpaceAboveButtons = 24.dp
 
 /** Un plat nul en ajoute un. [onPlace] corrige le lieu lui-même. */
 class PlaceEdits(val onDish: (Dish?) -> Unit, val onPlace: () -> Unit)
@@ -68,32 +67,30 @@ class PlaceActions(
     val onOpenOrder: () -> Unit
 )
 
-/** [hasOrder] : une commande de la bande court ici, ou son repas reste à noter. */
+/** [hasOrder] : une commande de la bande court ici, ou son repas reste à ajouter. */
 @Composable
 fun PlaceScreen(place: Place, crew: Crew, hasOrder: Boolean, actions: PlaceActions, modifier: Modifier = Modifier) {
     val tint = rememberPhoto(place.photo)?.tint ?: place.tone
-    // La vignette, déjà là, attend la grande.
-    val isLargeReady = rememberPhoto(place.largePhoto) != null
     val windowHeight = with(LocalDensity.current) { LocalWindowInfo.current.containerSize.height.toDp() }
     val titleTop = minOf(MaxTitleTop, windowHeight * TITLE_HEIGHT_SHARE)
     val list = rememberLazyListState()
+    var buttonsHeight by remember { mutableIntStateOf(0) }
     val sides = WindowInsets.displayCutout.only(WindowInsetsSides.Horizontal)
     Box(modifier.fillMaxSize().background(tint)) {
-        PhotoOrInitial(
-            path = if (isLargeReady) place.largePhoto else place.photo,
-            name = place.name,
-            tone = tint,
-            modifier = Modifier
-                .fillMaxWidth()
-                .height(titleTop + PhotoBelowTitle)
-                .graphicsLayer { translationY = -list.scrolledOffset(size.height) * PHOTO_SCROLL_SHARE }
+        PlacePhoto(place, tint, list, Modifier.height(titleTop + PhotoBelowTitle))
+        PlaceMenu(
+            place = place,
+            tint = tint,
+            list = list,
+            edits = actions.edits,
+            bottom = with(LocalDensity.current) { buttonsHeight.toDp() } + SpaceAboveButtons,
+            heading = { PlaceHeading(place, tint, titleTop, sides) },
+            footer = { PlaceDetails(place, crew, actions.edits.onPlace, it) }
         )
-        PlaceMenu(place, tint, list, actions, Modifier.fillMaxSize()) {
-            PlaceHeading(place, crew, tint, titleTop, sides, actions)
-        }
         Box(
             Modifier
                 .align(Alignment.BottomCenter)
+                .onSizeChanged { buttonsHeight = it.height }
                 .fillMaxWidth()
                 .background(tint)
                 .windowInsetsPadding(sides)
@@ -107,39 +104,26 @@ fun PlaceScreen(place: Place, crew: Crew, hasOrder: Boolean, actions: PlaceActio
 }
 
 @Composable
-private fun PlaceButtons(place: Place, hasOrder: Boolean, actions: PlaceActions) {
-    var isStarting by rememberSaveable { mutableStateOf(false) }
-    Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-        // Fermé, un lieu n'accueille plus que d'anciens repas.
-        val style = if (place.isClosed) ButtonStyle.QUIET_ON_TINT else ButtonStyle.ON_TINT
-        BeefButton(stringResource(R.string.record_meal_here), actions.onRecordMeal, style = style)
-        if (hasOrder) {
-            BeefButton(stringResource(R.string.order_open), actions.onOpenOrder, style = ButtonStyle.QUIET_ON_TINT)
-        } else if (!place.isClosed && !place.isHidden) {
-            BeefButton(stringResource(R.string.order_start), { isStarting = true }, style = ButtonStyle.QUIET_ON_TINT)
-        }
-    }
-    if (isStarting) {
-        OrderStartSheet(onDismiss = { isStarting = false }) { mode ->
-            isStarting = false
-            actions.onStartOrder(mode)
-        }
-    }
+private fun PlacePhoto(place: Place, tint: Color, list: LazyListState, modifier: Modifier) {
+    // La vignette, déjà là, attend la grande.
+    val isLargeReady = rememberPhoto(place.largePhoto) != null
+    PhotoOrInitial(
+        path = if (isLargeReady) place.largePhoto else place.photo,
+        name = place.name,
+        tone = tint,
+        modifier = modifier
+            .fillMaxWidth()
+            .graphicsLayer { translationY = -list.scrolledOffset(size.height) * PHOTO_SCROLL_SHARE }
+    )
 }
 
 /** Distance défilée tant que l'en-tête est visible, puis au moins [atLeast] : la suite ne change plus rien. */
 fun LazyListState.scrolledOffset(atLeast: Float): Float =
     if (firstVisibleItemIndex == 0) firstVisibleItemScrollOffset.toFloat() else atLeast * 2
 
+/** Le nom, puis tout de suite où en est la bande : le but est de goûter toute la carte. */
 @Composable
-private fun PlaceHeading(
-    place: Place,
-    crew: Crew,
-    tint: Color,
-    titleTop: Dp,
-    sides: WindowInsets,
-    actions: PlaceActions
-) {
+private fun PlaceHeading(place: Place, tint: Color, titleTop: Dp, sides: WindowInsets) {
     Column {
         Spacer(Modifier.height(titleTop))
         Column(
@@ -153,24 +137,31 @@ private fun PlaceHeading(
             Text(
                 text = place.name,
                 color = TintedPage.text,
-                style = BeefText.placeTitle,
+                style = BeefText.screenTitle,
                 modifier = Modifier.semantics { heading() }
             )
             Text(place.subtitle(), Modifier.padding(top = 8.dp), color = TintedPage.text)
             place.originSentence()?.let { Text(it, Modifier.padding(top = 4.dp), color = TintedPage.text) }
-            Text(place.fansSentence(crew), Modifier.padding(top = 14.dp), color = TintedPage.text)
-            PlaceFacts(place, Modifier.padding(top = 14.dp))
-            PlaceHabits(place.usual, Modifier.padding(top = 14.dp))
-            if (place.origin.canBeCorrected && !place.isHidden) {
-                TextLink(stringResource(R.string.place_edit_title), actions.edits.onPlace, color = TintedPage.text)
-            }
-            Spacer(Modifier.height(28.dp))
+            Spacer(Modifier.height(18.dp))
             if (place.dishes.isEmpty()) {
                 Text(stringResource(R.string.menu_missing_reason), color = TintedPage.text, style = BeefText.action)
             } else {
                 Text(place.progressSentence(), color = TintedPage.text, style = BeefText.cardTitle)
                 ProgressBar(place.tastedShare, TintedPage.text, TintedPage.track, Modifier.padding(top = 12.dp))
             }
+        }
+    }
+}
+
+/** Après les plats : qui a envie d'y aller, comment appeler, quand venir. */
+@Composable
+private fun PlaceDetails(place: Place, crew: Crew, onEdit: () -> Unit, modifier: Modifier) {
+    Column(modifier.padding(top = 28.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
+        Text(place.fansSentence(crew), color = TintedPage.text)
+        PlaceFacts(place)
+        PlaceHabits(place.usual)
+        if (place.origin.canBeCorrected && !place.isHidden) {
+            TextLink(stringResource(R.string.place_edit_title), onEdit, color = TintedPage.text)
         }
     }
 }

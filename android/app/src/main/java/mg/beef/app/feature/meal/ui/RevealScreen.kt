@@ -120,8 +120,16 @@ private fun RevealContent(
             AverageLine(reveal, timeline, Modifier.readIf(!isWaiting))
             RatedCount(reveal, Modifier.shownIf(isWaiting))
         }
+        reveal.gain?.let { GainLine(it, Modifier.readIf(!isWaiting).arriving(timeline)) }
         RevealButtons(timeline, isWaiting, onClose)
     }
+}
+
+/** Arrive avec la moyenne, en remontant un peu. */
+private fun Modifier.arriving(timeline: RevealTimeline): Modifier = graphicsLayer {
+    val shown = timeline.average.value
+    alpha = shown.coerceIn(0f, 1f)
+    translationY = (1f - shown) * AverageRise.toPx()
 }
 
 /** La photo se pose avec la moyenne. */
@@ -188,11 +196,8 @@ private fun AverageLine(reveal: Reveal, timeline: RevealTimeline, modifier: Modi
     Row(
         horizontalArrangement = Arrangement.spacedBy(14.dp),
         verticalAlignment = Alignment.CenterVertically,
-        modifier = modifier.graphicsLayer {
-            val shown = timeline.average.value
-            alpha = shown.coerceIn(0f, 1f)
-            translationY = (1f - shown) * AverageRise.toPx()
-            scaleX = HIDDEN_AVERAGE_SCALE + (1f - HIDDEN_AVERAGE_SCALE) * shown
+        modifier = modifier.arriving(timeline).graphicsLayer {
+            scaleX = HIDDEN_AVERAGE_SCALE + (1f - HIDDEN_AVERAGE_SCALE) * timeline.average.value
             scaleY = scaleX
         }
     ) {

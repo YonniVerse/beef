@@ -31,6 +31,7 @@ import mg.beef.app.core.ui.PhotoOrInitial
 import mg.beef.app.core.ui.PhotoSize
 import mg.beef.app.core.ui.TintedPage
 import mg.beef.app.core.ui.initialOf
+import mg.beef.app.core.ui.nameLines
 import mg.beef.app.feature.place.domain.GeoPoint
 import mg.beef.app.feature.place.domain.Place
 import mg.beef.app.feature.place.ui.subtitle
@@ -69,7 +70,7 @@ private fun PlaceLine(
     ) {
         PlacePicture(place)
         Column(Modifier.weight(1f)) {
-            Text(place.name, style = BeefText.action, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(place.name, style = BeefText.action, maxLines = nameLines(), overflow = TextOverflow.Ellipsis)
             Text(
                 text = detail ?: place.subtitle(),
                 color = ColorPair.SECONDARY.foreground,

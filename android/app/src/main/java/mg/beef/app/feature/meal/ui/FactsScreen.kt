@@ -26,7 +26,6 @@ import mg.beef.app.core.ui.PageFrame
 import mg.beef.app.feature.meal.domain.Meal
 import mg.beef.app.feature.meal.domain.MealFacts
 import mg.beef.app.feature.meal.domain.MealMode
-import mg.beef.app.feature.meal.domain.MealProblem
 import mg.beef.app.feature.place.domain.Spot
 
 private val FactsSaver = Saver<MealFacts, String>(
@@ -56,7 +55,7 @@ fun FactsScreen(meal: Meal, spots: List<Spot>, onClose: () -> Unit, onSave: (Mea
         title = stringResource(R.string.facts_title),
         onClose = onClose,
         action = {
-            if (isTooLate) ErrorMessage(stringResource(MealProblem.IN_FUTURE.message))
+            if (isTooLate) ErrorMessage(stringResource(R.string.error_meal_future))
             BeefButton(stringResource(R.string.facts_save), save)
         }
     ) {

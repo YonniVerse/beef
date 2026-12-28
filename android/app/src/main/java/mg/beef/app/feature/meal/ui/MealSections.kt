@@ -1,28 +1,19 @@
 package mg.beef.app.feature.meal.ui
 
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.unit.dp
 import mg.beef.app.R
 import mg.beef.app.core.ui.BeefText
 import mg.beef.app.core.ui.ColorPair
 import mg.beef.app.feature.meal.domain.Meal
-import mg.beef.app.feature.meal.domain.MealPerson
 import mg.beef.app.feature.meal.domain.MealStage
-import mg.beef.app.feature.meal.domain.criteria
 import mg.beef.app.feature.menu.ui.ariary
-import mg.beef.app.feature.menu.ui.formatScore
 
 /** Mode, attente, frais et endroit : des faits, visibles tout de suite. */
 @Composable
@@ -72,38 +63,5 @@ private fun toRateText(meal: Meal): String {
         meal.myRating != null -> stringResource(R.string.status_to_finish, missing)
         meal.isRevealed -> stringResource(R.string.status_to_rate_late)
         else -> stringResource(R.string.status_to_rate)
-    }
-}
-
-/** Par personne : ses plats avec leur goût, le reste du repas et son avis. */
-@Composable
-fun RevealedRatings(meal: Meal) {
-    Column(verticalArrangement = Arrangement.spacedBy(18.dp)) {
-        Text(stringResource(R.string.ratings_title), style = BeefText.cardTitle)
-        meal.people.forEach { person -> PersonRating(person, meal) }
-    }
-}
-
-@Composable
-private fun PersonRating(person: MealPerson, meal: Meal) {
-    val rating = meal.ratings.find { it.userId == person.id }
-    Column {
-        Text(person.name, style = BeefText.action)
-        if (person.dishes.isEmpty()) Text(stringResource(R.string.share_empty), color = ColorPair.SECONDARY.foreground)
-        person.dishes.forEach { ScoreLine(it.title(), rating?.tastes?.get(it.id)) }
-        if (rating == null) return@Column
-        meal.mode.criteria.forEach { ScoreLine(stringResource(it.label), rating.scores[it]) }
-        if (rating.comment.isNotEmpty()) Text(stringResource(R.string.ratings_comment, rating.comment))
-    }
-}
-
-@Composable
-private fun ScoreLine(label: String, score: Int?) {
-    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-        Text(label, Modifier.weight(1f), color = ColorPair.SECONDARY.foreground)
-        Text(
-            text = score?.let { formatScore(it.toDouble()) } ?: stringResource(R.string.score_missing),
-            style = if (score == null) BeefText.body else BeefText.rating
-        )
     }
 }

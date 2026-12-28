@@ -22,7 +22,9 @@ import mg.beef.app.core.sync.SyncScheduler
 import mg.beef.app.core.sync.alignRating
 import mg.beef.app.core.sync.receiveMeal
 import mg.beef.app.feature.meal.domain.Criterion
+import mg.beef.app.feature.meal.domain.DishPast
 import mg.beef.app.feature.meal.domain.Meal
+import mg.beef.app.feature.meal.domain.MealGain
 import mg.beef.app.feature.meal.domain.MealRating
 import mg.beef.app.feature.meal.domain.MealRepository
 import mg.beef.app.feature.meal.domain.RatingDraft
@@ -64,7 +66,12 @@ class RoomMealRepository(
             photoFile = photos::fileOf
         )
         val meal = details.toMeal(context)
-        return meal.copy(spotName = meal.extras.spotId?.let { database.places().nameOf(it) })
+        val menu = database.mealPages().menuPast(details.meal.id)
+            .map { DishPast(it.id, it.isCounted, it.isTasted, it.wasTastedBefore) }
+        return meal.copy(
+            spotName = meal.extras.spotId?.let { database.places().nameOf(it) },
+            gain = MealGain.of(menu, details.eaters.map { it.menuItemId }.toSet())
+        )
     }
 
     override suspend fun refresh(mealId: String) {

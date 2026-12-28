@@ -10,24 +10,26 @@ import androidx.navigation3.runtime.NavKey
 import kotlinx.serialization.Serializable
 import mg.beef.app.core.ui.PhotoCreditsScreen
 import mg.beef.app.feature.addplace.ui.EditPlaceScreen
+import mg.beef.app.feature.crew.ui.CrewExits
 import mg.beef.app.feature.crew.ui.CrewPage
 import mg.beef.app.feature.goal.ui.GoalActions
 import mg.beef.app.feature.goal.ui.GoalsViewModel
+import mg.beef.app.feature.map.ui.CrewStatus
 import mg.beef.app.feature.notification.domain.NotificationTarget
 import mg.beef.app.feature.notification.ui.NotificationActions
 import mg.beef.app.feature.notification.ui.NotificationsScreen
 import mg.beef.app.feature.notification.ui.NotificationsViewModel
 import mg.beef.app.feature.place.ui.PlaceEdits
 import mg.beef.app.feature.profile.ui.ProfileActions
+import mg.beef.app.feature.profile.ui.ProfilePart
 import mg.beef.app.feature.profile.ui.ProfileScreen
 import mg.beef.app.feature.profile.ui.ProfileViewModel
 
 @Serializable
 data object CrewKey : NavKey
 
-/** [startsAtSettings] : ouverte pour choisir ses notifications. */
 @Serializable
-data class ProfileKey(val startsAtSettings: Boolean = false) : NavKey
+data class ProfileKey(val start: ProfilePart = ProfilePart.TOP) : NavKey
 
 @Serializable
 data object NotificationsKey : NavKey
@@ -44,12 +46,13 @@ fun MutableList<NavKey>.editsOf(placeId: String) = PlaceEdits(
     onPlace = { add(EditPlaceKey(placeId)) }
 )
 
-/** Nombre de notifications non lues, pour la cloche. */
 @Composable
-fun rememberUnreadCount(): Int {
+fun rememberCrewStatus(): CrewStatus {
     val viewModel: NotificationsViewModel = viewModel(factory = NotificationsViewModel.Factory)
     val notifications by viewModel.notifications.collectAsStateWithLifecycle()
-    return notifications.orEmpty().count { !it.isRead }
+    val isOffline by viewModel<NetworkViewModel>(factory = NetworkViewModel.Factory).isOffline
+        .collectAsStateWithLifecycle()
+    return CrewStatus(notifications.orEmpty().count { !it.isRead }, isOffline)
 }
 
 /** La bande, mon profil et mes notifications. */
@@ -84,7 +87,10 @@ private fun CrewEntry(key: CrewKey, pages: MutableList<NavKey>, context: PageCon
         goals = uiState,
         places = context.knownPlaces,
         goalActions = GoalActions(viewModel::save, viewModel::remove),
-        onOpenProfile = { pages.turnTo(ProfileKey()) },
+        exits = CrewExits(
+            onOpenProfile = { pages.turnTo(ProfileKey()) },
+            onOpenSettings = { pages.turnTo(ProfileKey(ProfilePart.SETTINGS)) }
+        ),
         onClose = { pages.closePage(key) }
     )
 }
@@ -97,10 +103,11 @@ private fun ProfileEntry(key: ProfileKey, pages: MutableList<NavKey>, context: P
         onClose = { pages.closePage(key) },
         onRename = viewModel::rename,
         onSwitch = viewModel::switchTopic,
+        onTheme = viewModel::chooseTheme,
         onOpenCrew = { pages.turnTo(CrewKey) },
         onOpenCredits = { pages.turnTo(CreditsKey) }
     )
-    ProfileScreen(context.crew, context.session, uiState, context.crewActions, actions, key.startsAtSettings)
+    ProfileScreen(context.crew, context.session, uiState, context.crewActions, actions, key.start)
 }
 
 @Composable
@@ -120,7 +127,7 @@ private fun NotificationsEntry(key: NotificationsKey, pages: MutableList<NavKey>
             }
         },
         onReadAll = viewModel::markAllRead,
-        onOpenSettings = { pages.turnTo(ProfileKey(startsAtSettings = true)) }
+        onOpenSettings = { pages.turnTo(ProfileKey(ProfilePart.NOTIFICATIONS)) }
     )
     NotificationsScreen(notifications, context.crew, now, actions)
 }

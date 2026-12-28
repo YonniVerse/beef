@@ -3,6 +3,7 @@ package mg.beef.app.feature.meal.ui
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.relocation.BringIntoViewRequester
@@ -27,6 +28,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.flow.drop
@@ -123,14 +125,14 @@ private fun RatingChoices(
     val markOf = { index: Int -> firstMissing?.let { MissingMark(it.takeIf { index == missingIndex }) } }
     Text(stringResource(R.string.rating_taste_title), style = BeefText.cardTitle)
     meal.myDishes.forEachIndexed { index, dish ->
-        ScoreChoice(dish.name, draft.tastes[dish.id], markOf(index)) { score ->
+        ScoreChoice(dish.name, scoreWords(), draft.tastes[dish.id], markOf(index)) { score ->
             onChange(draft.copy(tastes = draft.tastes + (dish.id to score)))
         }
     }
     Text(stringResource(R.string.rating_meal_title), style = BeefText.cardTitle)
     criteria.forEachIndexed { index, criterion ->
         val mark = markOf(meal.myDishes.size + index)
-        ScoreChoice(stringResource(criterion.label), draft.scores[criterion], mark) { score ->
+        ScoreChoice(stringResource(criterion.label), scoreWords(criterion), draft.scores[criterion], mark) { score ->
             onChange(draft.copy(scores = draft.scores + (criterion to score)))
         }
     }
@@ -151,16 +153,26 @@ private fun CommentField(comment: TextFieldState) {
     )
 }
 
+/** Le mot de la note n'apparaît qu'une fois choisie, à droite du nom, ou dessous si le texte est grand. */
 @Composable
-private fun ScoreChoice(label: String, score: Int?, mark: MissingMark?, onSelect: (Int) -> Unit) {
+private fun ScoreChoice(label: String, words: List<String>, score: Int?, mark: MissingMark?, onSelect: (Int) -> Unit) {
     val isMissing = score == null && mark != null
     val outline = Modifier.border(2.dp, ColorPair.BODY.foreground, SegmentsShape)
-    val descriptions = (1..MAX_SCORE).map { stringResource(R.string.score_description, label, it) }
+    val descriptions = words.mapIndexed { index, word ->
+        stringResource(R.string.score_description, label, index + 1, word)
+    }
     Column(
         verticalArrangement = Arrangement.spacedBy(8.dp),
         modifier = mark?.place?.let { Modifier.bringIntoViewRequester(it) } ?: Modifier
     ) {
-        Text(if (isMissing) stringResource(R.string.rating_missing, label) else label, style = BeefText.label)
+        FlowRow(
+            horizontalArrangement = Arrangement.SpaceBetween,
+            modifier = Modifier.fillMaxWidth().semantics(mergeDescendants = true) { }
+        ) {
+            val name = if (isMissing) stringResource(R.string.rating_missing, label) else label
+            Text(name, Modifier.padding(end = 12.dp), style = BeefText.label)
+            score?.let { Text(words[it - 1]) }
+        }
         Segments(
             labels = (1..MAX_SCORE).map(Int::toString),
             selected = score?.minus(1),

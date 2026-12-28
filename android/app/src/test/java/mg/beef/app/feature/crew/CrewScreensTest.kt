@@ -6,6 +6,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import mg.beef.app.core.ui.ScreenRule
 import mg.beef.app.feature.crew.ui.CrewActions
+import mg.beef.app.feature.crew.ui.CrewExits
 import mg.beef.app.feature.crew.ui.CrewPage
 import mg.beef.app.feature.crew.ui.CrewScreen
 import mg.beef.app.feature.crew.ui.InvitationNotice
@@ -42,6 +43,7 @@ class CrewScreensTest {
     val screen = ScreenRule()
     private val members = listOf(CrewMember("ana", "Ana"), CrewMember("ben", "Ben"))
     private val crew = Crew("c1", "Bande", checkNotNull(InviteCode.parse("BEEF2345")), true, members, "ana")
+    private val goals = GoalActions({ _, _ -> }, { })
     private var uiState by mutableStateOf(SessionUiState(Session.WithoutCrew))
     private val actions = CrewActions({ }, { }, { }, { uiState = uiState.copy(status = null) })
 
@@ -120,10 +122,18 @@ class CrewScreensTest {
     }
 
     @Test
+    fun `« Réglages » se voit en haut de la page de la bande`() {
+        uiState = SessionUiState(Session.InCrew(crew))
+        screen.show { CrewPage(crew, uiState, actions, GoalsUiState(), emptyList(), goals, CrewExits({ }, { }), { }) }
+
+        assertTrue(screen.isShown("Réglages"))
+        assertTrue(screen.boundsOf("Réglages").top < screen.boundsOf("Ana (toi)").top)
+    }
+
+    @Test
     fun `un départ refusé montre sa raison en entier`() {
         uiState = SessionUiState(Session.InCrew(crew))
-        val goals = GoalActions({ _, _ -> }, { })
-        screen.show { CrewPage(crew, uiState, actions, GoalsUiState(), emptyList(), goals, { }, { }) }
+        screen.show { CrewPage(crew, uiState, actions, GoalsUiState(), emptyList(), goals, CrewExits({ }, { }), { }) }
         screen.scrollToEnd()
         assertTrue(screen.isShown("Quitter la bande"))
 

@@ -82,6 +82,16 @@ class OutingPagesTest {
     }
 
     @Test
+    fun `répondre vient avant modifier, qui reste un lien`() {
+        showOuting(outing)
+
+        assertTrue(screen.boundsOf("Je viens").bottom < screen.boundsOf("Modifier la sortie").top)
+        assertTrue("Un lien, pas un bouton large", screen.boundsOf("Modifier la sortie").left < 40 * 2)
+        screen.settle()
+        assertTrue(screen.texts().indexOf("Je viens") < screen.texts().indexOf("Modifier la sortie"))
+    }
+
+    @Test
     fun `une sortie proposée par quelqu'un parti ne nomme personne`() {
         showOuting(outing.copy(authorId = "parti"))
 

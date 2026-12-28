@@ -54,7 +54,7 @@ fun DishText(dish: Dish, color: Color, secondary: Color, modifier: Modifier = Mo
     }
 }
 
-/** Boissons et suppléments ne disent pas « à goûter » : ils ne comptent pas. */
+/** Rien pour ce qui reste à goûter : le compte est déjà écrit au-dessus. */
 @Composable
 private fun DishState(dish: Dish) {
     val rating = dish.rating
@@ -67,8 +67,7 @@ private fun DishState(dish: Dish) {
             style = BeefText.rating,
             modifier = Modifier.semantics { contentDescription = spoken }
         )
-    } else if (dish.isTasted || dish.isCounted) {
-        val state = if (dish.isTasted) R.string.dish_tasted else R.string.dish_to_taste
-        Text(stringResource(state), color = TintedPage.text, style = BeefText.label)
+    } else if (dish.isTasted) {
+        Text(stringResource(R.string.dish_tasted), color = TintedPage.text, style = BeefText.label)
     }
 }

@@ -7,6 +7,7 @@ import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.ui.Modifier
 import mg.beef.app.core.ui.ScreenRule
 import mg.beef.app.feature.map.ui.CrewChips
+import mg.beef.app.feature.map.ui.CrewStatus
 import mg.beef.app.feature.map.ui.MapControls
 import mg.beef.app.feature.map.ui.MapCover
 import mg.beef.app.feature.map.ui.PlaceCards
@@ -22,6 +23,7 @@ import mg.beef.app.feature.session.domain.Crew
 import mg.beef.app.feature.session.domain.CrewMember
 import mg.beef.app.feature.session.domain.InviteCode
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
@@ -48,7 +50,7 @@ class LandscapeTest {
         Box(Modifier.fillMaxSize()) {
             MapControls(
                 onCover = { change -> cover = change(cover) },
-                top = { TopControls(crew, 0, TopActions({ }, { }, { }, { }), it) },
+                top = { TopControls(crew, CrewStatus(), TopActions({ }, { }, { }, { }), it) },
                 cards = { PlaceCards(rememberPagerState { 1 }, places, crew, true, { _, _ -> }, { }) },
                 dock = { HomeDock(listOf(order), { }) { BeefDock(MapKey, { }, { }, it) } }
             )
@@ -77,14 +79,26 @@ class LandscapeTest {
     fun `la commande en cours tient à côté de la barre`() {
         showMap()
 
-        assertTrue(screen.boundsOf("Le Lieu").right < screen.boundsOf("Carte").left)
-        assertTrue(screen.boundsOf("Le Lieu").bottom > screen.boundsOf("Carte").top)
+        assertTrue(screen.boundsOf("Le Lieu").right < screen.boundsOf("Plan").left)
+        assertTrue(screen.boundsOf("Le Lieu").bottom > screen.boundsOf("Plan").top)
     }
 
     @Test
     fun `l'en-tête des sorties tient sur une ligne`() {
-        screen.show { OutingsHeader({ CrewChips(crew, 0, { }, { }) }, tab = 0, onSelect = { }) }
+        screen.show { OutingsHeader({ CrewChips(crew, CrewStatus(), { }, { }) }, tab = 0, onSelect = { }) }
 
         assertEquals(screen.boundsOf("Bande").center.y, screen.boundsOf("Calendrier").center.y, 1f)
+    }
+
+    @Test
+    fun `sans réseau, la bande le dit sous son nom, et rien d'autre ne bouge`() {
+        screen.show { CrewChips(crew, CrewStatus(), { }, { }) }
+        val bell = screen.boundsOf("Notifications, 0 non lues")
+        assertFalse("Hors ligne" in screen.texts())
+
+        screen.show { CrewChips(crew, CrewStatus(isOffline = true), { }, { }) }
+
+        assertTrue(screen.boundsOf("Hors ligne").top >= screen.boundsOf("Bande").center.y)
+        assertEquals(bell, screen.boundsOf("Notifications, 0 non lues"))
     }
 }

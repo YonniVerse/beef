@@ -4,12 +4,17 @@ import android.app.Application
 import java.lang.reflect.Proxy
 import java.time.LocalDateTime
 import kotlinx.coroutines.flow.flowOf
+import mg.beef.app.BeefApplication
+import mg.beef.app.R
 import mg.beef.app.core.ui.ScreenRule
 import mg.beef.app.feature.meal.domain.Criterion
 import mg.beef.app.feature.meal.domain.Meal
 import mg.beef.app.feature.meal.domain.MealDish
+import mg.beef.app.feature.meal.domain.MealDraft
+import mg.beef.app.feature.meal.domain.MealGain
 import mg.beef.app.feature.meal.domain.MealMode
 import mg.beef.app.feature.meal.domain.MealPerson
+import mg.beef.app.feature.meal.domain.MealProblem
 import mg.beef.app.feature.meal.domain.MealRating
 import mg.beef.app.feature.meal.domain.MealRepository
 import mg.beef.app.feature.meal.domain.RatingDraft
@@ -23,6 +28,8 @@ import mg.beef.app.feature.meal.ui.RecordMealScreen
 import mg.beef.app.feature.meal.ui.RecordMealViewModel
 import mg.beef.app.feature.meal.ui.RecordStart
 import mg.beef.app.feature.meal.ui.RevealScreen
+import mg.beef.app.feature.meal.ui.RevealedRatings
+import mg.beef.app.feature.meal.ui.messageFor
 import mg.beef.app.feature.order.MemoryOrders
 import mg.beef.app.feature.place.MemoryPlaces
 import mg.beef.app.feature.place.domain.CityArea
@@ -80,11 +87,91 @@ class MealScreensTest {
 
         screen.tap("Enregistrer ma note")
         assertTrue(MISSING in screen.texts())
-        assertEquals(listOf("Reine : à noter", "Prix : à noter", "Service : à noter"), missingLines())
+        assertEquals(listOf("Reine : à noter", "Rapport qualité-prix : à noter", "Service : à noter"), missingLines())
 
         screen.tap("5")
         assertFalse("Le message reste pendant qu'on corrige", MISSING in screen.texts())
-        assertEquals(listOf("Prix : à noter", "Service : à noter"), missingLines())
+        assertEquals(listOf("Rapport qualité-prix : à noter", "Service : à noter"), missingLines())
+    }
+
+    @Test
+    fun `le mot de la note apparaît après l'appui et se lit avec elle`() {
+        val rated = RatingDraft(scores = mapOf(Criterion.QUANTITY to 4, Criterion.PRICE to 1))
+        screen.show { RatingScreen(meal, RatingEntry(rated, { }, { }), onClose = { }) }
+        assertTrue(screen.texts().toString(), screen.texts().containsAll(listOf("Copieuse", "Beaucoup trop cher")))
+        assertFalse("Rien avant l'appui", "Mauvais" in screen.texts())
+
+        screen.tap("Reine : 1, Mauvais")
+
+        assertTrue(screen.texts().toString(), "Mauvais" in screen.texts())
+        assertTrue(screen.isDescribed("Quantité : 4, Copieuse"))
+        assertTrue(screen.isDescribed("Service : 5, Excellent"))
+    }
+
+    private fun revealed(gain: MealGain?): List<String> {
+        val rating = MealRating("ana", mapOf("reine" to 4), emptyMap())
+        screen.show { RevealScreen(meal.copy(ratings = listOf(rating), isRevealed = true, gain = gain), { }) { } }
+        assertFalse("Rien ne se lit avant l'appui", screen.spokenTexts().any { "sur 112" in it })
+        screen.tap("Voir les notes")
+        screen.settle()
+        return screen.spokenTexts()
+    }
+
+    @Test
+    fun `la révélation dit ce que le repas a ajouté`() {
+        val sentences = mapOf(
+            MealGain(3, 43, 112) to "3 nouveaux plats, 43 sur 112",
+            MealGain(1, 41, 112) to "1 nouveau plat, 41 sur 112",
+            MealGain(0, 40, 112) to "Aucun nouveau plat, 40 sur 112"
+        )
+
+        sentences.forEach { (gain, sentence) -> assertTrue(sentence, sentence in revealed(gain)) }
+        assertTrue("Rien sans carte", revealed(null).none { "nouveau" in it })
+    }
+
+    @Test
+    fun `la preuve d'une livraison se demande comme une photo`() {
+        assertEquals(R.string.error_meal_photo, MealProblem.NO_PROOF.messageFor(MealMode.DELIVERY))
+        assertEquals(R.string.error_meal_proof, MealProblem.NO_PROOF.messageFor(MealMode.TAKEAWAY))
+    }
+
+    @Test
+    @Config(application = BeefApplication::class)
+    fun `une livraison sans photo dit quoi ajouter`() {
+        val drafts = MemoryDrafts()
+        drafts.kept = MealDraft("m1", "ana", 1_000, "p1", MealMode.DELIVERY, setOf("ana", "ben"))
+        val viewModel = RecordMealViewModel(drafts, MemoryPlaces(), MemoryOrders(), { null }) { 5_000 }
+        val members = listOf(CrewMember("ana", "Ana"), CrewMember("ben", "Ben"))
+        val crew = Crew("c1", "Bande", checkNotNull(InviteCode.parse("BEEF2345")), true, members, "ana")
+        val start = RecordStart("p1", isChosen = true, memberIds = setOf("ana", "ben"))
+        val exits = RecordMealExits(onClose = { }, onRecorded = { }, onAddDish = { })
+        screen.show { RecordMealScreen(start, emptyList(), crew, exits, viewModel) }
+        repeat(2) { screen.tap("Continuer") }
+        assertTrue(screen.texts().toString(), "Une photo du repas" in screen.texts())
+
+        screen.tap("Enregistrer le repas")
+
+        assertTrue(screen.texts().toString(), "Ajoute une photo du repas." in screen.texts())
+    }
+
+    @Test
+    fun `le détail des notes se range par plat, avec les commentaires et les anciens membres`() {
+        val people = listOf(
+            MealPerson("ana", "Ana", true, "ana", listOf(reine)),
+            MealPerson("x", "Ancien membre", true, "x", listOf(reine, MealDish("coco", "Poulet coco")))
+        )
+        val ratings = listOf(
+            MealRating("ana", mapOf("reine" to 4), mapOf(Criterion.QUANTITY to 3)),
+            MealRating("x", mapOf("reine" to 2, "coco" to 5), mapOf(Criterion.QUANTITY to 1), "On y retourne")
+        )
+        screen.show { RevealedRatings(meal.copy(people = people, ratings = ratings)) }
+
+        val texts = screen.texts()
+        val lines = listOf(
+            "Les plats", "Reine", "Ana 4", "Ancien membre 2", "Poulet coco", "Ancien membre 5",
+            "Le repas", "Quantité", "Ana 3", "Ancien membre 1", "« On y retourne »"
+        )
+        assertEquals(lines, texts.filter { it in lines })
     }
 
     private fun missingLines() = screen.texts().filter { "à noter" in it }

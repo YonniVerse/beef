@@ -50,6 +50,7 @@ import mg.beef.app.core.ui.ColorPair
 import mg.beef.app.core.ui.PhotoOrInitial
 import mg.beef.app.core.ui.RoundButton
 import mg.beef.app.core.ui.confirm
+import mg.beef.app.core.ui.nameLines
 import mg.beef.app.feature.choose.domain.PlaceDraw
 import mg.beef.app.feature.place.domain.Place
 import mg.beef.app.feature.place.ui.fansSentence
@@ -179,7 +180,7 @@ private fun Slip(place: Place, crew: Crew, modifier: Modifier) {
     ) {
         PhotoOrInitial(place.photo, place.name, place.tone, Modifier.fillMaxWidth().weight(1f))
         Column(Modifier.padding(horizontal = 20.dp, vertical = 16.dp), Arrangement.spacedBy(4.dp)) {
-            Text(place.name, style = BeefText.sheetTitle, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(place.name, style = BeefText.sheetTitle, maxLines = nameLines(), overflow = TextOverflow.Ellipsis)
             Text(place.subtitle(), maxLines = 1, overflow = TextOverflow.Ellipsis)
             if (place.fanIds.isNotEmpty()) {
                 Text(place.fansSentence(crew), maxLines = 1, overflow = TextOverflow.Ellipsis)

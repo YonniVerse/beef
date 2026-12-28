@@ -29,13 +29,13 @@ import mg.beef.app.core.ui.BeefButton
 import mg.beef.app.core.ui.BeefText
 import mg.beef.app.core.ui.ButtonStyle
 import mg.beef.app.core.ui.ColorPair
+import mg.beef.app.core.ui.ConfirmDialog
+import mg.beef.app.core.ui.DialogChoice
 import mg.beef.app.core.ui.PageFrame
 import mg.beef.app.core.ui.confirm
-import mg.beef.app.feature.crew.ui.ConfirmDialog
-import mg.beef.app.feature.crew.ui.DialogChoice
 import mg.beef.app.feature.order.domain.Order
 
-/** Une commande : le temps qui passe, la durée à donner si elle a été oubliée, ou le repas à noter. */
+/** Une commande : le temps qui passe, la durée à donner si elle a été oubliée, ou le repas à ajouter. */
 @Composable
 fun OrderScreen(order: Order, actions: OrderActions) {
     val now = rememberNow()
@@ -79,7 +79,7 @@ private fun RunningOrder(order: Order, actions: OrderActions, others: @Composabl
     }
 }
 
-/** Arrêtée, ici ou par quelqu'un d'autre : son repas reste à noter. */
+/** Arrêtée, ici ou par quelqu'un d'autre : son repas reste à ajouter. */
 @Composable
 private fun StoppedOrder(order: Order, actions: OrderActions, others: @Composable ColumnScope.() -> Unit) {
     PageFrame(order.placeName, actions.onClose, action = {
@@ -117,7 +117,6 @@ private fun QuietButton(text: Int, onClick: () -> Unit) =
 private fun AbandonDialog(onDismiss: () -> Unit, onAbandon: () -> Unit) = ConfirmDialog(
     title = R.string.order_abandon_title,
     reason = R.string.order_abandon_reason,
-    main = DialogChoice(R.string.order_abandon, onAbandon),
-    other = DialogChoice(R.string.order_abandon_cancel, onDismiss),
-    onDismiss = onDismiss
+    keep = DialogChoice(R.string.order_abandon_cancel, onDismiss),
+    destroy = DialogChoice(R.string.order_abandon, onAbandon)
 )

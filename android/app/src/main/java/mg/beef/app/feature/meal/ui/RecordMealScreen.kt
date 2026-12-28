@@ -21,6 +21,7 @@ import mg.beef.app.core.ui.PageFrame
 import mg.beef.app.feature.addplace.data.LocationPermissions
 import mg.beef.app.feature.addplace.data.canLocate
 import mg.beef.app.feature.meal.domain.MealDraft
+import mg.beef.app.feature.meal.domain.MealMode
 import mg.beef.app.feature.meal.domain.MealProblem
 import mg.beef.app.feature.place.domain.Place
 import mg.beef.app.feature.session.domain.Crew
@@ -82,10 +83,10 @@ private fun RecordSteps(
 ) {
     val place = places.find { it.id == draft.placeId }
     PageFrame(
-        title = stringResource(uiState.step.title),
+        title = stringResource(uiState.step.titleFor(draft.mode)),
         onClose = exits.onClose,
         action = {
-            uiState.problem?.let { ErrorMessage(stringResource(it.message)) }
+            uiState.problem?.let { ErrorMessage(stringResource(it.messageFor(draft.mode))) }
             // Au-dessus : le bouton du bas avance à chaque étape, un appui répété ne renvoie pas en arrière.
             if (uiState.step != RecordStep.CIRCUMSTANCES) {
                 BeefButton(stringResource(R.string.record_back), viewModel::back, style = ButtonStyle.QUIET)
@@ -120,20 +121,19 @@ private fun rememberLocate(viewModel: RecordMealViewModel): () -> Unit {
     return { if (context.canLocate()) viewModel.locate() else request.launch(LocationPermissions) }
 }
 
-private val RecordStep.title: Int
-    get() = when (this) {
-        RecordStep.CIRCUMSTANCES -> R.string.rate_meal_action
-        RecordStep.DISHES -> R.string.record_dishes_title
-        RecordStep.PROOF -> R.string.record_proof_title
-    }
+/** Pour une livraison, la preuve n'est jamais qu'une photo : le titre la demande. */
+private fun RecordStep.titleFor(mode: MealMode): Int = when (this) {
+    RecordStep.CIRCUMSTANCES -> R.string.rate_meal_action
+    RecordStep.DISHES -> R.string.record_dishes_title
+    RecordStep.PROOF -> if (mode.acceptsPosition) R.string.record_proof_title else R.string.proof_delivery_title
+}
 
 private val RecordStep.action: Int
     get() = if (this == RecordStep.PROOF) R.string.record_save else R.string.record_continue
 
-val MealProblem.message: Int
-    get() = when (this) {
-        MealProblem.NO_PLACE -> R.string.error_meal_place
-        MealProblem.IN_FUTURE -> R.string.error_meal_future
-        MealProblem.NOT_ENOUGH_PEOPLE -> R.string.error_meal_people
-        MealProblem.NO_PROOF -> R.string.error_meal_proof
-    }
+fun MealProblem.messageFor(mode: MealMode): Int = when (this) {
+    MealProblem.NO_PLACE -> R.string.error_meal_place
+    MealProblem.IN_FUTURE -> R.string.error_meal_future
+    MealProblem.NOT_ENOUGH_PEOPLE -> R.string.error_meal_people
+    MealProblem.NO_PROOF -> if (mode.acceptsPosition) R.string.error_meal_proof else R.string.error_meal_photo
+}

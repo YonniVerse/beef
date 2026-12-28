@@ -42,6 +42,9 @@ class ServerRule : ExternalResource() {
         private set
     private lateinit var client: OkHttpClient
 
+    /** Ce qu'Android dit du réseau, que le serveur réponde ou non. */
+    var isOnline = true
+
     override fun before() {
         folder.create()
         server.start()
@@ -49,7 +52,7 @@ class ServerRule : ExternalResource() {
         database = Room.inMemoryDatabaseBuilder(context, BeefDatabase::class.java).build()
         tokens = TokenStore(File(folder.root, "session"), ReversingCipher, Dispatchers.IO)
         client = OkHttpClient.Builder().readTimeout(1, TimeUnit.SECONDS).build()
-        val apiClient = ApiClient(server.url("/api/v1/").toString(), client, tokens, Dispatchers.IO)
+        val apiClient = ApiClient(server.url("/api/v1/").toString(), client, tokens, Dispatchers.IO) { isOnline }
         api = BeefApi(apiClient)
         entryApi = EntryApi(apiClient)
         photos = PhotoFiles(File(folder.root, "photos"), Dispatchers.IO)

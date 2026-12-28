@@ -2,7 +2,7 @@
 <resources xmlns:tools="http://schemas.android.com/tools" tools:locale="fr">
     <string name="app_name">Beef</string>
 
-    <string name="sign_in_promise">Tous les restos de Diego, entre potes.</string>
+    <string name="sign_in_promise">Goûtez toute la carte, entre potes.</string>
     <string name="sign_in_reason">Ton compte Google sert à retrouver ta bande si tu changes de téléphone.</string>
     <string name="sign_in_account_deleted">Ton compte est supprimé. Si tu reviens un jour, tu en ouvriras un nouveau.</string>
     <string name="sign_in_expired">Ta session s\'est fermée. Reconnecte-toi avec le même compte : tout ce que tu as saisi est gardé.</string>
@@ -66,12 +66,12 @@
     <string name="crew_leave_reason">Tu ne verras plus ses repas ni ses photos. Pour revenir, il te faudra le code d\'invitation.</string>
 
     <string name="error_offline">Pas de réseau. Vérifie ta connexion, puis réessaie.</string>
-    <string name="error_service_unavailable">Le service ne répond pas. Réessaie dans une minute.</string>
+    <string name="error_service_unavailable">Beef ne répond pas pour le moment. Réessaie dans un instant.</string>
     <string name="error_sign_in_refused">Google n\'a pas confirmé ton compte. Réessaie.</string>
     <string name="error_sign_in_not_configured">Cette version de Beef a été préparée sans la connexion Google.</string>
     <string name="error_no_google_account">Aucun compte Google sur ce téléphone. Ajoutes-en un dans les réglages, puis réessaie.</string>
     <string name="error_other_account_pending">Des saisies d\'un autre compte attendent sur ce téléphone. Reconnecte-toi d\'abord avec lui pour les envoyer.</string>
-    <string name="error_unfinished_rating">Tu as commencé une note ou un repas sans l\'enregistrer. Cette saisie n\'est que sur ce téléphone : si tu continues, elle sera perdue. Une note se reprend dans « Sorties », un repas avec « Noter un repas ».</string>
+    <string name="error_unfinished_rating">Tu as commencé une note ou un repas sans l\'enregistrer. Cette saisie n\'est que sur ce téléphone : si tu continues, elle sera perdue. Une note se reprend dans « Sorties », un repas avec « Ajouter un repas ».</string>
     <string name="rating_unfinished_title">Une saisie n\'est pas finie</string>
     <string name="rating_keep">Garder la saisie</string>
     <string name="rating_lose_sign_out">Me déconnecter quand même</string>
@@ -85,9 +85,9 @@
     <string name="error_already_in_crew">Tu fais déjà partie d\'une bande.</string>
     <string name="error_too_many_attempts">Trop d\'essais à la suite. Attends un peu avant de réessayer.</string>
 
-    <string name="tab_map">Carte</string>
+    <string name="tab_map">Plan</string>
     <string name="tab_outings">Sorties</string>
-    <string name="rate_meal_action">Noter un repas</string>
+    <string name="rate_meal_action">Ajouter un repas</string>
     <string name="close_action">Fermer</string>
     <string name="calendar_tab">Calendrier</string>
     <string name="album_tab">Album</string>
@@ -110,6 +110,7 @@
     <string name="photo_saved">Enregistrée</string>
     <string name="photo_save_failed">La photo n\'a pas pu être enregistrée. Vérifie le réseau et la place libre, puis réessaie.</string>
     <string name="photo_delete">Supprimer</string>
+    <string name="photo_delete_action">Supprimer la photo</string>
     <string name="photo_delete_title">Supprimer ta photo ?</string>
     <string name="photo_delete_reason">Elle disparaîtra aussi de l\'album des autres.</string>
     <string name="photo_delete_cancel">Garder la photo</string>
@@ -132,7 +133,7 @@
     <string name="outing_cancel_title">Annuler cette sortie ?</string>
     <string name="outing_cancel_reason">La sortie sera retirée du calendrier de toute la bande.</string>
     <string name="outing_cancel_keep">Garder la sortie</string>
-    <string name="outing_record_meal">Enregistrer le repas</string>
+    <string name="outing_record_meal">Ajouter le repas</string>
     <string name="outing_present">Je viens</string>
     <string name="outing_maybe">Peut-être</string>
     <string name="outing_absent">Je ne viens pas</string>
@@ -155,7 +156,7 @@
 
     <string name="places_waiting">Les lieux arrivent. La première fois, compte une minute, avec du réseau.</string>
     <string name="refusal_title">« %1$s » n\'a pas été ajouté</string>
-    <string name="refusal_duplicate">Ce lieu est déjà sur la carte, au même endroit.</string>
+    <string name="refusal_duplicate">Ce lieu est déjà sur le plan, au même endroit.</string>
     <string name="refusal_other">Le serveur a refusé ce lieu. Vérifie qu\'il est bien à Diego Suarez, puis ajoute-le de nouveau.</string>
     <string name="refusal_correction_title">La correction de « %1$s » n\'a pas été gardée</string>
     <string name="refusal_correction_duplicate">Un autre plat de cette carte porte déjà ce nom.</string>
@@ -167,7 +168,7 @@
     <string name="refusal_rating_title">Ta note du repas à « %1$s » n\'a pas été gardée</string>
     <string name="refusal_rating">Tes plats ont peut-être changé. Ouvre le repas pour la refaire.</string>
     <string name="refusal_favorite_title">Ton favori « %1$s » n\'a pas changé</string>
-    <string name="refusal_favorite">Ce lieu n\'est plus sur la carte.</string>
+    <string name="refusal_favorite">Ce lieu n\'est plus sur le plan.</string>
     <string name="refusal_too_many_favorites">Tu as déjà 200 favoris. Retires-en un avant d\'en ajouter.</string>
     <string name="search_clear">Vider la recherche</string>
     <string name="refusal_dismiss">J\'ai compris</string>
@@ -182,7 +183,7 @@
     <string name="type_street_food">Cuisine de rue</string>
     <string name="place_kind_and_address">%1$s, %2$s</string>
 
-    <string name="menu_missing">Carte à relever</string>
+    <string name="menu_missing">Pas encore de carte</string>
     <string name="menu_missing_reason">Personne n\'a encore relevé la carte. Les plats s\'afficheront ici, avec ce qu\'il reste à goûter.</string>
     <string name="menu_fully_tasted">Toute la carte est goûtée</string>
     <plurals name="tasted_short">
@@ -195,14 +196,13 @@
         <item quantity="many">%1$d plats goûtés sur %2$d</item>
         <item quantity="other">%1$d plats goûtés sur %2$d</item>
     </plurals>
-    <string name="dish_to_taste">À goûter</string>
     <string name="dish_tasted">Goûté</string>
     <string name="dish_rating_description">Note : %1$s sur 5</string>
 
     <string name="outing_open_place">Voir le lieu</string>
 
     <string name="add_place_title">Ajouter un lieu</string>
-    <string name="add_place_action">Ajouter à la carte</string>
+    <string name="add_place_action">Ajouter ce lieu</string>
     <string name="place_name_label">Nom du lieu</string>
     <string name="place_type_label">Type de lieu</string>
     <string name="location_searching">Recherche de ta position. Tu peux déjà déplacer le plan.</string>
@@ -228,6 +228,7 @@
     <string name="menu_search_label">Chercher dans la carte</string>
     <string name="menu_search_empty">Aucun plat ne correspond à cette recherche.</string>
     <string name="menu_section_unnamed">Autres plats</string>
+    <string name="menu_section_progress">%1$s, %2$d sur %3$d</string>
     <string name="menu_section_close">Replier</string>
     <plurals name="menu_section_open">
         <item quantity="one">Voir %1$d ligne</item>
@@ -236,7 +237,7 @@
     </plurals>
 
     <string name="dish_add_title">Ajouter un plat</string>
-    <string name="dish_add_action">Ajouter à la carte</string>
+    <string name="dish_add_action">Ajouter ce plat</string>
     <string name="dish_correct_title">Corriger le plat</string>
     <string name="dish_correct_action">Enregistrer la correction</string>
     <string name="dish_shared_reason">La carte est la même pour toutes les bandes. Recopie ce qui est imprimé.</string>
@@ -255,7 +256,7 @@
     <string name="error_dish_price">Écris les prix en chiffres seulement, ou laisse le champ vide.</string>
     <string name="error_dish_already_known">Un plat de cette carte porte déjà ce nom.</string>
 
-    <string name="record_meal_here">Noter un repas ici</string>
+    <string name="record_meal_here">Ajouter un repas ici</string>
     <string name="record_continue">Continuer</string>
     <string name="record_back">Revenir en arrière</string>
     <string name="record_save">Enregistrer le repas</string>
@@ -289,7 +290,7 @@
     <string name="proof_position_title">Ta position</string>
     <string name="proof_position_reason">Si tu es encore sur place, ta position suffit. Elle reste sur ton téléphone.</string>
     <string name="proof_position_searching">Recherche de ta position.</string>
-    <string name="proof_position_found">Tu es bien sur place, c\'est noté.</string>
+    <string name="proof_position_found">Tu es bien sur place. La preuve est faite.</string>
     <string name="proof_position_far">Tu n\'es pas à côté de ce lieu. Ajoute une photo du repas.</string>
     <string name="proof_position_missing">Position introuvable. Réessaie dehors, ou ajoute une photo du repas.</string>
     <string name="proof_position_refused">Beef n\'a pas accès à ta position. Ajoute une photo du repas.</string>
@@ -308,7 +309,9 @@
     <string name="photo_remove_hint">Touche une photo pour la retirer.</string>
     <string name="error_meal_place">Choisis d\'abord le lieu.</string>
     <string name="error_meal_future">Ce moment n\'est pas encore passé. Corrige le jour ou l\'heure.</string>
-    <string name="error_meal_people">Un repas se note à deux au moins. Coche ceux qui étaient là.</string>
+    <string name="error_meal_people">Un repas se partage à deux au moins. Coche ceux qui étaient là.</string>
+    <string name="proof_delivery_title">Une photo du repas</string>
+    <string name="error_meal_photo">Ajoute une photo du repas.</string>
     <string name="error_meal_proof">Il manque une preuve : ta position sur place, ou une photo du repas.</string>
 
     <string name="meal_moment">%1$s à %2$s</string>
@@ -329,7 +332,7 @@
     </plurals>
 
     <string name="criterion_quantity">Quantité</string>
-    <string name="criterion_price">Prix</string>
+    <string name="criterion_price">Rapport qualité-prix</string>
     <string name="criterion_ambiance">Ambiance</string>
     <string name="criterion_welcome">Accueil</string>
     <string name="criterion_service">Service</string>
@@ -343,10 +346,41 @@
     <string name="rating_save">Enregistrer ma note</string>
     <string name="rating_missing">%1$s : à noter</string>
     <string name="error_rating_incomplete">Il manque une note. Remplis chaque ligne, puis enregistre.</string>
-    <string name="score_description">%1$s : %2$d sur 5</string>
+    <string name="score_description">%1$s : %2$d, %3$s</string>
     <string name="score_description_text">%1$s : %2$s sur 5</string>
+    <!-- De 1 à 5, dans l'ordre. -->
+    <string-array name="scores_common">
+        <item>Mauvais</item>
+        <item>Bof</item>
+        <item>Pas mal</item>
+        <item>Bon</item>
+        <item>Excellent</item>
+    </string-array>
+    <string-array name="scores_ambiance">
+        <item>Mauvaise</item>
+        <item>Bof</item>
+        <item>Pas mal</item>
+        <item>Bonne</item>
+        <item>Excellente</item>
+    </string-array>
+    <string-array name="scores_quantity">
+        <item>Trop peu</item>
+        <item>Un peu juste</item>
+        <item>Correcte</item>
+        <item>Copieuse</item>
+        <item>Très copieuse</item>
+    </string-array>
+    <string-array name="scores_price">
+        <item>Beaucoup trop cher</item>
+        <item>Un peu cher</item>
+        <item>Correct</item>
+        <item>Bon prix</item>
+        <item>Très bon prix</item>
+    </string-array>
     <string name="score_missing">Pas noté</string>
-    <string name="ratings_title">Les notes</string>
+    <string name="ratings_title">Les plats</string>
+    <string name="ratings_comments_title">Les commentaires</string>
+    <string name="ratings_line">%1$s %2$s</string>
     <string name="ratings_comment">« %1$s »</string>
     <string name="meal_reveal_open">Ouvrir la révélation</string>
     <string name="reveal_open">Voir les notes</string>
@@ -354,6 +388,12 @@
     <string name="reveal_self">Toi</string>
     <string name="reveal_average">Le goût moyen de la bande.</string>
     <string name="reveal_favorite">%1$s a préféré.</string>
+    <string name="reveal_no_new_dish">Aucun nouveau plat, %1$d sur %2$d</string>
+    <plurals name="reveal_new_dishes">
+        <item quantity="one">%1$d nouveau plat, %2$d sur %3$d</item>
+        <item quantity="many">%1$d nouveaux plats, %2$d sur %3$d</item>
+        <item quantity="other">%1$d nouveaux plats, %2$d sur %3$d</item>
+    </plurals>
     <string name="reveal_not_rated">%1$s n\'a pas noté</string>
     <plurals name="reveal_ready">
         <item quantity="one">%1$d personne a noté.</item>
@@ -497,8 +537,10 @@
     <string name="place_hours">Horaires</string>
     <string name="place_photo_credit">Photo : %1$s</string>
 
-    <string name="order_start">Lancer le chrono</string>
-    <string name="order_open">Voir la commande</string>
+    <string name="order_start">Chrono</string>
+    <string name="order_open">Commande</string>
+    <string name="order_start_spoken">Lancer le chrono</string>
+    <string name="order_open_spoken">Voir la commande</string>
     <string name="order_ask">Tu viens de commander ?</string>
     <string name="order_ask_reason">Le chrono part dès que tu choisis. Il continue si tu fermes Beef.</string>
     <string name="order_started">%1$s, commandé %2$s</string>
@@ -507,21 +549,21 @@
     <string name="order_stopped">Servi %1$s</string>
     <string name="order_stopped_unknown">Servi, sans durée connue</string>
     <string name="order_served">C\'est servi</string>
-    <string name="order_record">Noter le repas</string>
+    <string name="order_record">Ajouter le repas</string>
     <string name="order_correct">Corriger les heures</string>
     <string name="order_start_label">Heure de la commande</string>
     <string name="order_stop_label">Heure du service</string>
     <string name="order_abandon">Abandonner la commande</string>
     <string name="order_abandon_cancel">Garder la commande</string>
     <string name="order_abandon_title">Abandonner cette commande ?</string>
-    <string name="order_abandon_reason">Elle disparaîtra pour toute la bande, et l\'attente ne sera pas gardée. Le repas pourra quand même être noté.</string>
+    <string name="order_abandon_reason">Elle disparaîtra pour toute la bande, et l\'attente ne sera pas gardée. Le repas pourra quand même être ajouté.</string>
     <string name="order_forgotten">Le chrono tourne depuis plus de trois heures. Combien de temps avez-vous attendu ?</string>
     <string name="order_keep_wait">Garder cette durée</string>
     <string name="order_unknown_wait">Je ne sais plus</string>
     <string name="order_tell_wait">Indiquer la durée</string>
-    <string name="order_to_finish">Repas à finir de noter</string>
+    <string name="order_to_finish">Repas à ajouter</string>
     <string name="order_still_running">Le chrono tourne encore</string>
-    <string name="order_rate">Noter</string>
+    <string name="order_rate">Ajouter</string>
     <string name="order_check">Vérifier</string>
     <string name="order_see">Voir</string>
     <string name="order_list_title">Les commandes</string>
@@ -548,7 +590,7 @@
     <string name="place_from_community">Ajouté par la communauté</string>
     <string name="place_verified">Vérifié</string>
     <string name="place_pending">En attente de validation, visible par ta bande</string>
-    <string name="place_hidden">Retiré de la carte. Vos anciens repas restent là.</string>
+    <string name="place_hidden">Retiré du plan. Vos anciens repas restent là.</string>
     <string name="place_edit_title">Modifier le lieu</string>
     <string name="place_address_label">Adresse, si tu la connais</string>
     <string name="place_edit_position">Déplace le plan pour mettre le repère sur le lieu.</string>
@@ -607,7 +649,7 @@
     <string name="goal_reason">Le compte se fait à partir des repas enregistrés.</string>
     <string name="goal_already_followed">La bande suit déjà cet objectif.</string>
     <string name="goal_remove">Retirer l\'objectif</string>
-    <string name="goal_keep">Le garder</string>
+    <string name="goal_keep">Garder l\'objectif</string>
     <string name="goal_remove_title">Retirer cet objectif ?</string>
     <string name="goal_remove_reason">Il disparaîtra pour toute la bande. Vos repas restent.</string>
     <string name="refusal_goal_title">L\'objectif n\'a pas été gardé</string>
@@ -697,6 +739,10 @@
     <string name="profile_rename_save">Enregistrer ce nom</string>
     <string name="error_invalid_person_name">Écris un nom de 1 à 40 lettres.</string>
     <string name="profile_figures">Tes repas</string>
+    <string name="theme_title">Apparence</string>
+    <string name="theme_phone">Comme le téléphone</string>
+    <string name="theme_light">Clair</string>
+    <string name="theme_dark">Sombre</string>
     <string name="profile_topics_reason">Elles arrivent dans l\'app, sans faire sonner ton téléphone.</string>
     <string name="profile_topics_waiting">Tes choix arriveront avec le réseau.</string>
     <string name="topic_meals_to_rate">Repas à noter</string>
@@ -717,7 +763,10 @@
     <string name="rating_lose_delete">Supprimer quand même</string>
     <string name="refusal_name_title">Ton nom n\'a pas changé</string>
     <string name="refusal_topic_title">Ce réglage n\'a pas changé</string>
-    <string name="crew_open_profile">Voir ton profil et tes réglages</string>
+    <string name="crew_settings">Réglages</string>
+    <string name="crew_settings_detail">Apparence, notifications et compte</string>
+    <string name="crew_offline">Hors ligne</string>
+    <string name="crew_open_profile">Voir ton profil</string>
     <string name="crew_invite_code">Code %1$s</string>
     <string name="crew_invite_share">Partager</string>
     <string name="crew_figures">Vos chiffres</string>

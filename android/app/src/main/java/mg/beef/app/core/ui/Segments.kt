@@ -36,10 +36,10 @@ private val PillInset = 2.dp
 private const val SHADOW_ALPHA = 0.14f
 
 /** [TABS] change ce que montre l'écran ; les autres répondent à une question. [ON_TINT] sert sur une page teintée. */
-enum class SegmentStyle(val role: Role, val pillInset: Dp) {
+enum class SegmentStyle(val role: Role, val pillInset: Dp, val textMargin: Dp = 6.dp) {
     MAIN(Role.RadioButton, 0.dp),
     TABS(Role.Tab, PillInset),
-    ON_TINT(Role.RadioButton, PillInset)
+    ON_TINT(Role.RadioButton, PillInset, textMargin = 2.dp)
 }
 
 private class SegmentColors(val track: Color, val text: Color, val pill: Color, val selectedText: Color)
@@ -74,7 +74,7 @@ fun Segments(
                     .selectable(isSelected, role = style.role) { onSelect(index) }
                     .semantics { contentDescription = describe(index) }
                     .heightIn(min = 52.dp)
-                    .padding(horizontal = 6.dp, vertical = 8.dp)
+                    .padding(horizontal = style.textMargin, vertical = 8.dp)
             ) {
                 val color = if (isSelected) colors.selectedText else colors.text
                 Text(label, color = color, style = style.textStyle(), textAlign = TextAlign.Center)

@@ -3,6 +3,8 @@
     xmlns:tools="http://schemas.android.com/tools">
 
     <uses-permission android:name="android.permission.INTERNET" />
+    <!-- Distingue l'absence de réseau d'un serveur qui ne répond pas. -->
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
     <!-- Demandée au premier chrono, qui marche aussi sans elle. -->
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
     <!-- Un redémarrage efface la notification du chrono. -->

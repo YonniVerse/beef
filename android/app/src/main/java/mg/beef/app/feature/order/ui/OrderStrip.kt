@@ -40,6 +40,7 @@ import mg.beef.app.core.ui.BeefMotion
 import mg.beef.app.core.ui.BeefText
 import mg.beef.app.core.ui.ColorPair
 import mg.beef.app.core.ui.TintedPage
+import mg.beef.app.core.ui.nameLines
 import mg.beef.app.core.ui.pressable
 import mg.beef.app.feature.order.domain.Order
 
@@ -117,7 +118,7 @@ fun RowScope.OrderLine(order: Order, color: Color) {
 @Composable
 private fun StripText(title: String, detail: String, color: Color, modifier: Modifier, detailLines: Int = 2) {
     Column(modifier) {
-        Text(title, color = color, style = BeefText.action, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        Text(title, color = color, style = BeefText.action, maxLines = nameLines(), overflow = TextOverflow.Ellipsis)
         Text(detail, color = color, maxLines = detailLines, overflow = TextOverflow.Ellipsis)
     }
 }

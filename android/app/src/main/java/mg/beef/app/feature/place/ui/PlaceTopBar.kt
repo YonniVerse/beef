@@ -26,6 +26,7 @@ import mg.beef.app.R
 import mg.beef.app.core.ui.BeefText
 import mg.beef.app.core.ui.RoundButton
 import mg.beef.app.core.ui.TintedPage
+import mg.beef.app.core.ui.nameLines
 import mg.beef.app.feature.place.domain.Place
 
 private val ColoringDistance = 60.dp
@@ -57,7 +58,7 @@ fun PlaceTopBar(
             text = place.name,
             color = TintedPage.text,
             style = BeefText.cardTitle,
-            maxLines = 1,
+            maxLines = nameLines(),
             overflow = TextOverflow.Ellipsis,
             // Le grand titre est déjà lu par TalkBack.
             modifier = Modifier

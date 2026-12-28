@@ -12,6 +12,7 @@ import mg.beef.app.core.data.api.ApiClient
 import mg.beef.app.core.data.api.BeefApi
 import mg.beef.app.core.data.api.EntryApi
 import mg.beef.app.core.data.database.BeefDatabase
+import mg.beef.app.core.data.network.PhoneNetwork
 import mg.beef.app.core.data.photo.PhotoFiles
 import mg.beef.app.core.data.photo.PhotoUploader
 import mg.beef.app.core.data.session.KeystoreCipher
@@ -63,11 +64,12 @@ class AppServices(context: Context) {
         .connectTimeout(CONNECT_SECONDS, TimeUnit.SECONDS)
         .readTimeout(WAKE_UP_SECONDS, TimeUnit.SECONDS)
         .build()
+    val network = PhoneNetwork(context)
     private val database = BeefDatabase.open(context)
 
     // Hors de toute sauvegarde Android, comme la clé qui le chiffre.
     private val tokens = TokenStore(File(context.noBackupFilesDir, "session"), KeystoreCipher(), Dispatchers.IO)
-    private val apiClient = ApiClient(BuildConfig.API_URL, client, tokens, Dispatchers.IO)
+    private val apiClient = ApiClient(BuildConfig.API_URL, client, tokens, Dispatchers.IO, network::isOnline)
     private val api = BeefApi(apiClient)
     private val entryApi = EntryApi(apiClient)
     private val syncStore = SyncStore(database)

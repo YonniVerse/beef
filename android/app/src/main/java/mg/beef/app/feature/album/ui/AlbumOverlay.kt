@@ -9,10 +9,10 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import mg.beef.app.R
+import mg.beef.app.core.ui.ConfirmDialog
+import mg.beef.app.core.ui.DialogChoice
 import mg.beef.app.core.ui.LightSystemIcons
 import mg.beef.app.feature.album.domain.AlbumPhoto
-import mg.beef.app.feature.crew.ui.ConfirmDialog
-import mg.beef.app.feature.crew.ui.DialogChoice
 import mg.beef.app.feature.session.domain.Crew
 
 /** La photo ouverte, posée sur tout l'écran. [isOnTop] : aucune page ne la couvre. */
@@ -53,7 +53,6 @@ class PhotoActions(
 private fun DeleteDialog(onKeep: () -> Unit, onDelete: () -> Unit) = ConfirmDialog(
     title = R.string.photo_delete_title,
     reason = R.string.photo_delete_reason,
-    main = DialogChoice(R.string.photo_delete_cancel, onKeep),
-    other = DialogChoice(R.string.photo_delete, onDelete),
-    onDismiss = onKeep
+    keep = DialogChoice(R.string.photo_delete_cancel, onKeep),
+    destroy = DialogChoice(R.string.photo_delete_action, onDelete)
 )

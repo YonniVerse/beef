@@ -1,7 +1,6 @@
 package mg.beef.app.core.data.api
 
 import java.io.IOException
-import java.io.InterruptedIOException
 import kotlin.time.Duration.Companion.seconds
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.withContext
@@ -29,12 +28,16 @@ val BeefJson = Json {
     explicitNulls = false
 }
 
-/** Envoie une demande et lit la réponse. Une session refusée est oubliée ici, pour tous les appels. */
+/**
+ * Envoie une demande et lit la réponse. Une session refusée est oubliée ici, pour tous les appels. [isOnline] dit ce
+ * qu'Android sait du réseau : un échec avec du réseau vient du serveur.
+ */
 class ApiClient(
     baseUrl: String,
     private val client: OkHttpClient,
     private val tokens: TokenStore,
-    private val ioDispatcher: CoroutineDispatcher
+    private val ioDispatcher: CoroutineDispatcher,
+    private val isOnline: () -> Boolean
 ) {
     private val baseUrl = baseUrl.toHttpUrl()
 
@@ -52,11 +55,8 @@ class ApiClient(
             token?.let { request.header("Authorization", "Bearer $it") }
             try {
                 client.newCall(request.build()).executeAsync().use { it.toResult(read) }
-            } catch (_: InterruptedIOException) {
-                // Délai dépassé : le réseau est là, le serveur ne répond pas.
-                ApiResult.Unavailable(Outage.SERVER)
             } catch (_: IOException) {
-                ApiResult.Unavailable(Outage.OFFLINE)
+                ApiResult.Unavailable(if (isOnline()) Outage.SERVER else Outage.OFFLINE)
             } catch (_: SerializationException) {
                 ApiResult.Unavailable(Outage.SERVER)
             }

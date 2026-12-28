@@ -21,9 +21,17 @@ import mg.beef.app.R
 import mg.beef.app.core.ui.BeefText
 import mg.beef.app.feature.menu.domain.MenuRow
 
-/** Titre d'une section. Repliable, il dit en mots s'il ouvre ou referme. */
+/** Titre d'une section. Repliable, il dit en mots s'il ouvre ou referme. [showsProgress] ajoute « 3 sur 12 ». */
 @Composable
-fun MenuSectionRow(section: MenuRow.Section, color: Color, onToggle: () -> Unit, modifier: Modifier = Modifier) {
+fun MenuSectionRow(
+    section: MenuRow.Section,
+    color: Color,
+    onToggle: () -> Unit,
+    modifier: Modifier = Modifier,
+    showsProgress: Boolean = false
+) {
+    val name = section.name ?: stringResource(R.string.menu_section_unnamed)
+    val progress = section.progress.takeIf { showsProgress }
     val clickable = if (section.isFoldable) Modifier.clickable(role = Role.Button, onClick = onToggle) else Modifier
     Row(
         horizontalArrangement = Arrangement.spacedBy(12.dp),
@@ -36,7 +44,9 @@ fun MenuSectionRow(section: MenuRow.Section, color: Color, onToggle: () -> Unit,
             .padding(top = 14.dp, bottom = 8.dp)
     ) {
         Text(
-            text = section.name ?: stringResource(R.string.menu_section_unnamed),
+            text = progress?.let {
+                stringResource(R.string.menu_section_progress, name, it.tastedCount, it.countedCount)
+            } ?: name,
             color = color,
             style = BeefText.cardTitle,
             modifier = Modifier.weight(1f)

@@ -18,7 +18,9 @@ data class BeefPalette(
     val road: Color,
     val roadCasing: Color,
     val roadName: Color,
-    val spot: Color
+    val spot: Color,
+    /** Texte d'une action qui détruit. */
+    val danger: Color
 ) {
     /** Couleurs que `assets/style.json` désigne par leur nom, entre doubles accolades. */
     fun mapTokens(): Map<String, String> = mapOf(
@@ -52,7 +54,8 @@ val LightPalette = BeefPalette(
     road = Color(0xFFFFFFFF),
     roadCasing = Color(0xFFD9D6CD),
     roadName = Color(0xFF55555C),
-    spot = Color(0xFF77777F)
+    spot = Color(0xFF77777F),
+    danger = Color(0xFFC42A11)
 )
 
 val DarkPalette = BeefPalette(
@@ -68,7 +71,8 @@ val DarkPalette = BeefPalette(
     road = Color(0xFF3A3A40),
     roadCasing = Color(0xFF18181A),
     roadName = Color(0xFFC4C4CC),
-    spot = Color(0xFF9A9AA2)
+    spot = Color(0xFF9A9AA2),
+    danger = Color(0xFFFF8A73)
 )
 
 /** Pages teintées par une photo : elles restent sombres dans les deux thèmes. */
@@ -77,6 +81,9 @@ object TintedPage {
     val button = Color.White
     val buttonText = Color(0xFF111113)
     val track = Color.White.copy(alpha = 0.22f)
+
+    /** Part de la barre gagnée par un repas, à la suite de la part blanche. */
+    val gained = Color(0xFFFFBCAA)
     val divider = Color.White.copy(alpha = 0.18f)
     val selectedTab = Color.White.copy(alpha = 0.18f)
     val emptyTile = Color.White.copy(alpha = 0.12f)

@@ -2,8 +2,6 @@ package mg.beef.app.feature.meal.ui
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -13,9 +11,9 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import mg.beef.app.R
 import mg.beef.app.core.ui.BeefButton
-import mg.beef.app.core.ui.BeefText
 import mg.beef.app.core.ui.ButtonStyle
-import mg.beef.app.core.ui.ColorPair
+import mg.beef.app.core.ui.ConfirmDialog
+import mg.beef.app.core.ui.DialogChoice
 import mg.beef.app.feature.meal.domain.Meal
 import mg.beef.app.feature.meal.domain.canDelete
 import mg.beef.app.feature.meal.domain.canLeave
@@ -38,19 +36,9 @@ private fun QuietButton(text: Int, onClick: () -> Unit) =
     BeefButton(stringResource(text), onClick, style = ButtonStyle.QUIET)
 
 @Composable
-private fun DeleteDialog(onDismiss: () -> Unit, onDelete: () -> Unit) {
-    AlertDialog(
-        onDismissRequest = onDismiss,
-        confirmButton = {
-            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                BeefButton(stringResource(R.string.meal_delete), onDelete)
-                BeefButton(stringResource(R.string.meal_delete_cancel), onDismiss, style = ButtonStyle.QUIET)
-            }
-        },
-        title = { Text(stringResource(R.string.meal_delete_title), style = BeefText.sheetTitle) },
-        text = { Text(stringResource(R.string.meal_delete_reason), style = BeefText.body) },
-        containerColor = ColorPair.BODY.background,
-        titleContentColor = ColorPair.BODY.foreground,
-        textContentColor = ColorPair.BODY.foreground
-    )
-}
+private fun DeleteDialog(onDismiss: () -> Unit, onDelete: () -> Unit) = ConfirmDialog(
+    title = R.string.meal_delete_title,
+    reason = R.string.meal_delete_reason,
+    keep = DialogChoice(R.string.meal_delete_cancel, onDismiss),
+    destroy = DialogChoice(R.string.meal_delete, onDelete)
+)

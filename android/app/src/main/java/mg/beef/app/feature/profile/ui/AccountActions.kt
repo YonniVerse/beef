@@ -19,11 +19,11 @@ import mg.beef.app.core.ui.BeefButton
 import mg.beef.app.core.ui.BeefField
 import mg.beef.app.core.ui.BeefText
 import mg.beef.app.core.ui.BottomSheet
+import mg.beef.app.core.ui.ConfirmDialog
+import mg.beef.app.core.ui.DialogChoice
 import mg.beef.app.core.ui.TextLink
 import mg.beef.app.feature.crew.ui.ActionError
-import mg.beef.app.feature.crew.ui.ConfirmDialog
 import mg.beef.app.feature.crew.ui.CrewActions
-import mg.beef.app.feature.crew.ui.DialogChoice
 import mg.beef.app.feature.crew.ui.UnfinishedEntryDialog
 import mg.beef.app.feature.profile.domain.PersonName
 import mg.beef.app.feature.session.ui.SessionAction
@@ -75,8 +75,7 @@ fun DeleteAccountAction(session: SessionUiState, actions: CrewActions) {
     ConfirmDialog(
         title = R.string.profile_delete_title,
         reason = R.string.profile_delete_reason,
-        main = DialogChoice(R.string.profile_delete, confirm),
-        other = DialogChoice(R.string.profile_delete_cancel) { isAsking = false },
-        onDismiss = { isAsking = false }
+        keep = DialogChoice(R.string.profile_delete_cancel) { isAsking = false },
+        destroy = DialogChoice(R.string.profile_delete, confirm)
     )
 }

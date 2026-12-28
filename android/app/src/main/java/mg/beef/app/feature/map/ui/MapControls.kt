@@ -89,12 +89,12 @@ fun StatusBarVeil(modifier: Modifier = Modifier) {
 
 /** La bande et les notifications au-dessus ; la recherche et l'ajout dessous, où le champ a sa largeur. */
 @Composable
-fun TopControls(crew: Crew, unreadCount: Int, actions: TopActions, modifier: Modifier = Modifier) {
+fun TopControls(crew: Crew, status: CrewStatus, actions: TopActions, modifier: Modifier = Modifier) {
     val placed = modifier
         .fillMaxWidth()
         .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Top + WindowInsetsSides.Horizontal))
         .padding(horizontal = 16.dp, vertical = 10.dp)
-    val chips = @Composable { CrewChips(crew, unreadCount, actions.onOpenCrew, actions.onOpenNotifications) }
+    val chips = @Composable { CrewChips(crew, status, actions.onOpenCrew, actions.onOpenNotifications) }
     if (isWideWindow()) {
         Row(placed, Arrangement.spacedBy(12.dp), Alignment.CenterVertically) {
             Box(Modifier.weight(1f)) { chips() }

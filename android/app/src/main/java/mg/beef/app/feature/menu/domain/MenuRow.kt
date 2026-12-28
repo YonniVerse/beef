@@ -6,14 +6,31 @@ import mg.beef.app.core.domain.toSearchText
 sealed interface MenuRow {
     val key: String
 
-    /** [name] manque pour les plats sans section. Une section repliable ne compte pas dans la progression. */
-    data class Section(val name: String?, val dishCount: Int, val isFoldable: Boolean, val isOpen: Boolean) : MenuRow {
+    /**
+     * [name] manque pour les plats sans section. [progress] manque pour une section qui ne fait pas avancer la carte ;
+     * elle seule se replie.
+     */
+    data class Section(
+        val name: String?,
+        val dishCount: Int,
+        val isFoldable: Boolean,
+        val isOpen: Boolean,
+        val progress: SectionProgress? = null
+    ) : MenuRow {
         override val key = "section ${name.orEmpty()}"
     }
 
     data class Item(val dish: Dish) : MenuRow {
         override val key = dish.id
     }
+}
+
+/** Plats goûtés de toute la section, même quand une recherche n'en montre qu'une partie. */
+data class SectionProgress(val tastedCount: Int, val countedCount: Int)
+
+private fun List<Dish>.progressOf(section: String?): SectionProgress {
+    val counted = filter { it.section == section && it.isCounted }
+    return SectionProgress(counted.count { it.isTasted }, counted.size)
 }
 
 /**
@@ -27,7 +44,7 @@ fun List<Dish>.toMenuRows(search: String = "", openSections: Set<String> = empty
     val (counted, others) = sections.partition { (_, dishes) -> dishes.any { it.isCounted } }
     return buildList {
         counted.forEach { (name, dishes) ->
-            add(MenuRow.Section(name, dishes.size, isFoldable = false, isOpen = true))
+            add(MenuRow.Section(name, dishes.size, isFoldable = false, isOpen = true, progressOf(name)))
             dishes.sortedBy { it.isTasted || !it.isCounted }.forEach { add(MenuRow.Item(it)) }
         }
         others.forEach { (name, dishes) ->

@@ -2,19 +2,24 @@ package mg.beef.app.feature.map.ui
 
 import androidx.compose.foundation.gestures.snapping.SnapPosition
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.PageSize
 import androidx.compose.foundation.pager.PagerState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
 import mg.beef.app.core.ui.BeefMotion
@@ -41,15 +46,19 @@ fun PlaceCards(
     onFavorite: (Place) -> Unit,
     modifier: Modifier = Modifier
 ) {
+    // Les fiches sans photo sont plus basses : la zone garde la hauteur de la plus grande, sinon le plan sauterait.
+    var tallest by remember { mutableIntStateOf(0) }
+    val minHeight = with(LocalDensity.current) { tallest.toDp() }
     HorizontalPager(
         state = pager,
+        verticalAlignment = Alignment.Bottom,
         pageSize = CardWidth,
         snapPosition = SnapPosition.Start,
         contentPadding = PaddingValues(start = 33.dp, end = 33.dp, top = 8.dp, bottom = 16.dp),
         pageSpacing = 10.dp,
         beyondViewportPageCount = 1,
         key = { places[it].id },
-        modifier = modifier
+        modifier = modifier.heightIn(min = minHeight).onSizeChanged { tallest = maxOf(tallest, it.height) }
     ) { page ->
         val place = places[page]
         PlaceCard(place, crew, isCompact, onOpen = { onOpen(place, it) }, onFavorite = { onFavorite(place) })

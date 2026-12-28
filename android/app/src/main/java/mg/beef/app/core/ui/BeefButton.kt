@@ -46,8 +46,11 @@ private val LabelShift = 6.dp
 private const val ARC_SWEEP = 270f
 private const val FULL_TURN = 360f
 
-/** Un seul bouton [MAIN] par écran. [ON_TINT] et [QUIET_ON_TINT] servent sur une page teintée par une photo. */
-enum class ButtonStyle { MAIN, QUIET, ON_TINT, QUIET_ON_TINT }
+/**
+ * Un seul bouton [MAIN] par écran. [DESTROY] ne sert que dans [ConfirmDialog]. [ON_TINT] et [QUIET_ON_TINT] servent sur
+ * une page teintée par une photo.
+ */
+enum class ButtonStyle { MAIN, QUIET, DESTROY, ON_TINT, QUIET_ON_TINT }
 
 enum class ButtonState { READY, WAITING, DONE }
 
@@ -142,6 +145,7 @@ private fun WaitingArc(color: Color) {
 private fun ButtonStyle.textColor(): Color = when (this) {
     ButtonStyle.MAIN -> ColorPair.BUTTON.foreground
     ButtonStyle.QUIET -> ColorPair.FIELD.foreground
+    ButtonStyle.DESTROY -> ColorPair.DESTROY.foreground
     ButtonStyle.ON_TINT -> TintedPage.buttonText
     ButtonStyle.QUIET_ON_TINT -> TintedPage.text
 }
@@ -150,6 +154,7 @@ private fun ButtonStyle.textColor(): Color = when (this) {
 private fun ButtonStyle.background(): Color = when (this) {
     ButtonStyle.MAIN -> ColorPair.BUTTON.background
     ButtonStyle.QUIET -> ColorPair.FIELD.background
+    ButtonStyle.DESTROY -> ColorPair.DESTROY.background
     ButtonStyle.ON_TINT -> TintedPage.button
     ButtonStyle.QUIET_ON_TINT -> TintedPage.selectedTab
 }

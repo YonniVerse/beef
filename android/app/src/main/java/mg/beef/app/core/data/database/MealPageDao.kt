@@ -22,6 +22,22 @@ interface MealPageDao {
     @Query("SELECT id, name FROM menu_items WHERE placeId = :placeId ORDER BY position, name")
     suspend fun dishNames(placeId: String): List<DishName>
 
+    /** Même règle que la carte : un plat retiré ne compte plus, sauf si la bande l'a goûté. */
+    @Query(
+        """
+        SELECT item.id, item.isCounted, COUNT(eater.userId) > 0 AS isTasted,
+            COALESCE(SUM(other.eatenAt < meal.eatenAt OR (other.eatenAt = meal.eatenAt AND other.id < meal.id)), 0) > 0
+                AS wasTastedBefore
+        FROM meals AS meal
+        INNER JOIN menu_items AS item ON item.placeId = meal.placeId
+        LEFT JOIN meal_dish_eaters AS eater ON eater.menuItemId = item.id
+        LEFT JOIN meals AS other ON other.id = eater.mealId
+        WHERE meal.id = :mealId
+        GROUP BY item.id HAVING item.isRetired = 0 OR COUNT(eater.userId) > 0
+        """
+    )
+    suspend fun menuPast(mealId: String): List<DishPastRow>
+
     @Query("SELECT menuItemId FROM meal_dish_eaters WHERE mealId = :mealId AND userId = :userId")
     suspend fun dishIdsOf(mealId: String, userId: String): List<String>
 
@@ -58,6 +74,8 @@ interface MealPageDao {
     )
     fun observeExtras(): Flow<List<MealExtrasRow>>
 }
+
+data class DishPastRow(val id: String, val isCounted: Boolean, val isTasted: Boolean, val wasTastedBefore: Boolean)
 
 data class PlacePhoto(val placeId: String, val thumbnailUrl: String)
 

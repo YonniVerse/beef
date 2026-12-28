@@ -164,7 +164,7 @@ class PagesTest {
         orders = listOf(running.copy(isStopped = true))
         settle()
 
-        assertTrue(activity.texts().toString(), "Noter le repas" in activity.texts())
+        assertTrue(activity.texts().toString(), "Ajouter le repas" in activity.texts())
     }
 }
 

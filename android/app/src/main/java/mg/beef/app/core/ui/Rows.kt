@@ -1,10 +1,12 @@
 package mg.beef.app.core.ui
 
 import androidx.annotation.PluralsRes
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.material3.HorizontalDivider
@@ -40,5 +42,14 @@ fun FigureRow(number: Int, @PluralsRes counted: Int, modifier: Modifier = Modifi
     ) {
         Text(number.toString(), Modifier.alignByBaseline().widthIn(min = 44.dp), style = BeefText.sheetTitle)
         Text(sentence.removePrefix("$number "), Modifier.weight(1f).alignByBaseline())
+    }
+}
+
+/** Ligne qui ouvre une autre page. */
+@Composable
+fun LinkRow(title: String, detail: String, onOpen: () -> Unit) {
+    Column(Modifier.fillMaxWidth().clickable(onClick = onOpen).heightIn(min = 56.dp).padding(vertical = 6.dp)) {
+        Text(title, style = BeefText.label)
+        Text(detail, color = ColorPair.SECONDARY.foreground)
     }
 }

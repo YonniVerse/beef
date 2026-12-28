@@ -10,8 +10,8 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import java.time.LocalDate
 import mg.beef.app.R
-import mg.beef.app.feature.crew.ui.ConfirmDialog
-import mg.beef.app.feature.crew.ui.DialogChoice
+import mg.beef.app.core.ui.ConfirmDialog
+import mg.beef.app.core.ui.DialogChoice
 import mg.beef.app.feature.outing.domain.OutingMoment
 import mg.beef.app.feature.outing.domain.PlanStart
 import mg.beef.app.feature.outing.domain.PlannedOuting
@@ -59,14 +59,12 @@ fun OutingPage(
     }
 }
 
-/** Garder est le choix mis en avant : annuler retire la sortie à toute la bande. */
 @Composable
 private fun CancelDialog(onKeep: () -> Unit, onCancel: () -> Unit) = ConfirmDialog(
     title = R.string.outing_cancel_title,
     reason = R.string.outing_cancel_reason,
-    main = DialogChoice(R.string.outing_cancel_keep, onKeep),
-    other = DialogChoice(R.string.outing_cancel_action, onCancel),
-    onDismiss = onKeep
+    keep = DialogChoice(R.string.outing_cancel_keep, onKeep),
+    destroy = DialogChoice(R.string.outing_cancel_action, onCancel)
 )
 
 /** Proposer une sortie à un lieu déjà choisi, depuis une autre page. */

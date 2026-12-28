@@ -147,7 +147,7 @@ private fun Home(
         backStack = backStack,
         mapScreen = {
             val actions = mapActions(viewModel, opening, pages, onAdd)
-            MapScreen(crew, uiState, rememberUnreadCount(), actions, dock)
+            MapScreen(crew, uiState, rememberCrewStatus(), actions, dock)
         },
         outingsScreen = {
             OutingsTab(crew, uiState.places + uiState.hiddenPlaces, pages, dock)
@@ -223,7 +223,7 @@ private fun OutingsTab(crew: Crew, places: List<Place>, pages: MutableList<NavKe
     )
     OutingsScreen(
         crew = crew,
-        unreadCount = rememberUnreadCount(),
+        status = rememberCrewStatus(),
         places = places,
         viewModel = viewModel(factory = OutingsViewModel.Factory),
         album = viewModel(factory = AlbumViewModel.Factory),
