@@ -108,6 +108,8 @@ private class ControlledRepository : SessionRepository {
 
     override suspend fun refreshCrew() = call()
 
+    override suspend fun leaveCrew() = call()
+
     private suspend fun call(): SessionResult {
         callCount++
         return answer.await()

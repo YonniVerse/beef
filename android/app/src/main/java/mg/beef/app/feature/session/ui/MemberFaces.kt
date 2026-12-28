@@ -17,6 +17,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import mg.beef.app.core.ui.BeefText
+import mg.beef.app.core.ui.ColorPair
 import mg.beef.app.core.ui.MemberColors
 import mg.beef.app.core.ui.initialOf
 import mg.beef.app.feature.session.domain.Crew
@@ -27,7 +28,13 @@ private val FaceOverlap = 9.dp
 
 /** Initiales qui se chevauchent un peu, chacune de la même couleur partout. TalkBack lit les noms entiers. */
 @Composable
-fun MemberFaces(members: List<CrewMember>, crew: Crew, ring: Color, modifier: Modifier = Modifier, size: Dp = 34.dp) {
+fun MemberFaces(
+    members: List<CrewMember>,
+    crew: Crew,
+    modifier: Modifier = Modifier,
+    ring: Color = ColorPair.BODY.background,
+    size: Dp = 34.dp
+) {
     Row(
         horizontalArrangement = Arrangement.spacedBy(-FaceOverlap),
         modifier = modifier.clearAndSetSemantics { contentDescription = members.joinToString { it.name } }

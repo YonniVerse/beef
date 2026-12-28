@@ -8,13 +8,10 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.layout.onPlaced
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
@@ -31,7 +28,6 @@ import mg.beef.app.core.ui.PhotoOrInitial
 import mg.beef.app.core.ui.TintedPage
 import mg.beef.app.core.ui.photoScrim
 import mg.beef.app.feature.outing.domain.Outing
-import mg.beef.app.feature.place.ui.CardBounds
 import mg.beef.app.feature.session.domain.Crew
 import mg.beef.app.feature.session.ui.MemberFaces
 
@@ -40,11 +36,10 @@ private val OutingDate = DateTimeFormatter.ofPattern("EEEE d MMMM, H 'h' mm", Lo
 fun LocalDateTime.toOutingLabel(): String = format(OutingDate).replaceFirstChar(Char::uppercase)
 
 @Composable
-fun OutingCard(outing: Outing, crew: Crew, tint: Color, onOpenPlace: (Rect?) -> Unit, modifier: Modifier = Modifier) {
-    val bounds = remember { CardBounds() }
+fun OutingCard(outing: Outing, crew: Crew, tint: Color, onOpen: () -> Unit, modifier: Modifier = Modifier) {
     Box(
         contentAlignment = Alignment.BottomCenter,
-        modifier = modifier.fillMaxSize().onPlaced { bounds.coordinates = it }.clip(RoundedCornerShape(36.dp))
+        modifier = modifier.fillMaxSize().clip(RoundedCornerShape(36.dp))
     ) {
         PhotoOrInitial(outing.photo, outing.title, tint, Modifier.fillMaxSize())
         Column(
@@ -60,14 +55,18 @@ fun OutingCard(outing: Outing, crew: Crew, tint: Color, onOpenPlace: (Rect?) -> 
                 modifier = Modifier.padding(top = 12.dp).semantics { heading() }
             )
             Text(
-                text = outing.date.toOutingLabel(),
+                text = if (outing.isSent) {
+                    outing.date.toOutingLabel()
+                } else {
+                    stringResource(R.string.outing_pending, outing.date.toOutingLabel())
+                },
                 color = TintedPage.text,
                 textAlign = TextAlign.Center,
                 modifier = Modifier.padding(top = 8.dp, bottom = 18.dp)
             )
             BeefButton(
-                text = stringResource(R.string.outing_open_place),
-                onClick = { onOpenPlace(bounds.current()) },
+                text = stringResource(R.string.outing_open_meal),
+                onClick = onOpen,
                 style = ButtonStyle.ON_TINT
             )
         }

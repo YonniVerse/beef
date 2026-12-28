@@ -1,5 +1,7 @@
 package mg.beef.app.feature.place.domain
 
+import mg.beef.app.feature.menu.domain.Dish
+
 /** Mêmes valeurs que le serveur. */
 enum class PlaceType(val code: String) {
     RESTAURANT("restaurant"),
@@ -8,16 +10,6 @@ enum class PlaceType(val code: String) {
     BAR("bar"),
     STREET_FOOD("street_food")
 }
-
-/** [rating] reste vide tant que les notes du repas ne sont pas révélées. */
-data class Dish(
-    val id: String,
-    val name: String,
-    val ingredients: String,
-    val isTasted: Boolean = false,
-    val rating: Double? = null,
-    val photo: String? = null
-)
 
 /** Lieu commun à tous, avec sa carte et ce que la bande y a goûté. */
 data class Place(
@@ -30,11 +22,16 @@ data class Place(
     val photo: String? = null,
     val dishes: List<Dish> = emptyList()
 ) {
-    val tastedCount: Int get() = dishes.count { it.isTasted }
-    val isTasted: Boolean get() = tastedCount > 0
-    val isFullyTasted: Boolean get() = dishes.isNotEmpty() && tastedCount == dishes.size
-    val tastedShare: Float get() = if (dishes.isEmpty()) 0f else tastedCount.toFloat() / dishes.size
+    /** Boissons et suppléments ne font pas avancer la carte. */
+    val countedCount: Int = dishes.count { it.isCounted }
+    val tastedCount: Int = dishes.count { it.isCounted && it.isTasted }
+    val isTasted: Boolean = dishes.any { it.isTasted }
+    val isFullyTasted: Boolean get() = countedCount > 0 && tastedCount == countedCount
+    val tastedShare: Float get() = if (countedCount == 0) 0f else tastedCount.toFloat() / countedCount
 }
+
+/** Endroit où l'on mange ce qu'on a emporté ou fait livrer : ni carte, ni commande. */
+data class Spot(val id: String, val name: String, val aliases: List<String>, val position: GeoPoint)
 
 /** Range les lieux de proche en proche, pour que deux fiches voisines soient aussi voisines sur le plan. */
 fun List<Place>.orderedFrom(start: GeoPoint): List<Place> {

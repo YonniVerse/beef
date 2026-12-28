@@ -1,6 +1,7 @@
 package mg.beef.app
 
 import android.content.Context
+import android.content.Intent
 import android.content.res.Configuration
 import android.graphics.Color
 import android.os.Bundle
@@ -9,11 +10,17 @@ import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import mg.beef.app.core.ui.BeefTheme
 import mg.beef.app.core.ui.LocalPhotoLoader
+import mg.beef.app.feature.session.domain.InviteCode
 import org.maplibre.android.MapLibre
 
 class MainActivity : ComponentActivity() {
+    private var invitedCode by mutableStateOf("")
+
     override fun attachBaseContext(newBase: Context) {
         super.attachBaseContext(newBase)
         displayOverride()?.let(::applyOverrideConfiguration)
@@ -29,10 +36,21 @@ class MainActivity : ComponentActivity() {
         }
         enableEdgeToEdge(statusBarStyle = barStyle, navigationBarStyle = barStyle)
         MapLibre.getInstance(this)
+        readInvitation(intent)
         val photoLoader = (application as BeefApplication).services.photoLoader
         setContent {
-            CompositionLocalProvider(LocalPhotoLoader provides photoLoader) { BeefTheme { BeefApp() } }
+            CompositionLocalProvider(LocalPhotoLoader provides photoLoader) { BeefTheme { BeefApp(invitedCode) } }
         }
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        readInvitation(intent)
+    }
+
+    /** Le lien vient de l'extérieur : seul un code bien formé en est gardé, et la personne le confirme. */
+    private fun readInvitation(intent: Intent) {
+        intent.dataString?.let(InviteCode::parse)?.let { invitedCode = it.displayed }
     }
 
     /** À chaque retour dans l'app : ce que les autres ont ajouté arrive. */

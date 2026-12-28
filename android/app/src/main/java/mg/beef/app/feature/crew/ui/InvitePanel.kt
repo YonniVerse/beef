@@ -44,7 +44,13 @@ import mg.beef.app.feature.session.ui.message
 
 /** Sur le bas de la carte tant que la bande n'a qu'un membre : la seule chose à faire est d'inviter quelqu'un. */
 @Composable
-fun InvitePanel(crew: Crew, uiState: SessionUiState, onRefresh: () -> Unit, modifier: Modifier = Modifier) {
+fun InvitePanel(
+    crew: Crew,
+    uiState: SessionUiState,
+    onRefresh: () -> Unit,
+    onLeave: () -> Unit,
+    modifier: Modifier = Modifier
+) {
     val isRunning = uiState.isRunning(SessionAction.REFRESH_CREW)
     Column(
         verticalArrangement = Arrangement.spacedBy(12.dp),
@@ -61,11 +67,13 @@ fun InvitePanel(crew: Crew, uiState: SessionUiState, onRefresh: () -> Unit, modi
             style = ButtonStyle.QUIET
         )
         uiState.errorOf(SessionAction.REFRESH_CREW)?.let { ErrorMessage(stringResource(it.message)) }
+        // Une bande créée par erreur empêcherait de rejoindre celle d'un pote.
+        LeaveAction(uiState, onLeave)
     }
 }
 
 @Composable
-private fun CodeLabel(code: InviteCode) {
+fun CodeLabel(code: InviteCode) {
     // Épelé signe par signe, sinon TalkBack essaie de le prononcer comme un mot.
     val spelled = stringResource(R.string.invite_code_description, code.value.toList().joinToString(", "))
     Text(
@@ -81,12 +89,12 @@ private fun CodeLabel(code: InviteCode) {
 }
 
 @Composable
-private fun InviteActions(crew: Crew) {
+fun InviteActions(crew: Crew) {
     val context = LocalContext.current
     val clipboard = LocalClipboard.current
     val scope = rememberCoroutineScope()
     var isCopied by remember(crew.inviteCode) { mutableStateOf(false) }
-    val invitation = stringResource(R.string.invite_message, crew.name, crew.inviteCode.displayed)
+    val invitation = stringResource(R.string.invite_message, crew.name, crew.inviteCode.displayed, crew.inviteCode.link)
 
     BeefButton(stringResource(R.string.invite_share_action), onClick = { context.share(invitation) })
     BeefButton(

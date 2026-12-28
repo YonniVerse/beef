@@ -1,11 +1,15 @@
 package mg.beef.app.feature.session.data
 
 import android.app.Application
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
+import mg.beef.app.core.data.PageJson
 import mg.beef.app.core.data.ServerRule
 import mg.beef.app.core.data.USER_ID
 import mg.beef.app.core.data.crewJson
+import mg.beef.app.core.data.mealJson
+import mg.beef.app.core.data.placeJson
 import mg.beef.app.feature.place.data.RoomPlaceRepository
 import mg.beef.app.feature.place.domain.CityArea
 import mg.beef.app.feature.place.domain.Place
@@ -31,7 +35,9 @@ class AccountRepositoryTest {
     @get:Rule
     val phone = ServerRule()
     private val repository by lazy {
-        AccountRepository(phone.api, phone.tokens, AccountStore(phone.database), phone.scheduler) { }
+        val store = AccountStore(phone.database)
+        val synchronizer = phone.synchronizer { 0 }
+        AccountRepository(phone.api, phone.tokens, store, phone.scheduler, { synchronizer.run() }, { })
     }
 
     private fun session() = runBlocking { repository.session.first() }
@@ -46,7 +52,7 @@ class AccountRepositoryTest {
     }
 
     private fun addPlace() = runBlocking {
-        RoomPlaceRepository(phone.database, phone.scheduler)
+        RoomPlaceRepository(phone.database, phone.scheduler, Dispatchers.Default)
             .add(Place("p1", "Un", PlaceType.BAR, CityArea.center))
     }
 
@@ -126,6 +132,39 @@ class AccountRepositoryTest {
 
         assertEquals(Session.SignedOut(), session())
         assertTrue(runBlocking { phone.database.places().observePlaces().first() }.isEmpty())
+    }
+
+    @Test
+    fun `quitter la bande envoie d'abord les saisies, puis oublie ses repas`() {
+        signIn()
+        addPlace()
+        phone.receivedRequests()
+        val lists = mapOf("meals" to listOf(mealJson("m1")))
+        phone.answer(200, PageJson("k1", lists = lists).toString())
+        phone.answer(201, """{"data":${placeJson("p1", "Un")}}""")
+        phone.answer(204)
+
+        assertEquals(SessionResult.Done, runBlocking { repository.leaveCrew() })
+
+        assertEquals(
+            listOf("GET /sync", "POST /places", "DELETE /crews/current/membership"),
+            phone.receivedRequests()
+        )
+        assertEquals(Session.WithoutCrew, session())
+        assertTrue(runBlocking { phone.database.meals().observeMemories().first() }.isEmpty())
+    }
+
+    @Test
+    fun `sans réseau, on ne quitte pas la bande avec des saisies en attente`() {
+        signIn()
+        addPlace()
+        phone.receivedRequests()
+        phone.answer(503)
+
+        assertEquals(SessionResult.Failed(SessionError.ENTRIES_PENDING), runBlocking { repository.leaveCrew() })
+
+        assertEquals(listOf("GET /sync"), phone.receivedRequests())
+        assertTrue(session() is Session.InCrew)
     }
 
     @Test

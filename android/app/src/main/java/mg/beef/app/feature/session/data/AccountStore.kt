@@ -20,12 +20,12 @@ class AccountStore(private val database: BeefDatabase) {
     private val outbox = database.outbox()
 
     fun observe(token: Flow<String?>): Flow<Session> {
-        val hasAccount = state.observe().map { it != null }
-        return combine(token, hasAccount, database.crews().observe()) { currentToken, isKnown, crew ->
+        val account = state.observe().map { it?.userId }.distinctUntilChanged()
+        return combine(token, account, database.crews().observe()) { currentToken, userId, crew ->
             when {
-                currentToken == null -> Session.SignedOut(isExpired = isKnown)
+                currentToken == null -> Session.SignedOut(isExpired = userId != null)
                 crew == null -> Session.WithoutCrew
-                else -> Session.InCrew(crew.toCrew())
+                else -> Session.InCrew(crew.toCrew(userId.orEmpty()))
             }
         }.distinctUntilChanged()
     }
@@ -44,22 +44,32 @@ class AccountStore(private val database: BeefDatabase) {
 
     suspend fun saveCrew(crew: CrewWithMembers?) = database.crews().replace(crew)
 
+    /** On ne voit plus les repas d'une bande qu'on a quittée. */
+    suspend fun leaveCrew() = database.withTransaction {
+        database.clearReceived()
+        database.mealDrafts().clear()
+        state.saveCursor(null)
+    }
+
     suspend fun hasPendingEntries(): Boolean = outbox.count() > 0
 
     /** Efface tout, sauf si une saisie est arrivée entre-temps : le téléphone attend alors une reconnexion. */
     suspend fun close(): Boolean = database.withTransaction {
         if (hasPendingEntries()) return@withTransaction false
         database.clearReceived()
-        database.refusals().clear()
+        database.syncState().clearRefusals()
+        database.mealDrafts().clear()
+        database.mealDrafts().clearSeenReveals()
         state.clear()
         true
     }
 }
 
-private fun CrewWithMembers.toCrew() = Crew(
+private fun CrewWithMembers.toCrew(selfId: String) = Crew(
     id = crew.id,
     name = crew.name,
     inviteCode = checkNotNull(InviteCode.parse(crew.inviteCode)) { "Code hors du format du contrat" },
     isReady = crew.isReady,
-    members = members.sortedBy { it.rank }.map { CrewMember(it.userId, it.name) }
+    members = members.sortedBy { it.rank }.map { CrewMember(it.userId, it.name) },
+    selfId = selfId
 )

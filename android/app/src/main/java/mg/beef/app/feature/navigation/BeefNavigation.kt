@@ -12,7 +12,6 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -26,17 +25,22 @@ import androidx.navigation3.ui.NavDisplay
 import kotlinx.serialization.Serializable
 import mg.beef.app.R
 import mg.beef.app.feature.addplace.ui.AddPlaceSheet
+import mg.beef.app.feature.crew.ui.CrewActions
 import mg.beef.app.feature.map.ui.MapActions
 import mg.beef.app.feature.map.ui.MapScreen
 import mg.beef.app.feature.outing.ui.EmptyOutingsScreen
 import mg.beef.app.feature.outing.ui.OutingsScreen
 import mg.beef.app.feature.outing.ui.OutingsViewModel
 import mg.beef.app.feature.place.domain.CityArea
+import mg.beef.app.feature.place.ui.PlaceActions
+import mg.beef.app.feature.place.ui.PlaceOpening
 import mg.beef.app.feature.place.ui.PlaceOverlay
+import mg.beef.app.feature.place.ui.PlacesUiState
 import mg.beef.app.feature.place.ui.PlacesViewModel
 import mg.beef.app.feature.place.ui.RefusalDialog
 import mg.beef.app.feature.place.ui.rememberPlaceOpening
 import mg.beef.app.feature.session.domain.Crew
+import mg.beef.app.feature.session.ui.SessionUiState
 
 @Serializable
 data object MapKey : NavKey
@@ -56,55 +60,84 @@ fun MutableList<NavKey>.switchTo(destination: NavKey) {
     if (destination != MapKey) add(destination)
 }
 
-/** Les deux onglets, et au-dessus d'eux le lieu ouvert et l'ajout d'un lieu. */
+/** Les deux onglets, au-dessus d'eux le lieu ouvert et l'ajout d'un lieu, puis les pages. */
 @Composable
-fun BeefNavigation(crew: Crew, modifier: Modifier = Modifier) {
+fun BeefNavigation(crew: Crew, session: SessionUiState, crewActions: CrewActions, modifier: Modifier = Modifier) {
     val viewModel: PlacesViewModel = viewModel(factory = PlacesViewModel.Factory)
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
-    val backStack = rememberNavBackStack(MapKey)
     val opening = rememberPlaceOpening()
+    val pages = rememberNavBackStack(NoPageKey)
+    val hasPage = pages.size > 1
+
+    Box(modifier.fillMaxSize()) {
+        Box(if (hasPage) Modifier.clearAndSetSemantics { } else Modifier) {
+            Home(crew, viewModel, uiState, opening, pages)
+        }
+        Pages(
+            pages = pages,
+            context = PageContext(crew, session, crewActions, uiState.places, onOpenPlace = { opening.open(it, null) })
+        )
+    }
+    // Un refus reçu pendant une saisie attend qu'elle soit finie.
+    if (!hasPage) uiState.refusal?.let { RefusalDialog(it, onDismiss = { viewModel.dismissRefusal(it.id) }) }
+}
+
+@Composable
+private fun Home(
+    crew: Crew,
+    viewModel: PlacesViewModel,
+    uiState: PlacesUiState,
+    opening: PlaceOpening,
+    pages: MutableList<NavKey>
+) {
+    val backStack = rememberNavBackStack(MapKey)
     var isAdding by rememberSaveable { mutableStateOf(false) }
-    val openPlace = { id: String, from: Rect? -> opening.open(id, from) }
     val dock: @Composable (Boolean) -> Unit = { isOnTint ->
         BeefDock(
             current = backStack.last(),
             onSelect = { backStack.switchTo(it) },
-            onRateMeal = { uiState.selected?.let { openPlace(it.id, null) } },
+            onRateMeal = { pages.add(RecordMealKey(uiState.selected?.id, isChosen = false)) },
             isOnTint = isOnTint
         )
     }
-    val openedPlace = uiState.places.find { it.id == opening.placeId }
-
-    Box(modifier.fillMaxSize()) {
-        Tabs(
-            backStack = backStack,
-            mapScreen = {
-                val actions = mapActions(viewModel, openPlace, onAdd = { isAdding = true })
-                MapScreen(crew, uiState, actions, dock = { dock(false) })
-            },
-            outingsScreen = { OutingsTab(crew, openPlace, { backStack.switchTo(MapKey) }, dock) },
-            // Sous un lieu ouvert, TalkBack ne doit lire que le lieu.
-            modifier = if (opening.isOpen) Modifier.clearAndSetSemantics { } else Modifier
-        )
-        openedPlace?.let { PlaceOverlay(opening, it) }
+    Tabs(
+        backStack = backStack,
+        mapScreen = {
+            val actions = mapActions(viewModel, opening, onAdd = { isAdding = true }, { pages.add(CrewKey) })
+            MapScreen(crew, uiState, actions, dock = { dock(false) })
+        },
+        outingsScreen = {
+            OutingsTab(crew, { pages.add(MealKey(it)) }, { backStack.switchTo(MapKey) }, dock)
+        },
+        // Sous un lieu ouvert, TalkBack ne doit lire que le lieu.
+        modifier = if (opening.isOpen) Modifier.clearAndSetSemantics { } else Modifier
+    )
+    uiState.places.find { it.id == opening.placeId }?.let { place ->
+        PlaceOverlay(opening, place, placeActions(place.id, opening, pages), isOnTop = pages.size == 1)
     }
-    uiState.refusal?.let { RefusalDialog(it, onDismiss = { viewModel.dismissRefusal(it.id) }) }
     if (isAdding) {
-        val start = uiState.selected?.position ?: CityArea.center
-        AddPlaceSheet(start, onDismiss = { isAdding = false }, onAdded = {
+        AddPlaceSheet(uiState.selected?.position ?: CityArea.center, onDismiss = { isAdding = false }, onAdded = {
             isAdding = false
             viewModel.focus(it)
         })
     }
 }
 
-private fun mapActions(viewModel: PlacesViewModel, openPlace: (String, Rect?) -> Unit, onAdd: () -> Unit) = MapActions(
-    onSelect = viewModel::select,
-    onFocus = viewModel::focus,
-    onFocused = viewModel::onFocused,
-    onOpen = { place, from -> openPlace(place.id, from) },
-    onAdd = onAdd
+private fun placeActions(placeId: String, opening: PlaceOpening, pages: MutableList<NavKey>) = PlaceActions(
+    onClose = opening::close,
+    onRecordMeal = { pages.add(RecordMealKey(placeId, isChosen = true)) },
+    onEditDish = { dish -> pages.add(DishKey(placeId, dish?.id)) }
 )
+
+private fun mapActions(viewModel: PlacesViewModel, opening: PlaceOpening, onAdd: () -> Unit, onOpenCrew: () -> Unit) =
+    MapActions(
+        onSelect = viewModel::select,
+        onFocus = viewModel::focus,
+        onFocused = viewModel::onFocused,
+        onOpen = { place, from -> opening.open(place.id, from) },
+        onAdd = onAdd,
+        onOpenCrew = onOpenCrew
+    )
 
 @Composable
 private fun Tabs(
@@ -134,7 +167,7 @@ private fun Tabs(
 @Composable
 private fun OutingsTab(
     crew: Crew,
-    onOpenPlace: (String, Rect?) -> Unit,
+    onOpenMeal: (String) -> Unit,
     onOpenMap: () -> Unit,
     dock: @Composable (Boolean) -> Unit
 ) {
@@ -143,6 +176,6 @@ private fun OutingsTab(
     if (outings.isEmpty()) {
         EmptyOutingsScreen(onOpenMap, dock = { dock(false) })
     } else {
-        OutingsScreen(outings, crew, onOpenPlace, dock = { dock(true) })
+        OutingsScreen(outings, crew, onOpenMeal, dock = { dock(true) })
     }
 }

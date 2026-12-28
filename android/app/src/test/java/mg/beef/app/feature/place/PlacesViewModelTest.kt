@@ -6,9 +6,10 @@ import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.setMain
+import mg.beef.app.core.domain.EntryKind
+import mg.beef.app.core.domain.Refusal
 import mg.beef.app.feature.place.domain.CityArea
 import mg.beef.app.feature.place.domain.Place
-import mg.beef.app.feature.place.domain.PlaceRefusal
 import mg.beef.app.feature.place.domain.PlaceType
 import mg.beef.app.feature.place.ui.PlacesViewModel
 import org.junit.After
@@ -44,7 +45,7 @@ class PlacesViewModelTest {
 
     @Test
     fun `un refus reste affiché jusqu'à ce qu'il soit lu`() {
-        val refusal = PlaceRefusal(1, "Coco Pizza", isDuplicate = true)
+        val refusal = Refusal(1, EntryKind.ADD_PLACE, "Coco Pizza", isDuplicate = true)
         val viewModel = PlacesViewModel(repository)
 
         repository.refusal.value = refusal

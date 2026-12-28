@@ -13,12 +13,18 @@ fun placeJson(id: String, name: String = id, type: String = "restaurant") =
 fun goalJson(id: String) = """{"id":"$id","type":"outing_count","period":"month","isWholeCrewRequired":false,
     "placeId":null,"count":1,"total":4,"isAchieved":false,"periodEndsAt":"2027-01-01T00:00:00+03:00"}"""
 
+/** Plat de la carte de `p1`. */
+fun dishJson(id: String, name: String = id, isRetired: Boolean = false, isCounted: Boolean = true) =
+    """{"id":"$id","placeId":"p1","name":"$name","category":"pizza","sizes":[{"label":null,"price":32000}],
+    "ingredients":null,"section":"Pizzas","position":0,"tags":["no_pork","futur"],"note":null,
+    "isCounted":$isCounted,"isRetired":$isRetired}"""
+
 /** Repas à emporter où chacun a mangé le plat `d1`, avec une seule note visible : 4. */
 fun mealJson(id: String, photoIds: List<String> = emptyList()) = """{"id":"$id","placeId":"p1",
     "eatenAt":"2026-12-12T19:30:00+03:00","mode":"takeaway","proofType":"photo","waitMinutes":25,
     "packagingFee":1000,"deliveryFee":null,
     "participants":[{"id":"$USER_ID","name":"Ana","avatarUrl":null},{"id":"u2","name":"Ben","avatarUrl":null}],
-    "dishes":[{"menuItemId":"d1","price":32000,"eaterIds":["$USER_ID","u2"]}],
+    "dishes":[{"menuItemId":"d1","sizeLabel":null,"price":32000,"eaterIds":["$USER_ID","u2"]}],
     "isRevealed":false,"revealsAt":"2026-12-14T19:30:00+03:00","ratedUserIds":["$USER_ID","u2"],
     "ratings":[{"userId":"$USER_ID","tastes":[{"menuItemId":"d1","score":4}],"quantity":3,"price":4,
     "ambiance":null,"welcome":null,"service":5,"comment":null}],

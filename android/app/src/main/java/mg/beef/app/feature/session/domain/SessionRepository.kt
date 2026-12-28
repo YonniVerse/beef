@@ -58,4 +58,7 @@ interface SessionRepository {
     suspend fun joinCrew(code: InviteCode): SessionResult
 
     suspend fun refreshCrew(): SessionResult
+
+    /** Envoie d'abord ce qui attend ; refusé si le réseau manque pour le faire. */
+    suspend fun leaveCrew(): SessionResult
 }

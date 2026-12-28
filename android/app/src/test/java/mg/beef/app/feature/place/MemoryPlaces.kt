@@ -2,13 +2,15 @@ package mg.beef.app.feature.place
 
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.update
+import mg.beef.app.core.domain.Refusal
 import mg.beef.app.feature.place.domain.Place
-import mg.beef.app.feature.place.domain.PlaceRefusal
 import mg.beef.app.feature.place.domain.PlaceRepository
+import mg.beef.app.feature.place.domain.Spot
 
 class MemoryPlaces : PlaceRepository {
     override val places = MutableStateFlow(emptyList<Place>())
-    override val refusal = MutableStateFlow<PlaceRefusal?>(null)
+    override val spots = MutableStateFlow(emptyList<Spot>())
+    override val refusal = MutableStateFlow<Refusal?>(null)
 
     override suspend fun add(place: Place) = places.update { it + place }
 

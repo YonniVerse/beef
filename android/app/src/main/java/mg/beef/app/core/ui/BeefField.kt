@@ -30,7 +30,7 @@ import androidx.compose.ui.unit.dp
 
 private val FieldShape = RoundedCornerShape(18.dp)
 
-/** Champ sur une ligne : le libellé reste visible pendant la saisie, l'erreur s'écrit dessous. */
+/** Le libellé reste visible pendant la saisie, l'erreur s'écrit dessous. */
 @Composable
 fun BeefField(
     state: TextFieldState,
@@ -39,7 +39,8 @@ fun BeefField(
     onSubmit: () -> Unit,
     modifier: Modifier = Modifier,
     errorMessage: String? = null,
-    keyboardOptions: KeyboardOptions = KeyboardOptions.Default
+    keyboardOptions: KeyboardOptions = KeyboardOptions.Default,
+    lines: TextFieldLineLimits = TextFieldLineLimits.SingleLine
 ) {
     val interactions = remember { MutableInteractionSource() }
     val isFocused by interactions.collectIsFocusedAsState()
@@ -50,7 +51,7 @@ fun BeefField(
         BasicTextField(
             state = state,
             inputTransformation = InputTransformation.maxLength(maxLength),
-            lineLimits = TextFieldLineLimits.SingleLine,
+            lineLimits = lines,
             textStyle = BeefText.body.copy(color = ColorPair.FIELD.foreground),
             cursorBrush = SolidColor(ColorPair.FIELD.foreground),
             keyboardOptions = keyboardOptions,

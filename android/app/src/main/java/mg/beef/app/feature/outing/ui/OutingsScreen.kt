@@ -19,7 +19,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
-import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.lerp
@@ -49,7 +48,7 @@ private const val SIDE_SHRINK = 0.06f
 fun OutingsScreen(
     outings: List<Outing>,
     crew: Crew,
-    onOpenPlace: (String, Rect?) -> Unit,
+    onOpenMeal: (String) -> Unit,
     dock: @Composable () -> Unit,
     modifier: Modifier = Modifier
 ) {
@@ -67,7 +66,7 @@ fun OutingsScreen(
             modifier = Modifier.weight(1f).padding(vertical = 14.dp)
         ) { page ->
             val outing = outings[page]
-            OutingCard(outing, crew, tints[page], { onOpenPlace(outing.placeId, it) }, Modifier.leanAway(pager, page))
+            OutingCard(outing, crew, tints[page], { onOpenMeal(outing.id) }, Modifier.leanAway(pager, page))
         }
         dock()
     }

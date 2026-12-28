@@ -12,7 +12,9 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.graphics.Color
 import androidx.core.graphics.scale
+import java.io.File
 import java.io.IOException
+import java.net.URI
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.withContext
 import okhttp3.OkHttpClient
@@ -22,13 +24,14 @@ import okhttp3.coroutines.executeAsync
 private const val CACHE_BYTES = 24 * 1024 * 1024
 private const val TINT_SAMPLE_SIZE = 24
 
-/** Une vignette pèse seize fois moins : une liste de plats s'affiche sans charger de grandes images. */
+/** Une vignette pèse seize fois moins : une grille de photos s'affiche sans charger de grandes images. */
 enum class PhotoSize(val sampling: Int) { FULL(sampling = 1), THUMBNAIL(sampling = 4) }
 
 class LoadedPhoto(val bitmap: Bitmap, val tint: Color)
 
 /**
- * Charge les photos par leur adresse et garde les dernières en mémoire ; [client] les garde sur le téléphone.
+ * Charge les photos par leur adresse et garde les dernières en mémoire ; [client] les garde sur le téléphone. Une
+ * adresse `file:` désigne une photo qui attend encore son envoi.
  * Une photo illisible, ou absente hors ligne, est traitée comme manquante.
  */
 class PhotoLoader(private val client: OkHttpClient, private val ioDispatcher: CoroutineDispatcher) {
@@ -47,13 +50,16 @@ class PhotoLoader(private val client: OkHttpClient, private val ioDispatcher: Co
 
     private suspend fun decode(url: String, size: PhotoSize): Bitmap? = try {
         val options = BitmapFactory.Options().apply { inSampleSize = size.sampling }
-        val bytes = client.newCall(Request.Builder().url(url).build()).executeAsync()
-            .use { if (it.isSuccessful) it.body.bytes() else ByteArray(0) }
+        val bytes = if (url.startsWith("file:")) File(URI(url)).readBytes() else download(url)
         // Envoyée d'avance au processeur graphique, pour ne pas ralentir la première image où elle apparaît.
         BitmapFactory.decodeByteArray(bytes, 0, bytes.size, options)?.apply { prepareToDraw() }
     } catch (_: IOException) {
         null
     }
+
+    private suspend fun download(url: String): ByteArray =
+        client.newCall(Request.Builder().url(url).build()).executeAsync()
+            .use { if (it.isSuccessful) it.body.bytes() else ByteArray(0) }
 
     private fun Bitmap.tint(): Color {
         val sample = scale(TINT_SAMPLE_SIZE, TINT_SAMPLE_SIZE)

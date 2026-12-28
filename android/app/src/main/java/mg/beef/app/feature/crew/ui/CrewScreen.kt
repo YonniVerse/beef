@@ -7,6 +7,7 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.key
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
@@ -27,26 +28,28 @@ import mg.beef.app.feature.session.ui.SessionAction
 import mg.beef.app.feature.session.ui.SessionUiState
 import mg.beef.app.feature.session.ui.message
 
+/** [invitedCode] vient d'un lien d'invitation : il reste à confirmer. */
 @Composable
 fun CrewScreen(
     uiState: SessionUiState,
     onCreate: (String) -> Unit,
     onJoin: (String) -> Unit,
     onSignOut: () -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    invitedCode: String = ""
 ) {
     ScreenColumn(modifier) {
         Text(stringResource(R.string.crew_title), Modifier.semantics { heading() }, style = BeefText.screenTitle)
         Text(stringResource(R.string.crew_reason))
         CrewForm(CreateForm, uiState, onCreate, Modifier.padding(top = 12.dp))
-        CrewForm(JoinForm, uiState, onJoin, Modifier.padding(top = 28.dp))
+        CrewForm(JoinForm, uiState, onJoin, Modifier.padding(top = 28.dp), start = invitedCode)
         SignOutAction(uiState, onSignOut, Modifier.padding(top = 28.dp))
     }
 }
 
 /** Pour qui s'est trompé de compte. */
 @Composable
-private fun SignOutAction(uiState: SessionUiState, onSignOut: () -> Unit, modifier: Modifier = Modifier) {
+fun SignOutAction(uiState: SessionUiState, onSignOut: () -> Unit, modifier: Modifier = Modifier) {
     val isRunning = uiState.isRunning(SessionAction.SIGN_OUT)
     Column(modifier, verticalArrangement = Arrangement.spacedBy(12.dp)) {
         BeefButton(
@@ -100,9 +103,11 @@ private fun CrewForm(
     form: FormSpec,
     uiState: SessionUiState,
     onSubmit: (String) -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    start: String = ""
 ) {
-    val typed = rememberTextFieldState()
+    // Un lien ouvert pendant que l'écran est là remplit aussi le champ.
+    val typed = key(start) { rememberTextFieldState(start) }
     val submit = { onSubmit(typed.text.toString()) }
     Column(modifier, verticalArrangement = Arrangement.spacedBy(12.dp)) {
         Text(stringResource(form.texts.title), Modifier.semantics { heading() }, style = BeefText.cardTitle)

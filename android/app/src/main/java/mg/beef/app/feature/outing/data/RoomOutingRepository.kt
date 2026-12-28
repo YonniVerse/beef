@@ -24,5 +24,6 @@ private fun MealMemory.toOuting() = Outing(
     date = LocalDateTime.ofInstant(Instant.ofEpochMilli(meal.eatenAt), ZoneId.systemDefault()),
     placeId = meal.placeId,
     members = participants.map { CrewMember(it.userId, it.name) },
-    photo = photos.minByOrNull { it.id }?.thumbnailUrl
+    photo = photos.minByOrNull { it.id }?.thumbnailUrl,
+    isSent = meal.revealsAt != null
 )

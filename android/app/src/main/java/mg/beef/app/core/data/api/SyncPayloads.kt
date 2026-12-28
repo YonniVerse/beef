@@ -54,12 +54,34 @@ data class MenuItemPayload(
     val placeId: String,
     val name: String,
     val category: String,
-    val price: Long? = null,
+    val sizes: List<SizePayload>,
     val ingredients: String? = null,
+    val section: String? = null,
+    val position: Int,
+    val tags: List<String> = emptyList(),
+    val note: String? = null,
+    val isCounted: Boolean,
     val isRetired: Boolean
 ) {
-    fun toRow() = MenuItemEntity(id, placeId, name, category, price, ingredients, isRetired)
+    fun toRow() = MenuItemEntity(
+        id,
+        placeId,
+        name,
+        category,
+        sizes,
+        ingredients,
+        section,
+        position,
+        tags,
+        note,
+        isCounted,
+        isRetired
+    )
 }
+
+/** Sans nom pour une taille unique, sans prix s'il est inconnu. */
+@Serializable
+data class SizePayload(val label: String? = null, val price: Long? = null)
 
 @Serializable
 data class OutingPayload(

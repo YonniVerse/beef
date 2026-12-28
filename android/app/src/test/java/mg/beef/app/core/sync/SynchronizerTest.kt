@@ -2,6 +2,7 @@ package mg.beef.app.core.sync
 
 import android.app.Application
 import java.util.concurrent.TimeUnit
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import mg.beef.app.core.data.PageJson
@@ -9,6 +10,7 @@ import mg.beef.app.core.data.ServerRule
 import mg.beef.app.core.data.USER_ID
 import mg.beef.app.core.data.crewJson
 import mg.beef.app.core.data.database.SyncStateEntity
+import mg.beef.app.core.data.dishJson
 import mg.beef.app.core.data.goalJson
 import mg.beef.app.core.data.mealJson
 import mg.beef.app.core.data.placeJson
@@ -38,8 +40,8 @@ class SynchronizerTest {
     @get:Rule
     val phone = ServerRule()
     private var now = 1_000_000L
-    private val places by lazy { RoomPlaceRepository(phone.database, phone.scheduler) }
-    private val synchronizer by lazy { Synchronizer(phone.api, SyncStore(phone.database)) { now } }
+    private val places by lazy { RoomPlaceRepository(phone.database, phone.scheduler, Dispatchers.Default) }
+    private val synchronizer by lazy { phone.synchronizer { now } }
 
     @Before
     fun signIn() = runBlocking {
@@ -87,11 +89,9 @@ class SynchronizerTest {
 
     @Test
     fun `un repas arrive avec ses frais, ses notes visibles et ses photos`() {
-        val dish = """{"id":"d1","placeId":"p1","name":"Reine","category":"pizza","price":32000,
-            "ingredients":null,"isRetired":true}"""
         val lists = mapOf(
             "places" to listOf(placeJson("p1")),
-            "menuItems" to listOf(dish),
+            "menuItems" to listOf(dishJson("d1", "Reine", isRetired = true)),
             "meals" to listOf(mealJson("m1", photoIds = listOf("f1", "f2")))
         )
         answerPage(PageJson("k1", lists = lists))
@@ -259,7 +259,7 @@ class SynchronizerTest {
         assertEquals(SyncOutcome.DONE, sync())
 
         assertEquals(0, pendingCount())
-        assertEquals("Un", runBlocking { places.refusal.first() }?.placeName)
+        assertEquals("Un", runBlocking { places.refusal.first() }?.label)
     }
 
     @Test
@@ -275,7 +275,7 @@ class SynchronizerTest {
 
         assertEquals(listOf("Neuf"), placeNames())
         val refusal = runBlocking { places.refusal.first() }
-        assertEquals("Doublon" to true, refusal?.placeName to refusal?.isDuplicate)
+        assertEquals("Doublon" to true, refusal?.label to refusal?.isDuplicate)
     }
 
     @Test

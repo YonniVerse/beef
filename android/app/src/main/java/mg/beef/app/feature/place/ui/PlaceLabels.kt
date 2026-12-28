@@ -40,5 +40,5 @@ fun Place.subtitle(): String {
 fun Place.progressSentence(): String = if (isFullyTasted) {
     stringResource(R.string.menu_fully_tasted)
 } else {
-    pluralStringResource(R.plurals.tasted_dishes, tastedCount, tastedCount, dishes.size)
+    pluralStringResource(R.plurals.tasted_dishes, tastedCount, tastedCount, countedCount)
 }

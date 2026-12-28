@@ -1,12 +1,14 @@
 package mg.beef.app.core.sync
 
 import androidx.room.withTransaction
+import mg.beef.app.core.data.api.ApiResult
+import mg.beef.app.core.data.api.BeefJson
 import mg.beef.app.core.data.api.SyncPayload
 import mg.beef.app.core.data.database.BeefDatabase
 import mg.beef.app.core.data.database.OutboxEntity
-import mg.beef.app.core.data.database.OutboxKind
 import mg.beef.app.core.data.database.RefusalEntity
 import mg.beef.app.core.data.database.SyncStateEntity
+import mg.beef.app.core.domain.EntryKind
 
 /** Écritures de la synchronisation. Chacune est entière ou n'a pas lieu. */
 class SyncStore(private val database: BeefDatabase) {
@@ -29,6 +31,7 @@ class SyncStore(private val database: BeefDatabase) {
         // Un premier passage renvoie tout mais n'annonce aucune suppression : il part donc d'une base vide.
         if (page.reset || asked.cursor == null) {
             outbox.removeOutside(page.crew?.id)
+            database.mealDrafts().removeOutside(page.crew?.id)
             database.clearReceived()
         }
         save(page)
@@ -39,40 +42,58 @@ class SyncStore(private val database: BeefDatabase) {
     private suspend fun save(page: SyncPayload) {
         database.crews().replace(page.crew?.toRows())
         database.places().savePlaces(page.places.map { it.toRow() })
-        database.places().saveMenu(page.menuItems.map { it.toRow() })
+        database.menu().save(page.menuItems.map { it.toRow() })
         page.meals.forEach { database.meals().replace(it.toRows()) }
         page.outings.forEach { database.plans().replaceOuting(it.toRow(), it.toAnswerRows()) }
         database.plans().replaceGoals(page.goals.map { it.toRow() })
-        database.favorites().replace(page.favorites.flatMap { it.toRows() })
+        database.places().replaceFavorites(page.favorites.flatMap { it.toRows() })
         database.meals().deletePhotos(page.deletions.photoIds)
         database.plans().deleteOutings(page.deletions.outingIds)
     }
 
-    /** Première saisie de la bande du moment. */
-    suspend fun nextEntry(): OutboxEntity? = outbox.next()
+    /** Première saisie de la bande du moment, au-delà de [after]. */
+    suspend fun nextEntry(after: Long = 0): OutboxEntity? = outbox.next(after)
 
-    suspend fun onSent(entry: OutboxEntity) = outbox.remove(entry.position)
+    suspend fun saveProgress(entry: OutboxEntity, progress: PhotoProgress) =
+        outbox.saveProgress(entry.position, BeefJson.encodeToString(progress))
 
-    /** Retire la saisie et ce qu'elle avait ajouté à l'écran, et garde de quoi prévenir la personne. */
-    suspend fun onRefused(entry: OutboxEntity, code: String) = database.withTransaction {
-        when (entry.kind) {
-            OutboxKind.ADD_PLACE -> {
-                val label = database.places().nameOf(entry.subjectId).orEmpty()
-                database.places().delete(entry.subjectId)
-                database.refusals().add(RefusalEntity(label, code))
+    suspend fun onSent(entry: OutboxEntity, received: Received) = database.withTransaction {
+        when (received) {
+            is Received.Place -> database.places().savePlaces(listOf(received.place.toRow()))
+
+            is Received.Dishes -> database.menu().save(received.dishes.map { it.toRow() })
+
+            is Received.Meal -> database.meals().replace(received.meal.toRows())
+
+            // Un changement de bande pendant l'envoi a pu retirer le repas.
+            is Received.Photo -> if (database.meals().count(received.mealId) > 0) {
+                database.meals().savePhoto(received.photo.toRow(received.mealId))
             }
         }
         outbox.remove(entry.position)
+    }
+
+    /**
+     * Retire la saisie et ce qu'elle avait ajouté à l'écran, et garde de quoi prévenir la personne. Si le serveur avait
+     * déjà ce lieu ou ce plat, la suite de la file l'utilise : un repas ne se perd pas pour un doublon.
+     */
+    suspend fun onRefused(entry: OutboxEntity, refusal: ApiResult.Refused) = database.withTransaction {
+        outbox.remove(entry.position)
+        val label = database.withdraw(entry)
+        val isAddition = entry.kind == EntryKind.ADD_PLACE || entry.kind == EntryKind.ADD_DISH
+        if (isAddition && refusal.existingId != null) database.useExisting(entry, refusal.existingId)
+        val isMerged = entry.kind == EntryKind.ADD_DISH && refusal.existingId != null
+        if (!isMerged) database.syncState().addRefusal(RefusalEntity(entry.kind, label, refusal.code))
     }
 }
 
 /** Efface ce qui vient du serveur. Les saisies en attente restent. */
 suspend fun BeefDatabase.clearReceived() {
     crews().clear()
-    places().clearReceivedPlaces()
-    places().clearMenu()
-    favorites().clear()
-    meals().clear()
+    places().clearReceived()
+    menu().clearReceived()
+    places().clearFavorites()
+    meals().clearReceived()
     plans().clearOutings()
     plans().clearGoals()
 }

@@ -2,7 +2,7 @@
   "formatVersion": 1,
   "database": {
     "version": 1,
-    "identityHash": "6e1a42ee5a305da28ffd8e77e9b4519d",
+    "identityHash": "ce1e9b8a6348cf24e63e7422600921cc",
     "entities": [
       {
         "tableName": "crews",
@@ -150,7 +150,7 @@
       },
       {
         "tableName": "menu_items",
-        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` TEXT NOT NULL, `placeId` TEXT NOT NULL, `name` TEXT NOT NULL, `category` TEXT NOT NULL, `price` INTEGER, `ingredients` TEXT, `isRetired` INTEGER NOT NULL, PRIMARY KEY(`id`))",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` TEXT NOT NULL, `placeId` TEXT NOT NULL, `name` TEXT NOT NULL, `category` TEXT NOT NULL, `sizes` TEXT NOT NULL, `ingredients` TEXT, `section` TEXT, `position` INTEGER NOT NULL, `tags` TEXT NOT NULL, `note` TEXT, `isCounted` INTEGER NOT NULL, `isRetired` INTEGER NOT NULL, PRIMARY KEY(`id`))",
         "fields": [
           {
             "fieldPath": "id",
@@ -177,14 +177,43 @@
             "notNull": true
           },
           {
-            "fieldPath": "price",
-            "columnName": "price",
-            "affinity": "INTEGER"
+            "fieldPath": "sizes",
+            "columnName": "sizes",
+            "affinity": "TEXT",
+            "notNull": true
           },
           {
             "fieldPath": "ingredients",
             "columnName": "ingredients",
             "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "section",
+            "columnName": "section",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "position",
+            "columnName": "position",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "tags",
+            "columnName": "tags",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "note",
+            "columnName": "note",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "isCounted",
+            "columnName": "isCounted",
+            "affinity": "INTEGER",
+            "notNull": true
           },
           {
             "fieldPath": "isRetired",
@@ -238,7 +267,7 @@
       },
       {
         "tableName": "meals",
-        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` TEXT NOT NULL, `placeId` TEXT NOT NULL, `eatenAt` INTEGER NOT NULL, `mode` TEXT NOT NULL, `proofType` TEXT NOT NULL, `waitMinutes` INTEGER, `packagingFee` INTEGER, `deliveryFee` INTEGER, `eatenAtPlaceId` TEXT, `isRevealed` INTEGER NOT NULL, `revealsAt` INTEGER NOT NULL, PRIMARY KEY(`id`))",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` TEXT NOT NULL, `placeId` TEXT NOT NULL, `eatenAt` INTEGER NOT NULL, `mode` TEXT NOT NULL, `proofType` TEXT NOT NULL, `waitMinutes` INTEGER, `packagingFee` INTEGER, `deliveryFee` INTEGER, `eatenAtPlaceId` TEXT, `isRevealed` INTEGER NOT NULL, `revealsAt` INTEGER, PRIMARY KEY(`id`))",
         "fields": [
           {
             "fieldPath": "id",
@@ -299,8 +328,7 @@
           {
             "fieldPath": "revealsAt",
             "columnName": "revealsAt",
-            "affinity": "INTEGER",
-            "notNull": true
+            "affinity": "INTEGER"
           }
         ],
         "primaryKey": {
@@ -378,7 +406,7 @@
       },
       {
         "tableName": "meal_dishes",
-        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`mealId` TEXT NOT NULL, `menuItemId` TEXT NOT NULL, `price` INTEGER, PRIMARY KEY(`mealId`, `menuItemId`), FOREIGN KEY(`mealId`) REFERENCES `meals`(`id`) ON UPDATE NO ACTION ON DELETE CASCADE )",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`mealId` TEXT NOT NULL, `menuItemId` TEXT NOT NULL, `sizeLabel` TEXT, `price` INTEGER, PRIMARY KEY(`mealId`, `menuItemId`), FOREIGN KEY(`mealId`) REFERENCES `meals`(`id`) ON UPDATE NO ACTION ON DELETE CASCADE )",
         "fields": [
           {
             "fieldPath": "mealId",
@@ -391,6 +419,11 @@
             "columnName": "menuItemId",
             "affinity": "TEXT",
             "notNull": true
+          },
+          {
+            "fieldPath": "sizeLabel",
+            "columnName": "sizeLabel",
+            "affinity": "TEXT"
           },
           {
             "fieldPath": "price",
@@ -798,7 +831,7 @@
       },
       {
         "tableName": "outbox",
-        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`crewId` TEXT, `kind` TEXT NOT NULL, `subjectId` TEXT NOT NULL, `body` TEXT NOT NULL, `position` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL)",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`crewId` TEXT, `kind` TEXT NOT NULL, `subjectId` TEXT NOT NULL, `body` TEXT NOT NULL, `parentId` TEXT, `position` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL)",
         "fields": [
           {
             "fieldPath": "crewId",
@@ -824,6 +857,11 @@
             "notNull": true
           },
           {
+            "fieldPath": "parentId",
+            "columnName": "parentId",
+            "affinity": "TEXT"
+          },
+          {
             "fieldPath": "position",
             "columnName": "position",
             "affinity": "INTEGER",
@@ -839,8 +877,14 @@
       },
       {
         "tableName": "refusals",
-        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`label` TEXT NOT NULL, `code` TEXT NOT NULL, `id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL)",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`kind` TEXT NOT NULL, `label` TEXT NOT NULL, `code` TEXT NOT NULL, `id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL)",
         "fields": [
+          {
+            "fieldPath": "kind",
+            "columnName": "kind",
+            "affinity": "TEXT",
+            "notNull": true
+          },
           {
             "fieldPath": "label",
             "columnName": "label",
@@ -866,11 +910,53 @@
             "id"
           ]
         }
+      },
+      {
+        "tableName": "meal_drafts",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`crewId` TEXT NOT NULL, `body` TEXT NOT NULL, PRIMARY KEY(`crewId`))",
+        "fields": [
+          {
+            "fieldPath": "crewId",
+            "columnName": "crewId",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "body",
+            "columnName": "body",
+            "affinity": "TEXT",
+            "notNull": true
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": false,
+          "columnNames": [
+            "crewId"
+          ]
+        }
+      },
+      {
+        "tableName": "seen_reveals",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`mealId` TEXT NOT NULL, PRIMARY KEY(`mealId`))",
+        "fields": [
+          {
+            "fieldPath": "mealId",
+            "columnName": "mealId",
+            "affinity": "TEXT",
+            "notNull": true
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": false,
+          "columnNames": [
+            "mealId"
+          ]
+        }
       }
     ],
     "setupQueries": [
       "CREATE TABLE IF NOT EXISTS room_master_table (id INTEGER PRIMARY KEY,identity_hash TEXT)",
-      "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, '6e1a42ee5a305da28ffd8e77e9b4519d')"
+      "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, 'ce1e9b8a6348cf24e63e7422600921cc')"
     ]
   }
 }

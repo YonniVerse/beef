@@ -1,6 +1,6 @@
 package mg.beef.app.feature.place
 
-import mg.beef.app.feature.place.domain.Dish
+import mg.beef.app.feature.menu.domain.Dish
 import mg.beef.app.feature.place.domain.GeoPoint
 import mg.beef.app.feature.place.domain.Place
 import mg.beef.app.feature.place.domain.PlaceType
@@ -26,11 +26,20 @@ class PlaceTest {
 
     @Test
     fun `la progression compte les plats goûtés, même sans note révélée`() {
-        val place = placeAt("a", 0.0, listOf(Dish("1", "Reine", "", isTasted = true), Dish("2", "Royal", "")))
+        val place = placeAt("a", 0.0, listOf(Dish("1", "Reine", isTasted = true), Dish("2", "Royal")))
 
         assertEquals(1, place.tastedCount)
         assertEquals(0.5f, place.tastedShare)
         assertFalse(place.isFullyTasted)
+    }
+
+    @Test
+    fun `une boisson goûtée ne fait pas avancer la carte`() {
+        val dishes = listOf(Dish("1", "Reine"), Dish("2", "Eau vive", isCounted = false, isTasted = true))
+        val place = placeAt("a", 0.0, dishes)
+
+        assertEquals(0 to 1, place.tastedCount to place.countedCount)
+        assertEquals(0f, place.tastedShare)
     }
 
     @Test

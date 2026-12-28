@@ -3,23 +3,18 @@ package mg.beef.app.feature.place.ui
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.WindowInsetsSides
-import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.displayCutout
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.navigationBars
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.windowInsetsBottomHeight
 import androidx.compose.foundation.layout.windowInsetsPadding
-import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListState
-import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -35,12 +30,15 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import mg.beef.app.R
+import mg.beef.app.core.ui.BeefButton
 import mg.beef.app.core.ui.BeefText
+import mg.beef.app.core.ui.ButtonStyle
 import mg.beef.app.core.ui.PhotoOrInitial
 import mg.beef.app.core.ui.ProgressBar
 import mg.beef.app.core.ui.TintedPage
 import mg.beef.app.core.ui.photoScrim
 import mg.beef.app.core.ui.rememberPhoto
+import mg.beef.app.feature.menu.domain.Dish
 import mg.beef.app.feature.place.domain.Place
 
 private const val PHOTO_SCROLL_SHARE = 0.55f
@@ -48,8 +46,11 @@ private const val TITLE_HEIGHT_SHARE = 0.42f
 private val MaxTitleTop = 300.dp
 private val PhotoBelowTitle = 130.dp
 
+/** Ce qu'on peut faire depuis la page d'un lieu. Un plat nul en ajoute un. */
+class PlaceActions(val onClose: () -> Unit, val onRecordMeal: () -> Unit, val onEditDish: (Dish?) -> Unit)
+
 @Composable
-fun PlaceScreen(place: Place, onClose: () -> Unit, modifier: Modifier = Modifier) {
+fun PlaceScreen(place: Place, actions: PlaceActions, modifier: Modifier = Modifier) {
     val tint = rememberPhoto(place.photo)?.tint ?: place.tone
     val windowHeight = with(LocalDensity.current) { LocalWindowInfo.current.containerSize.height.toDp() }
     val titleTop = minOf(MaxTitleTop, windowHeight * TITLE_HEIGHT_SHARE)
@@ -65,27 +66,19 @@ fun PlaceScreen(place: Place, onClose: () -> Unit, modifier: Modifier = Modifier
                 .height(titleTop + PhotoBelowTitle)
                 .graphicsLayer { translationY = -list.scrolledOffset(size.height) * PHOTO_SCROLL_SHARE }
         )
-        LazyColumn(
-            state = list,
-            contentPadding = PaddingValues(
-                bottom = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding() + 24.dp
-            ),
-            modifier = Modifier.fillMaxSize()
-        ) {
-            item(key = "title", contentType = "title") { PlaceHeading(place, tint, titleTop, sides) }
-            items(place.dishes, key = { it.id }, contentType = { "dish" }) { dish ->
-                DishRow(dish, Modifier.background(tint).windowInsetsPadding(sides).padding(horizontal = 20.dp))
-            }
-        }
-        // Les plats ne passent pas sous les boutons du système.
-        Spacer(
+        PlaceMenu(place, tint, list, actions, Modifier.fillMaxSize()) { PlaceHeading(place, tint, titleTop, sides) }
+        Box(
             Modifier
                 .align(Alignment.BottomCenter)
                 .fillMaxWidth()
-                .windowInsetsBottomHeight(WindowInsets.navigationBars)
                 .background(tint)
-        )
-        PlaceTopBar(place.name, tint, onClose, scrolled = { list.scrolledOffset(titleTop.toPx()) }, titleTop)
+                .windowInsetsPadding(sides)
+                .navigationBarsPadding()
+                .padding(horizontal = 20.dp, vertical = 12.dp)
+        ) {
+            BeefButton(stringResource(R.string.record_meal_here), actions.onRecordMeal, style = ButtonStyle.ON_TINT)
+        }
+        PlaceTopBar(place.name, tint, actions.onClose, scrolled = { list.scrolledOffset(titleTop.toPx()) }, titleTop)
     }
 }
 

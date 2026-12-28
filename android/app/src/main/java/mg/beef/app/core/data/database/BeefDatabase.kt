@@ -7,6 +7,7 @@ import androidx.room.RoomDatabase
 import androidx.room.TypeConverter
 import androidx.room.TypeConverters
 import kotlinx.serialization.json.Json
+import mg.beef.app.core.data.api.SizePayload
 
 class NameListConverter {
     @TypeConverter
@@ -14,6 +15,14 @@ class NameListConverter {
 
     @TypeConverter
     fun read(json: String): List<String> = Json.decodeFromString(json)
+}
+
+class SizeListConverter {
+    @TypeConverter
+    fun write(sizes: List<SizePayload>): String = Json.encodeToString(sizes)
+
+    @TypeConverter
+    fun read(json: String): List<SizePayload> = Json.decodeFromString(json)
 }
 
 /**
@@ -27,26 +36,30 @@ class NameListConverter {
         MealEntity::class,
         MealParticipantEntity::class, MealDishEntity::class, MealDishEaterEntity::class, RatingEntity::class,
         PhotoEntity::class, OutingEntity::class, OutingAnswerEntity::class, GoalEntity::class, SyncStateEntity::class,
-        OutboxEntity::class, RefusalEntity::class
+        OutboxEntity::class, RefusalEntity::class, MealDraftEntity::class, SeenRevealEntity::class
     ]
 )
-@TypeConverters(NameListConverter::class)
+@TypeConverters(NameListConverter::class, SizeListConverter::class)
 abstract class BeefDatabase : RoomDatabase() {
     abstract fun crews(): CrewDao
 
     abstract fun places(): PlaceDao
 
+    abstract fun menu(): MenuDao
+
     abstract fun meals(): MealDao
 
-    abstract fun plans(): PlanDao
+    abstract fun mealPages(): MealPageDao
 
-    abstract fun favorites(): FavoriteDao
+    abstract fun duplicates(): DuplicateDao
+
+    abstract fun mealDrafts(): MealDraftDao
+
+    abstract fun plans(): PlanDao
 
     abstract fun syncState(): SyncStateDao
 
     abstract fun outbox(): OutboxDao
-
-    abstract fun refusals(): RefusalDao
 
     companion object {
         const val NAME = "beef.db"

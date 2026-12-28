@@ -1,8 +1,6 @@
 package mg.beef.app.feature.place.ui
 
 import androidx.compose.animation.core.Animatable
-import androidx.compose.animation.core.Spring
-import androidx.compose.animation.core.spring
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
@@ -15,11 +13,10 @@ import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.geometry.Rect
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
+import mg.beef.app.core.ui.BeefMotion
 
 private const val FRAMES_TO_COMPOSE = 2
 private const val BACK_PREVIEW = 0.3f
-private const val OPEN_STIFFNESS = 320f
-private const val CLOSE_STIFFNESS = 480f
 
 /**
  * Lieu ouvert au-dessus de l'écran. Un seul nombre, de 0 (la fiche) à 1 (tout l'écran), suit l'ouverture, la fermeture
@@ -48,14 +45,14 @@ class PlaceOpening(private val scope: CoroutineScope, openId: String? = null) {
         scope.launch {
             // La première image de la page coûte cher : le mouvement part après elle, sinon il en saute le début.
             repeat(FRAMES_TO_COMPOSE) { withFrameNanos { } }
-            if (isOpen) animation.animateTo(1f, spring(Spring.DampingRatioNoBouncy, OPEN_STIFFNESS))
+            if (isOpen) animation.animateTo(1f, BeefMotion.surface())
         }
     }
 
     fun close() {
         isOpen = false
         scope.launch {
-            animation.animateTo(0f, spring(Spring.DampingRatioNoBouncy, CLOSE_STIFFNESS))
+            animation.animateTo(0f, BeefMotion.close())
             placeId = null
         }
     }

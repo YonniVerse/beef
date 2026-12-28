@@ -90,7 +90,7 @@ private fun CardProgress(place: Place) {
                 R.plurals.tasted_short,
                 place.tastedCount,
                 place.tastedCount,
-                place.dishes.size
+                place.countedCount
             ),
             style = BeefText.label,
             maxLines = 1

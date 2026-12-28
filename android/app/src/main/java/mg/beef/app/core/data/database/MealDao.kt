@@ -4,6 +4,7 @@ import androidx.room.Dao
 import androidx.room.Insert
 import androidx.room.Query
 import androidx.room.Transaction
+import androidx.room.Upsert
 import kotlinx.coroutines.flow.Flow
 
 @Dao
@@ -45,6 +46,18 @@ interface MealDao {
     @Query("DELETE FROM photos WHERE id IN (:ids)")
     suspend fun deletePhotos(ids: List<String>)
 
-    @Query("DELETE FROM meals")
-    suspend fun clear()
+    /** Un repas qui attend son envoi n'existe que sur ce téléphone : il reste. */
+    @Query("DELETE FROM meals WHERE id NOT IN (SELECT subjectId FROM outbox)")
+    suspend fun clearReceived()
+
+    @Query("SELECT COUNT(*) FROM meals WHERE id = :id")
+    suspend fun count(id: String): Int
+
+    @Upsert
+    suspend fun savePhoto(photo: PhotoEntity)
+
+    @Query(
+        "SELECT place.name FROM meals AS meal INNER JOIN places AS place ON place.id = meal.placeId WHERE meal.id = :id"
+    )
+    suspend fun placeNameOf(id: String): String?
 }

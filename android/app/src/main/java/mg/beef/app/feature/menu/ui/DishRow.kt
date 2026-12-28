@@ -1,22 +1,19 @@
-package mg.beef.app.feature.place.ui
+package mg.beef.app.feature.menu.ui
 
-import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -24,47 +21,44 @@ import androidx.compose.ui.unit.dp
 import java.util.Locale
 import mg.beef.app.R
 import mg.beef.app.core.ui.BeefText
-import mg.beef.app.core.ui.PhotoOrInitial
-import mg.beef.app.core.ui.PhotoSize
 import mg.beef.app.core.ui.TintedPage
-import mg.beef.app.feature.place.domain.Dish
+import mg.beef.app.feature.menu.domain.Dish
 
-private val TileShape = RoundedCornerShape(18.dp)
-
+/** Plat sur la page d'un lieu. L'appui ouvre sa correction. */
 @Composable
-fun DishRow(dish: Dish, modifier: Modifier = Modifier) {
+fun DishRow(dish: Dish, onOpen: () -> Unit, modifier: Modifier = Modifier) {
     Row(
         horizontalArrangement = Arrangement.spacedBy(14.dp),
         verticalAlignment = Alignment.CenterVertically,
         modifier = modifier
             .fillMaxWidth()
-            .semantics(mergeDescendants = true) { }
+            .clickable(onClickLabel = stringResource(R.string.dish_correct_title), onClick = onOpen)
             .drawBehind { drawLine(TintedPage.divider, Offset.Zero, Offset(size.width, 0f), 1.dp.toPx()) }
-            .heightIn(min = 84.dp)
+            .heightIn(min = 64.dp)
             .padding(vertical = 11.dp)
     ) {
-        val tile = Modifier.size(62.dp).clip(TileShape)
-        if (dish.photo != null) {
-            PhotoOrInitial(dish.photo, dish.name, TintedPage.emptyTile, tile, PhotoSize.THUMBNAIL)
-        } else {
-            Box(tile.background(TintedPage.emptyTile))
-        }
-        Column(Modifier.weight(1f)) {
-            Text(dish.name, color = TintedPage.text, style = BeefText.action)
-            Text(dish.ingredients, color = TintedPage.text)
-        }
-        DishResult(dish)
+        DishText(dish, TintedPage.text, TintedPage.text, Modifier.weight(1f))
+        DishState(dish)
     }
 }
 
+/** Nom, ingrédients, puis prix, étiquettes et remarque. */
 @Composable
-private fun DishResult(dish: Dish) {
+fun DishText(dish: Dish, color: Color, secondary: Color, modifier: Modifier = Modifier) {
+    Column(modifier, verticalArrangement = Arrangement.spacedBy(2.dp)) {
+        Text(dish.name, color = color, style = BeefText.action)
+        if (dish.ingredients.isNotEmpty()) Text(dish.ingredients, color = secondary)
+        val facts = dish.facts()
+        if (facts.isNotEmpty()) Text(facts, color = secondary)
+    }
+}
+
+/** Boissons et suppléments ne disent pas « à goûter » : ils ne comptent pas. */
+@Composable
+private fun DishState(dish: Dish) {
     val rating = dish.rating
-    if (rating == null) {
-        val state = if (dish.isTasted) R.string.dish_tasted else R.string.dish_to_taste
-        Text(stringResource(state), color = TintedPage.text, style = BeefText.label)
-    } else {
-        val written = String.format(Locale.FRENCH, "%.1f", rating)
+    if (rating != null) {
+        val written = "%.1f".format(Locale.FRENCH, rating)
         val spoken = stringResource(R.string.dish_rating_description, written)
         Text(
             text = written,
@@ -72,5 +66,8 @@ private fun DishResult(dish: Dish) {
             style = BeefText.rating,
             modifier = Modifier.semantics { contentDescription = spoken }
         )
+    } else if (dish.isTasted || dish.isCounted) {
+        val state = if (dish.isTasted) R.string.dish_tasted else R.string.dish_to_taste
+        Text(stringResource(state), color = TintedPage.text, style = BeefText.label)
     }
 }

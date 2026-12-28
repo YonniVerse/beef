@@ -12,9 +12,9 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import mg.beef.app.BeefApplication
+import mg.beef.app.core.domain.Refusal
 import mg.beef.app.feature.place.domain.CityArea
 import mg.beef.app.feature.place.domain.Place
-import mg.beef.app.feature.place.domain.PlaceRefusal
 import mg.beef.app.feature.place.domain.PlaceRepository
 import mg.beef.app.feature.place.domain.orderedFrom
 
@@ -25,7 +25,7 @@ data class PlacesUiState(
     val selectedId: String? = null,
     val focusedId: String? = null,
     val isLoaded: Boolean = false,
-    val refusal: PlaceRefusal? = null
+    val refusal: Refusal? = null
 ) {
     val selected: Place? get() = places.find { it.id == selectedId }
 }

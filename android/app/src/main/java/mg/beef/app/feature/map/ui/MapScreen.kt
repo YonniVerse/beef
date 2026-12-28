@@ -41,7 +41,8 @@ class MapActions(
     val onFocus: (String) -> Unit,
     val onFocused: () -> Unit,
     val onOpen: (Place, Rect?) -> Unit,
-    val onAdd: () -> Unit
+    val onAdd: () -> Unit,
+    val onOpenCrew: () -> Unit
 )
 
 /** [dock] est la barre du bas, commune aux onglets : sa hauteur compte dans la zone cachée du plan. */
@@ -60,7 +61,7 @@ fun MapScreen(
 
     Box(modifier.fillMaxSize()) {
         PlaceMap(camera, uiState, actions.onFocus, Modifier.fillMaxSize())
-        TopControls(crew, actions.onAdd, Modifier.onSizeChanged { topHeight = it.height })
+        TopControls(crew, actions, Modifier.onSizeChanged { topHeight = it.height })
         Column(Modifier.align(Alignment.BottomCenter).onSizeChanged { bottomHeight = it.height }) {
             MapAttribution(Modifier.padding(start = 16.dp))
             if (uiState.places.isNotEmpty()) LinkedCards(camera, uiState, actions)
@@ -80,7 +81,7 @@ private fun LinkedCards(camera: MapCamera, uiState: PlacesUiState, actions: MapA
 }
 
 @Composable
-private fun TopControls(crew: Crew, onAdd: () -> Unit, modifier: Modifier = Modifier) {
+private fun TopControls(crew: Crew, actions: MapActions, modifier: Modifier = Modifier) {
     Row(
         horizontalArrangement = Arrangement.SpaceBetween,
         verticalAlignment = Alignment.CenterVertically,
@@ -89,7 +90,7 @@ private fun TopControls(crew: Crew, onAdd: () -> Unit, modifier: Modifier = Modi
             .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Top + WindowInsetsSides.Horizontal))
             .padding(horizontal = 16.dp, vertical = 10.dp)
     ) {
-        CrewChip(crew, Modifier.weight(1f, fill = false).padding(end = 16.dp))
-        RoundButton(R.drawable.ic_add, stringResource(R.string.add_place_title), onAdd)
+        CrewChip(crew, actions.onOpenCrew, Modifier.weight(1f, fill = false).padding(end = 16.dp))
+        RoundButton(R.drawable.ic_add, stringResource(R.string.add_place_title), actions.onAdd)
     }
 }

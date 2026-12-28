@@ -21,7 +21,7 @@ import mg.beef.app.feature.session.domain.SessionError
 import mg.beef.app.feature.session.domain.SessionRepository
 import mg.beef.app.feature.session.domain.SessionResult
 
-enum class SessionAction { SIGN_IN, SIGN_OUT, CREATE_CREW, JOIN_CREW, REFRESH_CREW }
+enum class SessionAction { SIGN_IN, SIGN_OUT, CREATE_CREW, JOIN_CREW, REFRESH_CREW, LEAVE_CREW }
 
 /** Dernière action lancée : en cours si [error] est nul, refusée sinon. */
 @Immutable
@@ -64,6 +64,8 @@ class SessionViewModel(private val repository: SessionRepository) : ViewModel() 
     }
 
     fun refreshCrew() = launchAction(SessionAction.REFRESH_CREW) { repository.refreshCrew() }
+
+    fun leaveCrew() = launchAction(SessionAction.LEAVE_CREW) { repository.leaveCrew() }
 
     // Une action à la fois : un double appui ne crée pas deux bandes.
     private fun launchAction(action: SessionAction, block: suspend () -> SessionResult) {

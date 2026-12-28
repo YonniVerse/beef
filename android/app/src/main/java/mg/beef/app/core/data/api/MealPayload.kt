@@ -45,12 +45,12 @@ data class MealPayload(
         participants = participants.map {
             MealParticipantEntity(id, it.id, it.name, it.avatarUrl, hasRated = it.id in ratedUserIds)
         },
-        dishes = dishes.map { MealDishEntity(id, it.menuItemId, it.price) },
+        dishes = dishes.map { MealDishEntity(id, it.menuItemId, it.sizeLabel, it.price) },
         eaters = dishes.flatMap { dish ->
             dish.eaterIds.map { MealDishEaterEntity(id, dish.menuItemId, it, tasteOf(dish.menuItemId, it)) }
         },
         ratings = ratings.map { it.toRow(id) },
-        photos = photos.map { PhotoEntity(it.id, id, it.authorId, it.thumbnailUrl, it.url) }
+        photos = photos.map { it.toRow(id) }
     )
 
     private fun tasteOf(menuItemId: String, userId: String): Int? =
@@ -58,7 +58,12 @@ data class MealPayload(
 }
 
 @Serializable
-data class MealDishPayload(val menuItemId: String, val price: Long? = null, val eaterIds: List<String>)
+data class MealDishPayload(
+    val menuItemId: String,
+    val sizeLabel: String? = null,
+    val price: Long? = null,
+    val eaterIds: List<String>
+)
 
 @Serializable
 data class TastePayload(val menuItemId: String, val score: Int? = null)
@@ -78,4 +83,6 @@ data class RatingPayload(
 }
 
 @Serializable
-data class PhotoPayload(val id: String, val authorId: String, val thumbnailUrl: String, val url: String)
+data class PhotoPayload(val id: String, val authorId: String, val thumbnailUrl: String, val url: String) {
+    fun toRow(mealId: String) = PhotoEntity(id, mealId, authorId, thumbnailUrl, url)
+}

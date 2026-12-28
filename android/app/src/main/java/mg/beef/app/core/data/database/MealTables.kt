@@ -25,7 +25,8 @@ data class MealEntity(
     /** Où on a mangé, hors place seulement. */
     val eatenAtPlaceId: String?,
     val isRevealed: Boolean,
-    val revealsAt: Long
+    /** Fixé par le serveur : vide tant que le repas n'est pas envoyé. */
+    val revealsAt: Long?
 )
 
 /** Le nom est gardé ici : une personne présente a pu quitter la bande depuis. */
@@ -47,7 +48,7 @@ data class MealParticipantEntity(
     primaryKeys = ["mealId", "menuItemId"],
     foreignKeys = [ForeignKey(MealEntity::class, ["id"], ["mealId"], onDelete = CASCADE)]
 )
-data class MealDishEntity(val mealId: String, val menuItemId: String, val price: Long?)
+data class MealDishEntity(val mealId: String, val menuItemId: String, val sizeLabel: String?, val price: Long?)
 
 /** [taste] reste vide tant que le serveur ne montre pas la note de cette personne. */
 @Entity(
@@ -104,3 +105,24 @@ class MealMemory(
     @Relation(parentColumn = "id", entityColumn = "mealId") val participants: List<MealParticipantEntity>,
     @Relation(parentColumn = "id", entityColumn = "mealId") val photos: List<PhotoEntity>
 )
+
+/** Tout ce que montre la page d'un repas, sauf le nom de ses plats. */
+data class MealDetails(
+    @Embedded val meal: MealEntity,
+    val placeName: String,
+    val spotName: String?,
+    @Relation(parentColumn = "id", entityColumn = "mealId") val participants: List<MealParticipantEntity>,
+    @Relation(parentColumn = "id", entityColumn = "mealId") val eaters: List<MealDishEaterEntity>,
+    @Relation(parentColumn = "id", entityColumn = "mealId") val ratings: List<RatingEntity>,
+    @Relation(parentColumn = "id", entityColumn = "mealId") val photos: List<PhotoEntity>
+)
+
+data class NamedMealDish(@Embedded val dish: MealDishEntity, val name: String)
+
+/** Repas en cours de saisie, un seul par bande. [body] est le brouillon en JSON. */
+@Entity(tableName = "meal_drafts")
+data class MealDraftEntity(@PrimaryKey val crewId: String, val body: String)
+
+/** Repas dont la révélation a déjà été jouée sur ce téléphone. */
+@Entity(tableName = "seen_reveals")
+data class SeenRevealEntity(@PrimaryKey val mealId: String)

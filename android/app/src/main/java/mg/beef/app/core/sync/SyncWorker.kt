@@ -46,8 +46,13 @@ class SyncWorker(context: Context, parameters: WorkerParameters) : CoroutineWork
         return when (services.synchronizer.run()) {
             SyncOutcome.RETRY_LATER -> Result.retry()
 
+            SyncOutcome.DONE -> {
+                services.deleteOrphanPhotos()
+                Result.success()
+            }
+
             // Sans session, réessayer ne sert à rien : la connexion relance un passage.
-            SyncOutcome.DONE, SyncOutcome.SIGNED_OUT -> Result.success()
+            SyncOutcome.SIGNED_OUT -> Result.success()
         }
     }
 }

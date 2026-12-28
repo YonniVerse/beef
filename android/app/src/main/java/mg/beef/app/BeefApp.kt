@@ -11,6 +11,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import mg.beef.app.core.ui.ColorPair
+import mg.beef.app.feature.crew.ui.CrewActions
 import mg.beef.app.feature.crew.ui.CrewScreen
 import mg.beef.app.feature.crew.ui.InvitePanel
 import mg.beef.app.feature.map.ui.ClosedMapScreen
@@ -23,9 +24,12 @@ import mg.beef.app.feature.session.ui.SessionUiState
 import mg.beef.app.feature.session.ui.SessionViewModel
 import mg.beef.app.feature.signin.ui.SignInScreen
 
-/** L'état du compte et de la bande décide de l'écran : on ne revient pas en arrière dans ces étapes. */
+/**
+ * L'état du compte et de la bande décide de l'écran : on ne revient pas en arrière dans ces étapes.
+ * [invitedCode] vient d'un lien d'invitation.
+ */
 @Composable
-fun BeefApp(viewModel: SessionViewModel = viewModel(factory = SessionViewModel.Factory)) {
+fun BeefApp(invitedCode: String, viewModel: SessionViewModel = viewModel(factory = SessionViewModel.Factory)) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     when (val session = uiState.session) {
         Session.Loading -> Box(Modifier.fillMaxSize().background(ColorPair.BODY.background))
@@ -37,19 +41,25 @@ fun BeefApp(viewModel: SessionViewModel = viewModel(factory = SessionViewModel.F
         }
 
         Session.WithoutCrew ->
-            CrewScreen(uiState, viewModel::createCrew, viewModel::joinCrew, viewModel::signOut)
+            CrewScreen(
+                uiState = uiState,
+                onCreate = viewModel::createCrew,
+                onJoin = viewModel::joinCrew,
+                onSignOut = viewModel::signOut,
+                invitedCode = invitedCode
+            )
 
         is Session.InCrew -> if (session.crew.isReady) {
-            BeefNavigation(session.crew)
+            BeefNavigation(session.crew, uiState, CrewActions(viewModel::leaveCrew, viewModel::signOut))
         } else {
-            WaitingScreen(session.crew, uiState, viewModel::refreshCrew)
+            WaitingScreen(session.crew, uiState, viewModel::refreshCrew, viewModel::leaveCrew)
         }
     }
 }
 
 @Composable
-private fun WaitingScreen(crew: Crew, uiState: SessionUiState, onRefresh: () -> Unit) {
+private fun WaitingScreen(crew: Crew, uiState: SessionUiState, onRefresh: () -> Unit, onLeave: () -> Unit) {
     val placesViewModel: PlacesViewModel = viewModel(factory = PlacesViewModel.Factory)
     val placesState by placesViewModel.uiState.collectAsStateWithLifecycle()
-    ClosedMapScreen(placesState) { InvitePanel(crew, uiState, onRefresh, Modifier.navigationBarsPadding()) }
+    ClosedMapScreen(placesState) { InvitePanel(crew, uiState, onRefresh, onLeave, Modifier.navigationBarsPadding()) }
 }

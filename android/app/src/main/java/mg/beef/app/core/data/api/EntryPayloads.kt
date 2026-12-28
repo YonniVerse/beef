@@ -1,0 +1,63 @@
+package mg.beef.app.core.data.api
+
+import kotlinx.serialization.SerialName
+import kotlinx.serialization.Serializable
+import kotlinx.serialization.json.JsonObject
+
+@Serializable
+data class NewDishesPayload(val items: List<NewDishPayload>)
+
+@Serializable
+data class NewDishPayload(
+    val id: String,
+    val name: String,
+    val category: String,
+    /** Déjà en JSON : le contrat exige `price`, même nul, alors que [BeefJson] n'écrit pas les valeurs nulles. */
+    val sizes: List<JsonObject>,
+    val ingredients: String? = null,
+    val section: String? = null,
+    val tags: List<String> = emptyList(),
+    val note: String? = null
+)
+
+@Serializable
+data class NewMealPayload(
+    val id: String,
+    val placeId: String,
+    val eatenAt: String,
+    val mode: String,
+    val proofType: String,
+    val waitMinutes: Int? = null,
+    val packagingFee: Long? = null,
+    val deliveryFee: Long? = null,
+    val eatenAtPlaceId: String? = null,
+    val participantIds: List<String>,
+    val dishes: List<MealDishPayload>
+)
+
+@Serializable
+data class NewRatingPayload(
+    val tastes: List<TastePayload>,
+    val quantity: Int? = null,
+    val price: Int? = null,
+    val ambiance: Int? = null,
+    val welcome: Int? = null,
+    val service: Int? = null,
+    val comment: String? = null
+)
+
+/** Autorisation d'envoyer une photo à Cloudinary, valable une heure. */
+@Serializable
+data class UploadTicket(val uploadUrl: String, val fields: Map<String, String>)
+
+/** Réponse de Cloudinary : sa signature prouve au serveur que la photo est arrivée. */
+@Serializable
+data class UploadReceipt(
+    @SerialName("public_id") val publicId: String,
+    val version: Long,
+    val format: String,
+    val signature: String
+)
+
+@Serializable
+data class PhotoDeclarationPayload(val publicId: String, val version: Long, val format: String, val signature: String)

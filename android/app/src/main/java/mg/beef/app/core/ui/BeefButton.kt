@@ -21,8 +21,8 @@ import androidx.compose.ui.unit.dp
 
 private val ButtonShape = RoundedCornerShape(29.dp)
 
-/** Un seul bouton [MAIN] par écran. [ON_TINT] sert sur une page teintée par une photo. */
-enum class ButtonStyle { MAIN, QUIET, ON_TINT }
+/** Un seul bouton [MAIN] par écran. [ON_TINT] et [QUIET_ON_TINT] servent sur une page teintée par une photo. */
+enum class ButtonStyle { MAIN, QUIET, ON_TINT, QUIET_ON_TINT }
 
 /** Le bouton garde ses couleurs pendant l'attente : c'est son texte qui dit ce qui se passe. */
 @Composable
@@ -56,6 +56,7 @@ private fun ButtonStyle.textColor(): Color = when (this) {
     ButtonStyle.MAIN -> ColorPair.BUTTON.foreground
     ButtonStyle.QUIET -> ColorPair.FIELD.foreground
     ButtonStyle.ON_TINT -> TintedPage.buttonText
+    ButtonStyle.QUIET_ON_TINT -> TintedPage.text
 }
 
 @Composable
@@ -63,4 +64,5 @@ private fun ButtonStyle.background(): Color = when (this) {
     ButtonStyle.MAIN -> ColorPair.BUTTON.background
     ButtonStyle.QUIET -> ColorPair.FIELD.background
     ButtonStyle.ON_TINT -> TintedPage.button
+    ButtonStyle.QUIET_ON_TINT -> TintedPage.selectedTab
 }

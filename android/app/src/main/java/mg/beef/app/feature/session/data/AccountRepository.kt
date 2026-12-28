@@ -25,6 +25,7 @@ class AccountRepository(
     private val tokens: TokenStore,
     private val store: AccountStore,
     private val scheduler: SyncScheduler,
+    private val sendPending: suspend () -> Unit,
     private val forgetGoogleAccount: suspend () -> Unit
 ) : SessionRepository {
     override val session: Flow<Session> = store.observe(tokens.token)
@@ -91,6 +92,17 @@ class AccountRepository(
         return enterCrew(result)
     }
 
+    override suspend fun leaveCrew(): SessionResult {
+        if (store.hasPendingEntries()) sendPending()
+        if (store.hasPendingEntries()) return failed(SessionError.ENTRIES_PENDING)
+        val result = api.leaveCrew()
+        if (result is ApiResult.Success) {
+            store.leaveCrew()
+            scheduler.request()
+        }
+        return result.toSessionResult()
+    }
+
     private suspend fun enterCrew(result: ApiResult<CrewPayload>): SessionResult {
         if (result !is ApiResult.Success) return result.toFailure()
         store.saveCrew(result.value.toRows())
@@ -100,6 +112,8 @@ class AccountRepository(
 }
 
 private fun ApiResult<*>.saysNoCrew() = this is ApiResult.Refused && code == NO_CREW
+
+private fun ApiResult<*>.toSessionResult() = if (this is ApiResult.Success) SessionResult.Done else toFailure()
 
 private fun failed(error: SessionError) = SessionResult.Failed(error)
 
