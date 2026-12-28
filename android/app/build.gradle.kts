@@ -84,7 +84,16 @@ android {
     // Robolectric lit les ressources et les schémas de la base.
     // Seul le build debug les emporte, pour les tests de migration.
     sourceSets.named("debug") { assets.directories.add("$projectDir/schemas") }
-    testOptions { unitTests.isIncludeAndroidResources = true }
+    testOptions {
+        unitTests.isIncludeAndroidResources = true
+        // La CI tourne avec --quiet : sans cela, elle ne dit pas quel test échoue.
+        unitTests.all { test ->
+            test.testLogging.quiet {
+                events("failed")
+                exceptionFormat = org.gradle.api.tasks.testing.logging.TestExceptionFormat.FULL
+            }
+        }
+    }
 
     lint {
         warningsAsErrors = true
