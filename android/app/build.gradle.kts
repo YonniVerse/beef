@@ -36,6 +36,17 @@ android {
         buildConfigField("String", "GOOGLE_CLIENT_ID", "\"${buildSetting("beef.googleClientId").orEmpty()}\"")
     }
 
+    // La clé reste hors du dépôt. Sans elle, l'APK de version se construit, non signé.
+    val keystorePath = providers.environmentVariable("BEEF_KEYSTORE_PATH").orNull
+    val releaseSigning = keystorePath?.let { path ->
+        signingConfigs.create("release") {
+            storeFile = file(path)
+            storePassword = providers.environmentVariable("BEEF_KEYSTORE_PASSWORD").get()
+            keyAlias = "beef"
+            keyPassword = providers.environmentVariable("BEEF_KEYSTORE_PASSWORD").get()
+        }
+    }
+
     buildTypes {
         debug {
             // Le serveur du poste, vu à travers `adb reverse tcp:18000`.
@@ -47,6 +58,7 @@ android {
             if (isMeasure) proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"))
         }
         release {
+            signingConfig = releaseSigning
             buildConfigField("String", "API_URL", "\"${apiUrl.orEmpty()}\"")
             isMinifyEnabled = true
             isShrinkResources = true

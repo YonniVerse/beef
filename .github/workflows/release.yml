@@ -1,0 +1,38 @@
+name: Publier l'APK
+
+# Lancé à la main depuis main. La version vient de versionName et chaque version ne se publie qu'une fois.
+on: workflow_dispatch
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  release:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: JAVA_HOME="$JAVA_HOME_21_X64" ./bin/ci android
+      - name: Construire l'APK signé
+        env:
+          BEEF_API_URL: ${{ vars.BEEF_API_URL }}
+          BEEF_GOOGLE_CLIENT_ID: ${{ vars.BEEF_GOOGLE_CLIENT_ID }}
+          BEEF_KEYSTORE_BASE64: ${{ secrets.BEEF_KEYSTORE_BASE64 }}
+          BEEF_KEYSTORE_PASSWORD: ${{ secrets.BEEF_KEYSTORE_PASSWORD }}
+        run: JAVA_HOME="$JAVA_HOME_21_X64" ./bin/release-apk
+      - name: Publier la version
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          version="$(sed -n 's/.*versionName = "\(.*\)"/\1/p' android/app/build.gradle.kts)"
+          gh release create "v$version" beef.apk --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" \
+            --title "Beef $version" --notes "Pour Android 8 ou plus récent."

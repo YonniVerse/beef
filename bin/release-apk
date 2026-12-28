@@ -1,0 +1,24 @@
+#!/usr/bin/env bash
+# Construit beef.apk, signé et vérifié. La clé arrive par l'environnement et ne reste pas sur le disque.
+set -euo pipefail
+
+cd "$(dirname "$0")/.."
+
+for name in BEEF_API_URL BEEF_GOOGLE_CLIENT_ID BEEF_KEYSTORE_BASE64 BEEF_KEYSTORE_PASSWORD ANDROID_HOME; do
+    if [ -z "${!name:-}" ]; then
+        echo "$name manque : l'APK n'est pas construit." >&2
+        exit 1
+    fi
+done
+
+folder="$(mktemp -d)"
+trap 'rm -rf "$folder"' EXIT
+export BEEF_KEYSTORE_PATH="$folder/beef.jks"
+(umask 077 && printf '%s' "$BEEF_KEYSTORE_BASE64" | base64 -d > "$BEEF_KEYSTORE_PATH")
+
+./android/gradlew -p android --quiet --no-configuration-cache :app:assembleRelease \
+    "-Pbeef.apiUrl=$BEEF_API_URL" "-Pbeef.googleClientId=$BEEF_GOOGLE_CLIENT_ID"
+
+tools="$(find "$ANDROID_HOME/build-tools" -mindepth 1 -maxdepth 1 -type d | sort -V | tail -1)"
+"$tools/apksigner" verify --print-certs android/app/build/outputs/apk/release/app-release.apk
+cp android/app/build/outputs/apk/release/app-release.apk beef.apk
