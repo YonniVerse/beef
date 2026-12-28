@@ -1,0 +1,170 @@
+.hero {
+    background: var(--night);
+    color: #fff;
+}
+
+.hero .stage {
+    display: grid;
+    justify-items: center;
+    align-content: start;
+    gap: 36px;
+    padding: 92px var(--gutter) 40px;
+}
+
+.hero :focus-visible {
+    outline-color: #fff;
+    box-shadow: 0 0 0 3px var(--night);
+}
+
+.wall {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+}
+
+.wall-columns {
+    position: absolute;
+    inset: -12% 0;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+    transform-origin: 50% 50%;
+}
+
+.wall-column {
+    display: grid;
+    gap: 10px;
+    grid-auto-rows: 1fr;
+}
+
+.wall-column:nth-child(even) {
+    transform: translateY(-5%);
+}
+
+.wall-column:nth-child(n + 4) {
+    display: none;
+}
+
+.wall-column img {
+    height: 100%;
+    object-fit: cover;
+    border-radius: 20px;
+}
+
+.wall-column picture {
+    min-height: 0;
+}
+
+/* Calculé sur une photo blanche : le texte garde 7 de contraste au moins. */
+.wall-veil {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(#1c100cb8 60%, #1c100c59);
+}
+
+.hero-copy {
+    position: relative;
+    text-align: center;
+}
+
+.hero h1 {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.18em;
+    font-size: clamp(64px, 11vw, 148px);
+}
+
+.hero .mark {
+    width: 0.72em;
+    height: 0.72em;
+    fill: #ff5a3c;
+}
+
+.hero-pitch {
+    max-width: 17em;
+    margin: 14px auto 24px;
+    font-size: clamp(23px, 2.6vw, 34px);
+    line-height: 1.2;
+    font-weight: 600;
+    text-wrap: balance;
+}
+
+.hero-facts {
+    margin-top: 14px;
+    font-size: 16px;
+}
+
+.hero-phone {
+    position: relative;
+}
+
+.animated .hero {
+    height: 250svh;
+}
+
+.animated .hero .phone {
+    background: transparent;
+    box-shadow: none;
+}
+
+.animated .hero .phone::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border: 8px solid #000;
+    border-radius: 46px;
+    opacity: var(--frame, 0);
+}
+
+.animated .hero .phone-screen {
+    background: none;
+}
+
+.animated .hero-capture {
+    clip-path: inset(100% 0 0);
+}
+
+@media (min-width: 900px) {
+    .hero .stage {
+        grid-template-columns: 1fr auto;
+        align-items: center;
+        align-content: center;
+        gap: 6vw;
+        padding: 90px max(var(--gutter), 9vw) 40px;
+    }
+
+    .hero-copy {
+        justify-self: start;
+        text-align: left;
+    }
+
+    .hero h1 {
+        justify-content: flex-start;
+    }
+
+    .hero-pitch {
+        margin-inline: 0;
+    }
+
+    .wall-columns {
+        grid-template-columns: repeat(5, 1fr);
+        gap: 16px;
+    }
+
+    .wall-column {
+        gap: 16px;
+    }
+
+    .wall-column:nth-child(n + 4) {
+        display: grid;
+    }
+
+    .wall-column img {
+        border-radius: 30px;
+    }
+
+    .wall-veil {
+        background: linear-gradient(90deg, #1c100cb8 55%, #1c100c40);
+    }
+}

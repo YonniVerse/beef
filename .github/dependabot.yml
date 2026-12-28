@@ -4,6 +4,10 @@ updates:
     directory: /backend
     schedule: { interval: weekly }
     cooldown: { default-days: 5 }
+  - package-ecosystem: npm
+    directory: /site
+    schedule: { interval: weekly }
+    cooldown: { default-days: 5 }
   - package-ecosystem: docker
     directory: /backend
     schedule: { interval: weekly }

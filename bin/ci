@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Liste unique des contrôles, appelée par make ci, le hook pre-push et GitHub Actions.
-# Usage : bin/ci [backend|android|security], sans argument pour tout lancer.
+# Usage : bin/ci [backend|android|site|security], sans argument pour tout lancer.
 set -euo pipefail
 
 cd "$(dirname "$0")/.."
@@ -35,6 +35,20 @@ check_android() {
         ./android/gradlew -p android --quiet ktlintCheck detekt lintDebug testDebugUnitTest
 }
 
+# Même version de Node partout, sans rien installer sur le poste. Le site lit la version de l'app dans android/.
+site() {
+    docker run --rm --user "$(id -u):$(id -g)" -e HOME=/tmp -e ASTRO_TELEMETRY_DISABLED=1 \
+        -v "$PWD:/src:ro" -v "$PWD/site:/src/site" -w /src/site node:26.13.1-alpine "$@"
+}
+
+check_site() {
+    step "Dépendances du site (npm)" site npm ci --no-fund --no-audit
+    step "Failles connues (npm)" site npm audit
+    step "Types du site (Astro)" site npm run types
+    step "Style du site (ESLint, Prettier)" site npm run lint
+    step "Construction du site" site npm run build
+}
+
 # L'historique passe par l'entrée standard : dans un worktree, le conteneur ne voit pas le dépôt Git et n'analyserait rien.
 scan_history() {
     git log -p --no-color --no-ext-diff HEAD -- . ':!*.env.example' ':!.semgrep' |
@@ -50,8 +64,9 @@ check_security() {
 case "${1:-all}" in
     backend) check_backend ;;
     android) check_android ;;
+    site) check_site ;;
     security) check_security ;;
-    all) check_backend; check_android; check_security ;;
+    all) check_backend; check_android; check_site; check_security ;;
     *) echo "Partie inconnue : $1" >&2; exit 2 ;;
 esac
 

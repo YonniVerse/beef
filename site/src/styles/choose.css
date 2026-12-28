@@ -1,0 +1,139 @@
+.choose {
+    background: var(--wash);
+}
+
+.choose .stage {
+    display: grid;
+    align-content: start;
+    justify-items: center;
+    gap: 18px;
+    padding: 84px var(--gutter) 40px;
+}
+
+.choose h2,
+.step p {
+    width: 100%;
+    max-width: 560px;
+}
+
+.steps {
+    display: grid;
+    gap: 48px;
+    justify-items: center;
+}
+
+.step {
+    display: grid;
+    gap: 22px;
+    justify-items: center;
+}
+
+.reel {
+    display: none;
+}
+
+.animated .steps {
+    gap: 22px;
+    width: 100%;
+}
+
+.animated .step {
+    display: contents;
+}
+
+.animated .step p {
+    grid-area: 1 / 1;
+    transition:
+        opacity 180ms ease,
+        visibility 180ms;
+}
+
+.animated .step p[data-away] {
+    opacity: 0;
+    visibility: hidden;
+}
+
+.animated .step-phone {
+    grid-area: 2 / 1;
+}
+
+/* Un seul boîtier : les écrans suivants se découpent par-dessus le premier. */
+.animated .step + .step .step-phone {
+    background: none;
+    box-shadow: none;
+}
+
+.animated .reel {
+    position: absolute;
+    inset: 10% 0 0;
+    display: block;
+    overflow: hidden;
+    background: #fff;
+    clip-path: inset(0 0 29%);
+}
+
+.animated .reel::after {
+    content: '';
+    position: absolute;
+    inset: 71% 0 0;
+    background: #fff;
+}
+
+@media (min-width: 900px) {
+    .choose .stage {
+        grid-template-columns: minmax(0, 560px) auto;
+        align-content: center;
+        align-items: center;
+        justify-content: center;
+        column-gap: 11vw;
+        padding: 90px var(--gutter) 40px;
+    }
+
+    .step p {
+        font-size: 26px;
+        line-height: 1.35;
+    }
+
+    .choose .steps {
+        grid-column: 1 / -1;
+        grid-template-columns: repeat(3, 1fr);
+    }
+
+    .choose h2 {
+        grid-column: 1 / -1;
+        max-width: none;
+        text-align: center;
+    }
+
+    .step p {
+        max-width: calc(var(--phone) + 16px);
+        min-height: 5.4em;
+        font-size: 21px;
+    }
+
+    .animated .choose .stage {
+        row-gap: 24px;
+    }
+
+    .animated .choose h2 {
+        grid-area: 1 / 1;
+        align-self: end;
+        text-align: left;
+    }
+
+    .animated .choose .steps {
+        display: contents;
+    }
+
+    .animated .choose .step p {
+        grid-area: 2 / 1;
+        align-self: start;
+        min-height: 0;
+        max-width: 21em;
+        font-size: 26px;
+    }
+
+    .animated .step-phone {
+        grid-area: 1 / 2 / span 2;
+    }
+}

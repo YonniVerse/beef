@@ -1,0 +1,57 @@
+---
+import { menuRows } from '../data/captures';
+import type { PhotoKey } from '../data/photos';
+import { texts } from '../data/texts';
+import Capture from './Capture.astro';
+import Phone from './Phone.astro';
+import Photo from './Photo.astro';
+
+// Même ordre que les plats de la capture, pour que la photo posée soit celle du plat coché.
+const dishes: PhotoKey[] = [
+    'pizza2',
+    'pizza1',
+    'pates',
+    'brochettes1',
+    'steak',
+    'burger2',
+    'espadon',
+    'poulpe',
+    'langoustes',
+    'soupe',
+    'bananes',
+    'fondant',
+];
+---
+
+<section class="menu" id="carte" data-scene="menu" data-first={menuRows.first} data-row={menuRows.height}>
+    <div class="stage">
+        <div class="menu-copy">
+            <h2>{texts.menu.title}</h2>
+            <p>{texts.menu.body}</p>
+            <div class="menu-progress">
+                <p>
+                    <b>
+                        <span data-count>{menuRows.count}</span> sur {menuRows.count}
+                    </b>{' '}
+                    {texts.menu.unit}
+                </p>
+                <div class="bar">
+                    <i data-bar></i>
+                </div>
+            </div>
+            <div class="pile" aria-hidden="true">
+                {dishes.map((name) => (
+                    <div class="pile-photo" data-dish>
+                        <Photo name={name} decorative widths={[320, 480]} sizes="300px" />
+                    </div>
+                ))}
+            </div>
+        </div>
+        <Phone class="menu-phone">
+            <div class="menu-list" data-list>
+                <Capture name="menu-avant" alt="" class="menu-before" />
+                <Capture name="menu-apres" alt={texts.menu.screen} class="menu-after" />
+            </div>
+        </Phone>
+    </div>
+</section>

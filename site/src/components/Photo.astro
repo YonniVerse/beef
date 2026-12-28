@@ -1,0 +1,27 @@
+---
+import { Picture } from 'astro:assets';
+import { findPhoto, type PhotoKey } from '../data/photos';
+
+interface Props {
+    name: PhotoKey;
+    widths: number[];
+    sizes: string;
+    decorative?: boolean;
+    eager?: boolean;
+}
+
+const { name, widths, sizes, decorative = false, eager = false } = Astro.props;
+const { image, label } = findPhoto(name);
+---
+
+<Picture
+    src={image}
+    alt={decorative ? '' : label}
+    formats={['avif']}
+    fallbackFormat="webp"
+    quality={55}
+    widths={widths}
+    sizes={sizes}
+    loading={eager ? 'eager' : 'lazy'}
+    decoding="async"
+/>

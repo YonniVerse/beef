@@ -1,0 +1,54 @@
+---
+import type { PhotoKey } from '../data/photos';
+import { release } from '../data/release';
+import { texts } from '../data/texts';
+import Capture from './Capture.astro';
+import Mark from './Mark.astro';
+import Phone from './Phone.astro';
+import Photo from './Photo.astro';
+
+const columns: PhotoKey[][] = [
+    ['pizza1', 'braise', 'poulpe', 'burger1', 'gateau'],
+    ['brochettes1', 'pizza2', 'riz', 'langoustes', 'bananes'],
+    ['curry', 'steak', 'pates', 'fondant', 'poisson'],
+    ['burger2', 'espadon', 'brochettes3', 'soupe', 'pizza3'],
+    ['entrecote', 'rue', 'poulet', 'brochettes2', 'burger3'],
+];
+---
+
+<section class="hero" id="accueil" data-scene="hero">
+    <div class="stage">
+        <div class="wall" data-wall>
+            <div class="wall-columns" data-wall-inner>
+                {columns.map((column, index) => (
+                    <div class="wall-column" data-wall-column>
+                        {column.map((name, row) => (
+                            <Photo
+                                name={name}
+                                decorative
+                                eager={index < 3 && row < 3}
+                                widths={[160, 240, 360]}
+                                sizes="(min-width: 900px) 21vw, 34vw"
+                            />
+                        ))}
+                    </div>
+                ))}
+            </div>
+            <div class="wall-veil"></div>
+        </div>
+        <div class="hero-copy">
+            <h1>
+                <Mark />
+                {texts.hero.name}
+            </h1>
+            <p class="hero-pitch">{texts.hero.pitch}</p>
+            <a class="button button-light" href={release.downloadUrl}>
+                {texts.hero.button}
+            </a>
+            <p class="hero-facts">{texts.hero.facts}</p>
+        </div>
+        <Phone class="hero-phone">
+            <Capture name="carte" alt={texts.hero.screen} class="hero-capture" />
+        </Phone>
+    </div>
+</section>

@@ -1,0 +1,44 @@
+---
+import QRCode from 'qrcode';
+import { release } from '../data/release';
+import { texts } from '../data/texts';
+
+const code = await QRCode.toString(release.downloadUrl, { type: 'svg', margin: 0 });
+---
+
+<section class="install" id="telecharger">
+    <div class="install-main">
+        <div>
+            <h2>{texts.install.title}</h2>
+            <a class="button button-dark" href={release.downloadUrl}>
+                {texts.hero.button}
+            </a>
+            <p>{texts.install.facts}</p>
+        </div>
+        <figure class="scan">
+            <div role="img" aria-label={texts.install.code} set:html={code} />
+            <figcaption>{texts.install.scan}</figcaption>
+        </figure>
+    </div>
+    <ol class="install-steps">
+        {texts.install.steps.map((step) => (
+            <li>{step}</li>
+        ))}
+    </ol>
+    <div class="facts">
+        <div>
+            <h3>{texts.install.privacyTitle}</h3>
+            {texts.install.privacy.map((paragraph) => (
+                <p>{paragraph}</p>
+            ))}
+        </div>
+        <div>
+            <h3>{texts.install.offlineTitle}</h3>
+            <p>{texts.install.offline}</p>
+            <h3>{texts.install.sourceTitle}</h3>
+            <p>
+                {texts.install.source} <a href={release.repository}>{texts.install.sourceLink}</a>
+            </p>
+        </div>
+    </div>
+</section>

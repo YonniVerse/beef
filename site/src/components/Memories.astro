@@ -1,0 +1,61 @@
+---
+import type { PhotoKey } from '../data/photos';
+import { texts } from '../data/texts';
+import Photo from './Photo.astro';
+
+// Le 1er décembre 2026 est un mardi. Chaque photo part du jour de son repas.
+const FIRST_WEEKDAY = 1;
+const days = Array.from({ length: 31 }, (_, index) => index + 1);
+const album: { name: PhotoKey; day: number; large?: boolean }[] = [
+    { name: 'langoustes', day: 5, large: true },
+    { name: 'braise', day: 5 },
+    { name: 'riz', day: 5 },
+    { name: 'soir', day: 12, large: true },
+    { name: 'pizza1', day: 12 },
+    { name: 'gateau', day: 12 },
+    { name: 'rue', day: 18 },
+    { name: 'brochettes2', day: 18, large: true },
+    { name: 'bananes', day: 18 },
+    { name: 'poulpe', day: 27, large: true },
+    { name: 'poulet', day: 27 },
+    { name: 'burger3', day: 27 },
+];
+const mealDays = new Set(album.map((photo) => photo.day));
+---
+
+<section class="memories" id="souvenirs" data-scene="memories">
+    <div class="stage">
+        <div class="memories-copy">
+            <h2>{texts.memories.title}</h2>
+            <p>{texts.memories.body}</p>
+        </div>
+        <div class="board">
+            <div class="calendar" data-calendar aria-hidden="true">
+                <strong class="month">{texts.memories.month}</strong>
+                {texts.memories.days.map((day) => (
+                    <span class="weekday">{day}</span>
+                ))}
+                {days.map((day) => (
+                    <span
+                        class:list={['day', { 'day-meal': mealDays.has(day) }]}
+                        data-day={day}
+                        style={day === 1 ? `grid-column-start:${FIRST_WEEKDAY + 1}` : undefined}
+                    >
+                        {day}
+                    </span>
+                ))}
+            </div>
+            <div class="album">
+                {album.map(({ name, day, large }) => (
+                    <div class:list={['shot', { 'shot-large': large }]} data-shot={day}>
+                        <Photo
+                            name={name}
+                            widths={[160, 360, 640]}
+                            sizes={large ? '(min-width: 900px) 24vw, 46vw' : '(min-width: 900px) 12vw, 23vw'}
+                        />
+                    </div>
+                ))}
+            </div>
+        </div>
+    </div>
+</section>

@@ -1,0 +1,25 @@
+---
+import { Picture } from 'astro:assets';
+import { findCapture, type CaptureKey } from '../data/captures';
+
+interface Props {
+    name: CaptureKey;
+    alt: string;
+    class?: string;
+}
+
+const { name, alt, class: className } = Astro.props;
+---
+
+<Picture
+    src={findCapture(name)}
+    alt={alt}
+    formats={['avif']}
+    fallbackFormat="webp"
+    quality={60}
+    widths={[360, 540, 720]}
+    sizes="(min-width: 900px) 340px, 270px"
+    loading="lazy"
+    decoding="async"
+    pictureAttributes={{ class: className }}
+/>

@@ -1,0 +1,54 @@
+---
+import { texts } from '../data/texts';
+import Photo from './Photo.astro';
+
+const ratings = [
+    { name: 'Nadia', score: 3, tone: 'blue' },
+    { name: 'Hery', score: 4, tone: 'green' },
+    { name: 'Soa', score: 4, tone: 'brown' },
+    { name: 'Toky', score: 5, tone: 'purple' },
+];
+const average = ratings.reduce((sum, rating) => sum + rating.score, 0) / ratings.length;
+const averageLabel = average.toLocaleString('fr-FR', { minimumFractionDigits: 1 });
+---
+
+<section class="reveal" id="notes" data-scene="reveal">
+    <div class="stage">
+        <div class="reveal-photo" data-photo>
+            <Photo
+                name="pizza2"
+                decorative
+                widths={[640, 960, 1440, 1920]}
+                sizes="(max-aspect-ratio: 1/1) 100vh, 100vw"
+            />
+        </div>
+        <div class="reveal-shade" data-shade></div>
+        <div class="reveal-copy">
+            <h2>{texts.reveal.title}</h2>
+            <p>{texts.reveal.body}</p>
+        </div>
+        <ul class="cards">
+            {ratings.map(({ name, score, tone }) => (
+                <li class="card" data-card>
+                    <div class="card-face card-back">
+                        <span class={`initial ${tone}`} aria-hidden="true">
+                            {name[0]}
+                        </span>
+                        <strong>{name}</strong>
+                        <span>{texts.reveal.hidden}</span>
+                    </div>
+                    <div class="card-face card-front">
+                        <b>{score}</b>
+                        <strong>{name}</strong>
+                    </div>
+                </li>
+            ))}
+        </ul>
+        <p class="average" data-average>
+            <b>{averageLabel}</b>
+            <span>
+                {texts.reveal.dish}. {texts.reveal.average}
+            </span>
+        </p>
+    </div>
+</section>

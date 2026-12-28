@@ -1,0 +1,116 @@
+.menu {
+    background: #fff;
+}
+
+.menu .stage {
+    display: grid;
+    justify-items: center;
+    gap: 26px;
+    padding: 84px var(--gutter) 40px;
+}
+
+.menu-copy {
+    width: 100%;
+    max-width: 560px;
+}
+
+.menu-copy > p {
+    margin-top: 14px;
+}
+
+.menu-progress {
+    margin-top: 20px;
+}
+
+.menu-progress p {
+    margin-bottom: 10px;
+    font-variant-numeric: tabular-nums;
+}
+
+.menu-progress b {
+    font-size: 28px;
+    letter-spacing: -0.02em;
+}
+
+.pile {
+    display: none;
+}
+
+.menu-list {
+    position: relative;
+}
+
+.menu-after {
+    position: absolute;
+    inset: 0;
+}
+
+.animated .menu-after {
+    transition: clip-path 260ms var(--ease-out);
+}
+
+.animated .menu .bar i {
+    transform: scaleX(0);
+    transform-origin: 0 50%;
+    transition: transform 260ms var(--ease-out);
+}
+
+@media (min-width: 900px) {
+    .menu .stage {
+        grid-template-columns: minmax(0, 620px) auto;
+        align-content: center;
+        align-items: center;
+        justify-content: center;
+        gap: 9vw;
+        padding: 90px var(--gutter) 40px;
+    }
+
+    .menu-copy {
+        max-width: none;
+    }
+
+    .menu-progress b {
+        font-size: 44px;
+    }
+
+    .pile {
+        position: relative;
+        display: block;
+        height: min(30svh, 260px);
+        margin-top: 36px;
+    }
+
+    .pile-photo {
+        position: absolute;
+        height: 100%;
+        aspect-ratio: 5 / 4;
+        overflow: hidden;
+        border-radius: 30px;
+        box-shadow: 0 6px 22px #00000038;
+    }
+
+    .pile-photo img {
+        height: 100%;
+        object-fit: cover;
+    }
+
+    .pile-photo picture {
+        height: 100%;
+    }
+
+    /* Sans animation, douze photos au même endroit ne montreraient que leurs ombres. */
+    :root:not(.animated) .pile-photo:not(:last-child) {
+        display: none;
+    }
+
+    .animated .pile-photo {
+        opacity: 0;
+        transition:
+            transform 420ms var(--ease-out),
+            opacity 160ms ease;
+    }
+
+    .animated .pile-photo[data-served] {
+        opacity: 1;
+    }
+}

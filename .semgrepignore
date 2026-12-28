@@ -8,3 +8,7 @@ bootstrap/cache/
 build/
 .gradle/
 composer.lock
+node_modules/
+dist/
+.astro/
+.cache/

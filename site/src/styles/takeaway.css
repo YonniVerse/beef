@@ -1,0 +1,163 @@
+.takeaway {
+    background: #f6f4ef;
+}
+
+.takeaway .stage {
+    display: grid;
+    align-content: space-between;
+    justify-items: center;
+    gap: 24px;
+    padding: 80px 16px 40px;
+}
+
+/* Le plan est placé pour que le muret du port tombe au point --spot de l'écran. */
+.plan {
+    --spot-x: 50vw;
+    --spot-y: 74svh;
+    --plan-width: max(1375px, 235svh);
+    position: absolute;
+    top: calc(var(--spot-y) - var(--plan-width) * 0.75 * 0.5244);
+    left: calc(var(--spot-x) - var(--plan-width) * 0.39);
+    width: var(--plan-width);
+}
+
+.takeaway .stage {
+    background: #bfdfea;
+}
+
+.pin {
+    position: absolute;
+    width: 72px;
+    transform-origin: 50% 100%;
+}
+
+.pin img {
+    aspect-ratio: 1;
+    object-fit: cover;
+    border: 4px solid #fff;
+    border-radius: 50%;
+    box-shadow: 0 6px 18px #0004;
+}
+
+.pin-shop {
+    top: 42.67%;
+    left: 72.67%;
+    margin: -72px 0 0 -36px;
+}
+
+.pin-spot {
+    top: 52.44%;
+    left: 39%;
+    width: 96px;
+    margin: -96px 0 0 -48px;
+}
+
+.pin-spot strong {
+    position: absolute;
+    top: calc(100% + 8px);
+    left: 50%;
+    padding: 6px 14px;
+    border-radius: 18px;
+    background: #fff;
+    font-weight: 650;
+    white-space: nowrap;
+    transform: translateX(-50%);
+}
+
+.ticket {
+    position: relative;
+    width: 100%;
+    max-width: 460px;
+    padding: 22px 22px 20px;
+    border-radius: 38px;
+    background: #fff;
+    box-shadow: 0 8px 26px #0000002b;
+}
+
+.ticket h2 + p {
+    margin-top: 10px;
+    font-size: 17px;
+    line-height: 1.4;
+}
+
+.clock {
+    margin-top: 12px;
+    font-size: clamp(64px, 9vw, 116px);
+    font-weight: 700;
+    line-height: 1;
+    letter-spacing: -0.04em;
+    font-variant-numeric: tabular-nums;
+}
+
+.clock-state {
+    display: grid;
+    margin-top: 4px;
+}
+
+.clock-state strong {
+    grid-area: 1 / 1;
+    font-weight: 650;
+}
+
+.clock-state [data-waiting] {
+    visibility: hidden;
+}
+
+.takeaway-phone {
+    position: relative;
+}
+
+.plan-credit {
+    position: absolute;
+    right: 10px;
+    bottom: 8px;
+    padding: 4px 10px;
+    border-radius: 12px;
+    background: #fff;
+    font-size: 14px;
+}
+
+/* Sans épingle, l'endroit garde sa place entre le chrono et le téléphone. */
+@media (max-width: 899px) {
+    :root:not(.animated) .takeaway .stage {
+        gap: 180px;
+    }
+
+    :root:not(.animated) .plan {
+        --spot-y: 520px;
+    }
+}
+
+.animated .takeaway-phone {
+    position: absolute;
+    top: 58svh;
+}
+
+@media (min-width: 900px) {
+    .takeaway .stage {
+        grid-template-columns: 460px auto;
+        align-items: center;
+        align-content: center;
+        justify-content: space-between;
+        padding: 90px max(var(--gutter), 7vw) 40px;
+    }
+
+    .plan {
+        --spot-x: 56vw;
+        --spot-y: 56svh;
+        --plan-width: max(2500px, 187vw);
+    }
+
+    .ticket {
+        padding: 34px 34px 30px;
+    }
+
+    .ticket h2 + p {
+        font-size: 19px;
+    }
+
+    .animated .takeaway-phone {
+        position: relative;
+        top: auto;
+    }
+}

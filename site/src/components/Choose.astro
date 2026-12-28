@@ -1,0 +1,33 @@
+---
+import { drawSlip } from '../data/captures';
+import { texts } from '../data/texts';
+import Capture from './Capture.astro';
+import Phone from './Phone.astro';
+---
+
+<section
+    class="choose"
+    id="choisir"
+    data-scene="choose"
+    data-slip-height={drawSlip.height}
+    data-slip-top={drawSlip.top}
+>
+    <div class="stage">
+        <h2>{texts.choose.title}</h2>
+        <div class="steps">
+            {texts.choose.steps.map((step) => (
+                <div class="step" data-step>
+                    <p>{step.body}</p>
+                    <Phone class="step-phone">
+                        <Capture name={step.capture} alt={step.screen} />
+                        {step.capture === 'tirage' && (
+                            <div class="reel" data-reel aria-hidden="true">
+                                <Capture name="tirage-bande" alt="" class="reel-strip" />
+                            </div>
+                        )}
+                    </Phone>
+                </div>
+            ))}
+        </div>
+    </div>
+</section>

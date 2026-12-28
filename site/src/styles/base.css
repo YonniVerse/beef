@@ -1,0 +1,252 @@
+@import 'lenis/dist/lenis.css';
+
+@font-face {
+    font-family: 'Hanken Grotesk';
+    src: url('../fonts/hanken-grotesk.woff2') format('woff2');
+    font-weight: 100 900;
+    font-display: swap;
+}
+
+:root {
+    --ink: #111113;
+    --muted: #5c5c63;
+    --wash: #f2f2f4;
+    --line: #dedee3;
+    --red: #cf2e14;
+    --night: #1c100c;
+    --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+    --gutter: clamp(20px, 5vw, 72px);
+    /* Moitié de la hauteur : l'écran du téléphone fait deux fois sa largeur. */
+    --phone: min(270px, 74vw);
+}
+
+*,
+*::before,
+*::after {
+    box-sizing: border-box;
+    margin: 0;
+}
+
+body {
+    font:
+        400 18px/1.5 'Hanken Grotesk',
+        system-ui,
+        sans-serif;
+    color: var(--ink);
+    background: #fff;
+    -webkit-font-smoothing: antialiased;
+}
+
+img,
+picture {
+    display: block;
+}
+
+img {
+    width: 100%;
+    height: auto;
+}
+
+ul,
+ol {
+    padding: 0;
+    list-style: none;
+}
+
+h1,
+h2,
+h3 {
+    letter-spacing: -0.03em;
+    line-height: 1.04;
+    font-weight: 750;
+    text-wrap: balance;
+}
+
+h2 {
+    font-size: clamp(38px, 6vw, 76px);
+}
+
+h3 {
+    font-size: 24px;
+}
+
+p {
+    text-wrap: pretty;
+}
+
+a {
+    color: inherit;
+    text-underline-offset: 4px;
+}
+
+:focus-visible {
+    outline: 3px solid var(--ink);
+    outline-offset: 3px;
+    box-shadow: 0 0 0 3px #fff;
+}
+
+main:focus {
+    outline: 0;
+}
+
+section {
+    position: relative;
+}
+
+.stage {
+    position: relative;
+    min-height: 100svh;
+    overflow: clip;
+}
+
+/* Une section épinglée garde l'écran pendant deux hauteurs au plus. */
+.animated [data-scene] {
+    height: 300svh;
+}
+
+.animated .stage {
+    position: sticky;
+    top: 0;
+    height: 100svh;
+    min-height: 0;
+}
+
+.skip {
+    position: fixed;
+    z-index: 20;
+    top: 12px;
+    left: 12px;
+    padding: 14px 20px;
+    border-radius: 26px;
+    background: #fff;
+    transform: translateY(-200%);
+}
+
+.skip:focus {
+    transform: none;
+}
+
+.top {
+    position: fixed;
+    z-index: 10;
+    inset: 0 0 auto;
+    display: flex;
+    justify-content: space-between;
+    padding: 14px var(--gutter);
+    pointer-events: none;
+}
+
+.top a {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    height: 48px;
+    padding: 0 18px;
+    border-radius: 24px;
+    font-size: 17px;
+    font-weight: 650;
+    text-decoration: none;
+    pointer-events: auto;
+}
+
+.top .top-brand {
+    background: #fff;
+    box-shadow: 0 2px 14px #0000001f;
+}
+
+.top .top-download {
+    background: var(--ink);
+    color: #fff;
+    box-shadow: 0 0 0 1.5px #ffffff40;
+}
+
+/* L'ouverture a déjà son bouton : celui du haut attend qu'il soit passé. */
+.animated .top-download {
+    transition:
+        opacity 200ms ease,
+        visibility 200ms;
+}
+
+.animated .top[data-opening] .top-download {
+    opacity: 0;
+    visibility: hidden;
+}
+
+.mark {
+    width: 1.15em;
+    height: 1.15em;
+    fill: var(--red);
+}
+
+.button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 58px;
+    padding: 0 30px;
+    border-radius: 29px;
+    font-size: 18px;
+    font-weight: 650;
+    text-decoration: none;
+    transition: transform 160ms var(--ease-out);
+}
+
+.button:active {
+    transform: scale(0.97);
+}
+
+.button-light {
+    background: #fff;
+    color: var(--ink);
+}
+
+.button-dark {
+    background: var(--ink);
+    color: #fff;
+}
+
+.phone {
+    width: calc(var(--phone) + 16px);
+    padding: 8px;
+    border-radius: 46px;
+    background: var(--ink);
+    box-shadow: 0 24px 60px #00000038;
+}
+
+.phone-screen {
+    position: relative;
+    aspect-ratio: 1 / 2;
+    overflow: hidden;
+    border-radius: 38px;
+    background: #fff;
+}
+
+.bar {
+    height: 12px;
+    border-radius: 6px;
+    overflow: hidden;
+    background: var(--line);
+}
+
+.bar i {
+    display: block;
+    height: 100%;
+    border-radius: 6px;
+    background: var(--red);
+}
+
+@media (min-width: 900px) {
+    :root {
+        --phone: min(340px, calc((100svh - 130px) / 2));
+    }
+
+    body {
+        font-size: 20px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .button:active {
+        transform: none;
+    }
+}

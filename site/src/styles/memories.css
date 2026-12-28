@@ -1,0 +1,129 @@
+.memories {
+    background: #fff;
+}
+
+.memories .stage {
+    display: grid;
+    align-content: center;
+    justify-items: center;
+    gap: 24px;
+    padding: 84px 16px 32px;
+}
+
+.memories-copy {
+    width: 100%;
+    max-width: 560px;
+    padding: 0 4px;
+}
+
+.memories-copy p {
+    margin-top: 14px;
+}
+
+.board {
+    --board: min(100%, calc((100svh - 330px) / 1.5));
+    display: grid;
+    gap: 32px;
+    width: var(--board);
+    min-width: 260px;
+}
+
+.calendar {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    align-content: center;
+    text-align: center;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+}
+
+.month {
+    grid-column: 1 / -1;
+    margin-bottom: 14px;
+    font-size: 26px;
+    letter-spacing: -0.02em;
+    text-align: left;
+}
+
+.weekday {
+    font-size: 14px;
+    color: var(--muted);
+}
+
+.day {
+    display: grid;
+    place-items: center;
+    aspect-ratio: 1;
+}
+
+.day-meal {
+    color: var(--red);
+    font-weight: 750;
+}
+
+.album {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    grid-auto-flow: dense;
+    gap: 8px;
+}
+
+.shot {
+    aspect-ratio: 1;
+    overflow: hidden;
+    border-radius: 20px;
+}
+
+.shot-large {
+    grid-area: span 2 / span 2;
+}
+
+.shot picture,
+.shot img {
+    height: 100%;
+}
+
+.shot img {
+    object-fit: cover;
+}
+
+.animated .calendar,
+.animated .album {
+    grid-area: 1 / 1;
+}
+
+/* Sur quatre colonnes, cette place évite un trou en bas de l'album. */
+@media (max-width: 899px) {
+    .shot:nth-child(4) {
+        grid-area: 3 / 3 / span 2 / span 2;
+    }
+}
+
+@media (min-width: 900px) {
+    .memories .stage {
+        grid-template-columns: minmax(280px, 400px) minmax(0, 1fr);
+        align-items: center;
+        gap: 5vw;
+        padding: 84px var(--gutter) 32px;
+    }
+
+    .board {
+        --board: min(100%, calc((100svh - 130px) * 1.5));
+        align-items: center;
+    }
+
+    .calendar {
+        width: min(100%, calc((100svh - 230px) * 1.17));
+        justify-self: center;
+        font-size: 22px;
+    }
+
+    .album {
+        grid-template-columns: repeat(6, 1fr);
+        gap: 14px;
+    }
+
+    .shot {
+        border-radius: 28px;
+    }
+}

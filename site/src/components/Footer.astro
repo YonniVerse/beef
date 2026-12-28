@@ -1,0 +1,20 @@
+---
+import { photoCredits } from '../data/photos';
+import { texts } from '../data/texts';
+---
+
+<footer class="footer">
+    <p>{texts.footer.examples}</p>
+    <details>
+        <summary>{texts.footer.credits}</summary>
+        <p>{texts.footer.creditsNote}</p>
+        <ul>
+            {photoCredits.map((credit) => (
+                <li>
+                    {credit.label} : <a href={credit.page}>{credit.title}</a>, {credit.author},{' '}
+                    <a href={credit.licenseUrl}>{credit.license}</a>
+                </li>
+            ))}
+        </ul>
+    </details>
+</footer>

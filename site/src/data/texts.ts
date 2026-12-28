@@ -1,0 +1,92 @@
+import { release } from './release';
+
+export const texts = {
+    title: 'Beef, goûter toute la carte entre potes',
+    description:
+        'Une application Android pour goûter toute la carte de vos restos à plusieurs, noter chaque plat et garder les photos.',
+    skip: 'Aller au contenu',
+    download: 'Télécharger',
+    hero: {
+        name: 'Beef',
+        pitch: 'Goûtez toute la carte de vos restos, entre potes.',
+        button: 'Télécharger pour Android',
+        facts: `Android ${release.minimumAndroid} ou plus récent, ${release.sizeInMegabytes} Mo.`,
+        screen: 'La carte de Diego dans Beef, avec un restaurant où 7 plats sur 12 sont goûtés.',
+    },
+    menu: {
+        title: 'Goûter toute la carte',
+        body: "Dès que l'un de vous a mangé un plat, Beef le coche pour toute la bande. Les boissons et les suppléments ne comptent pas.",
+        unit: 'plats goûtés',
+        screen: "La carte d'un restaurant dans Beef : douze plats avec leur prix, tous cochés.",
+    },
+    reveal: {
+        title: 'Noter pour voir',
+        body: "Chacun note de son côté. Les notes se retournent quand tout le monde a fini, ou au bout de 48 heures. Qui n'a pas noté ne voit rien.",
+        hidden: 'A noté',
+        dish: 'Pizza blanche',
+        average: "La moyenne de la bande. C'est Toky qui a préféré.",
+    },
+    takeaway: {
+        title: 'À emporter',
+        body: "Lance le chrono quand tu commandes, il continue si tu fermes l'app. L'attente sera déjà remplie au moment de noter le repas.",
+        waiting: 'Commandé chez Pizza Kintana',
+        served: "C'est servi, en route pour manger",
+        spot: 'Le muret du port',
+        screen: "Le repas à noter : 23 minutes d'attente, 1 000 ariary d'emballage, mangé au muret du port.",
+        map: 'Plan de Diego Suarez, du centre au port.',
+        credit: 'Plan : contributeurs OpenStreetMap',
+    },
+    choose: {
+        title: 'Où on mange ce soir',
+        steps: [
+            {
+                capture: 'carte',
+                body: 'La carte montre les restos de Diego, et ce que vous avez déjà goûté dans chacun.',
+                screen: 'La carte de Diego, avec la fiche du restaurant Chez Mirana.',
+            },
+            {
+                capture: 'favoris',
+                body: 'Garde seulement les favoris de la bande, les lieux jamais testés ou les cartes à finir.',
+                screen: 'La recherche filtrée sur les favoris : cinq lieux, avec les membres qui veulent y aller.',
+            },
+            {
+                capture: 'tirage',
+                body: 'Si personne ne se décide, Beef tire au sort parmi vos favoris.',
+                screen: 'Le tirage au sort a choisi La Table de Soa.',
+            },
+        ],
+    },
+    memories: {
+        title: "Ce qu'il en reste",
+        body: "Chaque repas se range dans le calendrier avec ses photos. Réunies, elles font l'album de la bande.",
+        month: 'Décembre 2026',
+        days: ['lun.', 'mar.', 'mer.', 'jeu.', 'ven.', 'sam.', 'dim.'],
+    },
+    install: {
+        title: 'Installer Beef',
+        facts: `Version ${release.version}, ${release.sizeInMegabytes} Mo, pour Android ${release.minimumAndroid} ou plus récent.`,
+        scan: "Vise ce code avec l'appareil photo du téléphone pour télécharger l'application.",
+        code: 'Code QR du téléchargement',
+        steps: [
+            'Télécharge le fichier beef.apk depuis ton téléphone.',
+            "Ouvre-le. Android te demande d'autoriser ton navigateur à installer des applications : accepte.",
+            'Touche Installer, ouvre Beef et connecte-toi avec ton compte Google.',
+        ],
+        offlineTitle: 'Sans réseau',
+        offline: 'Tout se lit et se note hors ligne. Beef envoie vos repas quand le réseau revient.',
+        privacyTitle: 'Ce que Beef garde',
+        privacy: [
+            'Ton nom, ton adresse électronique, vos repas, vos notes et vos photos. Les coordonnées sont retirées des photos avant leur envoi, et seule ta bande voit tes notes et tes photos.',
+            "Pour prouver un repas sur place ou à emporter, Beef utilise ta position ou une photo. En livraison, une photo suffit et ta position n'est pas envoyée.",
+        ],
+        sourceTitle: 'Le code',
+        source: 'Beef est un projet libre, fait à Diego Suarez.',
+        sourceLink: 'Lire le code sur GitHub',
+    },
+    footer: {
+        examples: 'Les lieux, les prénoms, les prix et les notes de cette page sont des exemples.',
+        credits: 'Crédits des photos',
+        creditsNote:
+            'Photos de Wikimedia Commons, recadrées et allégées. Aucune ne montre les restaurants cités sur cette page.',
+    },
+} as const;
