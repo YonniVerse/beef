@@ -14,10 +14,15 @@ final class ReplaceDishes
     public function handle(Meal $meal, string $userId, array $dishes, ?string $filledById): void
     {
         $meal->eatings()->where('user_id', $userId)->whereNotIn('menu_item_id', array_keys($dishes))->delete();
+        $before = $meal->dishesOf($userId);
         $rows = [];
         foreach ($dishes as $menuItemId => $dish) {
             $rows[] = ['meal_id' => $meal->id, 'menu_item_id' => $menuItemId, 'user_id' => $userId, ...$dish];
         }
+        // Une autre taille n'est plus la même assiette.
+        $resized = array_filter($dishes, fn (array $dish, string $id): bool => isset($before[$id])
+            && $before[$id]['size_label'] !== $dish['size_label'], ARRAY_FILTER_USE_BOTH);
+        $meal->eatings()->where('user_id', $userId)->whereIn('menu_item_id', array_keys($resized))->update(['shared_id' => null]);
         MealDishEater::upsert($rows, ['meal_id', 'menu_item_id', 'user_id'], ['size_label', 'price']);
 
         $meal->markFilled($userId, $filledById);

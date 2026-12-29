@@ -152,6 +152,16 @@ final class Meal extends Model
         return $dishes;
     }
 
+    /** @return list<string> les autres personnes qui ont mangé dans la même assiette, triées ; vide si elle avait la sienne */
+    public function companionsOf(string $userId, string $menuItemId): array
+    {
+        $eatings = $this->eatings->where('menu_item_id', $menuItemId);
+        $sharedId = $eatings->firstWhere('user_id', $userId)?->shared_id;
+
+        return $sharedId === null ? [] : array_values($eatings->where('shared_id', $sharedId)
+            ->map(fn (MealDishEater $eating): string => $eating->user_id)->reject(fn (string $id): bool => $id === $userId)->sort()->all());
+    }
+
     /** @return list<string> ont saisi des plats, pour elles ou pour un autre, noté ou ajouté une photo */
     public function contributorIds(): array
     {

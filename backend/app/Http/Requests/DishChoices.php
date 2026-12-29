@@ -17,18 +17,21 @@ final class DishChoices
             $prefix.'dishes' => ['array', 'list', 'max:100'],
             $prefix.'dishes.*.menuItemId' => ['required', 'uuid'],
             $prefix.'dishes.*.sizeLabel' => DishFields::SIZE_LABEL,
+            $prefix.'dishes.*.sharedWith' => ['nullable', 'array', 'list', 'max:50'],
+            $prefix.'dishes.*.sharedWith.*' => ['required', 'uuid'],
             $prefix.'dishes.*.price' => ['nullable', 'integer:strict', 'between:0,100000000'],
         ];
     }
 
     /**
-     * @param  list<array{menuItemId: string, sizeLabel?: ?string, price?: ?int}>  $dishes
+     * @param  list<array{menuItemId: string, sizeLabel?: ?string, price?: ?int, sharedWith?: ?list<string>}>  $dishes
      * @return list<DishChoice>
      */
     public static function from(array $dishes): array
     {
         return array_map(fn (array $dish): DishChoice => new DishChoice(
             strtolower($dish['menuItemId']), DishFields::text($dish['sizeLabel'] ?? null), $dish['price'] ?? null,
+            isset($dish['sharedWith']) ? array_map(strtolower(...), $dish['sharedWith']) : null,
         ), $dishes);
     }
 }

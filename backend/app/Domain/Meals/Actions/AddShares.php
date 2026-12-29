@@ -14,11 +14,13 @@ final class AddShares
     public function __construct(
         private readonly PriceDishes $priceDishes,
         private readonly ReplaceDishes $replaceDishes,
+        private readonly ShareDishes $shareDishes,
     ) {}
 
     /** @param array<string, list<DishChoice>> $shares plats par participant */
     public function handle(Meal $meal, User $author, array $shares): void
     {
+        $accepted = [];
         foreach ($shares as $eaterId => $choices) {
             $dishes = $this->priceDishes->handle($meal, $eaterId, $choices);
             if ($dishes === [] || ! $meal->acceptsDishes($eaterId, $author->id)) {
@@ -29,6 +31,12 @@ final class AddShares
             $isCorrection = $eaterId === $author->id && $meal->filledById($eaterId) !== $eaterId;
             $kept = $isCorrection ? [] : $meal->dishesOf($eaterId);
             $this->replaceDishes->handle($meal, $eaterId, [...$dishes, ...$kept], $author->id);
+            $accepted[$eaterId] = $choices;
+        }
+
+        // Après toutes les parts : un plat partagé peut concerner une personne écrite plus loin.
+        foreach ($accepted as $eaterId => $choices) {
+            $this->shareDishes->handle($meal, $eaterId, $author->id, $choices, isOpen: true);
         }
     }
 }

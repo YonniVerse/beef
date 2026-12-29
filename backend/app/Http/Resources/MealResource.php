@@ -59,11 +59,12 @@ final class MealResource extends JsonResource
         return $user->membership?->crew_id === $this->crew_id ? ProfilePhotoUrl::of($user) : null;
     }
 
-    /** @return list<array{menuItemId: string, sizeLabel: string|null, price: int|null}> */
+    /** @return list<array{menuItemId: string, sizeLabel: string|null, price: int|null, sharedWith: list<string>}> */
     private function dishesOf(string $userId): array
     {
         return array_values($this->eatings->where('user_id', $userId)->map(fn (MealDishEater $eating): array => [
             'menuItemId' => $eating->menu_item_id, 'sizeLabel' => $eating->size_label, 'price' => $eating->price,
+            'sharedWith' => $this->resource->companionsOf($userId, $eating->menu_item_id),
         ])->all());
     }
 
