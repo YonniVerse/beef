@@ -1,0 +1,17 @@
+{
+  "minimumVersionCode": 1,
+  "releases": [
+    {
+      "version": "1.0.0",
+      "versionCode": 1,
+      "date": "2026-12-29",
+      "changes": [
+        "Note les plats de tes restos entre amis et coche chaque plat goûté sur la carte du lieu.",
+        "Chacun note de son côté : les notes s'affichent quand tout le monde a noté, ou après 48 heures.",
+        "Lance le chrono pour les commandes à emporter et retrouve les photos de vos repas dans l'album et le calendrier.",
+        "Cherche un lieu sur le plan, garde tes favoris, ajoute un lieu manquant ou laisse Beef tirer au sort.",
+        "Tu peux noter un repas sans réseau : Beef l'envoie quand la connexion revient."
+      ]
+    }
+  ]
+}
