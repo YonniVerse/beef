@@ -32,14 +32,16 @@ class IconsTest {
             .map { root.getAttributeNS(ANDROID_NS, it) }
         if (actualGrid != expectedGrid) return "$name: grille $actualGrid"
         val paths = root.getElementsByTagName("path")
+        var issue: String? = null
         for (index in 0 until paths.length) {
             val element = paths.item(index) as org.w3c.dom.Element
             val strokeWidth = element.getAttributeNS(ANDROID_NS, "strokeWidth")
             val strokeColor = element.getAttributeNS(ANDROID_NS, "strokeColor")
             if (strokeWidth != "2" || strokeColor != "@android:color/white") {
-                return "$name: trait $strokeWidth / $strokeColor"
+                issue = "$name: trait $strokeWidth / $strokeColor"
+                break
             }
         }
-        return null
+        return issue
     }
 }

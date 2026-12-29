@@ -2,19 +2,14 @@ package mg.beef.app.feature.crew.ui
 
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.sizeIn
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -23,10 +18,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
@@ -46,7 +38,6 @@ import mg.beef.app.core.ui.RowDivider
 import mg.beef.app.core.ui.Section
 import mg.beef.app.core.ui.TextLink
 import mg.beef.app.core.ui.isLargeText
-import mg.beef.app.core.ui.pressable
 import mg.beef.app.feature.goal.ui.GoalActions
 import mg.beef.app.feature.goal.ui.GoalSection
 import mg.beef.app.feature.goal.ui.GoalsUiState
@@ -55,15 +46,12 @@ import mg.beef.app.feature.profile.domain.CrewFigures
 import mg.beef.app.feature.session.domain.Crew
 import mg.beef.app.feature.session.domain.CrewMember
 import mg.beef.app.feature.session.domain.SessionError
-import mg.beef.app.feature.session.ui.MemberFaces
 import mg.beef.app.feature.session.ui.ProfilePhotoViewer
 import mg.beef.app.feature.session.ui.SessionAction
 import mg.beef.app.feature.session.ui.SessionUiState
 import mg.beef.app.feature.session.ui.message
 
 private val MEMBERS_TOP_PADDING = 8.dp
-private val HEADER_ICON_SIZE = 20.dp
-private val MIN_TOUCH_SIZE = 48.dp
 
 /** La bande : qui en est, ce qu'elle veut atteindre, ce qu'elle a fait, comment en sortir. */
 @Composable
@@ -89,7 +77,7 @@ fun CrewPage(
     PageFrame(
         title = crew.name,
         onClose = onClose,
-        titleAction = { HeaderEditButton(openRename) },
+        titleAction = { CrewHeaderEditButton(openRename) },
         trailing = {
             RoundButton(R.drawable.ic_settings, stringResource(R.string.crew_settings), exits.onOpenSettings)
         },
@@ -133,26 +121,6 @@ private fun CrewPageOverlays(
             onCloseRemove()
             actions.onRemoveMember(member.id)
         }
-    }
-}
-
-@Composable
-private fun HeaderEditButton(onRename: () -> Unit) {
-    val label = stringResource(R.string.crew_rename)
-    Box(
-        contentAlignment = Alignment.Center,
-        modifier = Modifier
-            .size(MIN_TOUCH_SIZE)
-            .clip(CircleShape)
-            .pressable(onRename)
-            .semantics { contentDescription = label }
-    ) {
-        Icon(
-            painterResource(R.drawable.ic_edit),
-            contentDescription = null,
-            tint = ColorPair.SECONDARY.foreground,
-            modifier = Modifier.size(HEADER_ICON_SIZE)
-        )
     }
 }
 
@@ -210,32 +178,13 @@ private fun MemberRow(
             .then(if (isSelf) Modifier.clickable(onClick = onOpenProfile) else Modifier)
             .padding(vertical = 8.dp)
     ) {
-        MemberAvatar(member, crew, onViewPhoto)
+        CrewMemberAvatar(member, crew, onViewPhoto)
         Column(Modifier.weight(1f)) {
             Text(name, style = BeefText.label)
             if (isSelf) Text(stringResource(R.string.crew_open_profile), color = ColorPair.SECONDARY.foreground)
             if (canRemoveThis && isLargeText()) RemoveMemberLink(member.name, canRemove, onRemove)
         }
         if (canRemoveThis && !isLargeText()) RemoveMemberLink(member.name, canRemove, onRemove)
-    }
-}
-
-@Composable
-private fun MemberAvatar(member: CrewMember, crew: Crew, onViewPhoto: () -> Unit) {
-    val viewPhotoLabel = stringResource(R.string.profile_photo_open, member.name)
-    val clickable = if (member.photo != null) {
-        Modifier.clickable(onClickLabel = viewPhotoLabel, role = Role.Button, onClick = onViewPhoto)
-    } else {
-        Modifier
-    }
-    Box(
-        contentAlignment = Alignment.Center,
-        modifier = Modifier
-            .sizeIn(minWidth = MIN_TOUCH_SIZE, minHeight = MIN_TOUCH_SIZE)
-            .clip(CircleShape)
-            .then(clickable)
-    ) {
-        MemberFaces(listOf(member), crew, size = 46.dp)
     }
 }
 

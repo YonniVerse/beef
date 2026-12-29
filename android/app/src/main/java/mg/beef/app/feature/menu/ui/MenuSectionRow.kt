@@ -57,20 +57,25 @@ fun MenuSectionRow(
             modifier = Modifier.weight(1f)
         )
         if (section.isFoldable) {
-            val text = if (section.isOpen) {
-                stringResource(R.string.menu_section_close)
-            } else {
-                pluralStringResource(R.plurals.menu_section_open, section.dishCount, section.dishCount)
-            }
-            Row(horizontalArrangement = Arrangement.spacedBy(4.dp), verticalAlignment = Alignment.CenterVertically) {
-                Text(text, color = color, style = BeefText.label)
-                Icon(
-                    painterResource(if (section.isOpen) R.drawable.ic_arrow_up else R.drawable.ic_arrow_down),
-                    contentDescription = null,
-                    tint = color,
-                    modifier = Modifier.size(FOLD_ICON_SIZE)
-                )
-            }
+            MenuSectionToggle(section, color)
         }
+    }
+}
+
+@Composable
+private fun MenuSectionToggle(section: MenuRow.Section, color: Color) {
+    val text = if (section.isOpen) {
+        stringResource(R.string.menu_section_close)
+    } else {
+        pluralStringResource(R.plurals.menu_section_open, section.dishCount, section.dishCount)
+    }
+    Row(horizontalArrangement = Arrangement.spacedBy(4.dp), verticalAlignment = Alignment.CenterVertically) {
+        Text(text, color = color, style = BeefText.label)
+        Icon(
+            painterResource(if (section.isOpen) R.drawable.ic_arrow_up else R.drawable.ic_arrow_down),
+            contentDescription = null,
+            tint = color,
+            modifier = Modifier.size(FOLD_ICON_SIZE)
+        )
     }
 }
