@@ -330,7 +330,16 @@
           ]
         },
         {
-          "name": "Tacos poulet ou zébu",
+          "name": "Tacos poulet",
+          "prices": [
+            {
+              "label": null,
+              "price": 12000
+            }
+          ]
+        },
+        {
+          "name": "Tacos zébu",
           "prices": [
             {
               "label": null,
@@ -348,7 +357,16 @@
           ]
         },
         {
-          "name": "Cheeseburger poulet ou zébu",
+          "name": "Cheeseburger poulet",
+          "prices": [
+            {
+              "label": null,
+              "price": 12000
+            }
+          ]
+        },
+        {
+          "name": "Cheeseburger zébu",
           "prices": [
             {
               "label": null,

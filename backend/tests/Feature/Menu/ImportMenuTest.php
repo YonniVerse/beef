@@ -59,7 +59,7 @@ it('loads the Su e Giù card by migration, replayable', function (): void {
     $card = $ownCard()->get();
     $named = fn (string $name): MenuItem => $card->sole('name', $name);
 
-    expect($card)->toHaveCount(130)->and($card->pluck('id')->all())->toBe($ids->all())
+    expect($card)->toHaveCount(134)->and($card->pluck('id')->all())->toBe($ids->all())
         ->and($card->pluck('section')->unique()->take(3)->values()->all())
         ->toBe(['Pizzas, base sauce tomate', 'Pizzas, base crème fraîche', 'Pasta'])
         ->and($named('Marinara')->tags)->toBe(['no_pork', 'vegetarian'])
@@ -78,7 +78,7 @@ it('creates K-Bar Grill with its card, replayable', function (): void {
 
     expect($place->only('address', 'type', 'latitude', 'longitude'))->toBe([
         'address' => '1 rue Colbert', 'type' => PlaceType::Restaurant, 'latitude' => -12.269302, 'longitude' => 49.293445,
-    ])->and(MenuItem::where('place_id', $place->id)->count())->toBe(84);
+    ])->and(MenuItem::where('place_id', $place->id)->count())->toBe(86);
 });
 
 it('uses the K-Bar Grill a member already added', function (): void {
@@ -88,7 +88,7 @@ it('uses the K-Bar Grill a member already added', function (): void {
     runMenuMigration();
 
     expect(Place::where('address', '1 rue Colbert')->count())->toBe(0)
-        ->and(MenuItem::where('place_id', $theirs->id)->count())->toBe(84);
+        ->and(MenuItem::where('place_id', $theirs->id)->count())->toBe(86);
 });
 
 it('writes by migration exactly what the import would write', function (string $file): void {
@@ -128,7 +128,7 @@ it('computes additions, changes and retirements, and keeps the past meals', func
 it('changes nothing when replayed', function (): void {
     $card = MenuCard::fromArray(File::json(cardFile('k-bar-grill')));
 
-    expect(importCard($card))->toBe([84, 0, 0]);
+    expect(importCard($card))->toBe([86, 0, 0]);
     $stamps = MenuItem::orderBy('id')->pluck('sync_xid', 'id')->all();
     expect(importCard($card))->toBe([0, 0, 0])->and(MenuItem::orderBy('id')->pluck('sync_xid', 'id')->all())->toBe($stamps);
 });
@@ -174,7 +174,7 @@ it('shows the changes without writing them', function (): void {
 
     $this->artisan('menu:import', ['file' => cardFile('su-e-giu'), '--dry-run' => true])
         ->expectsOutputToContain('+ Marinara')->expectsOutputToContain('~ Romana : ')->expectsOutputToContain('- Reine')
-        ->expectsOutputToContain('Su e Giù : 129 ajouts, 1 changements, 0 déplacés, 1 retraits.')
+        ->expectsOutputToContain('Su e Giù : 133 ajouts, 1 changements, 0 déplacés, 1 retraits.')
         ->expectsOutputToContain('rien n\'est écrit')->assertSuccessful();
 
     expect(MenuItem::count())->toBe(2)->and($known->refresh()->sizes[0]['price'])->toBe(10000);
@@ -193,7 +193,7 @@ it('needs a chosen place when the card matches none', function (): void {
     expect(MenuItem::count())->toBe(0);
 
     $this->artisan('menu:import', ['file' => cardFile('k-bar-grill'), '--place' => $this->place->id])->assertSuccessful();
-    expect(MenuItem::where('place_id', $this->place->id)->count())->toBe(84);
+    expect(MenuItem::where('place_id', $this->place->id)->count())->toBe(86);
 });
 
 it('refuses an unreadable file', function (string $path): void {
