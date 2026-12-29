@@ -8,8 +8,9 @@ on:
 permissions:
   contents: read
 
+# Sur main, chaque commit a son groupe : annuler ses contrôles empêcherait la mise en ligne du serveur.
 concurrency:
-  group: ci-${{ github.ref }}
+  group: ci-${{ github.event_name == 'push' && github.sha || github.ref }}
   cancel-in-progress: true
 
 jobs:
