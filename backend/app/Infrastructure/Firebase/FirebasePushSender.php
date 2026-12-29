@@ -7,9 +7,11 @@ namespace App\Infrastructure\Firebase;
 use App\Domain\Notifications\Contracts\PushSender;
 use App\Domain\Notifications\Data\PushMessage;
 use Firebase\JWT\JWT;
+use Illuminate\Contracts\Encryption\DecryptException;
 use Illuminate\Http\Client\Pool;
 use Illuminate\Http\Client\Response;
 use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\Crypt;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
 use Throwable;
@@ -65,7 +67,11 @@ final class FirebasePushSender implements PushSender
         $cached = Cache::get(self::CACHE_KEY);
 
         if (is_string($cached)) {
-            return $cached;
+            try {
+                return Crypt::decryptString($cached);
+            } catch (DecryptException) {
+                Cache::forget(self::CACHE_KEY);
+            }
         }
 
         try {
@@ -86,7 +92,7 @@ final class FirebasePushSender implements PushSender
             return null;
         }
 
-        Cache::put(self::CACHE_KEY, $access, (int) $answer->json('expires_in') - self::EXPIRY_MARGIN_SECONDS);
+        Cache::put(self::CACHE_KEY, Crypt::encryptString($access), (int) $answer->json('expires_in') - self::EXPIRY_MARGIN_SECONDS);
 
         return $access;
     }

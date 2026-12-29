@@ -23,18 +23,19 @@ final class AdminCardController extends Controller
 {
     public function index(Request $request): Response
     {
-        return Inertia::render('Cards', $this->cardsOf($request->string('placeId')->toString()));
+        return Inertia::render('Cards', $this->cardsOf($this->placeId($request)));
     }
 
     public function preview(Request $request, PlanMenuImport $plan): Response
     {
         $payload = $this->cardPayload($request);
+        $placeId = $this->placeId($request, true);
         $card = MenuCard::fromArray($payload);
-        $changes = $plan->handle($request->string('placeId')->toString(), $card);
+        $changes = $plan->handle($placeId, $card);
 
-        return Inertia::render('Cards', [...$this->cardsOf($request->string('placeId')->toString()), 'preview' => [
+        return Inertia::render('Cards', [...$this->cardsOf($placeId), 'preview' => [
             'placeName' => $card->placeName,
-            'placeId' => $request->string('placeId')->toString(),
+            'placeId' => $placeId,
             'card' => json_encode($payload, JSON_THROW_ON_ERROR),
             'items' => array_values(array_map(static fn (array $item): array => [
                 'name' => $item['name'], 'section' => $item['section'], 'category' => (string) $item['category'],
@@ -52,6 +53,7 @@ final class AdminCardController extends Controller
 
     public function import(Request $request, ImportMenu $import): RedirectResponse
     {
+        $placeId = $this->placeId($request, true);
         $rawCard = $request->input('card');
         try {
             $payload = is_string($rawCard)
@@ -61,7 +63,7 @@ final class AdminCardController extends Controller
             abort(422, 'La carte doit être un JSON valide.');
         }
         abort_unless(is_array($payload), 422, 'La carte est invalide.');
-        $import->handle($request->string('placeId')->toString(), MenuCard::fromArray($payload), $this->admin($request));
+        $import->handle($placeId, MenuCard::fromArray($payload), $this->admin($request));
 
         return to_route('admin.cards')->with('success', 'Carte enregistrée.');
     }
@@ -78,6 +80,16 @@ final class AdminCardController extends Controller
         $admin = $request->user('web');
 
         return $admin instanceof User ? $admin : null;
+    }
+
+    private function placeId(Request $request, bool $required = false): string
+    {
+        $value = $request->input('placeId');
+        abort_if($value !== null && ! is_string($value), 422, 'Le lieu est invalide.');
+        $placeId = is_string($value) ? $value : '';
+        abort_if(($required || $placeId !== '') && ! Str::isUuid($placeId), 422, 'Le lieu est invalide.');
+
+        return $placeId;
     }
 
     /** @return array<string, mixed> le lieu choisi reste affiché, avec sa carte, avant et après l'aperçu */

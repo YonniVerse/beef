@@ -17,12 +17,13 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 /**
  * @property string $id
  * @property string $city_id
+ * @property string|null $creator_id
  * @property string $name
  * @property string $invite_code
  * @property-read City $city
  * @property-read Collection<int, CrewMember> $members
  */
-#[Fillable(['id', 'city_id', 'name', 'invite_code'])]
+#[Fillable(['id', 'city_id', 'creator_id', 'name', 'invite_code'])]
 #[UseFactory(CrewFactory::class)]
 final class Crew extends Model
 {
@@ -45,7 +46,6 @@ final class Crew extends Model
     /** @return HasMany<CrewMember, $this> */
     public function members(): HasMany
     {
-        // Les UUIDv7 suivent l'ordre d'arrivée.
-        return $this->hasMany(CrewMember::class)->orderBy('id');
+        return $this->hasMany(CrewMember::class)->orderBy('created_at')->orderBy('id');
     }
 }

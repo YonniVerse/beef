@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Domain\Meals\Actions;
 
 use App\Domain\Accounts\Models\User;
+use App\Domain\Meals\Exceptions\MealRevealed;
 use App\Domain\Meals\Exceptions\ShareFilled;
 use App\Domain\Meals\Exceptions\TooFewParticipants;
 use App\Domain\Meals\Models\Meal;
@@ -19,6 +20,9 @@ final class LeaveMeal
         return $this->changeMeal->handle($user, $mealId, function (Meal $meal) use ($user): void {
             if (! $meal->participants->contains($user->id)) {
                 return;
+            }
+            if ($meal->isRevealed()) {
+                throw new MealRevealed;
             }
             if (in_array($user->id, $meal->contributorIds(), true)) {
                 throw new ShareFilled;

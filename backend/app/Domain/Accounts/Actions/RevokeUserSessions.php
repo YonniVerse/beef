@@ -15,6 +15,7 @@ final class RevokeUserSessions
         DB::transaction(function () use ($user): void {
             $user->tokens()->delete();
             Device::query()->where('user_id', $user->id)->delete();
+            DB::table('sessions')->where('user_id', $user->id)->delete();
         });
     }
 }

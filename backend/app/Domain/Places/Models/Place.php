@@ -26,6 +26,7 @@ use Illuminate\Support\Str;
  * @property string $id
  * @property string $city_id
  * @property string|null $author_id
+ * @property string|null $author_key
  * @property string|null $osm_id
  * @property string $name
  * @property string|null $address
@@ -46,8 +47,8 @@ use Illuminate\Support\Str;
  * @property bool $is_pending
  */
 // `district_id` n'existe plus en base : la migration 0008 l'écrit encore sur une base neuve.
-#[Fillable(['id', 'city_id', 'district_id', 'author_id', 'name', 'address', 'type', 'aliases', 'latitude', 'longitude', 'phone', 'opening_hours', 'is_closed', 'photo_public_id', 'photo_version', 'photo_format', 'photo_credit', 'is_from_community', 'is_verified', 'is_hidden', 'is_pending'])]
-#[Hidden(['author_id'])]
+#[Fillable(['id', 'city_id', 'district_id', 'author_id', 'author_key', 'name', 'address', 'type', 'aliases', 'latitude', 'longitude', 'phone', 'opening_hours', 'is_closed', 'photo_public_id', 'photo_version', 'photo_format', 'photo_credit', 'is_from_community', 'is_verified', 'is_hidden', 'is_pending'])]
+#[Hidden(['author_id', 'author_key'])]
 #[UseFactory(PlaceFactory::class)]
 final class Place extends Model
 {

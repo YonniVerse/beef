@@ -133,6 +133,24 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Error'
+    patch:
+      summary: 'Renomme la bande'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [name]
+              properties:
+                name: {type: string, minLength: 1, maxLength: 40}
+      responses:
+        '200': {description: 'Bande renommée', content: {application/json: {schema: {$ref: '#/components/schemas/CrewEnvelope'}}}}
+        '401': {$ref: '#/components/responses/Unauthenticated'}
+        '404': {description: 'no_crew', content: {application/json: {schema: {$ref: '#/components/schemas/Error'}}}}
+        '422': {description: 'Saisie invalide', content: {application/json: {schema: {$ref: '#/components/schemas/ValidationError'}}}}
+        '429': {$ref: '#/components/responses/TooManyAttempts'}
   /crews/join:
     post:
       summary: 'Rejoint une bande par code'
@@ -206,6 +224,17 @@ paths:
         '429': {$ref: '#/components/responses/TooManyAttempts'}
         '401':
           $ref: '#/components/responses/Unauthenticated'
+  /crews/current/members/{member}:
+    delete:
+      summary: 'Retire un membre, réservé au créateur, rejouable'
+      parameters: [{name: member, in: path, required: true, schema: {type: string, format: uuid}}]
+      responses:
+        '204': {description: 'Membre retiré'}
+        '401': {$ref: '#/components/responses/Unauthenticated'}
+        '403': {description: 'not_crew_creator', content: {application/json: {schema: {$ref: '#/components/schemas/Error'}}}}
+        '404': {description: 'no_crew ou crew_member_not_found', content: {application/json: {schema: {$ref: '#/components/schemas/Error'}}}}
+        '422': {description: 'cannot_remove_self', content: {application/json: {schema: {$ref: '#/components/schemas/Error'}}}}
+        '429': {$ref: '#/components/responses/TooManyAttempts'}
   /crews/current/progress:
     get:
       summary: 'Progression de la bande, par lieu et par plat'
@@ -879,6 +908,8 @@ components:
       required:
         - 'id'
         - 'name'
+        - 'createdAt'
+        - 'creatorId'
         - 'city'
         - 'inviteCode'
         - 'isReady'
@@ -891,6 +922,13 @@ components:
           type: 'string'
           minLength: 1
           maxLength: 40
+        createdAt:
+          type: 'string'
+          format: date-time
+        creatorId:
+          type: 'string'
+          format: uuid
+          nullable: true
         city:
           type: 'object'
           additionalProperties: false

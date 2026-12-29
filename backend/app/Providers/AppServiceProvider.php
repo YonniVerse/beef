@@ -4,7 +4,9 @@ declare(strict_types=1);
 
 namespace App\Providers;
 
+use App\Domain\Accounts\Actions\HashGoogleId;
 use App\Domain\Accounts\Contracts\GoogleTokenVerifier;
+use App\Domain\Accounts\Models\User;
 use App\Domain\Notifications\Contracts\PushSender;
 use App\Domain\Photos\Contracts\PhotoStorage;
 use App\Domain\Places\Contracts\PlacePhotoStorage;
@@ -63,22 +65,32 @@ final class AppServiceProvider extends ServiceProvider
     private function limitAttempts(): void
     {
         RateLimiter::for('account', fn (Request $request): Limit => Limit::perMinute(120)
-            ->by('account:'.$request->user()?->getAuthIdentifier()));
+            ->by('account:'.$this->accountKey($request)));
 
         // Protège les offres gratuites de la base et des photos. Un envoi après une longue coupure s'étale sur
         // plusieurs minutes, en suivant `Retry-After`.
         RateLimiter::for('write', function (Request $request): array {
-            $key = $request->user()?->getAuthIdentifier().':'.$request->method().':'.$request->route()?->uri();
+            $key = $this->accountKey($request).':'.$request->method().':'.$request->route()?->uri();
 
             return [Limit::perMinute(30)->by("minute:$key"), Limit::perDay(200)->by("day:$key")];
         });
 
         RateLimiter::for('sign-in', fn (Request $request): Limit => Limit::perMinute(10)->by((string) $request->ip()));
         RateLimiter::for('admin-login', fn (Request $request): Limit => Limit::perMinute(5)->by((string) $request->ip()));
+        RateLimiter::for('admin', fn (Request $request): Limit => Limit::perMinute(60)->by((string) $request->ip()));
 
         RateLimiter::for('join-crew', fn (Request $request): array => [
-            Limit::perMinute(5)->by('minute:'.$request->user()?->getAuthIdentifier()),
-            Limit::perDay(30)->by('day:'.$request->user()?->getAuthIdentifier()),
+            Limit::perMinute(5)->by('minute:'.$this->accountKey($request)),
+            Limit::perDay(30)->by('day:'.$this->accountKey($request)),
         ]);
+    }
+
+    private function accountKey(Request $request): string
+    {
+        $user = $request->user();
+
+        return $user instanceof User && is_string($user->google_id)
+            ? app(HashGoogleId::class)->handle($user->google_id)
+            : (string) $user?->getAuthIdentifier();
     }
 }

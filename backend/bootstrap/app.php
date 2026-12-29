@@ -3,6 +3,8 @@
 declare(strict_types=1);
 
 use App\Domain\Shared\Exceptions\DomainError;
+use App\Http\Middleware\RejectLargeApiRequests;
+use App\Http\Middleware\ThrottleAdminVisits;
 use Illuminate\Auth\AuthenticationException;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
@@ -10,6 +12,7 @@ use Illuminate\Foundation\Configuration\Middleware;
 use Illuminate\Http\Exceptions\ThrottleRequestsException;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Session\Middleware\StartSession;
 use Illuminate\Validation\ValidationException;
 use Symfony\Component\HttpFoundation\Response as SymfonyResponse;
 use Symfony\Component\HttpKernel\Exception\HttpExceptionInterface;
@@ -29,6 +32,8 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->trustProxies(at: '*');
         // Pas de page de connexion : sans cela, un refus sans en-tête Accept finit en erreur 500.
         $middleware->redirectGuestsTo(fn (): ?string => null);
+        $middleware->append(RejectLargeApiRequests::class);
+        $middleware->prependToPriorityList(before: StartSession::class, prepend: ThrottleAdminVisits::class);
     })
     ->withExceptions(function (Exceptions $exceptions) use ($error): void {
         // Le serveur ne parle qu'à l'application mobile : toutes les erreurs sont en JSON.

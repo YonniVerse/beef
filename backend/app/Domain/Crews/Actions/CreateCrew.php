@@ -30,6 +30,7 @@ final class CreateCrew
         $crew = Crew::create([
             'id' => $crewId,
             'city_id' => City::where('slug', City::DEFAULT_SLUG)->sole()->id,
+            'creator_id' => $user->id,
             'name' => $name,
             'invite_code' => InviteCode::generate(),
         ]);
