@@ -30,7 +30,7 @@ class IconActionsTest {
         screen.show { OtherWays({ aroundCount++ }, { drawCount++ }) }
 
         screen.tap("Autour de moi")
-        screen.tap("Tirer au sort")
+        screen.tap("Au hasard")
 
         assertEquals(1 to 1, aroundCount to drawCount)
     }

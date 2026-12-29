@@ -950,7 +950,6 @@
     <string name="refusal_self_photo">Elle est peut-être illisible. Ton groupe voit toujours la précédente, ou tes initiales. Essaie avec une autre.</string>
     <string name="refusal_topic_title">Ce réglage n\'a pas changé</string>
     <string name="crew_members">Membres</string>
-    <string name="crew_manage">Gestion</string>
     <string name="crew_settings">Réglages</string>
     <string name="crew_settings_detail">Apparence, photos, notifications et compte</string>
     <string name="crew_offline">Hors ligne</string>
