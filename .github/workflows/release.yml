@@ -17,13 +17,28 @@ jobs:
     timeout-minutes: 45
     permissions:
       contents: write
+      actions: read
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
       - name: Préparer les notes de version
         run: ./bin/release-notes > "$RUNNER_TEMP/release-notes.md"
-      - run: JAVA_HOME="$JAVA_HOME_21_X64" ./bin/ci android
+      - name: Exiger que les contrôles de ce commit soient passés
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          passed=$(gh api --jq .total_count \
+            "repos/$GITHUB_REPOSITORY/actions/workflows/ci.yml/runs?head_sha=$GITHUB_SHA&event=push&status=success")
+          if [ "$passed" -eq 0 ]; then
+            echo "Les contrôles de $GITHUB_SHA ne sont pas passés : attendre leur fin, puis relancer." >&2
+            exit 1
+          fi
+      - name: Donner à Gradle toute la machine de GitHub
+        run: |
+          mkdir -p ~/.gradle
+          printf 'org.gradle.jvmargs=-Xmx4g -Dfile.encoding=UTF-8\norg.gradle.workers.max=4\n' \
+            >> ~/.gradle/gradle.properties
       - name: Construire l'APK signé
         env:
           BEEF_API_URL: ${{ vars.BEEF_API_URL }}

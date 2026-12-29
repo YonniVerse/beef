@@ -39,8 +39,9 @@ check_android() {
         echo "ANDROID_HOME doit pointer vers le SDK Android." >&2
         return 1
     fi
+    # Toutes les erreurs en une fois, au lieu d'un nouvel essai par outil.
     step "Android (ktlint, detekt, Lint, tests)" \
-        ./android/gradlew -p android --quiet ktlintCheck detekt lintDebug testDebugUnitTest
+        ./android/gradlew -p android --quiet --continue ktlintCheck detekt lintDebug testDebugUnitTest
 }
 
 # Même version de Node partout, sans rien installer sur le poste. Le site lit la version de l'app dans android/.
