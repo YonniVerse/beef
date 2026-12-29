@@ -25,8 +25,7 @@ private val AlbumKinds =
 class RoomAlbumRepository(
     private val database: BeefDatabase,
     private val meals: MealRepository,
-    private val files: PhotoFiles,
-    private val scheduler: SyncScheduler
+    private val files: PhotoFiles
 ) : AlbumRepository {
     private val changes = database.invalidationTracker.createFlow(
         "photos",
@@ -49,20 +48,8 @@ class RoomAlbumRepository(
 
     override suspend fun refresh(mealId: String) = meals.refresh(mealId)
 
-    /**
-     * Envoyée, la photo reste dans la base, cachée tant que la demande attend : un refus la rend donc seul. Pas encore
-     * partie, elle quitte la file, et sa copie s'efface avec les photos sans repas : son envoi a pu commencer.
-     */
     override suspend fun delete(photo: AlbumPhoto) {
-        if (!photo.isMine) return
-        database.withTransaction {
-            if (photo.isSent) {
-                database.requeue(EntryKind.DELETE_PHOTO, photo.id, body = "", photo.mealId)
-            } else {
-                database.outbox().removeEntry(EntryKind.ADD_PHOTO, photo.id, photo.mealId)
-            }
-        }
-        scheduler.request()
+        if (photo.isMine) meals.deletePhoto(photo.mealId, photo.id, photo.isSent)
     }
 
     private fun MealMemory.toMealPhotos(selfId: String, pending: List<OutboxEntity>): MealPhotos {

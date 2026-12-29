@@ -136,7 +136,7 @@ class AppServices(context: Context) {
     /** Commande touchée dans une notification, jusqu'à ce que l'app l'ouvre. */
     val orderLink = MutableStateFlow<OrderLink?>(null)
     val outingRepository: OutingRepository = RoomOutingRepository(database, syncScheduler)
-    val albumRepository: AlbumRepository = RoomAlbumRepository(database, mealRepository, photoFiles, syncScheduler)
+    val albumRepository: AlbumRepository = RoomAlbumRepository(database, mealRepository, photoFiles)
     val photoLoader = PhotoLoader(
         client.newBuilder().cache(Cache(File(context.cacheDir, "photos"), PHOTO_CACHE_BYTES)).build(),
         Dispatchers.IO

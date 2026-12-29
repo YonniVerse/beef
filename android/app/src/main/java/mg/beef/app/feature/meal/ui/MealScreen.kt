@@ -86,7 +86,7 @@ fun MealScreen(
             }
         }
 
-        is MealPane.Photo -> PhotoViewer(meal.photos, shown.photoId, close)
+        is MealPane.Photo -> PhotoViewer(meal, shown.photoId, close, viewModel::deletePhoto)
     }
 }
 

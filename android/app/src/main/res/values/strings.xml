@@ -369,7 +369,6 @@
     <string name="photo_number">Photo %1$d</string>
     <string name="photo_open">Voir en grand</string>
     <string name="photo_remove">Retirer</string>
-    <string name="photo_remove_hint">Touche une photo pour la retirer.</string>
     <string name="error_meal_place">Choisis d\'abord le lieu.</string>
     <string name="error_meal_future">Ce moment n\'est pas encore passé. Corrige le jour ou l\'heure.</string>
     <string name="error_meal_people">Un repas se partage à deux au moins. Coche ceux qui étaient là.</string>
