@@ -8,7 +8,7 @@ export const privacy = {
         {
             title: 'Ce que Beef garde',
             body: [
-                "Quand tu te connectes, Google donne à Beef ton nom, ton adresse électronique, l'adresse de ta photo de profil et un identifiant de compte. Ils servent à te reconnaître et à te montrer à ta bande. Beef ne reçoit jamais ton mot de passe.",
+                "Quand tu te connectes, Google donne à Beef ton nom, ton adresse électronique, l'adresse de ta photo de profil et un identifiant de compte. Ils servent à te reconnaître et à te montrer à ton groupe. Beef ne reçoit jamais ton mot de passe.",
                 "Le serveur garde aussi ce que tu saisis : tes repas, tes notes, tes commentaires, tes photos, tes favoris, tes sorties, et les lieux ou les plats que tu ajoutes. Si tu reçois les notifications du téléphone, il garde l'identifiant de cet appareil.",
             ],
         },
@@ -22,8 +22,8 @@ export const privacy = {
         {
             title: 'Qui voit quoi',
             body: [
-                "Ta bande voit ton nom, ta photo de profil, tes repas, tes photos et tes notes. Une note reste cachée jusqu'à ce que tout le monde ait noté, ou pendant 48 heures.",
-                "Les autres bandes voient les lieux, les plats et les prix ajoutés, sans ton nom. Les personnes qui administrent Beef voient ton nom et ton adresse électronique dans l'espace d'administration.",
+                "Ton groupe voit ton nom, ta photo de profil, tes repas, tes photos et tes notes. Une note reste cachée jusqu'à ce que tout le monde ait noté, ou pendant 48 heures.",
+                "Les autres groupes voient les lieux, les plats et les prix ajoutés, sans ton nom. Les personnes qui administrent Beef voient ton nom et ton adresse électronique dans l'espace d'administration.",
             ],
         },
         {
@@ -38,7 +38,7 @@ export const privacy = {
             body: [
                 "Tu peux le faire depuis ton profil, dans l'application. Ton nom, ton adresse électronique, le lien avec ton compte Google, tes photos et tes favoris sont effacés. Une photo déjà ouverte peut rester accessible quelque temps par son lien direct.",
                 "Beef garde au moins 30 jours une empreinte de ton identifiant Google, qui ne permet pas de le retrouver. Elle évite qu'un compte recréé remette à zéro un blocage ou une limite, et reste tant que le compte est bloqué.",
-                'Tes repas, tes notes et tes commentaires restent dans la bande, sous le nom « Ancien membre », pour ne pas fausser les moyennes.',
+                'Tes repas, tes notes et tes commentaires restent dans le groupe, sous le nom « Ancien membre », pour ne pas fausser les moyennes.',
             ],
         },
         {

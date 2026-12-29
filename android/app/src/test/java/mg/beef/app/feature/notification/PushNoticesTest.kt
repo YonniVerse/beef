@@ -90,7 +90,7 @@ class PushNoticesTest {
         assertEquals("photos", notice.channelId)
         assertEquals("Nouvelles photos", manager.getNotificationChannel("photos").name)
         assertEquals(Notification.VISIBILITY_PRIVATE, notice.visibility)
-        assertEquals("Du nouveau dans ta bande", notice.publicVersion.title())
+        assertEquals("Du nouveau dans ton groupe", notice.publicVersion.title())
         assertNull(notice.publicVersion.text())
     }
 

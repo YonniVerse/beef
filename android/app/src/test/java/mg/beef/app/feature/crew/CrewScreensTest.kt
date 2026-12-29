@@ -30,9 +30,9 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 
-private const val EMPTY_NAME = "Donne un nom à ta bande, 40 caractères au plus."
+private const val EMPTY_NAME = "Donne un nom à ton groupe, 40 caractères au plus."
 private const val PENDING = "Des saisies ne sont pas encore envoyées. Attends d'avoir du réseau, puis réessaie."
-private const val HAS_CREW = "Tu as déjà une bande"
+private const val HAS_CREW = "Tu as déjà un groupe"
 
 @RunWith(RobolectricTestRunner::class)
 @Config(application = Application::class, sdk = [36], qualifiers = "w393dp-h420dp")
@@ -63,7 +63,7 @@ class CrewScreensTest {
         screen.type("Code d'invitation", "B")
         assertTrue("L'erreur parle de l'autre champ", EMPTY_NAME in screen.texts())
 
-        screen.type("Nom de la bande", "L")
+        screen.type("Nom du groupe", "L")
         assertFalse(EMPTY_NAME in screen.texts())
     }
 
@@ -72,7 +72,7 @@ class CrewScreensTest {
         screen.show { CrewScreen(uiState, { }, { }, actions, invitedCode = "BEEF 2345") }
 
         val texts = screen.texts()
-        assertTrue(texts.toString(), texts.indexOf("Rejoindre une bande") < texts.indexOf("Créer une bande"))
+        assertTrue(texts.toString(), texts.indexOf("Rejoindre un groupe") < texts.indexOf("Créer un groupe"))
     }
 
     @Test
@@ -94,7 +94,7 @@ class CrewScreensTest {
     fun `le lien de sa propre bande le dit`() {
         screen.show { InvitationNotice(Invitation(crew.inviteCode, isNew = true), Session.InCrew(crew)) }
 
-        assertTrue(screen.texts().toString(), "Tu es déjà dans cette bande" in screen.texts())
+        assertTrue(screen.texts().toString(), "Tu es déjà dans ce groupe" in screen.texts())
     }
 
     @Test
@@ -126,7 +126,7 @@ class CrewScreensTest {
         uiState = SessionUiState(Session.InCrew(crew))
         screen.show { CrewPage(crew, uiState, actions, GoalsUiState(), emptyList(), goals, CrewExits({ }, { }), { }) }
         screen.scrollToEnd()
-        assertTrue(screen.isShown("Quitter la bande"))
+        assertTrue(screen.isShown("Quitter le groupe"))
 
         uiState = uiState.copy(status = ActionStatus(SessionAction.LEAVE_CREW, SessionError.ENTRIES_PENDING))
         screen.settle()

@@ -39,7 +39,7 @@ import org.robolectric.RuntimeEnvironment
 import org.robolectric.annotation.Config
 
 private const val AFTER = "Dessous"
-private const val WAITING = "En attente de ton pote"
+private const val WAITING = "En attente d'une deuxième personne"
 
 @RunWith(RobolectricTestRunner::class)
 @Config(application = Application::class, sdk = [36], qualifiers = "w393dp-h786dp")
@@ -117,7 +117,7 @@ class WaitingScreensTest {
         showPanel()
 
         val texts = screen.texts()
-        val order = listOf(WAITING, "BEEF 2345", "Partager le code", "Découvrir les restaurants", "Quitter la bande")
+        val order = listOf(WAITING, "BEEF 2345", "Partager le code", "Découvrir les restaurants", "Quitter le groupe")
         assertEquals(texts.toString(), order, texts.filter { it in order })
         assertFalse(texts.any { it.startsWith("Voir si") })
         screen.tap("Découvrir les restaurants")
@@ -154,7 +154,7 @@ class WaitingScreensTest {
         screen.show { TooFewDialog({ }) { inviteCount++ } }
         assertTrue(screen.texts().toString(), screen.isShown("Il faut être deux"))
 
-        screen.tap("Inviter un pote")
+        screen.tap("Inviter quelqu'un")
 
         assertEquals(1, inviteCount)
     }

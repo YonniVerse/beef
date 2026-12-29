@@ -1,6 +1,6 @@
 # Beef
 
-Beef est un carnet de repas pour les bandes de potes qui veulent goûter toute leur ville. La première est Diego Suarez, à
+Beef est un carnet de repas pour les groupes d'amis qui veulent goûter toute leur ville. La première est Diego Suarez, à
 Madagascar. Le but est de goûter toute la carte de chaque restaurant, plat par plat. Chacun note de son côté et les notes se
 découvrent en même temps.
 
