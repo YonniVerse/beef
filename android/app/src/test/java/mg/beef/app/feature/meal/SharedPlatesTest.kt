@@ -86,11 +86,22 @@ class SharedPlatesTest {
     @Test
     fun `sur la table, un plat partagé compte une fois et deux plats pareils comptent deux fois`() {
         val meal = Meal(
-            "m1", "ben", "p1", "Su e Giù", LocalDateTime.of(2026, 12, 12, 19, 30), MealMode.ON_SITE, "ana",
+            "m1",
+            "ben",
+            "p1",
+            "Su e Giù",
+            LocalDateTime.of(2026, 12, 12, 19, 30),
+            MealMode.ON_SITE,
+            "ana",
             nobodyAte.fillPlates("ben", reineWith("ana"), senderId = "ben")
                 .fillPlates("chloé", listOf(reine), senderId = "chloé")
         )
 
-        assertEquals(listOf(listOf("ana", "ben"), listOf("chloé")), meal.plates().map { plate -> plate.eaters.map { it.id } })
+        assertEquals(
+            listOf(listOf("ana", "ben"), listOf("chloé")),
+            meal.plates().map { plate ->
+                plate.eaters.map { it.id }
+            }
+        )
     }
 }

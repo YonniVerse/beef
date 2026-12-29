@@ -3,24 +3,21 @@ package mg.beef.app.feature.meal.ui
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import mg.beef.app.R
-import mg.beef.app.core.ui.BeefText
 import mg.beef.app.core.ui.ColorPair
 import mg.beef.app.feature.meal.domain.Meal
 import mg.beef.app.feature.meal.domain.MealStage
 import mg.beef.app.feature.menu.ui.ariary
 
-/** Mode, attente, frais et endroit : des faits, visibles tout de suite. */
+/** Attente, frais et endroit : des faits, visibles tout de suite. */
 @Composable
 fun MealFactLines(meal: Meal) {
     val facts = meal.extras
     val lines = listOfNotNull(
-        stringResource(meal.mode.label),
         meal.spotName?.let { stringResource(R.string.fact_spot, it) },
         facts.waitMinutes?.let { stringResource(R.string.fact_wait, it) },
         facts.packagingFee?.let { stringResource(R.string.fact_packaging, ariary(it)) },
@@ -50,9 +47,11 @@ fun MealStatus(meal: Meal) {
 
         missing.isEmpty() || deadline == null -> stringResource(R.string.status_waiting_server)
 
-        else -> pluralStringResource(R.plurals.status_waiting, meal.missingRaters.size, missing, deadline)
+        meal.self == null -> stringResource(R.string.status_waiting, missing, deadline)
+
+        else -> stringResource(R.string.status_waiting_rated, missing, deadline)
     }
-    Text(text, Modifier.semantics { liveRegion = LiveRegionMode.Polite }, style = BeefText.action)
+    Text(text, Modifier.semantics { liveRegion = LiveRegionMode.Polite }, color = ColorPair.SECONDARY.foreground)
 }
 
 /** Une note commencée dont un plat a changé depuis ne demande que ce qui manque. */

@@ -21,6 +21,7 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import mg.beef.app.R
+import mg.beef.app.feature.meal.ui.label
 
 /** Choix qui passent à la ligne, sous leur libellé. */
 @Composable
@@ -34,10 +35,10 @@ fun ChoiceRow(label: String, modifier: Modifier = Modifier, choices: @Composable
     }
 }
 
-/** [modifier] porte l'appui et le rôle, dans la forme arrondie. */
+/** [modifier] porte l'appui et le rôle, dans la forme arrondie. [rest] : ses couleurs quand il n'est pas choisi. */
 @Composable
-fun ChoiceChip(label: String, isSelected: Boolean, modifier: Modifier = Modifier) {
-    val colors = if (isSelected) ColorPair.SELECTED else ColorPair.FIELD
+fun ChoiceChip(label: String, isSelected: Boolean, modifier: Modifier = Modifier, rest: ColorPair = ColorPair.FIELD) {
+    val colors = if (isSelected) ColorPair.SELECTED else rest
     Box(
         contentAlignment = Alignment.Center,
         modifier = Modifier

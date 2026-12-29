@@ -22,4 +22,5 @@ fun List<DishChoice>.toggleCompanion(dishId: String, personId: String): List<Dis
 }
 
 /** Une personne partie ne partage plus rien. */
-fun List<DishChoice>.without(personId: String): List<DishChoice> = map { it.copy(sharedWith = it.sharedWith - personId) }
+fun List<DishChoice>.without(personId: String): List<DishChoice> =
+    map { it.copy(sharedWith = it.sharedWith - personId) }

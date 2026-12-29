@@ -13,6 +13,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import kotlinx.coroutines.flow.map
 import kotlinx.serialization.json.Json
 import mg.beef.app.R
 import mg.beef.app.core.ui.BeefButton
@@ -24,6 +25,8 @@ import mg.beef.app.feature.meal.domain.DishChoice
 import mg.beef.app.feature.meal.domain.Meal
 import mg.beef.app.feature.meal.domain.canClearShare
 import mg.beef.app.feature.menu.domain.Dish
+import mg.beef.app.feature.session.domain.Crew
+import mg.beef.app.feature.session.domain.CrewMember
 
 private val ChoicesSaver = Saver<List<DishChoice>, String>(
     save = { Json.encodeToString(it) },
@@ -36,6 +39,7 @@ fun ShareScreen(
     meal: Meal,
     personId: String,
     menu: List<Dish>,
+    crew: Crew,
     onClose: () -> Unit,
     onAddDish: () -> Unit,
     onSave: (List<DishChoice>) -> Unit
@@ -61,7 +65,8 @@ fun ShareScreen(
             })
         }
     ) {
-        DishPicker(menu, chosen, onChange = { chosen = it }, onAddDish) {
+        val table = DishTable(personId, meal.people.map { CrewMember(it.id, it.name) }, crew)
+        DishPicker(menu, chosen, table, onChange = { chosen = it }, onAddDish) {
             Column(Modifier.padding(bottom = 16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 val reason = if (isSelf) R.string.share_reason else R.string.share_reason_for
                 Text(stringResource(reason), color = ColorPair.SECONDARY.foreground)

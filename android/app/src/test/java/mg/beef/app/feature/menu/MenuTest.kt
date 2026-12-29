@@ -8,6 +8,7 @@ import mg.beef.app.feature.menu.domain.DishSize
 import mg.beef.app.feature.menu.domain.MenuRow
 import mg.beef.app.feature.menu.domain.TypedSize
 import mg.beef.app.feature.menu.domain.parsePrice
+import mg.beef.app.feature.menu.domain.toChooseFrom
 import mg.beef.app.feature.menu.domain.toMenuRows
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -78,5 +79,14 @@ class MenuTest {
         assertNull(parsePrice(""))
         assertNull(parsePrice("-5"))
         assertNull(parsePrice("100000001"))
+    }
+
+    @Test
+    fun `un plat retiré ne se propose plus, sauf à qui l'a déjà choisi`() {
+        val old = Dish("ancien", "Tacos poulet ou zébu", isRetired = true)
+        val menu = listOf(old, Dish("poulet", "Tacos poulet"))
+
+        assertEquals(listOf("poulet"), menu.toChooseFrom(emptySet()).map { it.id })
+        assertEquals(menu, menu.toChooseFrom(setOf("ancien")))
     }
 }

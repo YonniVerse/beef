@@ -34,7 +34,9 @@ data class Dish(
     val isTasted: Boolean = false,
     val rating: Double? = null,
     /** Dernier changement de prix par quelqu'un. Vide pour une carte importée et jamais corrigée. */
-    val priceChangedAt: Long? = null
+    val priceChangedAt: Long? = null,
+    /** Retiré de la carte : il garde ses notes, mais ne se choisit plus. */
+    val isRetired: Boolean = false
 ) {
     // Préparé une fois avec la carte, et non à chaque lettre tapée dans la recherche.
     private val searchText = "$name $ingredients ${section.orEmpty()}".toSearchText()
@@ -44,3 +46,6 @@ data class Dish(
     /** [query] est déjà passé par [toSearchText]. Chaque mot doit s'y trouver. */
     fun matches(query: String): Boolean = query.split(' ').all { it in searchText }
 }
+
+/** Les plats à proposer. Un plat retiré reste pour qui l'a déjà choisi, sinon son repas ne se corrigerait plus. */
+fun List<Dish>.toChooseFrom(chosenIds: Set<String>): List<Dish> = filter { !it.isRetired || it.id in chosenIds }

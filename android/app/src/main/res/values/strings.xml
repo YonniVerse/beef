@@ -315,24 +315,35 @@
     <string name="error_dish_already_known">Un plat de cette carte porte déjà ce nom.</string>
 
     <string name="record_meal_here">Ajouter un repas ici</string>
-    <string name="record_continue">Continuer</string>
+    <string name="step_position">Étape %1$d sur %2$d</string>
+    <string name="record_choose_dishes">Choisir les plats</string>
+    <string name="record_continue_empty">Continuer sans plat</string>
+    <plurals name="record_continue_dishes">
+        <item quantity="one">Continuer avec %1$d plat</item>
+        <item quantity="many">Continuer avec %1$d plats</item>
+        <item quantity="other">Continuer avec %1$d plats</item>
+    </plurals>
     <string name="record_back">Revenir en arrière</string>
     <string name="record_save">Enregistrer le repas</string>
     <string name="record_restart">Recommencer à zéro</string>
     <string name="record_place_label">Lieu</string>
     <string name="record_place_missing">Choisir le lieu</string>
+    <string name="record_place_missing_title">Vous êtes où ?</string>
+    <string name="record_place_change">Changer</string>
+    <string name="record_moment_label">Moment</string>
+    <string name="record_moment_title">C\'était quand ?</string>
+    <string name="record_mode_label">Façon de manger</string>
+    <string name="record_mode_title">Sur place ou à emporter ?</string>
+    <string name="record_pill_done">C\'est bon</string>
+    <string name="record_people_title">Qui est à table ?</string>
+    <string name="record_photo_title">Montre-nous ça</string>
     <string name="record_change_accessible">%1$s, %2$s, changer</string>
     <string name="record_choose_accessible">%1$s, choisir le lieu</string>
     <string name="record_day_label">Jour</string>
     <string name="record_hour_label">Heure</string>
     <string name="moment_choose">Choisir</string>
     <string name="moment_cancel">Annuler</string>
-    <string name="record_people_label">Qui était là</string>
-    <string name="record_dishes_title">Tes plats</string>
-    <string name="record_eater_label">Les plats de qui ?</string>
-    <string name="record_eater">%1$s, %2$d</string>
     <string name="record_size">Taille</string>
-    <string name="record_proof_title">La preuve</string>
     <string name="mode_on_site">Sur place</string>
     <string name="mode_takeaway">À emporter</string>
     <string name="mode_delivery">Livré</string>
@@ -349,20 +360,17 @@
     <string name="extras_spot_missing">Choisir un endroit</string>
     <string name="extras_optional">Remplis seulement ce que tu sais.</string>
 
-    <string name="proof_position_title">Ta position</string>
-    <string name="proof_position_reason">Si tu es encore sur place, ta position suffit. Elle reste sur ton téléphone.</string>
+    <string name="proof_position_reason">Pas de photo ? Si tu es encore sur place, ta position suffit.</string>
     <string name="proof_position_searching">Recherche de ta position.</string>
-    <string name="proof_position_found">Tu es bien sur place. La preuve est faite.</string>
+    <string name="proof_position_found">Tu es bien sur place. Une photo, c\'est en plus.</string>
     <string name="proof_position_far">Tu n\'es pas à côté de ce lieu. Ajoute une photo du repas.</string>
     <string name="proof_position_missing">Position introuvable. Réessaie dehors, ou ajoute une photo du repas.</string>
     <string name="proof_position_refused">Beef n\'a pas accès à ta position. Ajoute une photo du repas.</string>
     <string name="proof_position_action">Utiliser ma position</string>
-    <string name="proof_photo_reason">Une photo du repas sert aussi de preuve. Sa position est retirée avant l\'envoi.</string>
-    <string name="proof_delivery_reason">Pour une livraison, une photo du repas sert de preuve. Sa position est retirée avant l\'envoi.</string>
     <string name="photos_title">Photos</string>
     <string name="photos_pending">Des photos attendent encore leur envoi.</string>
     <string name="photo_take">Prendre une photo</string>
-    <string name="photo_choose">En choisir</string>
+    <string name="photo_choose">Galerie</string>
     <string name="photo_choose_one">En choisir une</string>
     <string name="photo_importing">Préparation en cours</string>
     <string name="photo_unreadable">Une photo n\'a pas pu être lue. Essaie avec une autre.</string>
@@ -372,12 +380,28 @@
     <string name="error_meal_place">Choisis d\'abord le lieu.</string>
     <string name="error_meal_future">Ce moment n\'est pas encore passé. Corrige le jour ou l\'heure.</string>
     <string name="error_meal_people">Un repas se partage à deux au moins. Coche ceux qui étaient là.</string>
-    <string name="proof_delivery_title">Une photo du repas</string>
     <string name="error_meal_photo">Ajoute une photo du repas.</string>
-    <string name="error_meal_proof">Il manque une preuve : ta position sur place, ou une photo du repas.</string>
+    <string name="error_meal_proof">Ajoute une photo du repas, ou utilise ta position sur place.</string>
 
     <string name="meal_moment">%1$s à %2$s</string>
-    <string name="meal_dishes_title">Ce que vous avez mangé</string>
+    <string name="meal_moment_mode">%1$s, %2$s</string>
+    <string name="meal_edit">Modifier</string>
+    <string name="meal_edit_title">Modifier le repas</string>
+    <string name="table_title">Sur la table</string>
+    <string name="table_add">Ajouter</string>
+    <string name="plate_for">Pour %1$s</string>
+    <string name="plate_for_me">Pour toi</string>
+    <string name="plate_shared">À %1$s</string>
+    <!-- À partir de deux personnes. -->
+    <string-array name="eater_counts">
+        <item>deux</item>
+        <item>trois</item>
+        <item>quatre</item>
+        <item>cinq</item>
+        <item>six</item>
+    </string-array>
+    <string name="plate_join">J\'en ai mangé aussi</string>
+    <string name="plate_join_spoken">J\'ai mangé aussi : %1$s</string>
     <string name="fact_spot">Mangé à : %1$s</string>
     <string name="fact_wait">Attente : %1$d min</string>
     <string name="fact_packaging">Emballage : %1$s</string>
@@ -387,11 +411,8 @@
     <string name="status_meal_pending">Le repas partira au retour du réseau. Les notes arriveront ensuite.</string>
     <string name="status_rating_pending">Ta note partira au retour du réseau. Les autres arriveront ensuite.</string>
     <string name="status_waiting_server">Les notes arriveront dès que le serveur les donnera.</string>
-    <plurals name="status_waiting">
-        <item quantity="one">On attend la note de %1$s. Sans elle, les notes s\'ouvriront le %2$s.</item>
-        <item quantity="many">On attend les notes de %1$s. Sans elles, les notes s\'ouvriront le %2$s.</item>
-        <item quantity="other">On attend les notes de %1$s. Sans elles, les notes s\'ouvriront le %2$s.</item>
-    </plurals>
+    <string name="status_waiting">On attend %1$s. Au plus tard, les notes s\'ouvrent le %2$s.</string>
+    <string name="status_waiting_rated">Tu as noté. On attend %1$s. Au plus tard, les notes s\'ouvrent le %2$s.</string>
 
     <string name="criterion_quantity">Quantité</string>
     <string name="criterion_price">Rapport qualité-prix</string>
@@ -399,11 +420,16 @@
     <string name="criterion_welcome">Accueil</string>
     <string name="criterion_service">Service</string>
     <string name="rating_open">Noter ce repas</string>
-    <string name="rating_correct">Corriger ma note</string>
-    <string name="rating_title">Ta note</string>
-    <string name="rating_reason">De 1 à 5. Les autres la verront quand tout le monde aura noté.</string>
-    <string name="rating_taste_title">Le goût de tes plats</string>
-    <string name="rating_meal_title">Le repas</string>
+    <string name="rating_correct">Changer ma note</string>
+    <string name="rating_dish_title">%1$s, c\'était comment ?</string>
+    <string name="rating_dish_hint">Alors ?</string>
+    <string name="rating_next_dish">Et %1$s ?</string>
+    <string name="rating_next_meal">Et le reste du repas</string>
+    <string name="rating_last">Tout le monde a noté. Il ne manque que toi.</string>
+    <string name="rating_secret_pair">%1$s verra ta note après avoir donné la sienne.</string>
+    <string name="rating_secret">Les autres verront ta note quand tout le monde aura noté.</string>
+    <string name="error_rating_dish">Donne d\'abord une note à ce plat.</string>
+    <string name="rating_meal_title">Le reste du repas</string>
     <string name="rating_comment_label">Commentaire, si tu veux</string>
     <string name="rating_save">Enregistrer ma note</string>
     <string name="rating_missing">%1$s : à noter</string>
@@ -440,9 +466,13 @@
         <item>Très bon prix</item>
     </string-array>
     <string name="score_missing">Pas noté</string>
-    <string name="ratings_title">Les plats</string>
     <string name="ratings_comments_title">Les commentaires</string>
-    <string name="ratings_line">%1$s %2$s</string>
+    <string name="ratings_line">%1$s %2$d</string>
+    <string name="ratings_missing">Pas noté : %1$s</string>
+    <string name="verdict_split">%1$s : pas d\'accord !</string>
+    <string name="verdict_close">Presque d\'accord</string>
+    <string name="verdict_same">Tous d\'accord !</string>
+    <string name="verdict_unknown">Vos notes</string>
     <string name="ratings_comment">« %1$s »</string>
     <string name="meal_reveal_open">Ouvrir la révélation</string>
     <string name="reveal_open">Voir les notes</string>
@@ -463,8 +493,6 @@
         <item quantity="other">%1$d personnes ont noté.</item>
     </plurals>
 
-    <string name="record_dishes_reason">Choisis tes plats, ou fais-le plus tard. Les autres rempliront les leurs.</string>
-    <string name="record_help">Choisir aussi pour un autre</string>
     <string name="status_to_fill">Choisis tes plats, puis note-les pour voir les notes des autres.</string>
     <string name="status_to_fill_late">Les notes sont déjà ouvertes. Choisis tes plats, puis note-les pour les voir.</string>
     <string name="status_to_rate_late">Les notes sont déjà ouvertes. Donne les tiennes pour les voir.</string>
@@ -477,16 +505,17 @@
     <string name="share_title">Tes plats</string>
     <string name="share_title_for">Les plats de %1$s</string>
     <string name="share_reason">Toute la table les verra, sans tes notes.</string>
+    <string name="share_question">À partager ?</string>
+    <string name="share_with">Partagé avec %1$s</string>
+    <string name="share_with_me">toi</string>
     <string name="share_reason_for">Pour dépanner. Dès que cette personne remplira ses plats, sa version remplacera la tienne.</string>
     <string name="share_save">Enregistrer ces plats</string>
     <string name="share_clear">Retirer tous mes plats</string>
     <string name="error_share_empty">Choisis au moins un plat.</string>
-    <string name="share_empty">Aucun plat choisi pour l\'instant.</string>
-    <string name="share_filled_by">Plats choisis par %1$s</string>
-    <string name="share_filled_by_me">Plats choisis par toi</string>
-    <string name="share_filled_by_someone">Plats choisis par quelqu\'un d\'autre</string>
-    <string name="share_take_too">Moi aussi</string>
-    <string name="share_take_too_spoken">Moi aussi, j\'ai mangé : %1$s</string>
+    <string name="share_empty">%1$s n\'a encore rien choisi.</string>
+    <string name="share_filled_by">Choisi par %1$s</string>
+    <string name="share_filled_by_me">Choisi par toi</string>
+    <string name="share_filled_by_someone">Choisi par quelqu\'un d\'autre</string>
     <string name="presence_join">J\'y étais</string>
     <string name="presence_leave">Je n\'y étais pas</string>
     <string name="facts_open">Corriger l\'heure ou les détails</string>

@@ -105,5 +105,6 @@ fun MenuItemProgress.toDish() = Dish(
     isCounted = item.isCounted,
     isTasted = isTasted,
     rating = average,
-    priceChangedAt = item.priceChangedAt
+    priceChangedAt = item.priceChangedAt,
+    isRetired = item.isRetired
 )

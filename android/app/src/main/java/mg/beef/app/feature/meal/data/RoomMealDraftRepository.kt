@@ -134,7 +134,7 @@ class RoomMealDraftRepository(
     }
 }
 
-/** Les plats partagés arrivent aussi chez les autres, comme le serveur le fera. Leur nom de plat se lit dans la carte. */
+/** Les plats partagés arrivent aussi chez les autres, comme chez le serveur. Leur nom se lit dans la carte. */
 private fun List<NewParticipantPayload>.toPeople(authorId: String, nameOf: (String) -> String): List<MealPerson> {
     val nobodyAte = map { MealPerson(it.id, nameOf(it.id)) }
     return filter { it.dishes.isNotEmpty() }.fold(nobodyAte) { people, (personId, dishes) ->

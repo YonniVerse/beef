@@ -8,9 +8,12 @@ import mg.beef.app.feature.meal.domain.MealMode
 import mg.beef.app.feature.meal.domain.MealPerson
 import mg.beef.app.feature.meal.domain.MealRating
 import mg.beef.app.feature.meal.domain.MealStage
+import mg.beef.app.feature.meal.domain.Mood
 import mg.beef.app.feature.meal.domain.RatingDraft
+import mg.beef.app.feature.meal.domain.Verdict
 import mg.beef.app.feature.meal.domain.canCorrectRating
 import mg.beef.app.feature.meal.domain.toReveal
+import mg.beef.app.feature.meal.domain.verdict
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
@@ -108,5 +111,20 @@ class MealTest {
         assertEquals(4.0, tie.average ?: 0.0, 0.0)
         assertNull(tie.favorite)
         assertNull(meal.copy(ratings = listOf(ratingOf("ana", 4))).toReveal().favorite)
+    }
+
+    @Test
+    fun `le plat qui divise se nomme, à deux points d'écart`() {
+        fun verdict(anaScore: Int, benScore: Int): Verdict {
+            val ratings = listOf("ana" to anaScore, "ben" to benScore).map { (id, score) ->
+                MealRating(id, mapOf("reine" to score), emptyMap())
+            }
+            return meal.copy(ratings = ratings).verdict()
+        }
+
+        assertEquals(Verdict(Mood.SPLIT, reine), verdict(5, 3))
+        assertEquals(Verdict(Mood.CLOSE), verdict(5, 4))
+        assertEquals(Verdict(Mood.SAME), verdict(5, 5))
+        assertEquals(Verdict(Mood.UNKNOWN), meal.verdict())
     }
 }
