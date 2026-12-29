@@ -659,14 +659,28 @@
           "note": "Servi avec des frites"
         },
         {
-          "name": "Panini Giù",
+          "name": "Panini Giù viande hachée",
           "prices": [
             {
               "label": null,
               "price": 28000
             }
           ],
-          "ingredients": "Viande hachée ou poulet, crème fraîche, mozzarella, tomate, oignons, salade",
+          "ingredients": "Viande hachée, crème fraîche, mozzarella, tomate, oignons, salade",
+          "tags": [
+            "sans porc"
+          ],
+          "note": "Servi avec des frites"
+        },
+        {
+          "name": "Panini Giù poulet",
+          "prices": [
+            {
+              "label": null,
+              "price": 28000
+            }
+          ],
+          "ingredients": "Poulet, crème fraîche, mozzarella, tomate, oignons, salade",
           "tags": [
             "sans porc"
           ],
@@ -919,7 +933,16 @@
       "isCounted": false,
       "items": [
         {
-          "name": "Thé chaud ou tisane",
+          "name": "Thé chaud",
+          "prices": [
+            {
+              "label": null,
+              "price": 5000
+            }
+          ]
+        },
+        {
+          "name": "Tisane",
           "prices": [
             {
               "label": null,
@@ -1437,7 +1460,16 @@
           ]
         },
         {
-          "name": "Martini Bianco ou Rosso",
+          "name": "Martini Bianco",
+          "prices": [
+            {
+              "label": null,
+              "price": 13000
+            }
+          ]
+        },
+        {
+          "name": "Martini Rosso",
           "prices": [
             {
               "label": null,
@@ -1455,7 +1487,16 @@
           ]
         },
         {
-          "name": "Whisky J&B ou Johnnie Walker",
+          "name": "Whisky J&B",
+          "prices": [
+            {
+              "label": null,
+              "price": 15000
+            }
+          ]
+        },
+        {
+          "name": "Whisky Johnnie Walker",
           "prices": [
             {
               "label": null,
