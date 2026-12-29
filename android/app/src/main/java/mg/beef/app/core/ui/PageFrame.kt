@@ -24,13 +24,15 @@ import mg.beef.app.R
 
 private const val MAX_TITLE_LINES = 2
 
-/** Page claire posée sur l'écran : fermeture en haut, contenu qui défile, action principale en bas. */
+/**
+ * Page claire posée sur l'écran : fermeture en haut, contenu qui défile, action principale en bas. Sans [title],
+ * la page porte le sien.
+ */
 @Composable
 fun PageFrame(
-    title: String,
+    title: String?,
     onClose: () -> Unit,
     modifier: Modifier = Modifier,
-    titleAction: (@Composable () -> Unit)? = null,
     trailing: (@Composable () -> Unit)? = null,
     action: @Composable ColumnScope.() -> Unit = {},
     content: @Composable () -> Unit
@@ -49,15 +51,16 @@ fun PageFrame(
             modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 10.dp)
         ) {
             RoundButton(R.drawable.ic_close, stringResource(R.string.close_action), onClose)
-            Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.weight(1f)) {
-                Text(
-                    text = title,
-                    modifier = Modifier.weight(1f, fill = false).semantics { heading() },
-                    style = BeefText.sheetTitle,
-                    maxLines = MAX_TITLE_LINES,
-                    overflow = TextOverflow.Ellipsis
-                )
-                titleAction?.invoke()
+            Box(Modifier.weight(1f)) {
+                title?.let {
+                    Text(
+                        text = it,
+                        modifier = Modifier.semantics { heading() },
+                        style = BeefText.sheetTitle,
+                        maxLines = MAX_TITLE_LINES,
+                        overflow = TextOverflow.Ellipsis
+                    )
+                }
             }
             trailing?.invoke()
         }

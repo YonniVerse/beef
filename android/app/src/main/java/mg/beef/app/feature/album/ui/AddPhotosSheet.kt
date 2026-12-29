@@ -65,7 +65,7 @@ private fun MealChoice(meals: List<MealPhotos>, photoCount: Int, onChoose: (Stri
             val moment = meal.eatenAt.momentText()
             val room = pluralStringResource(R.plurals.photos_room, meal.photoRoom, meal.photoRoom)
             val detail = if (photoCount > meal.photoRoom) "$moment\n$room" else moment
-            LinkRow(meal.placeName, detail, onOpen = { onChoose(meal.mealId) }, showArrow = true)
+            LinkRow(meal.placeName, onOpen = { onChoose(meal.mealId) }, detail = detail)
         }
     }
     if (meals.size > shownCount) {

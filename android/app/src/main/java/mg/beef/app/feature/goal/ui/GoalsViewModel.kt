@@ -13,6 +13,8 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import mg.beef.app.BeefApplication
+import mg.beef.app.feature.album.domain.AlbumRepository
+import mg.beef.app.feature.album.domain.MealPhotos
 import mg.beef.app.feature.goal.domain.Goal
 import mg.beef.app.feature.goal.domain.GoalPlan
 import mg.beef.app.feature.goal.domain.GoalRepository
@@ -23,15 +25,18 @@ import mg.beef.app.feature.profile.domain.ProfileRepository
 data class GoalsUiState(
     val goals: List<Goal> = emptyList(),
     val nextOutingAt: Long? = null,
-    val figures: CrewFigures? = null
+    val figures: CrewFigures? = null,
+    val meals: List<MealPhotos> = emptyList()
 )
 
-/** Objectifs et chiffres de la bande, pour sa page. */
-class GoalsViewModel(private val repository: GoalRepository, profile: ProfileRepository) : ViewModel() {
+/** Objectifs, chiffres et photos de la bande, pour sa page. */
+class GoalsViewModel(private val repository: GoalRepository, profile: ProfileRepository, album: AlbumRepository) :
+    ViewModel() {
     val uiState: StateFlow<GoalsUiState> = combine(
         repository.goals.map { it to repository.nextOutingAt() },
-        profile.crewFigures
-    ) { (goals, nextOutingAt), figures -> GoalsUiState(goals, nextOutingAt, figures) }
+        profile.crewFigures,
+        album.meals()
+    ) { (goals, nextOutingAt), figures, meals -> GoalsUiState(goals, nextOutingAt, figures, meals) }
         .stateIn(viewModelScope, SharingStarted.Eagerly, GoalsUiState())
 
     /** Sans [edited], un nouvel objectif. */
@@ -47,7 +52,7 @@ class GoalsViewModel(private val repository: GoalRepository, profile: ProfileRep
         val Factory = viewModelFactory {
             initializer {
                 val services = (this[APPLICATION_KEY] as BeefApplication).services
-                GoalsViewModel(services.goalRepository, services.profileRepository)
+                GoalsViewModel(services.goalRepository, services.profileRepository, services.albumRepository)
             }
         }
     }

@@ -1,6 +1,5 @@
 package mg.beef.app.core.ui
 
-import androidx.annotation.DrawableRes
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -13,18 +12,15 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.graphicsLayer
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 
 private val KnobTravel = 20.dp
-private val RowIconSize = 20.dp
 
 /** Réglage qui s'applique tout de suite. Toute la ligne se touche. */
 @Composable
@@ -33,8 +29,7 @@ fun SwitchRow(
     isOn: Boolean,
     onChange: (Boolean) -> Unit,
     modifier: Modifier = Modifier,
-    reason: String? = null,
-    @DrawableRes icon: Int? = null
+    reason: String? = null
 ) {
     Row(
         horizontalArrangement = Arrangement.spacedBy(12.dp),
@@ -45,14 +40,6 @@ fun SwitchRow(
             .heightIn(min = 56.dp)
             .padding(vertical = 8.dp)
     ) {
-        icon?.let {
-            Icon(
-                painterResource(it),
-                contentDescription = null,
-                tint = ColorPair.SECONDARY.foreground,
-                modifier = Modifier.size(RowIconSize)
-            )
-        }
         Column(Modifier.weight(1f)) {
             Text(label, style = if (reason == null) BeefText.body else BeefText.label)
             reason?.let { Text(it, color = ColorPair.SECONDARY.foreground) }

@@ -142,8 +142,7 @@ private fun ViewerFooter(name: String, onChangePhoto: (() -> Unit)?, modifier: M
             BeefButton(
                 text = stringResource(R.string.profile_photo_change),
                 onClick = it,
-                style = ButtonStyle.QUIET_ON_TINT,
-                icon = R.drawable.ic_image
+                style = ButtonStyle.QUIET_ON_TINT
             )
         }
     }

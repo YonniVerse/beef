@@ -16,6 +16,7 @@ import mg.beef.app.core.domain.EntryKind
 import mg.beef.app.core.sync.SyncOutcome
 import mg.beef.app.feature.profile.data.RoomProfileRepository
 import mg.beef.app.feature.profile.domain.CrewFigures
+import mg.beef.app.feature.profile.domain.FavoriteDish
 import mg.beef.app.feature.profile.domain.NotificationTopic
 import mg.beef.app.feature.profile.domain.PersonFigures
 import mg.beef.app.feature.profile.domain.PersonName
@@ -79,6 +80,18 @@ class ProfileSendingTest {
         assertEquals(PersonFigures(2, 1, 1), runBlocking { repository.figuresOf("u2").first() })
         assertEquals(CrewFigures(2, 1, 1, 1), runBlocking { repository.crewFigures.first() })
     }
+
+    @Test
+    fun `le plat préféré vient de mes notes, avec une photo de ce repas`() {
+        val mine = runBlocking { repository.favoriteDishOf(USER_ID).first() }
+
+        assertEquals(4 to "https://x/f1", mine?.taste to photoOfMeal("m1"))
+        assertNull("Une note cachée ne compte pas", runBlocking { repository.favoriteDishOf("u2").first() })
+    }
+
+    private fun photoOfMeal(id: String) = runBlocking {
+        phone.database.profiles.observeFavoriteDish(USER_ID, FavoriteDish.MINIMUM_TASTE).first()
+    }?.takeIf { it.mealId == id }?.photo
 
     @Test
     fun `les réglages manquent tant qu'ils ne sont pas reçus, puis restent hors ligne`() {

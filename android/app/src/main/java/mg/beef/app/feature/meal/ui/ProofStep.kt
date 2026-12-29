@@ -77,8 +77,7 @@ private fun PositionProof(draft: MealDraft, position: PositionStatus, onLocate: 
                 text = stringResource(R.string.proof_position_action),
                 onClick = onLocate,
                 isEnabled = position != PositionStatus.SEARCHING,
-                style = ButtonStyle.QUIET,
-                icon = R.drawable.ic_locate
+                style = ButtonStyle.QUIET
             )
         }
     }

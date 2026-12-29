@@ -10,7 +10,7 @@ class ProfileActions(
     val onClose: () -> Unit,
     val identity: IdentityActions,
     val settings: SettingsActions,
-    val onOpenCrew: () -> Unit,
+    val onOpenMeal: (String) -> Unit,
     val onOpenAbout: () -> Unit,
     val onOpenSettings: () -> Unit = { }
 )

@@ -721,8 +721,8 @@
         <item>onze</item>
         <item>douze</item>
     </string-array>
-    <string name="goals_done_short">Fait</string>
     <string name="goals_title">Vos objectifs</string>
+    <string name="goals_add">Ajouter</string>
     <string name="goals_title_short">Objectifs</string>
     <string name="goals_empty">Une sortie par mois, toute une carte à goûter : choisissez ce que vous voulez atteindre ensemble.</string>
     <string name="goal_choose">Choisir un objectif</string>
@@ -844,7 +844,6 @@
     </plurals>
 
     <!-- Profil et groupe -->
-    <string name="profile_title">Ton profil</string>
     <string name="profile_name">Ton nom</string>
     <string name="profile_photo_open">Voir la photo de %1$s</string>
     <string name="profile_photo_change">Changer la photo</string>
@@ -863,12 +862,22 @@
     <string name="crop_down">Déplacer vers le bas</string>
     <string name="crop_right">Déplacer vers la droite</string>
     <string name="crop_use">Utiliser cette photo</string>
-    <string name="profile_rename">Changer le nom</string>
     <string name="profile_rename_save">Enregistrer ce nom</string>
     <string name="error_invalid_person_name">Écris un nom de 1 à 40 lettres.</string>
     <string name="profile_figures">Tes repas</string>
+    <string name="profile_figures_detail">Tu as goûté %1$s.</string>
+    <string name="profile_figures_detail_photos">Tu as goûté %1$s et ajouté %2$s à l\'album.</string>
+    <string name="profile_favorite">Ton plat préféré</string>
+    <string name="profile_favorite_detail">%1$s, tu lui as mis %2$d</string>
+    <string name="profile_edit">Modifier</string>
+    <string name="profile_edit_title">Modifier ton profil</string>
+    <string name="profile_in_crew">Dans %1$s</string>
+    <string name="profile_with_friends">Dans %1$s, avec %2$s</string>
+    <string name="profile_with_many_friends">Dans %1$s, avec %2$d amis</string>
     <string name="theme_title">Apparence</string>
-    <string name="theme_phone">Comme le téléphone</string>
+    <string name="theme_phone">Téléphone</string>
+    <string name="theme_phone_short">Auto</string>
+    <string name="theme_phone_spoken">Comme le téléphone</string>
     <string name="theme_light">Clair</string>
     <string name="theme_dark">Sombre</string>
     <string name="colors_title">Couleurs</string>
@@ -896,11 +905,9 @@
     <string name="topic_outings">Sorties proposées ou modifiées</string>
     <string name="topic_members">Nouveaux membres</string>
     <string name="topic_photos">Nouvelles photos</string>
-    <string name="profile_crew">Ton groupe</string>
     <string name="profile_account">Compte</string>
     <string name="profile_sign_out">Se déconnecter</string>
     <string name="profile_about">À propos</string>
-    <string name="profile_version">Beef, version %1$s</string>
     <string name="about_title">À propos</string>
     <string name="about_brand">Beef</string>
     <string name="about_tagline">Note tes restos avec tes amis.</string>
@@ -949,16 +956,19 @@
     <string name="refusal_self_photo_title">Ta photo de profil n\'a pas changé</string>
     <string name="refusal_self_photo">Elle est peut-être illisible. Ton groupe voit toujours la précédente, ou tes initiales. Essaie avec une autre.</string>
     <string name="refusal_topic_title">Ce réglage n\'a pas changé</string>
-    <string name="crew_members">Membres</string>
     <string name="crew_settings">Réglages</string>
-    <string name="crew_settings_detail">Apparence, photos, notifications et compte</string>
     <string name="crew_offline">Hors ligne</string>
-    <string name="crew_open_profile">Voir ton profil</string>
-    <string name="crew_invite_code">Code %1$s</string>
-    <string name="crew_invite_share">Partager</string>
-    <string name="crew_figures">Vos chiffres</string>
-    <string name="crew_created_date">Groupe créé le %1$s</string>
-    <string name="crew_rename">Changer le nom</string>
+    <string name="crew_open_profile">Ton profil</string>
+    <string name="crew_created_date">Ensemble depuis le %1$s</string>
+    <string name="crew_self">Toi</string>
+    <string name="crew_invite_short">Inviter</string>
+    <string name="crew_invite_reason">Envoie-lui ce code pour rejoindre le groupe.</string>
+    <string name="crew_edit">Modifier</string>
+    <string name="crew_edit_title">Modifier le groupe</string>
+    <string name="crew_memories">Vos souvenirs</string>
+    <string name="crew_memories_empty">Votre premier repas ensemble apparaîtra ici.</string>
+    <string name="crew_memories_detail">%1$s dans %2$s.</string>
+    <string name="crew_memories_detail_photos">%1$s dans %2$s, et %3$s.</string>
     <string name="crew_rename_running">Enregistrement du nom</string>
     <string name="crew_rename_name">Nom du groupe</string>
     <string name="crew_remove_member_short">Retirer</string>
@@ -966,11 +976,6 @@
     <string name="crew_remove_member_title">Retirer %1$s du groupe ?</string>
     <string name="crew_remove_member_reason">Cette personne ne verra plus les repas ni les photos du groupe. Le code d\'invitation changera.</string>
     <string name="crew_remove_member_cancel">Annuler</string>
-    <plurals name="profile_crew_size">
-        <item quantity="one">%1$d membre</item>
-        <item quantity="many">%1$d membres</item>
-        <item quantity="other">%1$d membres</item>
-    </plurals>
     <plurals name="profile_meals">
         <item quantity="one">%1$d repas avec le groupe</item>
         <item quantity="many">%1$d repas avec le groupe</item>
@@ -981,24 +986,24 @@
         <item quantity="many">%1$d plats goûtés</item>
         <item quantity="other">%1$d plats goûtés</item>
     </plurals>
-    <plurals name="profile_photos">
-        <item quantity="one">%1$d photo ajoutée à l\'album</item>
-        <item quantity="many">%1$d photos ajoutées à l\'album</item>
-        <item quantity="other">%1$d photos ajoutées à l\'album</item>
-    </plurals>
     <plurals name="crew_meals">
         <item quantity="one">%1$d repas ensemble</item>
         <item quantity="many">%1$d repas ensemble</item>
         <item quantity="other">%1$d repas ensemble</item>
     </plurals>
     <plurals name="crew_places">
-        <item quantity="one">%1$d lieu essayé</item>
-        <item quantity="many">%1$d lieux essayés</item>
-        <item quantity="other">%1$d lieux essayés</item>
+        <item quantity="one">%1$d lieu</item>
+        <item quantity="many">%1$d lieux</item>
+        <item quantity="other">%1$d lieux</item>
     </plurals>
-    <plurals name="crew_photos">
-        <item quantity="one">%1$d photo dans l\'album</item>
-        <item quantity="many">%1$d photos dans l\'album</item>
-        <item quantity="other">%1$d photos dans l\'album</item>
+    <plurals name="photo_count">
+        <item quantity="one">%1$d photo</item>
+        <item quantity="many">%1$d photos</item>
+        <item quantity="other">%1$d photos</item>
+    </plurals>
+    <plurals name="dish_count">
+        <item quantity="one">%1$d plat</item>
+        <item quantity="many">%1$d plats</item>
+        <item quantity="other">%1$d plats</item>
     </plurals>
 </resources>

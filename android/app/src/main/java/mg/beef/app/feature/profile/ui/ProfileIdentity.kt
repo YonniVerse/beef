@@ -1,11 +1,8 @@
 package mg.beef.app.feature.profile.ui
 
-import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -14,131 +11,98 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.style.LineBreak
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import mg.beef.app.R
-import mg.beef.app.core.ui.BeefButton
 import mg.beef.app.core.ui.BeefText
 import mg.beef.app.core.ui.BottomSheet
-import mg.beef.app.core.ui.ButtonStyle
 import mg.beef.app.core.ui.ColorPair
 import mg.beef.app.core.ui.TextLink
-import mg.beef.app.core.ui.isLargeText
+import mg.beef.app.core.ui.pressable
+import mg.beef.app.feature.choose.ui.QuietAction
 import mg.beef.app.feature.meal.ui.PhotoImportViewModel
 import mg.beef.app.feature.meal.ui.PhotoProblem
 import mg.beef.app.feature.meal.ui.PhotoSources
+import mg.beef.app.feature.place.ui.namesTogether
 import mg.beef.app.feature.session.domain.Crew
 import mg.beef.app.feature.session.domain.CrewMember
 import mg.beef.app.feature.session.ui.MemberFaces
 import mg.beef.app.feature.session.ui.ProfilePhotoViewer
 
+private const val MAX_NAMED_FRIENDS = 3
+private val FaceSize = 128.dp
+
 /** Ma photo et mon nom, tels que ma bande les voit. */
 @Composable
 fun ProfileIdentity(crew: Crew, actions: IdentityActions, imports: PhotoImportViewModel) {
     val self = crew.self ?: return
-    var isRenaming by rememberSaveable { mutableStateOf(false) }
+    var isEditing by rememberSaveable { mutableStateOf(false) }
     var isChoosing by rememberSaveable { mutableStateOf(false) }
     var isViewingPhoto by rememberSaveable { mutableStateOf(false) }
-    val hasPhoto = self.photo != null
-    val avatarLabel = if (hasPhoto) {
-        stringResource(R.string.profile_photo_open, self.name)
-    } else {
-        stringResource(R.string.profile_photo_change)
-    }
-    IdentityRow(self, crew, avatarLabel) { if (hasPhoto) isViewingPhoto = true else isChoosing = true }
-    IdentityButtons(onPhoto = { isChoosing = true }, onRename = { isRenaming = true })
-    IdentityOverlays(
+    IdentityHeading(
         self = self,
         crew = crew,
-        isViewingPhoto = isViewingPhoto,
-        isChoosing = isChoosing,
-        isRenaming = isRenaming,
-        actions = actions,
-        imports = imports,
-        onCloseViewer = { isViewingPhoto = false },
-        onSwitchToPicker = {
-            isViewingPhoto = false
-            isChoosing = true
-        },
-        onClosePicker = { isChoosing = false },
-        onCloseRename = { isRenaming = false }
+        onFace = { if (self.photo == null) isChoosing = true else isViewingPhoto = true },
+        onEdit = { isEditing = true }
     )
-}
-
-@Composable
-private fun IdentityRow(self: CrewMember, crew: Crew, avatarLabel: String, onAvatarClick: () -> Unit) {
-    Row(horizontalArrangement = Arrangement.spacedBy(16.dp), verticalAlignment = Alignment.CenterVertically) {
-        MemberFaces(
-            members = listOf(self),
-            crew = crew,
-            size = 76.dp,
-            modifier = Modifier.clip(CircleShape).clickable(onClickLabel = avatarLabel, role = Role.Button) {
-                onAvatarClick()
-            }
-        )
-        Column(Modifier.weight(1f)) {
-            Text(self.name, style = BeefText.screenTitle)
-            if (self.isPhotoWaiting) {
-                Text(
-                    text = stringResource(R.string.profile_photo_waiting),
-                    color = ColorPair.SECONDARY.foreground,
-                    style = BeefText.small
-                )
-            }
-        }
+    val choosePhoto = {
+        isViewingPhoto = false
+        isEditing = false
+        isChoosing = true
     }
-}
-
-@Composable
-private fun IdentityOverlays(
-    self: CrewMember,
-    crew: Crew,
-    isViewingPhoto: Boolean,
-    isChoosing: Boolean,
-    isRenaming: Boolean,
-    actions: IdentityActions,
-    imports: PhotoImportViewModel,
-    onCloseViewer: () -> Unit,
-    onSwitchToPicker: () -> Unit,
-    onClosePicker: () -> Unit,
-    onCloseRename: () -> Unit
-) {
-    if (isViewingPhoto) ProfilePhotoViewer(self, crew, onCloseViewer, onSwitchToPicker)
-    if (isChoosing) PhotoSheet(self, actions.onRemovePhoto, imports, onDismiss = onClosePicker)
-    if (!isRenaming) return
-    RenameSheet(self.name, onDismiss = onCloseRename) { name ->
-        onCloseRename()
+    if (isViewingPhoto) ProfilePhotoViewer(self, crew, { isViewingPhoto = false }, choosePhoto)
+    if (isChoosing) PhotoSheet(self, actions.onRemovePhoto, imports, onDismiss = { isChoosing = false })
+    if (!isEditing) return
+    ProfileEditSheet(self.name, onDismiss = { isEditing = false }, onPhoto = choosePhoto) { name ->
+        isEditing = false
         actions.onRename(name)
     }
 }
 
 @Composable
-private fun IdentityButtons(onPhoto: () -> Unit, onRename: () -> Unit) {
-    if (isLargeText()) {
-        Column(Modifier.padding(top = 18.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-            BeefButton(stringResource(R.string.profile_photo_change), onPhoto, style = ButtonStyle.QUIET)
-            BeefButton(stringResource(R.string.profile_rename), onRename, style = ButtonStyle.QUIET)
-        }
+private fun IdentityHeading(self: CrewMember, crew: Crew, onFace: () -> Unit, onEdit: () -> Unit) {
+    val faceLabel = if (self.photo == null) {
+        stringResource(R.string.profile_photo_change)
     } else {
-        Row(Modifier.padding(top = 18.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-            BeefButton(
-                stringResource(R.string.profile_photo_change),
-                onPhoto,
-                Modifier.weight(1f),
-                style = ButtonStyle.QUIET
-            )
-            BeefButton(
-                stringResource(R.string.profile_rename),
-                onRename,
-                Modifier.weight(1f),
-                style = ButtonStyle.QUIET
-            )
+        stringResource(R.string.profile_photo_open, self.name)
+    }
+    Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
+        Column(Modifier.pressable(onFace).semantics { contentDescription = faceLabel }) {
+            MemberFaces(listOf(self), crew, Modifier.clearAndSetSemantics { }, size = FaceSize)
         }
+        Text(
+            text = self.name,
+            modifier = Modifier.padding(top = 14.dp).semantics { heading() },
+            style = BeefText.placeTitle,
+            textAlign = TextAlign.Center
+        )
+        Text(
+            text = if (self.isPhotoWaiting) stringResource(R.string.profile_photo_waiting) else crewSentence(crew),
+            modifier = Modifier.padding(top = 6.dp),
+            color = ColorPair.SECONDARY.foreground,
+            style = BeefText.body.copy(lineBreak = LineBreak.Heading),
+            textAlign = TextAlign.Center
+        )
+        QuietAction(stringResource(R.string.profile_edit), onEdit, Modifier.padding(top = 18.dp))
+    }
+}
+
+/** « Dans Tacos, avec Toky et Hery » */
+@Composable
+private fun crewSentence(crew: Crew): String {
+    val friends = crew.members.filter { it.id != crew.selfId }.map { it.name }
+    return when (friends.size) {
+        0 -> stringResource(R.string.profile_in_crew, crew.name)
+        1 -> stringResource(R.string.profile_with_friends, crew.name, friends.single())
+        in 2..MAX_NAMED_FRIENDS -> stringResource(R.string.profile_with_friends, crew.name, namesTogether(friends))
+        else -> stringResource(R.string.profile_with_many_friends, crew.name, friends.size)
     }
 }
 

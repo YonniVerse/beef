@@ -28,6 +28,20 @@ enum class NotificationTopic(val code: String) {
 
 data class PersonFigures(val mealCount: Int, val dishCount: Int, val photoCount: Int)
 
+/** [photo] : une photo du repas où il a été noté, ou du lieu. */
+data class FavoriteDish(
+    val name: String,
+    val placeName: String,
+    val taste: Int,
+    val mealId: String,
+    val photo: String?
+) {
+    companion object {
+        /** En dessous, le plat le mieux noté n'est pas encore un plat qu'on aime. */
+        const val MINIMUM_TASTE = 4
+    }
+}
+
 data class CrewFigures(val mealCount: Int, val dishCount: Int, val placeCount: Int, val photoCount: Int)
 
 interface ProfileRepository {
@@ -37,6 +51,9 @@ interface ProfileRepository {
     val crewFigures: Flow<CrewFigures>
 
     fun figuresOf(personId: String): Flow<PersonFigures>
+
+    /** Vide tant que rien n'est assez bien noté. */
+    fun favoriteDishOf(personId: String): Flow<FavoriteDish?>
 
     suspend fun rename(personId: String, name: PersonName)
 

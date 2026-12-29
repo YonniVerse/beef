@@ -13,6 +13,7 @@ import mg.beef.app.feature.crew.ui.CrewActions
 import mg.beef.app.feature.meal.FakePhotoImports
 import mg.beef.app.feature.meal.ui.PhotoImportViewModel
 import mg.beef.app.feature.notification.domain.AlertState
+import mg.beef.app.feature.profile.domain.FavoriteDish
 import mg.beef.app.feature.profile.ui.IdentityActions
 import mg.beef.app.feature.profile.ui.ProfileActions
 import mg.beef.app.feature.profile.ui.ProfilePart
@@ -46,6 +47,7 @@ class ProfileScreenTest {
     private var allowCount = 0
     private var aboutCount = 0
     private var settingsCount = 0
+    private val openedMeals = mutableListOf<String>()
     private var uiState by mutableStateOf(ProfileUiState())
 
     private fun show(start: ProfilePart, isLoaded: Boolean = true) {
@@ -67,7 +69,7 @@ class ProfileScreenTest {
             { },
             IdentityActions({ }, { _, _ -> }, { }),
             settings,
-            { },
+            { openedMeals += it },
             { aboutCount++ },
             { settingsCount++ }
         )
@@ -117,7 +119,7 @@ class ProfileScreenTest {
     fun `les trois thèmes se choisissent, et l'état choisi se lit`() {
         show(ProfilePart.SETTINGS)
         assertTrue(screen.isShown("Apparence"))
-        assertEquals("Comme le téléphone", screen.selectedTexts().first())
+        assertEquals("Téléphone", screen.selectedTexts().first())
 
         screen.tap("Sombre")
         assertEquals("Sombre", screen.selectedTexts().first())
@@ -129,12 +131,12 @@ class ProfileScreenTest {
     @Test
     fun `chaque thème de couleurs se choisit par son nom, sans toucher à la luminosité`() {
         show(ProfilePart.SETTINGS)
-        assertEquals(listOf("Comme le téléphone", "Braise"), screen.selectedTexts())
+        assertEquals(listOf("Téléphone", "Braise"), screen.selectedTexts())
 
         ColorTheme.entries.reversed().forEach { theme ->
             screen.tap(theme.label)
 
-            assertEquals(listOf("Comme le téléphone", theme.label), screen.selectedTexts())
+            assertEquals(listOf("Téléphone", theme.label), screen.selectedTexts())
         }
     }
 
@@ -156,15 +158,14 @@ class ProfileScreenTest {
     @Test
     fun `chaque entrée affiche son titre et sa catégorie`() {
         show(ProfilePart.TOP)
-        assertTrue(screen.isShown("Ton profil"))
+        assertTrue(screen.isShown("Ana"))
         assertFalse("Apparence" in screen.texts())
-        screen.scrollTo("Réglages")
         screen.tap("Réglages")
         assertEquals(1, settingsCount)
 
         show(ProfilePart.SETTINGS)
         assertTrue(screen.isShown("Réglages"))
-        assertFalse("Ton profil" in screen.texts())
+        assertFalse("Ana" in screen.texts())
         assertFalse("Changer la photo" in screen.texts())
 
         uiState = uiState.copy(mutedTopics = null)
@@ -182,5 +183,16 @@ class ProfileScreenTest {
         screen.tap("À propos")
 
         assertEquals(1, aboutCount)
+    }
+
+    @Test
+    fun `le plat préféré se montre avec sa note et ouvre son repas`() {
+        uiState = uiState.copy(favorite = FavoriteDish("Reine", "Su e Giù", 5, "m1", photo = null))
+        show(ProfilePart.TOP)
+
+        screen.scrollTo("Reine")
+        assertTrue(screen.isShown("Su e Giù, tu lui as mis 5"))
+        screen.tap("Reine")
+        assertEquals(listOf("m1"), openedMeals)
     }
 }

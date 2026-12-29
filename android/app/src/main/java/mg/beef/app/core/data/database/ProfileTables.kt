@@ -14,6 +14,15 @@ data class ProfileEntity(val mutedTopics: List<String>, @PrimaryKey val id: Int 
 /** Mêmes comptes que le serveur, faits ici pour se lire sans réseau. */
 data class PersonFiguresRow(val mealCount: Int, val dishCount: Int, val photoCount: Int)
 
+/** Le plat que cette personne a le mieux noté, avec une photo de ce repas ou, à défaut, du lieu. */
+data class FavoriteDishRow(
+    val name: String,
+    val placeName: String,
+    val taste: Int,
+    val mealId: String,
+    val photo: String?
+)
+
 data class CrewFiguresRow(val mealCount: Int, val dishCount: Int, val placeCount: Int, val photoCount: Int)
 
 @Dao
@@ -39,6 +48,27 @@ interface ProfileDao {
         """
     )
     fun observeFigures(userId: String): Flow<PersonFiguresRow>
+
+    /** À note égale, le plus récent. Sa propre photo passe avant celles des autres. */
+    @Query(
+        """
+        SELECT dish.name, place.name AS placeName, eater.taste, eater.mealId, COALESCE(
+            (
+                SELECT thumbnailUrl FROM photos WHERE mealId = eater.mealId
+                ORDER BY authorId = :userId DESC, id LIMIT 1
+            ),
+            place.photoThumbnailUrl
+        ) AS photo
+        FROM meal_dish_eaters AS eater
+        INNER JOIN meals AS meal ON meal.id = eater.mealId
+        INNER JOIN menu_items AS dish ON dish.id = eater.menuItemId
+        INNER JOIN places AS place ON place.id = meal.placeId
+        WHERE eater.userId = :userId AND eater.taste >= :minimumTaste
+        ORDER BY eater.taste DESC, meal.eatenAt DESC, dish.name
+        LIMIT 1
+        """
+    )
+    fun observeFavoriteDish(userId: String, minimumTaste: Int): Flow<FavoriteDishRow?>
 
     @Query(
         """

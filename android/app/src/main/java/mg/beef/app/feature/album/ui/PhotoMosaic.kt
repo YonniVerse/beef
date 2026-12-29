@@ -33,31 +33,33 @@ import mg.beef.app.core.ui.pressable
 import mg.beef.app.feature.album.domain.MealPhotos
 import mg.beef.app.feature.meal.ui.PhotoMark
 
-private const val MAX_TILES = 3
+const val MOSAIC_TILES = 3
 private const val LARGE_SHARE = 2f
 private val Gap = 4.dp
 private val SingleHeight = 200.dp
 private val PairHeight = 180.dp
 private val MosaicHeight = 232.dp
 
-/**
- * Une photo prend la largeur, deux se la partagent,
- * trois font une grande et deux petites. La troisième dit le reste.
- */
+/** Les photos d'un repas. La troisième dit le reste. */
 @Composable
-fun PhotoMosaic(meal: MealPhotos, opening: PhotoOpening, modifier: Modifier = Modifier) {
+fun PhotoMosaic(meal: MealPhotos, opening: PhotoOpening, modifier: Modifier = Modifier) =
+    MosaicFrame(meal.photos.size, modifier) { index, tile -> Tile(meal, index, opening, tile) }
+
+/** Une photo prend la largeur, deux se la partagent, trois font une grande et deux petites. */
+@Composable
+fun MosaicFrame(photoCount: Int, modifier: Modifier = Modifier, tile: @Composable (Int, Modifier) -> Unit) {
     val shape = modifier.fillMaxWidth().clip(RoundedCornerShape(30.dp))
-    when (meal.photos.size) {
-        1 -> Tile(meal, 0, opening, shape.height(SingleHeight))
+    when (photoCount) {
+        1 -> tile(0, shape.height(SingleHeight))
 
         2 -> Row(shape.height(PairHeight), Arrangement.spacedBy(Gap)) {
-            repeat(2) { Tile(meal, it, opening, Modifier.weight(1f).fillMaxHeight()) }
+            repeat(2) { tile(it, Modifier.weight(1f).fillMaxHeight()) }
         }
 
         else -> Row(shape.height(MosaicHeight), Arrangement.spacedBy(Gap)) {
-            Tile(meal, 0, opening, Modifier.weight(LARGE_SHARE).fillMaxHeight())
+            tile(0, Modifier.weight(LARGE_SHARE).fillMaxHeight())
             Column(Modifier.weight(1f), Arrangement.spacedBy(Gap)) {
-                for (index in 1 until MAX_TILES) Tile(meal, index, opening, Modifier.weight(1f).fillMaxWidth())
+                for (index in 1 until MOSAIC_TILES) tile(index, Modifier.weight(1f).fillMaxWidth())
             }
         }
     }
@@ -66,7 +68,7 @@ fun PhotoMosaic(meal: MealPhotos, opening: PhotoOpening, modifier: Modifier = Mo
 @Composable
 private fun Tile(meal: MealPhotos, index: Int, opening: PhotoOpening, modifier: Modifier) {
     val photo = meal.photos[index]
-    val hiddenCount = if (index == MAX_TILES - 1) meal.photos.size - MAX_TILES else 0
+    val hiddenCount = if (index == MOSAIC_TILES - 1) meal.photos.size - MOSAIC_TILES else 0
     val position = if (photo.isSent) R.string.photo_position else R.string.photo_waiting
     val name = stringResource(position, index + 1, meal.photos.size)
     val description = if (hiddenCount == 0) name else stringResource(R.string.photo_position_more, name, hiddenCount)

@@ -18,6 +18,7 @@ import mg.beef.app.core.domain.GalleryCopies
 import mg.beef.app.core.domain.ThemeChoice
 import mg.beef.app.core.ui.theme.ColorTheme
 import mg.beef.app.feature.notification.domain.AlertState
+import mg.beef.app.feature.profile.domain.FavoriteDish
 import mg.beef.app.feature.profile.domain.NotificationTopic
 import mg.beef.app.feature.profile.domain.PersonFigures
 import mg.beef.app.feature.profile.domain.PersonName
@@ -28,6 +29,7 @@ import mg.beef.app.feature.profile.domain.ProfileRepository
 @Immutable
 data class ProfileUiState(
     val figures: PersonFigures? = null,
+    val favorite: FavoriteDish? = null,
     val mutedTopics: Set<NotificationTopic>? = null,
     val theme: ThemeChoice = ThemeChoice.PHONE,
     val colors: ColorTheme = ColorTheme.DEFAULT,
@@ -44,13 +46,13 @@ class ProfileViewModel(
 ) : ViewModel() {
     val uiState: StateFlow<ProfileUiState> =
         combine(
-            repository.figuresOf(selfId),
+            combine(repository.figuresOf(selfId), repository.favoriteDishOf(selfId), ::Pair),
             repository.mutedTopics,
             themes.theme,
             themes.colors,
             gallery.copies
-        ) { figures, mutedTopics, theme, colors, copies ->
-            ProfileUiState(figures, mutedTopics, theme, colors, copies)
+        ) { (figures, favorite), mutedTopics, theme, colors, copies ->
+            ProfileUiState(figures, favorite, mutedTopics, theme, colors, copies)
         }.stateIn(viewModelScope, SharingStarted.Eagerly, initialState())
 
     private fun initialState() = ProfileUiState(

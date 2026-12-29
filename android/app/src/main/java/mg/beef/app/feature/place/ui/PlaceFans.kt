@@ -44,5 +44,5 @@ fun Place.fansSentence(crew: Crew): String {
 
 /** « Ana, Bao et Koto », pour deux noms au moins. */
 @Composable
-private fun namesTogether(names: List<String>): String =
+fun namesTogether(names: List<String>): String =
     stringResource(R.string.names_and, names.dropLast(1).joinToString(), names.last())

@@ -20,6 +20,7 @@ import mg.beef.app.core.domain.EntryKind
 import mg.beef.app.core.sync.PhotoProgress
 import mg.beef.app.core.sync.SyncScheduler
 import mg.beef.app.feature.profile.domain.CrewFigures
+import mg.beef.app.feature.profile.domain.FavoriteDish
 import mg.beef.app.feature.profile.domain.NotificationTopic
 import mg.beef.app.feature.profile.domain.PersonFigures
 import mg.beef.app.feature.profile.domain.PersonName
@@ -42,6 +43,11 @@ class RoomProfileRepository(
 
     override fun figuresOf(personId: String): Flow<PersonFigures> = database.profiles.observeFigures(personId)
         .map { PersonFigures(it.mealCount, it.dishCount, it.photoCount) }.distinctUntilChanged()
+
+    override fun favoriteDishOf(personId: String): Flow<FavoriteDish?> =
+        database.profiles.observeFavoriteDish(personId, FavoriteDish.MINIMUM_TASTE)
+            .map { row -> row?.let { FavoriteDish(it.name, it.placeName, it.taste, it.mealId, it.photo) } }
+            .distinctUntilChanged()
 
     override suspend fun rename(personId: String, name: PersonName) =
         write(EntryKind.RENAME_SELF, personId, BeefJson.encodeToString(NamePayload(name.value)))

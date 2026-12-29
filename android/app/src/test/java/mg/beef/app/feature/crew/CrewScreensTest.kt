@@ -7,7 +7,10 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import java.io.File
+import java.time.LocalDateTime
 import mg.beef.app.core.ui.ScreenRule
+import mg.beef.app.feature.album.domain.AlbumPhoto
+import mg.beef.app.feature.album.domain.MealPhotos
 import mg.beef.app.feature.crew.ui.CrewActions
 import mg.beef.app.feature.crew.ui.CrewExits
 import mg.beef.app.feature.crew.ui.CrewPage
@@ -15,6 +18,7 @@ import mg.beef.app.feature.crew.ui.CrewScreen
 import mg.beef.app.feature.crew.ui.InvitationNotice
 import mg.beef.app.feature.goal.ui.GoalActions
 import mg.beef.app.feature.goal.ui.GoalsUiState
+import mg.beef.app.feature.profile.domain.CrewFigures
 import mg.beef.app.feature.session.domain.Crew
 import mg.beef.app.feature.session.domain.CrewMember
 import mg.beef.app.feature.session.domain.Invitation
@@ -122,23 +126,51 @@ class CrewScreensTest {
     }
 
     @Test
-    fun `la page n a plus de section gestion et garde le nom et les reglages dans l en-tete`() {
-        var openedSettings = 0
-        val exits = CrewExits({ }, { openedSettings++ })
+    fun `la page montre les amis, et garde ce qui gère la bande derrière Modifier`() {
+        var openedProfile = 0
         uiState = SessionUiState(Session.InCrew(crew))
-        screen.show { CrewPage(crew, uiState, actions, GoalsUiState(), emptyList(), goals, exits, { }) }
+        show(crew, CrewExits({ openedProfile++ }, { }))
 
-        assertFalse("Gestion" in screen.texts())
-        assertTrue(screen.isShown("Membres"))
-        assertTrue(screen.boundsOf("Membres").top < screen.boundsOf("Ana (toi)").top)
-        assertTrue(screen.isDescribed("Changer le nom"))
-        assertTrue(screen.isDescribed("Réglages"))
-        val gap = screen.boundsOf("Membres").top - screen.boundsOf("Groupe créé le 28 décembre 2026").bottom
-        assertTrue("Écart attendu <= 28px, trouvé $gap", gap in 0f..28f)
+        assertTrue(screen.isShown("Ensemble depuis le 28 décembre 2026"))
+        assertTrue(listOf("Toi", "Ben", "Inviter").all(screen::isShown))
+        assertFalse(screen.texts().any { it.startsWith("Retirer") || it == "Quitter le groupe" })
+        screen.tap("Toi")
+        assertEquals(1, openedProfile)
 
-        screen.tap("Réglages")
-        assertEquals(1, openedSettings)
+        screen.tap("Modifier")
+        assertTrue(screen.isShown("Modifier le groupe"))
+        assertTrue("Quitter le groupe" in screen.texts())
     }
+
+    @Test
+    fun `la place vide donne le code à partager`() {
+        uiState = SessionUiState(Session.InCrew(crew))
+        show(crew)
+
+        screen.tap("Inviter")
+
+        assertTrue(screen.isShown(crew.inviteCode.displayed))
+        assertTrue("Partager le code" in screen.texts())
+    }
+
+    @Test
+    fun `les souvenirs résument la bande et mènent à l'album`() {
+        var openedAlbum = 0
+        val photo = AlbumPhoto("f1", "m1", "ana", "file:/absente.jpg", "", isMine = true)
+        val meal = MealPhotos("m1", "K-Bar", LocalDateTime.of(2026, 12, 24, 19, 0), listOf(photo))
+        uiState = SessionUiState(Session.InCrew(crew))
+        val goalsState = GoalsUiState(figures = CrewFigures(3, 1, 2, 1), meals = listOf(meal))
+        show(crew, CrewExits({ }, { openedAlbum++ }), goalsState)
+
+        screen.scrollTo("Vos souvenirs")
+        assertTrue(screen.texts().toString(), "3 repas ensemble" in screen.texts())
+        assertTrue("1 plat goûté dans 2 lieux, et 1 photo." in screen.texts())
+        screen.tap("Album")
+        assertEquals(1, openedAlbum)
+    }
+
+    private fun show(shown: Crew, exits: CrewExits = CrewExits({ }, { }), state: GoalsUiState = GoalsUiState()) =
+        screen.show { CrewPage(shown, uiState, actions, state, emptyList(), goals, exits, { }) }
 
     @Test
     fun `la photo d un ami s ouvre sans action de modification`() {
@@ -149,9 +181,7 @@ class CrewScreensTest {
             members = listOf(CrewMember("ana", "Ana"), CrewMember("ben", "Ben", file.toURI().toString()))
         )
         uiState = SessionUiState(Session.InCrew(photoCrew))
-        screen.show {
-            CrewPage(photoCrew, uiState, actions, GoalsUiState(), emptyList(), goals, CrewExits({ }, { }), { })
-        }
+        show(photoCrew)
 
         screen.scrollTo("Ben")
         screen.tap("Ben")
@@ -160,29 +190,30 @@ class CrewScreensTest {
     }
 
     @Test
+    @Config(qualifiers = "w393dp-h786dp")
     fun `un départ refusé montre sa raison en entier`() {
         uiState = SessionUiState(Session.InCrew(crew))
-        screen.show { CrewPage(crew, uiState, actions, GoalsUiState(), emptyList(), goals, CrewExits({ }, { }), { }) }
-        screen.scrollToEnd()
+        show(crew)
+        screen.tap("Modifier")
         assertTrue(screen.isShown("Quitter le groupe"))
 
         uiState = uiState.copy(status = ActionStatus(SessionAction.LEAVE_CREW, SessionError.ENTRIES_PENDING))
         screen.settle()
+        screen.scrollToEnd()
 
         assertTrue(screen.isShown(PENDING))
         assertTrue(screen.boundsOf(PENDING).toString(), screen.boundsOf(PENDING).height >= screen.heightOf(PENDING))
     }
 
     @Test
-    fun `la page montre la date et le créateur peut retirer un autre membre`() {
+    @Config(qualifiers = "w393dp-h786dp")
+    fun `le créateur peut retirer un autre membre, après confirmation`() {
         uiState = SessionUiState(Session.InCrew(crew))
-        screen.show { CrewPage(crew, uiState, actions, GoalsUiState(), emptyList(), goals, CrewExits({ }, { }), { }) }
+        show(crew)
 
-        assertTrue(screen.isShown("Groupe créé le 28 décembre 2026"))
-        screen.scrollTo("Ben")
+        screen.tap("Modifier")
         assertFalse(screen.isDescribed("Retirer Ana du groupe"))
-        assertTrue(screen.isDescribed("Retirer Ben du groupe"))
-        screen.tap("Retirer")
+        screen.tap("Retirer Ben du groupe")
         assertTrue(screen.isShown("Retirer Ben du groupe ?"))
         assertTrue(screen.texts().toString().contains("Le code d'invitation changera."))
     }
@@ -191,11 +222,10 @@ class CrewScreensTest {
     fun `un membre qui n'est pas créateur ne voit pas le retrait`() {
         val memberCrew = crew.copy(selfId = "ben")
         uiState = SessionUiState(Session.InCrew(memberCrew))
-        screen.show {
-            CrewPage(memberCrew, uiState, actions, GoalsUiState(), emptyList(), goals, CrewExits({ }, { }), { })
-        }
+        show(memberCrew)
 
-        assertTrue(screen.isDescribed("Changer le nom"))
+        screen.tap("Modifier")
+        assertTrue(screen.isShown("Modifier le groupe"))
         assertFalse(screen.texts().any { it.startsWith("Retirer") })
     }
 }

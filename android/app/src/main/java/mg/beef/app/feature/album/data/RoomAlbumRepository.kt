@@ -79,7 +79,9 @@ class RoomAlbumRepository(
             placeName = placeName,
             eatenAt = meal.eatenAt.toLocalDateTime(),
             photos = received + added,
-            photoRoom = photoRoom(isPresent, received.size + added.size)
+            photoRoom = photoRoom(isPresent, received.size + added.size),
+            placeId = meal.placeId,
+            guestIds = participants.map { it.userId }.toSet()
         )
     }
 }

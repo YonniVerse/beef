@@ -83,7 +83,7 @@ fun MutableList<NavKey>.closePage(page: NavKey) {
 }
 
 /** Mon compte, et ce que je peux y faire. */
-class PageAccount(val session: SessionUiState, val actions: CrewActions)
+class PageAccount(val session: SessionUiState, val actions: CrewActions, val onOpenAlbum: () -> Unit = { })
 
 /** Ce que les pages ont en commun. [onUsefulAction] : la personne vient d'enregistrer un repas ou une sortie. */
 class PageContext(
