@@ -58,9 +58,9 @@ private val Credits = listOf(
 @Composable
 fun AboutScreen(
     onClose: () -> Unit,
-    viewModel: UpdateViewModel = viewModel(factory = UpdateViewModel.Factory),
-    onOpenPhotoCredits: () -> Unit = {},
-    modifier: Modifier = Modifier
+    onOpenPhotoCredits: () -> Unit,
+    modifier: Modifier = Modifier,
+    viewModel: UpdateViewModel = viewModel(factory = UpdateViewModel.Factory)
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     val installation by viewModel.installation.collectAsStateWithLifecycle()

@@ -2,7 +2,6 @@ package mg.beef.app.feature.update.ui
 
 import android.content.Context
 import android.content.Intent
-import android.net.Uri
 import android.provider.Settings
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts.StartActivityForResult
@@ -13,6 +12,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.core.net.toUri
 import mg.beef.app.R
 import mg.beef.app.core.ui.DialogChoice
 import mg.beef.app.core.ui.NoticeDialog
@@ -37,7 +37,7 @@ fun rememberUpdateAction(viewModel: UpdateViewModel): (Release) -> Unit {
     val openPermission = {
         requested = false
         permission.launch(
-            Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES, Uri.parse("package:${context.packageName}"))
+            Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES, "package:${context.packageName}".toUri())
         )
     }
     if (requested) PermissionDialog(openPermission) { requested = false }
@@ -72,7 +72,7 @@ private fun RefusedDialog(context: Context, onDismiss: () -> Unit) {
         dismissText = R.string.update_later,
         action = DialogChoice(R.string.update_open_site, {
             onDismiss()
-            context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(SITE_URL)))
+            context.startActivity(Intent(Intent.ACTION_VIEW, SITE_URL.toUri()))
         })
     )
 }

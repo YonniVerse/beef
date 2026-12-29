@@ -41,7 +41,9 @@ class AboutScreenTest {
             AndroidUpdateInstaller(RuntimeEnvironment.getApplication(), OkHttpClient(), Dispatchers.Unconfined)
         )
 
-        screen.show { CompositionLocalProvider(LocalUriHandler provides handler) { AboutScreen({}, viewModel) } }
+        screen.show {
+            CompositionLocalProvider(LocalUriHandler provides handler) { AboutScreen({}, {}, viewModel = viewModel) }
+        }
         screen.scrollTo("Confidentialité")
         screen.tap("Confidentialité")
         screen.scrollTo("Code source")
