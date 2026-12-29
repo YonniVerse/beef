@@ -95,6 +95,10 @@
     <string name="error_already_in_crew">Tu fais déjà partie d\'une bande.</string>
     <string name="error_too_many_attempts">Trop d\'essais à la suite. Attends un peu avant de réessayer.</string>
 
+    <string name="error_not_crew_creator">Seul le créateur du groupe peut retirer un ami.</string>
+    <string name="error_cannot_remove_self">Tu ne peux pas te retirer toi-même du groupe.</string>
+    <string name="error_crew_member_not_found">Cet ami ne fait plus partie du groupe.</string>
+
     <string name="tab_map">Plan</string>
     <string name="tab_outings">Sorties</string>
     <string name="rate_meal_action">Ajouter un repas</string>
@@ -758,6 +762,9 @@
     <string name="refusal_goal_change_title">L\'objectif n\'a pas changé</string>
     <string name="refusal_too_many_goals">La bande suit déjà 20 objectifs. Retirez-en un pour en choisir un autre.</string>
     <string name="refusal_goal_gone">Quelqu\'un a retiré cet objectif entre-temps.</string>
+    <string name="refusal_adding_blocked">Ton compte ne peut plus ajouter ni modifier de plats.</string>
+    <string name="refusal_menu_limit">La carte de ce lieu est pleine ou son quota d\'ajouts est atteint.</string>
+    <string name="refusal_request_too_large">Cette demande est trop volumineuse. Réduis-la, puis réessaie.</string>
     <string name="refusal_goal">Le lieu ou le nombre choisi ne convient pas. Choisis à nouveau l\'objectif.</string>
     <plurals name="goal_outings_month">
         <item quantity="one">%1$s sortie par mois</item>
@@ -946,6 +953,15 @@
     <string name="crew_invite_code">Code %1$s</string>
     <string name="crew_invite_share">Partager</string>
     <string name="crew_figures">Vos chiffres</string>
+    <string name="crew_created_date">Groupe créé le %1$s</string>
+    <string name="crew_rename">Changer le nom</string>
+    <string name="crew_rename_detail">Le nom visible par tout le groupe</string>
+    <string name="crew_rename_running">Enregistrement du nom</string>
+    <string name="crew_rename_name">Nom du groupe</string>
+    <string name="crew_remove_member">Retirer %1$s du groupe</string>
+    <string name="crew_remove_member_title">Retirer %1$s du groupe ?</string>
+    <string name="crew_remove_member_reason">Cette personne ne verra plus les repas ni les photos du groupe. Le code d\'invitation changera.</string>
+    <string name="crew_remove_member_cancel">Annuler</string>
     <plurals name="profile_crew_size">
         <item quantity="one">%1$d membre</item>
         <item quantity="many">%1$d membres</item>

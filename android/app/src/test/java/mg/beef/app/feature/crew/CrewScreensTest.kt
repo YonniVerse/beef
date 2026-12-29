@@ -40,7 +40,16 @@ class CrewScreensTest {
     @get:Rule
     val screen = ScreenRule()
     private val members = listOf(CrewMember("ana", "Ana"), CrewMember("ben", "Ben"))
-    private val crew = Crew("c1", "Bande", checkNotNull(InviteCode.parse("BEEF2345")), true, members, "ana")
+    private val crew = Crew(
+        "c1",
+        "Groupe",
+        checkNotNull(InviteCode.parse("BEEF2345")),
+        true,
+        members,
+        "ana",
+        createdAt = "2026-12-28T10:00:00+00:00",
+        creatorId = "ana"
+    )
     private val goals = GoalActions({ _, _ -> }, { })
     private var uiState by mutableStateOf(SessionUiState(Session.WithoutCrew))
     private val actions = CrewActions({ }, { }, { }, { uiState = uiState.copy(status = null) })
@@ -124,5 +133,30 @@ class CrewScreensTest {
 
         assertTrue(screen.isShown(PENDING))
         assertTrue(screen.boundsOf(PENDING).toString(), screen.boundsOf(PENDING).height >= screen.heightOf(PENDING))
+    }
+
+    @Test
+    fun `la page montre la date et le créateur peut retirer un autre membre`() {
+        uiState = SessionUiState(Session.InCrew(crew))
+        screen.show { CrewPage(crew, uiState, actions, GoalsUiState(), emptyList(), goals, CrewExits({ }, { }), { }) }
+
+        assertTrue(screen.isShown("Groupe créé le 28 décembre 2026"))
+        screen.scrollTo("Ben")
+        assertFalse(screen.isShown("Retirer Ana du groupe"))
+        screen.tap("Retirer Ben du groupe")
+        assertTrue(screen.isShown("Retirer Ben du groupe ?"))
+        assertTrue(screen.texts().toString().contains("Le code d'invitation changera."))
+    }
+
+    @Test
+    fun `un membre qui n'est pas créateur ne voit pas le retrait`() {
+        val memberCrew = crew.copy(selfId = "ben")
+        uiState = SessionUiState(Session.InCrew(memberCrew))
+        screen.show {
+            CrewPage(memberCrew, uiState, actions, GoalsUiState(), emptyList(), goals, CrewExits({ }, { }), { })
+        }
+
+        assertTrue(screen.isShown("Changer le nom"))
+        assertFalse(screen.texts().any { it.startsWith("Retirer") })
     }
 }

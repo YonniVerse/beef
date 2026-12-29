@@ -29,6 +29,7 @@ class AccountRepository(
     private val forgetGoogleAccount: suspend () -> Unit
 ) : SessionRepository {
     override val session: Flow<Session> = store.observe(tokens.token)
+    private val sessionServices = SessionServices(api, tokens, store, scheduler)
 
     // Une création sans réponse a pu réussir : la rejouer avec le même identifiant ne crée pas de deuxième bande.
     private var draft: NewCrewPayload? = null
@@ -48,24 +49,17 @@ class AccountRepository(
     suspend fun openSession(opened: SessionPayload, losesUnfinished: Boolean = false): SessionResult {
         val result = api.currentCrew(opened.token)
         return when {
-            result is ApiResult.Success -> keepSession(opened, result.value.toRows(), losesUnfinished)
-            result.saysNoCrew() -> keepSession(opened, crew = null, losesUnfinished)
+            result is ApiResult.Success -> keepSession(
+                opened,
+                result.value.toRows(),
+                losesUnfinished,
+                sessionServices
+            )
+
+            result.saysNoCrew() -> keepSession(opened, crew = null, losesUnfinished, sessionServices)
+
             else -> result.toFailure()
         }
-    }
-
-    private suspend fun keepSession(
-        opened: SessionPayload,
-        crew: CrewWithMembers?,
-        losesUnfinished: Boolean
-    ): SessionResult {
-        store.open(opened.user.id, crew, losesUnfinished)?.let { refusal ->
-            api.closeSession(opened.token)
-            return failed(refusal)
-        }
-        tokens.save(opened.token)
-        scheduler.request()
-        return SessionResult.Done
     }
 
     override suspend fun signOut(losesUnfinished: Boolean): SessionResult {
@@ -86,10 +80,22 @@ class AccountRepository(
 
     override suspend fun createCrew(name: CrewName): SessionResult {
         val crew = draft?.takeIf { it.name == name.value } ?: NewCrewPayload(newId(), name.value).also { draft = it }
-        return enterCrew(api.createCrew(crew))
+        return saveCrew(api.createCrew(crew), store, scheduler)
     }
 
-    override suspend fun joinCrew(code: InviteCode): SessionResult = enterCrew(api.joinCrew(code.value))
+    override suspend fun joinCrew(code: InviteCode): SessionResult =
+        saveCrew(api.joinCrew(code.value), store, scheduler)
+
+    override suspend fun renameCrew(name: CrewName): SessionResult =
+        saveCrew(api.renameCrew(name.value), store, scheduler)
+
+    override suspend fun removeCrewMember(memberId: String): SessionResult {
+        val result = api.removeCrewMember(memberId)
+        if (result !is ApiResult.Success) return result.toFailure()
+        // Le retrait est fait : si la relecture échoue, la synchronisation apportera la liste et le nouveau code.
+        if (refreshCrew() != SessionResult.Done) scheduler.request()
+        return SessionResult.Done
+    }
 
     override suspend fun refreshCrew(): SessionResult {
         val askedId = store.currentCrewId()
@@ -129,14 +135,41 @@ class AccountRepository(
         }
         return if (isDeleted) SessionResult.Done else result.toFailure()
     }
-
-    private suspend fun enterCrew(result: ApiResult<CrewPayload>): SessionResult {
-        if (result !is ApiResult.Success) return result.toFailure()
-        store.saveCrew(result.value.toRows())
-        scheduler.request()
-        return SessionResult.Done
-    }
 }
+
+private suspend fun saveCrew(
+    result: ApiResult<CrewPayload>,
+    store: AccountStore,
+    scheduler: SyncScheduler
+): SessionResult {
+    if (result !is ApiResult.Success) return result.toFailure()
+    store.saveCrew(result.value.toRows())
+    scheduler.request()
+    return SessionResult.Done
+}
+
+private suspend fun keepSession(
+    opened: SessionPayload,
+    crew: CrewWithMembers?,
+    losesUnfinished: Boolean,
+    services: SessionServices
+): SessionResult {
+    val refusal = services.store.open(opened.user.id, crew, losesUnfinished)
+    if (refusal != null) {
+        services.api.closeSession(opened.token)
+        return failed(refusal)
+    }
+    services.tokens.save(opened.token)
+    services.scheduler.request()
+    return SessionResult.Done
+}
+
+private data class SessionServices(
+    val api: BeefApi,
+    val tokens: TokenStore,
+    val store: AccountStore,
+    val scheduler: SyncScheduler
+)
 
 private fun ApiResult<*>.saysNoCrew() = this is ApiResult.Refused && code == NO_CREW
 
@@ -151,6 +184,9 @@ private fun ApiResult<*>.toFailure(): SessionResult.Failed = failed(
         is ApiResult.Refused -> when (code) {
             "invalid_invite_code" -> SessionError.UNKNOWN_INVITE_CODE
             "already_in_crew" -> SessionError.ALREADY_IN_CREW
+            "not_crew_creator" -> SessionError.NOT_CREW_CREATOR
+            "cannot_remove_self" -> SessionError.CANNOT_REMOVE_SELF
+            "crew_member_not_found" -> SessionError.CREW_MEMBER_NOT_FOUND
             else -> SessionError.SERVICE_UNAVAILABLE
         }
 

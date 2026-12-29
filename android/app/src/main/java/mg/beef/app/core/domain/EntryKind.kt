@@ -88,6 +88,9 @@ enum class RefusalReason(vararg val codes: String) {
     PLACE_VERIFIED("place_verified"),
     TOO_MANY_GOALS("goal_limit_reached"),
     GOAL_GONE("goal_not_found"),
+    ADDING_BLOCKED("adding_blocked"),
+    MENU_LIMIT("menu_limit_reached", "menu_daily_limit_reached"),
+    REQUEST_TOO_LARGE("request_too_large"),
     OTHER;
 
     companion object {

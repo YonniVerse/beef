@@ -1,5 +1,6 @@
 package mg.beef.app.core.data.database
 
+import androidx.room.ColumnInfo
 import androidx.room.Dao
 import androidx.room.Embedded
 import androidx.room.Entity
@@ -14,7 +15,14 @@ import kotlinx.coroutines.flow.Flow
 
 /** Une seule ligne : un compte n'a qu'une bande. */
 @Entity(tableName = "crews")
-data class CrewEntity(@PrimaryKey val id: String, val name: String, val inviteCode: String, val isReady: Boolean)
+data class CrewEntity(
+    @PrimaryKey val id: String,
+    val name: String,
+    val inviteCode: String,
+    val isReady: Boolean,
+    @ColumnInfo(defaultValue = "") val createdAt: String = "",
+    val creatorId: String? = null
+)
 
 @Entity(
     tableName = "crew_members",
