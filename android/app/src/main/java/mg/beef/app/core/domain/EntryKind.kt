@@ -14,7 +14,7 @@ enum class EntryFamily {
     OUTING,
     GOAL,
 
-    /** Mon nom, ma photo, mes réglages et mes notifications lues. */
+    /** Mon nom, ma photo, mes goûts, mes réglages et mes notifications lues. */
     PROFILE
 }
 
@@ -52,7 +52,8 @@ enum class EntryKind(val family: EntryFamily) {
     RENAME_SELF(EntryFamily.PROFILE),
     SET_SELF_PHOTO(EntryFamily.PROFILE),
     REMOVE_SELF_PHOTO(EntryFamily.PROFILE),
-    SWITCH_TOPIC(EntryFamily.PROFILE)
+    SWITCH_TOPIC(EntryFamily.PROFILE),
+    SET_TASTES(EntryFamily.PROFILE)
 }
 
 val OutingKinds = EntryKind.entries.filter { it.family == EntryFamily.OUTING }.toSet()

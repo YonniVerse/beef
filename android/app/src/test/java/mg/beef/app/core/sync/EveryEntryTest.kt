@@ -75,7 +75,8 @@ class EveryEntryTest {
         EntryKind.RENAME_SELF to ("PATCH /profile" to profile),
         EntryKind.SET_SELF_PHOTO to ("PUT /profile/photo" to profile),
         EntryKind.REMOVE_SELF_PHOTO to ("DELETE /profile/photo" to profile),
-        EntryKind.SWITCH_TOPIC to ("PUT /profile/notifications" to profile)
+        EntryKind.SWITCH_TOPIC to ("PUT /profile/notifications" to profile),
+        EntryKind.SET_TASTES to ("PUT /profile/tastes" to "")
     )
 
     @Before
@@ -89,6 +90,7 @@ class EveryEntryTest {
             EntryKind.ADD_PHOTO, EntryKind.SET_SELF_PHOTO -> PHOTO_RECEIPT
             EntryKind.ADD_OUTING -> NEW_OUTING
             EntryKind.RECORD_MEAL -> NEW_MEAL
+            EntryKind.SET_TASTES -> """{"answers":[]}"""
             else -> "{}"
         }
         phone.database.queue(kind, "s1", body, parentId = "x1")
@@ -128,8 +130,13 @@ class EveryEntryTest {
 
     @Test
     fun `un choix remplacé pendant son envoi ne dérange pas s'il est refusé`() = runBlocking {
-        val kinds =
-            listOf(EntryKind.RENAME_SELF, EntryKind.SET_SELF_PHOTO, EntryKind.SWITCH_TOPIC, EntryKind.CHANGE_GOAL)
+        val kinds = listOf(
+            EntryKind.RENAME_SELF,
+            EntryKind.SET_SELF_PHOTO,
+            EntryKind.SWITCH_TOPIC,
+            EntryKind.SET_TASTES,
+            EntryKind.CHANGE_GOAL
+        )
         kinds.forEach { kind ->
             val sent = enqueue(kind)
             phone.database.outbox().remove(sent.position)

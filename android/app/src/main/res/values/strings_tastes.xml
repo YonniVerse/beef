@@ -28,4 +28,5 @@
         <item quantity="other">Il reste %1$d plats à goûter.</item>
     </plurals>
     <string name="reason_under_budget">Il vous reste %1$s.</string>
+    <string name="refusal_tastes_title">Tes goûts n\'ont pas changé</string>
 </resources>

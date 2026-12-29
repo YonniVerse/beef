@@ -105,7 +105,9 @@ data class PageJson(
     val deletedOrderIds: List<String> = emptyList()
 ) {
     override fun toString(): String {
-        val names = listOf("places", "menuItems", "meals", "outings", "goals", "favorites", "notifications", "orders")
+        val names = listOf(
+            "places", "menuItems", "meals", "outings", "goals", "favorites", "tastes", "notifications", "orders"
+        )
         val written = names.joinToString { """"$it":[${lists[it].orEmpty().joinToString()}]""" }
         return """{"reset":$reset,"hasMore":$hasMore,"nextCursor":"$cursor","crew":$crew,$written,
             "deletions":{"photoIds":${deletedPhotoIds.quoted()},"outingIds":${cancelledOutingIds.quoted()},

@@ -3,6 +3,7 @@ package mg.beef.app
 import android.content.Context
 import android.content.pm.PackageManager
 import java.io.File
+import java.time.ZoneId
 import java.util.concurrent.TimeUnit
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -129,7 +130,8 @@ class AppServices(context: Context) {
         RoomNotificationRepository(database, syncScheduler, System::currentTimeMillis)
     val profileRepository: ProfileRepository =
         RoomProfileRepository(database, entryApi.profile, photoFiles, syncScheduler)
-    val tasteRepository: TasteRepository = RoomTasteRepository()
+    val tasteRepository: TasteRepository =
+        RoomTasteRepository(database, syncScheduler, System::currentTimeMillis, ZoneId::systemDefault)
     val push = PushServices(
         context,
         PushSources(entryApi.profile, notificationRepository, profileRepository, sessionRepository, ::synchronize)

@@ -38,7 +38,7 @@ class RereadEverything : AutoMigrationSpec {
  * Stocker une nouvelle liste du serveur demande aussi d'oublier le curseur, sinon ses anciens éléments manqueraient.
  */
 @Database(
-    version = 6,
+    version = 7,
     entities = [
         CrewEntity::class, CrewMemberEntity::class, PlaceEntity::class, MenuItemEntity::class, FavoriteEntity::class,
         MealEntity::class,
@@ -46,14 +46,16 @@ class RereadEverything : AutoMigrationSpec {
         PhotoEntity::class, OutingEntity::class, OutingAnswerEntity::class, GoalEntity::class, SyncStateEntity::class,
         OutboxEntity::class, RefusalEntity::class, MealDraftEntity::class, SeenRevealEntity::class,
         OrderEntity::class, OrderAliasEntity::class, RatingDraftEntity::class,
-        NotificationEntity::class, ProfileEntity::class
+        NotificationEntity::class, ProfileEntity::class,
+        TasteAnswerEntity::class, SkippedPlaceEntity::class
     ],
     autoMigrations = [
         AutoMigration(from = 1, to = 2, spec = RereadEverything::class),
         AutoMigration(from = 2, to = 3, spec = RereadEverything::class),
         AutoMigration(from = 3, to = 4),
         AutoMigration(from = 4, to = 5),
-        AutoMigration(from = 5, to = 6, spec = RereadEverything::class)
+        AutoMigration(from = 5, to = 6, spec = RereadEverything::class),
+        AutoMigration(from = 6, to = 7, spec = RereadEverything::class)
     ]
 )
 @TypeConverters(NameListConverter::class, SizeListConverter::class)
@@ -89,6 +91,10 @@ abstract class BeefDatabase : RoomDatabase() {
     abstract val profiles: ProfileDao
 
     abstract val pending: PendingDao
+
+    abstract val tastes: TasteDao
+
+    abstract val skippedPlaces: SkippedPlaceDao
 
     companion object {
         const val NAME = "beef.db"
