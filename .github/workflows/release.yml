@@ -28,6 +28,7 @@ jobs:
         env:
           BEEF_API_URL: ${{ vars.BEEF_API_URL }}
           BEEF_GOOGLE_CLIENT_ID: ${{ vars.BEEF_GOOGLE_CLIENT_ID }}
+          BEEF_GOOGLE_SERVICES_BASE64: ${{ secrets.BEEF_GOOGLE_SERVICES_BASE64 }}
           BEEF_KEYSTORE_BASE64: ${{ secrets.BEEF_KEYSTORE_BASE64 }}
           BEEF_KEYSTORE_PASSWORD: ${{ secrets.BEEF_KEYSTORE_PASSWORD }}
         run: JAVA_HOME="$JAVA_HOME_21_X64" ./bin/release-apk
