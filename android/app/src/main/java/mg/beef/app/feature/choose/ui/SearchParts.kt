@@ -48,12 +48,7 @@ private val ACTION_ICON_SIZE = 18.dp
 
 /** Deux actions secondaires tiennent côte à côte, ce que le grand bouton ne permet pas. */
 @Composable
-fun QuietAction(
-    text: String,
-    onClick: () -> Unit,
-    modifier: Modifier = Modifier,
-    @DrawableRes icon: Int? = null
-) {
+fun QuietAction(text: String, onClick: () -> Unit, modifier: Modifier = Modifier, @DrawableRes icon: Int? = null) {
     Box(
         contentAlignment = Alignment.Center,
         modifier = modifier

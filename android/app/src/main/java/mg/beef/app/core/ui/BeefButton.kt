@@ -107,7 +107,9 @@ private fun ButtonLabel(text: String, state: ButtonState, color: Color, @Drawabl
 private fun ButtonMark(state: ButtonState, color: Color, @DrawableRes icon: Int?) {
     when (state) {
         ButtonState.WAITING -> WaitingArc(color)
+
         ButtonState.DONE -> Icon(painterResource(R.drawable.ic_check), null, Modifier.size(20.dp), tint = color)
+
         ButtonState.READY -> icon?.let {
             Icon(painterResource(it), null, Modifier.size(20.dp), tint = color)
         }

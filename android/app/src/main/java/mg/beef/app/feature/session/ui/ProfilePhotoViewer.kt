@@ -62,12 +62,7 @@ private const val MIN_VEIL_ALPHA = 0.25f
  * Seule la personne connectée peut en changer depuis cette vue.
  */
 @Composable
-fun ProfilePhotoViewer(
-    member: CrewMember,
-    crew: Crew,
-    onClose: () -> Unit,
-    onChangePhoto: (() -> Unit)? = null
-) {
+fun ProfilePhotoViewer(member: CrewMember, crew: Crew, onClose: () -> Unit, onChangePhoto: (() -> Unit)? = null) {
     // Cherchée dans le groupe actif : la photo d'un ancien membre ne s'ouvre jamais.
     val address = crew.members.find { it.id == member.id }?.photo ?: return
     val canChange = member.id == crew.selfId && onChangePhoto != null
@@ -81,12 +76,7 @@ fun ProfilePhotoViewer(
 }
 
 @Composable
-private fun ProfilePhotoViewerBody(
-    name: String,
-    address: String,
-    onClose: () -> Unit,
-    onChangePhoto: (() -> Unit)?
-) {
+private fun ProfilePhotoViewerBody(name: String, address: String, onClose: () -> Unit, onChangePhoto: (() -> Unit)?) {
     val photo = rememberPhoto(address, PhotoSize.FULL)
     var dragOffset by remember { mutableFloatStateOf(0f) }
     val density = LocalDensity.current
