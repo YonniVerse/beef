@@ -16,7 +16,7 @@ import mg.beef.app.feature.update.domain.decide
 import mg.beef.app.feature.update.domain.isVisible
 import mg.beef.app.feature.update.domain.readManifest
 
-private const val DAY_MILLIS = 24L * 60L * 60L * 1000L
+private const val CHECK_INTERVAL_MILLIS = 5L * 60L * 60L * 1000L
 
 data class UpdateState(
     val decision: UpdateDecision? = null,
@@ -57,7 +57,7 @@ class UpdateManager(
     }
 
     fun checkIfDue() {
-        if (now() - memory.lastCheckedAt < DAY_MILLIS) return
+        if (now() - memory.lastCheckedAt < CHECK_INTERVAL_MILLIS) return
         checkNow()
     }
 

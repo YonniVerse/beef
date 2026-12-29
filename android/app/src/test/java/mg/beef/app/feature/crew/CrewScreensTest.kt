@@ -1,9 +1,12 @@
 package mg.beef.app.feature.crew
 
 import android.app.Application
+import android.graphics.Bitmap
+import android.graphics.Color
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import java.io.File
 import mg.beef.app.core.ui.ScreenRule
 import mg.beef.app.feature.crew.ui.CrewActions
 import mg.beef.app.feature.crew.ui.CrewExits
@@ -26,9 +29,11 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
+import org.junit.rules.TemporaryFolder
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
+import org.robolectric.annotation.GraphicsMode
 
 private const val EMPTY_NAME = "Donne un nom à ton groupe, 40 caractères au plus."
 private const val PENDING = "Des saisies ne sont pas encore envoyées. Attends d'avoir du réseau, puis réessaie."
@@ -36,9 +41,13 @@ private const val HAS_CREW = "Tu as déjà un groupe"
 
 @RunWith(RobolectricTestRunner::class)
 @Config(application = Application::class, sdk = [36], qualifiers = "w393dp-h420dp")
+@GraphicsMode(GraphicsMode.Mode.NATIVE)
 class CrewScreensTest {
     @get:Rule
     val screen = ScreenRule()
+
+    @get:Rule
+    val folder = TemporaryFolder()
     private val members = listOf(CrewMember("ana", "Ana"), CrewMember("ben", "Ben"))
     private val crew = Crew(
         "c1",
@@ -113,15 +122,41 @@ class CrewScreensTest {
     }
 
     @Test
-    fun `les membres passent avant la gestion et les réglages`() {
+    fun `la page n a plus de section gestion et garde le nom et les reglages dans l en-tete`() {
+        var openedSettings = 0
+        val exits = CrewExits({ }, { openedSettings++ })
         uiState = SessionUiState(Session.InCrew(crew))
-        screen.show { CrewPage(crew, uiState, actions, GoalsUiState(), emptyList(), goals, CrewExits({ }, { }), { }) }
+        screen.show { CrewPage(crew, uiState, actions, GoalsUiState(), emptyList(), goals, exits, { }) }
 
+        assertFalse("Gestion" in screen.texts())
         assertTrue(screen.isShown("Membres"))
         assertTrue(screen.boundsOf("Membres").top < screen.boundsOf("Ana (toi)").top)
-        screen.scrollTo("Réglages")
-        assertTrue(screen.isShown("Réglages"))
-        assertTrue(screen.boundsOf("Ana (toi)").top < screen.boundsOf("Réglages").top)
+        assertTrue(screen.isDescribed("Changer le nom"))
+        assertTrue(screen.isDescribed("Réglages"))
+        val gap = screen.boundsOf("Membres").top - screen.boundsOf("Groupe créé le 28 décembre 2026").bottom
+        assertTrue("Écart attendu <= 28px, trouvé $gap", gap in 0f..28f)
+
+        screen.tap("Réglages")
+        assertEquals(1, openedSettings)
+    }
+
+    @Test
+    fun `la photo d un ami s ouvre sans action de modification`() {
+        val file = folder.newFile("ben.png")
+        val bitmap = Bitmap.createBitmap(64, 64, Bitmap.Config.ARGB_8888).apply { eraseColor(Color.BLUE) }
+        file.outputStream().use { bitmap.compress(Bitmap.CompressFormat.PNG, 100, it) }
+        val photoCrew = crew.copy(
+            members = listOf(CrewMember("ana", "Ana"), CrewMember("ben", "Ben", file.toURI().toString()))
+        )
+        uiState = SessionUiState(Session.InCrew(photoCrew))
+        screen.show {
+            CrewPage(photoCrew, uiState, actions, GoalsUiState(), emptyList(), goals, CrewExits({ }, { }), { })
+        }
+
+        screen.scrollTo("Ben")
+        screen.tap("Ben")
+        assertTrue(screen.isDescribed("Fermer"))
+        assertFalse("Changer la photo" in screen.texts())
     }
 
     @Test
@@ -160,8 +195,7 @@ class CrewScreensTest {
             CrewPage(memberCrew, uiState, actions, GoalsUiState(), emptyList(), goals, CrewExits({ }, { }), { })
         }
 
-        screen.scrollTo("Changer le nom")
-        assertTrue(screen.isShown("Changer le nom"))
+        assertTrue(screen.isDescribed("Changer le nom"))
         assertFalse(screen.texts().any { it.startsWith("Retirer") })
     }
 }

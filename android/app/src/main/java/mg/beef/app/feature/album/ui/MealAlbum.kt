@@ -75,7 +75,8 @@ fun AddPhotosButton(importing: PhotoImportUiState, style: ButtonStyle, onAdd: ()
             onClick = onAdd,
             isEnabled = !importing.isImporting,
             style = style,
-            state = if (isPreparing) ButtonState.WAITING else ButtonState.READY
+            state = if (isPreparing) ButtonState.WAITING else ButtonState.READY,
+            icon = R.drawable.ic_image
         )
         if (importing.mealId == null) importing.problem?.let { ErrorMessage(stringResource(it.message)) }
     }

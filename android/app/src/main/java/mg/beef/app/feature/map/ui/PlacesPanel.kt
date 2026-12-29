@@ -136,7 +136,9 @@ private fun PlacesColumn(
 
 @Composable
 private fun ColumnAdd(lines: PlaceLines, actions: PlacesPanelActions) {
-    if (!lines.offersNamedPlace) QuietAction(stringResource(R.string.add_place_title), { actions.onAddPlace("") })
+    if (!lines.offersNamedPlace) {
+        QuietAction(stringResource(R.string.add_place_title), { actions.onAddPlace("") }, icon = R.drawable.ic_add)
+    }
 }
 
 /** Les boutons font tout ce que fait le doigt. En grand texte, à deux, ils passent dessous. */
@@ -207,6 +209,7 @@ private fun AddPlaceFooter(onAdd: () -> Unit) {
     QuietAction(
         text = stringResource(R.string.add_place_title),
         onClick = onAdd,
-        modifier = Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 10.dp)
+        modifier = Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 10.dp),
+        icon = R.drawable.ic_add
     )
 }

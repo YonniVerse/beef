@@ -1,5 +1,6 @@
 package mg.beef.app.feature.profile.ui
 
+import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -28,7 +29,8 @@ fun NotificationSettings(uiState: ProfileUiState, actions: SettingsActions, modi
                 label = stringResource(R.string.alerts_silent),
                 isOn = uiState.isSilent,
                 onChange = actions.onSilence,
-                reason = stringResource(R.string.alerts_silent_reason)
+                reason = stringResource(R.string.alerts_silent_reason),
+                icon = R.drawable.ic_bell_off
             )
             RowDivider()
         }
@@ -39,7 +41,12 @@ fun NotificationSettings(uiState: ProfileUiState, actions: SettingsActions, modi
         }
         NotificationTopic.entries.forEachIndexed { index, topic ->
             if (index > 0) RowDivider()
-            SwitchRow(stringResource(topic.label), topic !in mutedTopics, onChange = { actions.onSwitch(topic, it) })
+            SwitchRow(
+                label = stringResource(topic.label),
+                isOn = topic !in mutedTopics,
+                onChange = { actions.onSwitch(topic, it) },
+                icon = topic.icon
+            )
         }
     }
 
@@ -66,4 +73,15 @@ val NotificationTopic.label: Int
         NotificationTopic.GOALS -> R.string.goals_title_short
         NotificationTopic.MEMBERS -> R.string.topic_members
         NotificationTopic.PHOTOS -> R.string.topic_photos
+    }
+
+@get:DrawableRes
+private val NotificationTopic.icon: Int
+    get() = when (this) {
+        NotificationTopic.MEALS_TO_RATE -> R.drawable.ic_edit
+        NotificationTopic.RATINGS_REVEALED -> R.drawable.ic_star
+        NotificationTopic.OUTINGS -> R.drawable.ic_calendar
+        NotificationTopic.GOALS -> R.drawable.ic_target
+        NotificationTopic.MEMBERS -> R.drawable.ic_users
+        NotificationTopic.PHOTOS -> R.drawable.ic_image
     }

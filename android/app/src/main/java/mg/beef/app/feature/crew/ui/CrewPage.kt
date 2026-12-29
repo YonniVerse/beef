@@ -30,9 +30,10 @@ import mg.beef.app.core.ui.ColorPair
 import mg.beef.app.core.ui.ConfirmDialog
 import mg.beef.app.core.ui.DialogChoice
 import mg.beef.app.core.ui.ErrorMessage
-import mg.beef.app.core.ui.FigureRow
-import mg.beef.app.core.ui.LinkRow
+import mg.beef.app.core.ui.FigureGrid
+import mg.beef.app.core.ui.FigureSpec
 import mg.beef.app.core.ui.PageFrame
+import mg.beef.app.core.ui.RoundButton
 import mg.beef.app.core.ui.RowDivider
 import mg.beef.app.core.ui.Section
 import mg.beef.app.core.ui.TextLink
@@ -45,10 +46,12 @@ import mg.beef.app.feature.profile.domain.CrewFigures
 import mg.beef.app.feature.session.domain.Crew
 import mg.beef.app.feature.session.domain.CrewMember
 import mg.beef.app.feature.session.domain.SessionError
-import mg.beef.app.feature.session.ui.MemberFaces
+import mg.beef.app.feature.session.ui.ProfilePhotoViewer
 import mg.beef.app.feature.session.ui.SessionAction
 import mg.beef.app.feature.session.ui.SessionUiState
 import mg.beef.app.feature.session.ui.message
+
+private val MEMBERS_TOP_PADDING = 8.dp
 
 /** La bande : qui en est, ce qu'elle veut atteindre, ce qu'elle a fait, comment en sortir. */
 @Composable
@@ -64,29 +67,58 @@ fun CrewPage(
 ) {
     var isRenaming by rememberSaveable { mutableStateOf(false) }
     var memberToRemove by rememberSaveable { mutableStateOf<String?>(null) }
-    // Hors du défilement : le départ se voit sans chercher, et la raison d'un refus n'est jamais coupée.
-    PageFrame(crew.name, onClose, action = { LeaveAction(uiState, actions) }) {
-        CrewPageContent(
-            crew = crew,
-            uiState = uiState,
-            goals = goals,
-            places = places,
-            goalActions = goalActions,
-            exits = exits,
-            onRename = {
-                // L'erreur d'un essai précédent ne concerne plus ce qu'on va écrire.
-                if (uiState.errorOf(SessionAction.RENAME_CREW) != null) actions.onDismissError()
-                isRenaming = true
-            },
-            onRemoveMember = { memberToRemove = it }
-        )
+    var viewedMemberId by rememberSaveable { mutableStateOf<String?>(null) }
+    val openRename = {
+        // L'erreur d'un essai précédent ne concerne plus ce qu'on va écrire.
+        if (uiState.errorOf(SessionAction.RENAME_CREW) != null) actions.onDismissError()
+        isRenaming = true
     }
-    if (isRenaming) {
-        CrewRenameSheet(crew.name, uiState, onDismiss = { isRenaming = false }, onRename = actions.onRename)
+    // Hors du défilement : le départ se voit sans chercher, et la raison d'un refus n'est jamais coupée.
+    PageFrame(
+        title = crew.name,
+        onClose = onClose,
+        titleAction = { CrewHeaderEditButton(openRename) },
+        trailing = {
+            RoundButton(R.drawable.ic_settings, stringResource(R.string.crew_settings), exits.onOpenSettings)
+        },
+        action = { LeaveAction(uiState, actions) }
+    ) {
+        CrewPageContent(crew, uiState, goals, places, goalActions, exits, { viewedMemberId = it }) {
+            memberToRemove = it
+        }
+    }
+    CrewPageOverlays(
+        crew = crew,
+        uiState = uiState,
+        isRenaming = isRenaming,
+        viewedMemberId = viewedMemberId,
+        memberToRemove = memberToRemove,
+        actions = actions,
+        onCloseRename = { isRenaming = false },
+        onClosePhoto = { viewedMemberId = null },
+        onCloseRemove = { memberToRemove = null }
+    )
+}
+
+@Composable
+private fun CrewPageOverlays(
+    crew: Crew,
+    uiState: SessionUiState,
+    isRenaming: Boolean,
+    viewedMemberId: String?,
+    memberToRemove: String?,
+    actions: CrewActions,
+    onCloseRename: () -> Unit,
+    onClosePhoto: () -> Unit,
+    onCloseRemove: () -> Unit
+) {
+    if (isRenaming) CrewRenameSheet(crew.name, uiState, onCloseRename, actions.onRename)
+    crew.members.find { it.id == viewedMemberId }?.let { member ->
+        ProfilePhotoViewer(member, crew, onClose = onClosePhoto)
     }
     crew.members.find { it.id == memberToRemove }?.let { member ->
-        RemoveMemberDialog(member.name, onDismiss = { memberToRemove = null }) {
-            memberToRemove = null
+        RemoveMemberDialog(member.name, onDismiss = onCloseRemove) {
+            onCloseRemove()
             actions.onRemoveMember(member.id)
         }
     }
@@ -100,39 +132,38 @@ private fun CrewPageContent(
     places: List<Place>,
     goalActions: GoalActions,
     exits: CrewExits,
-    onRename: () -> Unit,
+    onViewPhoto: (String) -> Unit,
     onRemoveMember: (String) -> Unit
 ) {
     Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(20.dp, 4.dp, 20.dp, 20.dp)) {
         CrewCreatedDate(crew.createdAt)
-        Section(stringResource(R.string.crew_members), Modifier.padding(top = 0.dp)) {
+        Section(stringResource(R.string.crew_members), topPadding = MEMBERS_TOP_PADDING) {
             crew.members.forEach { member ->
-                MemberRow(member, crew, exits.onOpenProfile, canRemove = !uiState.isBusy) { onRemoveMember(member.id) }
+                MemberRow(
+                    member = member,
+                    crew = crew,
+                    onOpenProfile = exits.onOpenProfile,
+                    onViewPhoto = { onViewPhoto(member.id) },
+                    canRemove = !uiState.isBusy,
+                    onRemove = { onRemoveMember(member.id) }
+                )
                 RowDivider()
             }
             ActionError(uiState, SessionAction.REMOVE_MEMBER)
             InviteRow(crew)
-        }
-        Section(stringResource(R.string.crew_manage)) {
-            LinkRow(stringResource(R.string.crew_rename), stringResource(R.string.crew_rename_detail), onRename)
-            RowDivider()
-            LinkRow(
-                stringResource(R.string.crew_settings),
-                stringResource(R.string.crew_settings_detail),
-                exits.onOpenSettings
-            )
         }
         GoalSection(goals, places, goalActions, canAdd = crew.isReady)
         goals.figures?.let { CrewFigureRows(it) }
     }
 }
 
-/** Ma ligne ouvre mon profil. Sur celle des autres, le créateur du groupe peut les retirer. */
+/** Ma ligne ouvre mon profil. La photo d'un membre s'ouvre en grand. Le créateur peut retirer un autre membre. */
 @Composable
 private fun MemberRow(
     member: CrewMember,
     crew: Crew,
     onOpenProfile: () -> Unit,
+    onViewPhoto: () -> Unit,
     canRemove: Boolean,
     onRemove: () -> Unit
 ) {
@@ -140,14 +171,14 @@ private fun MemberRow(
     val canRemoveThis = !isSelf && crew.isCreator
     val name = if (isSelf) stringResource(R.string.member_self, member.name) else member.name
     Row(
-        horizontalArrangement = Arrangement.spacedBy(14.dp),
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
         verticalAlignment = Alignment.CenterVertically,
         modifier = Modifier
             .fillMaxWidth()
             .then(if (isSelf) Modifier.clickable(onClick = onOpenProfile) else Modifier)
-            .padding(vertical = 10.dp)
+            .padding(vertical = 8.dp)
     ) {
-        MemberFaces(listOf(member), crew, size = 46.dp)
+        CrewMemberAvatar(member, crew, onViewPhoto)
         Column(Modifier.weight(1f)) {
             Text(name, style = BeefText.label)
             if (isSelf) Text(stringResource(R.string.crew_open_profile), color = ColorPair.SECONDARY.foreground)
@@ -190,20 +221,22 @@ private fun InviteRow(crew: Crew) {
             text = stringResource(R.string.crew_invite_share),
             onClick = rememberInvitation(crew),
             modifier = Modifier.width(IntrinsicSize.Max),
-            style = ButtonStyle.QUIET
+            style = ButtonStyle.QUIET,
+            icon = R.drawable.ic_share
         )
     }
 }
 
 @Composable
 private fun CrewFigureRows(figures: CrewFigures) = Section(stringResource(R.string.crew_figures)) {
-    FigureRow(figures.mealCount, R.plurals.crew_meals)
-    RowDivider()
-    FigureRow(figures.dishCount, R.plurals.profile_dishes)
-    RowDivider()
-    FigureRow(figures.placeCount, R.plurals.crew_places)
-    RowDivider()
-    FigureRow(figures.photoCount, R.plurals.crew_photos)
+    FigureGrid(
+        listOf(
+            FigureSpec(figures.mealCount, R.plurals.crew_meals, R.drawable.ic_utensils),
+            FigureSpec(figures.dishCount, R.plurals.profile_dishes, R.drawable.ic_dish),
+            FigureSpec(figures.placeCount, R.plurals.crew_places, R.drawable.ic_pin),
+            FigureSpec(figures.photoCount, R.plurals.crew_photos, R.drawable.ic_image)
+        )
+    )
 }
 
 /** Le départ se confirme : les repas et les photos de la bande ne seront plus visibles. */

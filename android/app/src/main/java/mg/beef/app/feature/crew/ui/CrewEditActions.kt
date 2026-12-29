@@ -36,7 +36,7 @@ fun CrewCreatedDate(createdAt: String) {
     val formatted = date.format(DateTimeFormatter.ofPattern("d MMMM uuuu", Locale.FRENCH))
     Text(
         stringResource(R.string.crew_created_date, formatted),
-        modifier = Modifier.padding(bottom = 16.dp),
+        modifier = Modifier.padding(bottom = 8.dp),
         color = ColorPair.SECONDARY.foreground,
         style = BeefText.small
     )

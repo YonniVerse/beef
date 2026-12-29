@@ -28,7 +28,8 @@ import kotlin.math.roundToInt
 import mg.beef.app.BuildConfig
 import mg.beef.app.R
 import mg.beef.app.core.domain.GalleryCopies
-import mg.beef.app.core.ui.FigureRow
+import mg.beef.app.core.ui.FigureGrid
+import mg.beef.app.core.ui.FigureSpec
 import mg.beef.app.core.ui.LinkRow
 import mg.beef.app.core.ui.PageFrame
 import mg.beef.app.core.ui.RowDivider
@@ -88,14 +89,16 @@ private fun ProfileOverview(
             uiState.figures?.let { Figures(it) }
             Section(stringResource(R.string.profile_crew)) {
                 val members = pluralStringResource(R.plurals.profile_crew_size, crew.members.size, crew.members.size)
-                LinkRow(crew.name, members, actions.onOpenCrew)
-                RowDivider()
-                LinkRow(
-                    stringResource(R.string.crew_settings),
-                    stringResource(R.string.crew_settings_detail),
-                    actions.onOpenSettings
-                )
+                LinkRow(crew.name, members, actions.onOpenCrew, icon = R.drawable.ic_users, showArrow = true)
             }
+            RowDivider(Modifier.padding(top = 16.dp, bottom = 4.dp))
+            LinkRow(
+                title = stringResource(R.string.crew_settings),
+                detail = stringResource(R.string.crew_settings_detail),
+                onOpen = actions.onOpenSettings,
+                icon = R.drawable.ic_settings,
+                showArrow = true
+            )
         }
     }
 }
@@ -118,19 +121,21 @@ private fun SettingsContent(
                 .padding(horizontal = 20.dp)
                 .padding(bottom = 20.dp)
         ) {
-            ThemeChoices(uiState.theme, actions.settings.onTheme, Modifier.padding(top = 0.dp))
+            ThemeChoices(uiState.theme, actions.settings.onTheme, topPadding = 8.dp)
             ColorChoices(uiState.colors, actions.settings.onColors, Modifier.padding(top = 20.dp))
             GallerySwitch(uiState.galleryCopies, actions.settings.onCopyToGallery)
             NotificationSettings(uiState, actions.settings, placeOf(ProfilePart.NOTIFICATIONS))
             Section(stringResource(R.string.profile_account)) {
-                SignOutAction(session, crewActions, text = R.string.profile_sign_out)
+                SignOutAction(session, crewActions, text = R.string.profile_sign_out, icon = R.drawable.ic_sign_out)
                 DeleteAccountAction(session, crewActions)
             }
             RowDivider(Modifier.padding(top = 16.dp, bottom = 4.dp))
             LinkRow(
-                stringResource(R.string.profile_about),
-                stringResource(R.string.profile_version, BuildConfig.VERSION_NAME),
-                actions.onOpenAbout
+                title = stringResource(R.string.profile_about),
+                detail = stringResource(R.string.profile_version, BuildConfig.VERSION_NAME),
+                onOpen = actions.onOpenAbout,
+                icon = R.drawable.ic_info,
+                showArrow = true
             )
         }
     }
@@ -158,11 +163,13 @@ private fun rememberPlacing(start: ProfilePart, scroll: ScrollState): (ProfilePa
 
 @Composable
 private fun Figures(figures: PersonFigures) = Section(stringResource(R.string.profile_figures)) {
-    FigureRow(figures.mealCount, R.plurals.profile_meals)
-    RowDivider()
-    FigureRow(figures.dishCount, R.plurals.profile_dishes)
-    RowDivider()
-    FigureRow(figures.photoCount, R.plurals.profile_photos)
+    FigureGrid(
+        listOf(
+            FigureSpec(figures.mealCount, R.plurals.profile_meals, R.drawable.ic_utensils),
+            FigureSpec(figures.dishCount, R.plurals.profile_dishes, R.drawable.ic_dish),
+            FigureSpec(figures.photoCount, R.plurals.profile_photos, R.drawable.ic_image)
+        )
+    )
 }
 
 @Composable
@@ -173,7 +180,8 @@ private fun GallerySwitch(copies: GalleryCopies, onCopy: (Boolean) -> Unit) {
             label = stringResource(R.string.gallery_setting),
             isOn = copies == GalleryCopies.KEPT,
             onChange = onCopy,
-            reason = stringResource(R.string.gallery_setting_reason)
+            reason = stringResource(R.string.gallery_setting_reason),
+            icon = R.drawable.ic_image
         )
     }
 }
