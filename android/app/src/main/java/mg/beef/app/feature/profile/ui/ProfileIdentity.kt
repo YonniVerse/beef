@@ -28,6 +28,7 @@ import mg.beef.app.core.ui.BottomSheet
 import mg.beef.app.core.ui.ButtonStyle
 import mg.beef.app.core.ui.ColorPair
 import mg.beef.app.core.ui.TextLink
+import mg.beef.app.core.ui.isLargeText
 import mg.beef.app.feature.meal.ui.PhotoImportViewModel
 import mg.beef.app.feature.meal.ui.PhotoProblem
 import mg.beef.app.feature.meal.ui.PhotoSources
@@ -72,11 +73,29 @@ fun ProfileIdentity(crew: Crew, actions: IdentityActions, imports: PhotoImportVi
 }
 
 @Composable
-private fun IdentityButtons(onPhoto: () -> Unit, onRename: () -> Unit) =
-    Column(Modifier.padding(top = 18.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-        BeefButton(stringResource(R.string.profile_photo_change), onPhoto, style = ButtonStyle.QUIET)
-        BeefButton(stringResource(R.string.profile_rename), onRename, style = ButtonStyle.QUIET)
+private fun IdentityButtons(onPhoto: () -> Unit, onRename: () -> Unit) {
+    if (isLargeText()) {
+        Column(Modifier.padding(top = 18.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            BeefButton(stringResource(R.string.profile_photo_change), onPhoto, style = ButtonStyle.QUIET)
+            BeefButton(stringResource(R.string.profile_rename), onRename, style = ButtonStyle.QUIET)
+        }
+    } else {
+        Row(Modifier.padding(top = 18.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            BeefButton(
+                stringResource(R.string.profile_photo_change),
+                onPhoto,
+                Modifier.weight(1f),
+                style = ButtonStyle.QUIET
+            )
+            BeefButton(
+                stringResource(R.string.profile_rename),
+                onRename,
+                Modifier.weight(1f),
+                style = ButtonStyle.QUIET
+            )
+        }
     }
+}
 
 @Composable
 private fun PhotoSheet(self: CrewMember, onRemove: () -> Unit, imports: PhotoImportViewModel, onDismiss: () -> Unit) {

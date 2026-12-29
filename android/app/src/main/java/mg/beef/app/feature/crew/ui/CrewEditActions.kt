@@ -1,5 +1,6 @@
 package mg.beef.app.feature.crew.ui
 
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -12,6 +13,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.unit.dp
 import java.time.OffsetDateTime
 import java.time.format.DateTimeFormatter
 import java.util.Locale
@@ -34,6 +36,7 @@ fun CrewCreatedDate(createdAt: String) {
     val formatted = date.format(DateTimeFormatter.ofPattern("d MMMM uuuu", Locale.FRENCH))
     Text(
         stringResource(R.string.crew_created_date, formatted),
+        modifier = Modifier.padding(bottom = 16.dp),
         color = ColorPair.SECONDARY.foreground,
         style = BeefText.small
     )

@@ -800,14 +800,14 @@
     <string name="notifications_choose">Choisir ce que tu reçois</string>
     <string name="notice_meal_to_rate">Un repas attend tes notes</string>
     <string name="notice_meal_to_rate_detail">Celui du %1$s.</string>
-    <string name="notice_meal_to_rate_detail_at">Celui du %1$s à « %2$s ».</string>
+    <string name="notice_meal_to_rate_detail_at">Celui du %1$s à «\u00A0%2$s\u00A0».</string>
     <string name="notice_revealed">Les notes sont révélées</string>
     <string name="notice_revealed_detail">Ce sont celles du repas du %1$s.</string>
-    <string name="notice_revealed_detail_at">Ce sont celles du repas du %1$s à « %2$s ».</string>
+    <string name="notice_revealed_detail_at">Ce sont celles du repas du %1$s à «\u00A0%2$s\u00A0».</string>
     <string name="notice_photos_by">%1$s a ajouté des photos</string>
     <string name="notice_photos">De nouvelles photos sont là</string>
     <string name="notice_photos_detail">Elles sont avec le repas du %1$s.</string>
-    <string name="notice_photos_detail_at">Elles sont avec le repas du %1$s à « %2$s ».</string>
+    <string name="notice_photos_detail_at">Elles sont avec le repas du %1$s à «\u00A0%2$s\u00A0».</string>
     <string name="notice_meal_gone">Ce repas n\'est pas sur ce téléphone.</string>
     <string name="notice_proposed_by">%1$s propose une sortie</string>
     <string name="notice_proposed">Une sortie est proposée</string>
@@ -816,7 +816,7 @@
     <string name="notice_cancelled_by">%1$s a annulé une sortie</string>
     <string name="notice_cancelled">Une sortie est annulée</string>
     <string name="notice_outing_detail">%1$s à %2$s.</string>
-    <string name="notice_outing_detail_at">%1$s à %2$s, à « %3$s ».</string>
+    <string name="notice_outing_detail_at">%1$s à %2$s, à «\u00A0%3$s\u00A0».</string>
     <string name="notice_outing_gone_detail">%1$s Elle n\'est plus prévue.</string>
     <string name="notice_outing_gone">Elle n\'est plus prévue.</string>
     <string name="notice_goal">Le groupe a atteint un objectif</string>
@@ -830,6 +830,7 @@
     <string name="notice_yesterday">Hier, %1$s</string>
     <string name="refusal_read_title">Tes notifications n\'ont pas été marquées comme lues</string>
     <string name="refusal_personal">Vérifie ce que tu as choisi, puis recommence.</string>
+    <string name="notification_unread_state">Non lue</string>
     <plurals name="notifications_unread">
         <item quantity="one">%1$d non lue</item>
         <item quantity="many">%1$d non lues</item>
@@ -878,7 +879,7 @@
     <string name="alerts_allow">Recevoir les notifications</string>
     <string name="alerts_open_settings">Ouvrir les réglages du téléphone</string>
     <string name="alerts_offer_title">Savoir quand le groupe bouge ?</string>
-    <string name="alerts_offer_reason">Un repas à noter, une sortie proposée : ton téléphone te prévient. Tu pourras changer d\'avis dans ton profil.</string>
+    <string name="alerts_offer_reason">Un repas à noter, une sortie proposée : ton téléphone te prévient. Tu pourras changer d\'avis dans les réglages.</string>
     <string name="alerts_offer_accept">Recevoir les notifications</string>
     <string name="alerts_offer_skip">Non merci</string>
     <string name="push_public">Du nouveau dans ton groupe</string>
@@ -946,6 +947,8 @@
     <string name="refusal_self_photo_title">Ta photo de profil n\'a pas changé</string>
     <string name="refusal_self_photo">Elle est peut-être illisible. Ton groupe voit toujours la précédente, ou tes initiales. Essaie avec une autre.</string>
     <string name="refusal_topic_title">Ce réglage n\'a pas changé</string>
+    <string name="crew_members">Membres</string>
+    <string name="crew_manage">Gestion</string>
     <string name="crew_settings">Réglages</string>
     <string name="crew_settings_detail">Apparence, photos, notifications et compte</string>
     <string name="crew_offline">Hors ligne</string>
@@ -958,6 +961,7 @@
     <string name="crew_rename_detail">Le nom visible par tout le groupe</string>
     <string name="crew_rename_running">Enregistrement du nom</string>
     <string name="crew_rename_name">Nom du groupe</string>
+    <string name="crew_remove_member_short">Retirer</string>
     <string name="crew_remove_member">Retirer %1$s du groupe</string>
     <string name="crew_remove_member_title">Retirer %1$s du groupe ?</string>
     <string name="crew_remove_member_reason">Cette personne ne verra plus les repas ni les photos du groupe. Le code d\'invitation changera.</string>

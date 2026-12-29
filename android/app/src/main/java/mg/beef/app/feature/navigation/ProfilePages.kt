@@ -121,7 +121,8 @@ private fun ProfileEntry(key: ProfileKey, pages: MutableList<NavKey>, context: P
             onSilence = alerts::silence
         ),
         onOpenCrew = { pages.turnTo(CrewKey) },
-        onOpenAbout = { pages.turnTo(AboutKey) }
+        onOpenAbout = { pages.turnTo(AboutKey) },
+        onOpenSettings = { pages.add(ProfileKey(ProfilePart.SETTINGS)) }
     )
     ProfileScreen(
         context.crew,

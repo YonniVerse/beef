@@ -222,4 +222,14 @@ class MapHomeTest {
         assertTrue(screen.isShown("Liste"))
         assertTrue(screen.isShown("Ajouter un repas"))
     }
+
+    @Test
+    fun `le nom du groupe est visible sur le plan sans doubler le hors ligne`() {
+        home.status = CrewStatus(unreadCount = 3, isOffline = true)
+        home.show()
+
+        assertTrue(screen.isShown("Bande"))
+        assertTrue(screen.isShown("3"))
+        assertEquals(1, screen.texts().count { it == "Hors ligne" })
+    }
 }

@@ -36,6 +36,7 @@ import mg.beef.app.core.ui.PageFrame
 import mg.beef.app.core.ui.RowDivider
 import mg.beef.app.core.ui.Section
 import mg.beef.app.core.ui.TextLink
+import mg.beef.app.core.ui.isLargeText
 import mg.beef.app.feature.goal.ui.GoalActions
 import mg.beef.app.feature.goal.ui.GoalSection
 import mg.beef.app.feature.goal.ui.GoalsUiState
@@ -102,22 +103,25 @@ private fun CrewPageContent(
     onRename: () -> Unit,
     onRemoveMember: (String) -> Unit
 ) {
-    Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(20.dp, 0.dp, 20.dp, 20.dp)) {
+    Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(20.dp, 4.dp, 20.dp, 20.dp)) {
         CrewCreatedDate(crew.createdAt)
-        LinkRow(stringResource(R.string.crew_rename), stringResource(R.string.crew_rename_detail), onRename)
-        RowDivider()
-        LinkRow(
-            stringResource(R.string.crew_settings),
-            stringResource(R.string.crew_settings_detail),
-            exits.onOpenSettings
-        )
-        RowDivider()
-        crew.members.forEach { member ->
-            MemberRow(member, crew, exits.onOpenProfile, canRemove = !uiState.isBusy) { onRemoveMember(member.id) }
-            RowDivider()
+        Section(stringResource(R.string.crew_members), Modifier.padding(top = 0.dp)) {
+            crew.members.forEach { member ->
+                MemberRow(member, crew, exits.onOpenProfile, canRemove = !uiState.isBusy) { onRemoveMember(member.id) }
+                RowDivider()
+            }
+            ActionError(uiState, SessionAction.REMOVE_MEMBER)
+            InviteRow(crew)
         }
-        ActionError(uiState, SessionAction.REMOVE_MEMBER)
-        InviteRow(crew)
+        Section(stringResource(R.string.crew_manage)) {
+            LinkRow(stringResource(R.string.crew_rename), stringResource(R.string.crew_rename_detail), onRename)
+            RowDivider()
+            LinkRow(
+                stringResource(R.string.crew_settings),
+                stringResource(R.string.crew_settings_detail),
+                exits.onOpenSettings
+            )
+        }
         GoalSection(goals, places, goalActions, canAdd = crew.isReady)
         goals.figures?.let { CrewFigureRows(it) }
     }
@@ -133,28 +137,36 @@ private fun MemberRow(
     onRemove: () -> Unit
 ) {
     val isSelf = member.id == crew.selfId
+    val canRemoveThis = !isSelf && crew.isCreator
+    val name = if (isSelf) stringResource(R.string.member_self, member.name) else member.name
     Row(
         horizontalArrangement = Arrangement.spacedBy(14.dp),
         verticalAlignment = Alignment.CenterVertically,
         modifier = Modifier
             .fillMaxWidth()
             .then(if (isSelf) Modifier.clickable(onClick = onOpenProfile) else Modifier)
-            .padding(vertical = 9.dp)
+            .padding(vertical = 10.dp)
     ) {
         MemberFaces(listOf(member), crew, size = 46.dp)
-        Column {
-            Text(if (isSelf) stringResource(R.string.member_self, member.name) else member.name, style = BeefText.label)
+        Column(Modifier.weight(1f)) {
+            Text(name, style = BeefText.label)
             if (isSelf) Text(stringResource(R.string.crew_open_profile), color = ColorPair.SECONDARY.foreground)
-            if (!isSelf && crew.isCreator) {
-                TextLink(
-                    stringResource(R.string.crew_remove_member, member.name),
-                    onRemove,
-                    isEnabled = canRemove,
-                    color = ColorPair.DESTROY.foreground
-                )
-            }
+            if (canRemoveThis && isLargeText()) RemoveMemberLink(member.name, canRemove, onRemove)
         }
+        if (canRemoveThis && !isLargeText()) RemoveMemberLink(member.name, canRemove, onRemove)
     }
+}
+
+@Composable
+private fun RemoveMemberLink(name: String, isEnabled: Boolean, onRemove: () -> Unit) {
+    val spoken = stringResource(R.string.crew_remove_member, name)
+    TextLink(
+        text = stringResource(R.string.crew_remove_member_short),
+        onClick = onRemove,
+        modifier = Modifier.semantics { contentDescription = spoken },
+        isEnabled = isEnabled,
+        color = ColorPair.DESTROY.foreground
+    )
 }
 
 @Composable

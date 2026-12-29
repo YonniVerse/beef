@@ -19,6 +19,7 @@ import mg.beef.app.core.ui.BeefButton
 import mg.beef.app.core.ui.BeefField
 import mg.beef.app.core.ui.BeefText
 import mg.beef.app.core.ui.BottomSheet
+import mg.beef.app.core.ui.ColorPair
 import mg.beef.app.core.ui.ConfirmDialog
 import mg.beef.app.core.ui.DialogChoice
 import mg.beef.app.core.ui.TextLink
@@ -58,7 +59,8 @@ fun DeleteAccountAction(session: SessionUiState, actions: CrewActions) {
     TextLink(
         text = stringResource(if (isRunning) R.string.profile_delete_running else R.string.profile_delete),
         onClick = { isAsking = true },
-        isEnabled = !session.isBusy
+        isEnabled = !session.isBusy,
+        color = ColorPair.DESTROY.foreground
     )
     ActionError(session, SessionAction.DELETE_ACCOUNT)
     UnfinishedEntryDialog(

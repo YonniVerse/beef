@@ -33,7 +33,7 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 
-private const val OUTING = "Mardi 5 janvier à 19 h 00, à « p1 »."
+private const val OUTING = "Mardi 5 janvier à 19 h 00, à «\u00A0p1\u00A0»."
 
 @RunWith(RobolectricTestRunner::class)
 @Config(application = Application::class, sdk = [36])
@@ -110,7 +110,7 @@ class NotificationSendingTest {
         receiveOuting(outingJson("s1"))
 
         assertTrue(texts().toString(), OUTING in texts())
-        assertTrue(texts().toString(), "Elles sont avec le repas du 12 décembre à « p1 »." in texts())
+        assertTrue(texts().toString(), "Elles sont avec le repas du 12 décembre à «\u00A0p1\u00A0»." in texts())
     }
 
     @Test
