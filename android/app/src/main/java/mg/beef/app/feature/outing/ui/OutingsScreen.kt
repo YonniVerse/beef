@@ -1,5 +1,6 @@
 package mg.beef.app.feature.outing.ui
 
+import androidx.compose.animation.core.Animatable
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -13,6 +14,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -21,12 +23,19 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.focusProperties
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.input.pointer.PointerEventPass
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.hideFromAccessibility
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.zIndex
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import java.time.LocalDate
 import mg.beef.app.R
+import mg.beef.app.core.ui.BeefMotion
 import mg.beef.app.core.ui.ColorPair
 import mg.beef.app.core.ui.SegmentStyle
 import mg.beef.app.core.ui.Segments
@@ -67,17 +76,18 @@ fun OutingsScreen(
                 tab = tab,
                 onSelect = { tab = it }
             )
-            if (tab == 0) {
-                val calendar = remember(uiState) { Calendar(uiState.meals, uiState.outings) }
-                val actions = CalendarActions(
-                    onOpenMeal = exits.onOpenMeal,
-                    onOpenOuting = exits.onOpenOuting,
-                    onPlan = { day -> exits.onPlan { plannedDay = day } }
-                )
-                CalendarScreen(calendar, places, LocalDate.now(), actions, Modifier.weight(1f))
-            } else {
-                AlbumScreen(album, opening, Modifier.weight(1f))
-            }
+            val calendar = remember(uiState) { Calendar(uiState.meals, uiState.outings) }
+            val actions = CalendarActions(
+                onOpenMeal = exits.onOpenMeal,
+                onOpenOuting = exits.onOpenOuting,
+                onPlan = { day -> exits.onPlan { plannedDay = day } }
+            )
+            TabPages(
+                tab = tab,
+                modifier = Modifier.weight(1f),
+                calendar = { page -> CalendarScreen(calendar, places, LocalDate.now(), actions, page) },
+                album = { page -> AlbumScreen(album, opening, page) }
+            )
             dock()
         }
         AlbumOverlay(album, crew, opening, isOnTop)
@@ -90,6 +100,44 @@ fun OutingsScreen(
         }
     }
 }
+
+/** Les deux pages gardent leur position. L'album n'est chargé qu'à sa première visite. */
+@Composable
+private fun TabPages(
+    tab: Int,
+    modifier: Modifier = Modifier,
+    calendar: @Composable (Modifier) -> Unit,
+    album: @Composable (Modifier) -> Unit
+) {
+    var isAlbumVisited by rememberSaveable { mutableStateOf(false) }
+    LaunchedEffect(tab) { if (tab == 1) isAlbumVisited = true }
+    Box(modifier) {
+        calendar(Modifier.tabPage(tab == 0, startsShown = tab == 0))
+        if (isAlbumVisited) album(Modifier.tabPage(tab == 1, startsShown = false))
+    }
+}
+
+@Composable
+private fun Modifier.tabPage(isVisible: Boolean, startsShown: Boolean): Modifier {
+    // L'album arrive après l'ouverture de l'écran : il doit partir de zéro pour apparaître en fondu.
+    val alpha = remember { Animatable(if (startsShown) 1f else 0f) }
+    LaunchedEffect(isVisible) { alpha.animateTo(if (isVisible) 1f else 0f, BeefMotion.fade()) }
+    return this
+        .fillMaxSize()
+        .graphicsLayer { this.alpha = alpha.value }
+        .zIndex(if (isVisible) 1f else 0f)
+        .then(if (isVisible) Modifier else Modifier.hiddenTab())
+}
+
+private fun Modifier.hiddenTab(): Modifier = clearAndSetSemantics { hideFromAccessibility() }
+    .focusProperties { canFocus = false }
+    .pointerInput(Unit) {
+        awaitPointerEventScope {
+            while (true) {
+                awaitPointerEvent(PointerEventPass.Initial).changes.forEach { it.consume() }
+            }
+        }
+    }
 
 @Composable
 fun OutingsHeader(chips: @Composable () -> Unit, tab: Int, onSelect: (Int) -> Unit) {

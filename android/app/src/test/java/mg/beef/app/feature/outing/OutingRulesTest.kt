@@ -24,18 +24,14 @@ private val Afternoon = Today.atTime(15, 10)
 
 class OutingRulesTest {
     @Test
-    fun `l'heure avance par demi-heure entre 11 h et 23 h`() {
-        val evening = OutingMoment(Today.plusDays(1), LocalTime.of(22, 30))
-        assertEquals(LocalTime.of(23, 0), evening.later().time)
-        assertEquals(LocalTime.of(23, 0), evening.later().later().time)
-        val noon = OutingMoment(Today.plusDays(1), LocalTime.of(11, 30))
-        assertEquals(LocalTime.of(11, 0), noon.earlier(Afternoon).earlier(Afternoon).time)
+    fun `une heure à venir reste celle choisie, même hors des repas habituels`() {
+        val breakfast = OutingMoment(Today.plusDays(1), LocalTime.of(7, 45))
+        assertEquals(breakfast, breakfast.notBefore(Afternoon))
     }
 
     @Test
     fun `une sortie ne se prévoit pas dans le passé`() {
         val soon = OutingMoment(Today, LocalTime.of(15, 30))
-        assertEquals(soon, soon.earlier(Afternoon))
         assertEquals(soon, OutingMoment(Today.minusDays(3)).notBefore(Afternoon))
 
         val late = Today.atTime(23, 10)

@@ -36,6 +36,9 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.delay
@@ -66,17 +69,19 @@ fun BeefButton(
 ) {
     val interactions = remember { MutableInteractionSource() }
     val isFocused by interactions.collectIsFocusedAsState()
-    val textColor = style.textColor()
+    val isDisabled = !isEnabled && state == ButtonState.READY
+    val textColor = style.textColor(isDisabled)
     Box(
         contentAlignment = Alignment.Center,
         modifier = modifier
             .fillMaxWidth()
             .pressable(onClick, isEnabled, interactions)
-            .background(style.background(), ButtonShape)
+            .background(style.background(isDisabled), ButtonShape)
             // Le focus se dessine dans le bouton : ce couple-là reste lisible quel que soit le fond de l'écran.
             .then(if (isFocused) Modifier.padding(4.dp).border(3.dp, textColor, ButtonShape) else Modifier)
             .heightIn(min = 58.dp)
             .padding(horizontal = 16.dp, vertical = 12.dp)
+            .semantics { if (state != ButtonState.READY) liveRegion = LiveRegionMode.Polite }
     ) {
         ButtonLabel(text, state, textColor)
     }
@@ -142,21 +147,27 @@ private fun WaitingArc(color: Color) {
 }
 
 @Composable
-private fun ButtonStyle.textColor(): Color = when (this) {
-    ButtonStyle.MAIN -> ColorPair.BUTTON.foreground
-    ButtonStyle.QUIET -> ColorPair.FIELD.foreground
-    ButtonStyle.KEEP -> ColorPair.SELECTED.foreground
-    ButtonStyle.DESTROY -> ColorPair.DESTROY.foreground
-    ButtonStyle.ON_TINT -> TintedPage.buttonText
-    ButtonStyle.QUIET_ON_TINT -> TintedPage.text
+private fun ButtonStyle.textColor(isDisabled: Boolean): Color {
+    if (isDisabled) return ColorPair.SECONDARY_FIELD.foreground
+    return when (this) {
+        ButtonStyle.MAIN -> ColorPair.BUTTON.foreground
+        ButtonStyle.QUIET -> ColorPair.FIELD.foreground
+        ButtonStyle.KEEP -> ColorPair.SELECTED.foreground
+        ButtonStyle.DESTROY -> ColorPair.DESTROY.foreground
+        ButtonStyle.ON_TINT -> TintedPage.buttonText
+        ButtonStyle.QUIET_ON_TINT -> TintedPage.text
+    }
 }
 
 @Composable
-private fun ButtonStyle.background(): Color = when (this) {
-    ButtonStyle.MAIN -> ColorPair.BUTTON.background
-    ButtonStyle.QUIET -> ColorPair.FIELD.background
-    ButtonStyle.KEEP -> ColorPair.SELECTED.background
-    ButtonStyle.DESTROY -> ColorPair.DESTROY.background
-    ButtonStyle.ON_TINT -> TintedPage.button
-    ButtonStyle.QUIET_ON_TINT -> TintedPage.selectedTab
+private fun ButtonStyle.background(isDisabled: Boolean): Color {
+    if (isDisabled) return ColorPair.SECONDARY_FIELD.background
+    return when (this) {
+        ButtonStyle.MAIN -> ColorPair.BUTTON.background
+        ButtonStyle.QUIET -> ColorPair.FIELD.background
+        ButtonStyle.KEEP -> ColorPair.SELECTED.background
+        ButtonStyle.DESTROY -> ColorPair.DESTROY.background
+        ButtonStyle.ON_TINT -> TintedPage.button
+        ButtonStyle.QUIET_ON_TINT -> TintedPage.selectedTab
+    }
 }

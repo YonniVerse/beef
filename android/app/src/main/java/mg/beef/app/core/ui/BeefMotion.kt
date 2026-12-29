@@ -17,6 +17,7 @@ import androidx.compose.ui.hapticfeedback.HapticFeedback
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 
 /** Les ressorts, fondus et vibrations de l'app, réglés avec la maquette de l'accueil. */
+@Suppress("TooManyFunctions")
 object BeefMotion {
     const val SURFACE_MILLIS = 370
     const val WAIT_INDICATOR_DELAY_MILLIS = 300L
@@ -31,6 +32,9 @@ object BeefMotion {
 
     /** Pastille et texte remplacé. */
     fun <T> state(): SpringSpec<T> = spring(Spring.DampingRatioNoBouncy, stiffness = 1400f)
+
+    /** Pastille des onglets : un peu plus souple que les autres changements d'état. */
+    fun <T> segment(): SpringSpec<T> = spring(Spring.DampingRatioNoBouncy, stiffness = 600f)
 
     /** Page, panneau, plan. */
     fun <T> surface(): SpringSpec<T> = spring(Spring.DampingRatioNoBouncy, stiffness = 320f)

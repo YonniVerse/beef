@@ -88,7 +88,7 @@ private fun PhotoSheet(self: CrewMember, onRemove: () -> Unit, imports: PhotoImp
             style = BeefText.sheetTitle
         )
         Text(stringResource(R.string.profile_photo_reason), color = ColorPair.SECONDARY.foreground)
-        PhotoSources(imports, uiState.isImporting, isSingle = true)
+        PhotoSources(imports, uiState.importingSource, isSingle = true)
         PhotoProblem(uiState.problem)
         if (self.photo == null) return@BottomSheet
         TextLink(stringResource(R.string.profile_photo_remove), onClick = {

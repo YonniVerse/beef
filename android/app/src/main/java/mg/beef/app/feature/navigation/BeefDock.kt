@@ -1,6 +1,7 @@
 package mg.beef.app.feature.navigation
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -22,6 +23,7 @@ import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -36,8 +38,10 @@ import mg.beef.app.core.ui.BeefText
 import mg.beef.app.core.ui.ButtonStyle
 import mg.beef.app.core.ui.ColorPair
 import mg.beef.app.core.ui.TintedPage
+import mg.beef.app.core.ui.focusRing
 import mg.beef.app.core.ui.isLargeText
 import mg.beef.app.core.ui.isWideWindow
+import mg.beef.app.core.ui.pressableScale
 import mg.beef.app.feature.order.domain.Order
 import mg.beef.app.feature.order.ui.OrderStrip
 
@@ -139,12 +143,25 @@ private fun Tab(label: String, isSelected: Boolean, isOnTint: Boolean, onClick: 
         isOnTint -> TintedPage.selectedTab
         else -> colors.background
     }
+    val interactions = remember { MutableInteractionSource() }
     Box(
         contentAlignment = Alignment.Center,
         modifier = Modifier
+            .pressableScale(interactions)
             .clip(RoundedCornerShape(20.dp))
             .background(fill)
-            .selectable(isSelected, role = Role.Tab, onClick = onClick)
+            .selectable(
+                selected = isSelected,
+                role = Role.Tab,
+                interactionSource = interactions,
+                indication = null,
+                onClick = onClick
+            )
+            .focusRing(
+                interactions,
+                if (isOnTint) TintedPage.text else colors.foreground,
+                RoundedCornerShape(20.dp)
+            )
             .heightIn(min = 58.dp)
             .widthIn(min = 74.dp)
             .padding(horizontal = 10.dp, vertical = 8.dp)

@@ -23,6 +23,7 @@ import mg.beef.app.R
 import mg.beef.app.core.data.photo.CaptureFile
 import mg.beef.app.core.ui.BeefButton
 import mg.beef.app.core.ui.BottomSheet
+import mg.beef.app.core.ui.ButtonState
 import mg.beef.app.core.ui.ButtonStyle
 import mg.beef.app.core.ui.DialogChoice
 import mg.beef.app.core.ui.ErrorMessage
@@ -70,20 +71,32 @@ fun PhotoButtons(
     AddOrTrim(uiState.picked, room, imports, onAdded)
     if (uiState.isAskingToKeep) GalleryQuestion(imports::answerKeeping)
     Column(modifier, verticalArrangement = Arrangement.spacedBy(10.dp)) {
-        if (room > 0) PhotoSources(imports, uiState.isImporting)
+        if (room > 0) PhotoSources(imports, uiState.importingSource)
         PhotoProblem(uiState.problem)
     }
 }
 
 /** Prendre une photo ou en choisir. Avec [isSingle], le téléphone n'en laisse choisir qu'une. */
 @Composable
-fun PhotoSources(imports: PhotoImportViewModel, isImporting: Boolean, isSingle: Boolean = false) {
+fun PhotoSources(imports: PhotoImportViewModel, importingSource: ImportSource?, isSingle: Boolean = false) {
     val choose = if (isSingle) rememberSinglePick(imports::import) else rememberGallery(imports::import)
     val take = rememberCamera(imports::importCapture)
     Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
         val button = Modifier.weight(1f)
-        PhotoButton(if (isImporting) R.string.photo_importing else R.string.photo_take, !isImporting, button, take)
-        PhotoButton(if (isSingle) R.string.photo_choose_one else R.string.photo_choose, !isImporting, button, choose)
+        PhotoButton(
+            if (importingSource == ImportSource.CAMERA) R.string.photo_importing else R.string.photo_take,
+            importingSource == null,
+            button,
+            take,
+            isWaiting = importingSource == ImportSource.CAMERA
+        )
+        PhotoButton(
+            if (isSingle) R.string.photo_choose_one else R.string.photo_choose,
+            importingSource == null,
+            button,
+            choose,
+            isWaiting = importingSource == ImportSource.GALLERY
+        )
     }
 }
 
@@ -126,8 +139,21 @@ fun GalleryQuestion(onAnswer: (Boolean) -> Unit) = NoticeDialog(
 )
 
 @Composable
-private fun PhotoButton(@StringRes text: Int, isEnabled: Boolean, modifier: Modifier, onClick: () -> Unit) {
-    BeefButton(stringResource(text), onClick, modifier, isEnabled = isEnabled, style = ButtonStyle.QUIET)
+private fun PhotoButton(
+    @StringRes text: Int,
+    isEnabled: Boolean,
+    modifier: Modifier,
+    onClick: () -> Unit,
+    isWaiting: Boolean
+) {
+    BeefButton(
+        stringResource(text),
+        onClick,
+        modifier,
+        isEnabled = isEnabled,
+        style = ButtonStyle.QUIET,
+        state = if (isWaiting) ButtonState.WAITING else ButtonState.READY
+    )
 }
 
 @get:StringRes
