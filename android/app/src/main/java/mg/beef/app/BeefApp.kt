@@ -80,7 +80,14 @@ private fun enterCrewOverHome() =
 @Composable
 private fun SessionScreen(session: Session, uiState: SessionUiState, invitedCode: String, viewModel: SessionViewModel) {
     val crewActions =
-        CrewActions(viewModel::leaveCrew, viewModel::signOut, viewModel::deleteAccount, viewModel::dismissError)
+        CrewActions(
+            viewModel::leaveCrew,
+            viewModel::signOut,
+            viewModel::deleteAccount,
+            viewModel::dismissError,
+            { name -> viewModel.updateCrew(SessionAction.RENAME_CREW, name) },
+            { memberId -> viewModel.updateCrew(SessionAction.REMOVE_MEMBER, memberId) }
+        )
     when (session) {
         Session.Loading -> Box(Modifier.fillMaxSize().background(ColorPair.BODY.background))
 

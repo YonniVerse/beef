@@ -80,6 +80,7 @@ class MealRightsTest {
         assertFalse(with(ana, ben).canLeave)
         assertFalse(with(ana, ben.copy(filledById = "ana"), chloe).canLeave)
         assertFalse(meal.copy(photos = listOf(MealPhoto("f", "", "", authorId = "ana"))).canLeave)
+        assertFalse(meal.copy(isRevealed = true).canLeave)
     }
 
     @Test

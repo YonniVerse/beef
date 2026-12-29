@@ -47,6 +47,10 @@ class WaitingServer(private val answerMillis: Long = 0) : SessionRepository {
 
     override suspend fun joinCrew(code: InviteCode) = SessionResult.Done
 
+    override suspend fun renameCrew(name: CrewName) = SessionResult.Done
+
+    override suspend fun removeCrewMember(memberId: String) = SessionResult.Done
+
     override suspend fun leaveCrew(losesUnfinished: Boolean) = SessionResult.Done
 
     override suspend fun deleteAccount(losesUnfinished: Boolean) = SessionResult.Done

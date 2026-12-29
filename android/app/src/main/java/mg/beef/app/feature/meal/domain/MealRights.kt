@@ -40,7 +40,7 @@ val Meal.canCorrectRating: Boolean get() = stage == MealStage.WAITING && self !=
 val Meal.canJoin: Boolean get() = self == null && isSent && !isRevealed
 
 val Meal.canLeave: Boolean
-    get() = self != null && isSent && people.size > MINIMUM_PEOPLE && selfId !in contributorIds()
+    get() = self != null && isSent && !isRevealed && people.size > MINIMUM_PEOPLE && selfId !in contributorIds()
 
 val Meal.canDelete: Boolean get() = authorId == selfId && (contributorIds() - selfId).isEmpty()
 

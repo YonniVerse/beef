@@ -28,6 +28,14 @@ class BeefApi(private val client: ApiClient) {
         return client.sendSignedIn(client.request("crews/join").post(body.toJsonBody()), ::readCrew)
     }
 
+    suspend fun renameCrew(name: String): ApiResult<CrewPayload> {
+        val body = BeefJson.encodeToString(NamePayload(name))
+        return client.sendSignedIn(client.request("crews/current").patch(body.toJsonBody()), ::readCrew)
+    }
+
+    suspend fun removeCrewMember(memberId: String): ApiResult<Unit> =
+        client.sendSignedIn(client.request("crews/current/members/$memberId").delete()) { }
+
     /** Rejouable : partir deux fois donne le même résultat. */
     suspend fun leaveCrew(): ApiResult<Unit> =
         client.sendSignedIn(client.request("crews/current/membership").delete()) { }

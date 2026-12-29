@@ -76,6 +76,47 @@ class AccountRepositoryTest {
     }
 
     @Test
+    fun `le renommage garde les informations du groupe renvoyées par le serveur`() {
+        signIn()
+        val renamed = crewJson().replace("\"name\":\"Bande\"", "\"name\":\"Nouveau groupe\"")
+            .replace("\"inviteCode\":\"BEEF2345\"", "\"inviteCode\":\"BEEF5678\"")
+            .replace(
+                "\"isReady\":true",
+                "\"isReady\":true,\"createdAt\":\"2026-12-28T10:00:00+00:00\",\"creatorId\":\"$USER_ID\""
+            )
+        phone.answer(200, "{\"data\":$renamed}")
+
+        val result = runBlocking { repository.renameCrew(checkNotNull(CrewName.parse("Nouveau groupe"))) }
+        assertEquals(SessionResult.Done, result)
+        val crew = (session() as Session.InCrew).crew
+        assertEquals("Nouveau groupe", crew.name)
+        assertEquals("2026-12-28T10:00:00+00:00", crew.createdAt)
+        assertTrue(crew.isCreator)
+    }
+
+    @Test
+    fun `retirer un membre relit le groupe et son nouveau code`() {
+        signIn()
+        phone.answer(204)
+        phone.answer(200, "{\"data\":${crewJson().replace("BEEF2345", "BEEF5678")}}")
+
+        assertEquals(SessionResult.Done, runBlocking { repository.removeCrewMember("u2") })
+        assertEquals("BEEF 5678", (session() as Session.InCrew).crew.inviteCode.displayed)
+        assertEquals("DELETE /crews/current/members/u2", phone.receivedRequests()[2])
+    }
+
+    @Test
+    fun `un retrait accepté reste une réussite si la relecture du groupe échoue`() {
+        signIn()
+        val requestCount = phone.scheduler.requestCount
+        phone.answer(204)
+        phone.answer(503)
+
+        assertEquals(SessionResult.Done, runBlocking { repository.removeCrewMember("u2") })
+        assertEquals(requestCount + 1, phone.scheduler.requestCount)
+    }
+
+    @Test
     fun `un compte sans bande arrive au choix de la bande`() {
         signIn(crew = null)
 

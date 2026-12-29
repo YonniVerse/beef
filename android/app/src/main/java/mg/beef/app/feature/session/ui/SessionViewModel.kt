@@ -22,7 +22,16 @@ import mg.beef.app.feature.session.domain.SessionError
 import mg.beef.app.feature.session.domain.SessionRepository
 import mg.beef.app.feature.session.domain.SessionResult
 
-enum class SessionAction { SIGN_IN, SIGN_OUT, CREATE_CREW, JOIN_CREW, LEAVE_CREW, DELETE_ACCOUNT }
+enum class SessionAction {
+    SIGN_IN,
+    SIGN_OUT,
+    CREATE_CREW,
+    JOIN_CREW,
+    LEAVE_CREW,
+    DELETE_ACCOUNT,
+    RENAME_CREW,
+    REMOVE_MEMBER
+}
 
 /** Dernière action lancée : en cours si [error] est nul, refusée sinon. */
 @Immutable
@@ -84,6 +93,17 @@ class SessionViewModel(private val repository: SessionRepository) : ViewModel() 
     fun joinCrew(typedCode: String) = launchAction(SessionAction.JOIN_CREW) {
         InviteCode.parse(typedCode)?.let { repository.joinCrew(it) }
             ?: SessionResult.Failed(SessionError.INVALID_INVITE_CODE)
+    }
+
+    fun updateCrew(action: SessionAction, value: String) = launchAction(action) {
+        when (action) {
+            SessionAction.RENAME_CREW -> CrewName.parse(value)?.let { repository.renameCrew(it) }
+                ?: SessionResult.Failed(SessionError.INVALID_CREW_NAME)
+
+            SessionAction.REMOVE_MEMBER -> repository.removeCrewMember(value)
+
+            else -> error("Action de groupe inattendue")
+        }
     }
 
     fun leaveCrew(losesUnfinished: Boolean = false) =

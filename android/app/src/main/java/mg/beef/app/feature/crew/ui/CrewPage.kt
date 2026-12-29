@@ -61,29 +61,77 @@ fun CrewPage(
     exits: CrewExits,
     onClose: () -> Unit
 ) {
+    var isRenaming by rememberSaveable { mutableStateOf(false) }
+    var memberToRemove by rememberSaveable { mutableStateOf<String?>(null) }
     // Hors du défilement : le départ se voit sans chercher, et la raison d'un refus n'est jamais coupée.
     PageFrame(crew.name, onClose, action = { LeaveAction(uiState, actions) }) {
-        Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(20.dp, 0.dp, 20.dp, 20.dp)) {
-            LinkRow(
-                stringResource(R.string.crew_settings),
-                stringResource(R.string.crew_settings_detail),
-                exits.onOpenSettings
-            )
-            RowDivider()
-            crew.members.forEach { member ->
-                MemberRow(member, crew, exits.onOpenProfile)
-                RowDivider()
-            }
-            InviteRow(crew)
-            GoalSection(goals, places, goalActions, canAdd = crew.isReady)
-            goals.figures?.let { CrewFigureRows(it) }
+        CrewPageContent(
+            crew = crew,
+            uiState = uiState,
+            goals = goals,
+            places = places,
+            goalActions = goalActions,
+            exits = exits,
+            onRename = {
+                // L'erreur d'un essai précédent ne concerne plus ce qu'on va écrire.
+                if (uiState.errorOf(SessionAction.RENAME_CREW) != null) actions.onDismissError()
+                isRenaming = true
+            },
+            onRemoveMember = { memberToRemove = it }
+        )
+    }
+    if (isRenaming) {
+        CrewRenameSheet(crew.name, uiState, onDismiss = { isRenaming = false }, onRename = actions.onRename)
+    }
+    crew.members.find { it.id == memberToRemove }?.let { member ->
+        RemoveMemberDialog(member.name, onDismiss = { memberToRemove = null }) {
+            memberToRemove = null
+            actions.onRemoveMember(member.id)
         }
     }
 }
 
-/** Ma ligne ouvre mon profil ; celle des autres ne mène nulle part. */
 @Composable
-private fun MemberRow(member: CrewMember, crew: Crew, onOpenProfile: () -> Unit) {
+private fun CrewPageContent(
+    crew: Crew,
+    uiState: SessionUiState,
+    goals: GoalsUiState,
+    places: List<Place>,
+    goalActions: GoalActions,
+    exits: CrewExits,
+    onRename: () -> Unit,
+    onRemoveMember: (String) -> Unit
+) {
+    Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(20.dp, 0.dp, 20.dp, 20.dp)) {
+        CrewCreatedDate(crew.createdAt)
+        LinkRow(stringResource(R.string.crew_rename), stringResource(R.string.crew_rename_detail), onRename)
+        RowDivider()
+        LinkRow(
+            stringResource(R.string.crew_settings),
+            stringResource(R.string.crew_settings_detail),
+            exits.onOpenSettings
+        )
+        RowDivider()
+        crew.members.forEach { member ->
+            MemberRow(member, crew, exits.onOpenProfile, canRemove = !uiState.isBusy) { onRemoveMember(member.id) }
+            RowDivider()
+        }
+        ActionError(uiState, SessionAction.REMOVE_MEMBER)
+        InviteRow(crew)
+        GoalSection(goals, places, goalActions, canAdd = crew.isReady)
+        goals.figures?.let { CrewFigureRows(it) }
+    }
+}
+
+/** Ma ligne ouvre mon profil. Sur celle des autres, le créateur du groupe peut les retirer. */
+@Composable
+private fun MemberRow(
+    member: CrewMember,
+    crew: Crew,
+    onOpenProfile: () -> Unit,
+    canRemove: Boolean,
+    onRemove: () -> Unit
+) {
     val isSelf = member.id == crew.selfId
     Row(
         horizontalArrangement = Arrangement.spacedBy(14.dp),
@@ -97,6 +145,14 @@ private fun MemberRow(member: CrewMember, crew: Crew, onOpenProfile: () -> Unit)
         Column {
             Text(if (isSelf) stringResource(R.string.member_self, member.name) else member.name, style = BeefText.label)
             if (isSelf) Text(stringResource(R.string.crew_open_profile), color = ColorPair.SECONDARY.foreground)
+            if (!isSelf && crew.isCreator) {
+                TextLink(
+                    stringResource(R.string.crew_remove_member, member.name),
+                    onRemove,
+                    isEnabled = canRemove,
+                    color = ColorPair.DESTROY.foreground
+                )
+            }
         }
     }
 }

@@ -43,10 +43,12 @@ data class CrewPayload(
     val name: String,
     val inviteCode: String,
     val isReady: Boolean,
-    val members: List<PersonPayload>
+    val members: List<PersonPayload>,
+    val createdAt: String = "",
+    val creatorId: String? = null
 ) {
     fun toRows() = CrewWithMembers(
-        CrewEntity(id, name, inviteCode, isReady),
+        CrewEntity(id, name, inviteCode, isReady, createdAt, creatorId),
         members.mapIndexed { rank, member -> CrewMemberEntity(id, member.id, member.name, member.avatarUrl, rank) }
     )
 }
