@@ -20,6 +20,7 @@ use Illuminate\Support\Carbon;
  * @property string $id
  * @property string $place_id
  * @property string|null $author_id
+ * @property string|null $author_key
  * @property string $name
  * @property MenuCategory $category
  * @property list<array{label: ?string, price: ?int}> $sizes jamais vide ; nom nul s'il n'y a qu'une taille
@@ -34,10 +35,10 @@ use Illuminate\Support\Carbon;
  * @property Carbon|null $price_changed_at
  */
 #[Fillable([
-    'id', 'place_id', 'author_id', 'name', 'category', 'sizes', 'ingredients', 'section', 'position', 'tags', 'note', 'is_counted',
+    'id', 'place_id', 'author_id', 'author_key', 'name', 'category', 'sizes', 'ingredients', 'section', 'position', 'tags', 'note', 'is_counted',
     'is_retired', 'is_from_community', 'price_changed_at',
 ])]
-#[Hidden(['author_id'])]
+#[Hidden(['author_id', 'author_key'])]
 #[UseFactory(MenuItemFactory::class)]
 final class MenuItem extends Model
 {

@@ -6,6 +6,7 @@ namespace App\Domain\Menu\Actions;
 
 use App\Domain\Accounts\Models\User;
 use App\Domain\Community\Actions\RecordContribution;
+use App\Domain\Community\Exceptions\AddingBlocked;
 use App\Domain\Crews\Models\CrewMember;
 use App\Domain\Menu\Exceptions\MenuItemNotFound;
 use App\Domain\Menu\Models\MenuItem;
@@ -23,6 +24,9 @@ final class UpdateMenuItem
     /** @param array<string, mixed> $changes retirer un plat se fait avec `is_retired` */
     public function handle(string $menuItemId, array $changes, ?User $actor = null): MenuItem
     {
+        if (($actor?->getAttributes()['is_adding_blocked'] ?? false) === true) {
+            throw new AddingBlocked;
+        }
         $crewId = $actor === null ? null : CrewMember::where('user_id', $actor->id)->value('crew_id');
 
         return $this->update($menuItemId, $changes, $actor?->id, is_string($crewId) ? $crewId : null, false);

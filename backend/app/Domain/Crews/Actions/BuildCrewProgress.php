@@ -23,19 +23,22 @@ final class BuildCrewProgress
         $meals = Meal::where('crew_id', $this->findCurrentCrew->handle($reader)->id)
             ->with(['participants', 'ratings', 'eatings'])->get();
         $eaten = $meals->flatMap(fn (Meal $meal) => $meal->eatings);
-        $card = MenuItem::where('is_retired', false)->orWhereIn('id', $eaten->pluck('menu_item_id')->unique())
-            ->orderBy('position')->orderBy('id')->get()->groupBy('place_id');
         $tasters = $eaten->groupBy('menu_item_id');
         $tastes = $this->visibleTastes($meals, $reader->id)->groupBy('menu_item_id');
+        $items = MenuItem::where('is_retired', false)->orWhereIn('id', $eaten->pluck('menu_item_id')->unique());
+        $card = [];
+        // Un plat à la fois : tous les modèles ensemble épuisaient la mémoire.
+        foreach ($items->orderBy('position')->orderBy('id')->cursor() as $item) {
+            $card[$item->place_id][] = $this->dish($item, $tasters->get($item->id), $tastes->get($item->id));
+        }
         $mealsByPlace = $meals->groupBy('place_id');
+        $placeIds = collect(array_keys($card))->merge($mealsByPlace->keys())->unique()->sort();
 
-        return array_values($card->keys()->merge($mealsByPlace->keys())->unique()->sort()
+        return array_values($placeIds
             ->map(fn (string $placeId): array => $this->place(
                 $placeId,
                 $mealsByPlace->get($placeId),
-                ($card->get($placeId)?->toBase() ?? collect())->map(
-                    fn (MenuItem $item): array => $this->dish($item, $tasters->get($item->id), $tastes->get($item->id)),
-                )->values(),
+                collect($card[$placeId] ?? []),
             ))->all());
     }
 

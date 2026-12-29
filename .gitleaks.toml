@@ -11,5 +11,15 @@ keywords = ["storepassword", "keypassword"]
 regexTarget = "line"
 regexes = ['''=\s*providers\.environmentVariable\("[A-Z_]+"\)''']
 
+[[rules]]
+id = "postgres-connection-string"
+description = "Mot de passe dans une adresse PostgreSQL"
+regex = '''(?i)\bpostgres(?:ql)?://[^:\s/@]+:[^@\s]+@[^/\s]+'''
+keywords = ["postgres://", "postgresql://"]
+
+[[rules.allowlists]]
+regexTarget = "line"
+regexes = ['''(?i)\bpostgres(?:ql)?://beef:beef@(localhost|127\.0\.0\.1|postgres(?:-test)?)(:\d+)?/''']
+
 [allowlist]
 paths = ['''\.env\.example$''', '''(^|/)\.semgrep/''']

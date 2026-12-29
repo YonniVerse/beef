@@ -49,6 +49,7 @@ function crewOf(User ...$users): Crew
     foreach ($users as $user) {
         CrewMember::factory()->for($crew)->for($user)->create();
     }
+    $crew->update(['creator_id' => $users[0]->id]);
 
     return $crew;
 }

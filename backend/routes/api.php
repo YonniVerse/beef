@@ -25,9 +25,11 @@ Route::middleware(['auth:sanctum', 'throttle:account'])->group(function (): void
 
     Route::post('crews', [CrewController::class, 'store'])->middleware('throttle:write');
     Route::get('crews/current', [CrewController::class, 'show']);
+    Route::patch('crews/current', [CrewController::class, 'update'])->middleware('throttle:write');
     Route::post('crews/join', [CrewController::class, 'join'])->middleware('throttle:join-crew');
     Route::post('crews/current/invite-code', [CrewController::class, 'renewInviteCode'])->middleware('throttle:write');
     Route::delete('crews/current/membership', [CrewController::class, 'leave']);
+    Route::delete('crews/current/members/{member}', [CrewController::class, 'removeMember'])->middleware('throttle:write');
     Route::get('crews/current/progress', [CrewController::class, 'progress']);
     Route::get('crews/current/photos', [PhotoController::class, 'index']);
 

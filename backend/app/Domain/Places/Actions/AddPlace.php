@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Domain\Places\Actions;
 
+use App\Domain\Accounts\Actions\HashGoogleId;
 use App\Domain\Accounts\Models\User;
 use App\Domain\Community\Actions\RecordContribution;
 use App\Domain\Crews\Models\City;
@@ -27,6 +28,7 @@ final class AddPlace
     public function __construct(
         private readonly FindNamedPlaceNearby $findNamedPlaceNearby,
         private readonly RecordContribution $recordContribution,
+        private readonly HashGoogleId $hashGoogleId,
     ) {}
 
     /** @param array{id: string, name: string, address: ?string, type: string, aliases: list<string>, latitude: float, longitude: float} $input */
@@ -57,6 +59,7 @@ final class AddPlace
                 ...$input,
                 'city_id' => $city->id,
                 'author_id' => $lockedAuthor->id,
+                'author_key' => $this->hashGoogleId->handle((string) $lockedAuthor->google_id),
                 'is_from_community' => true,
                 'is_pending' => $this->mustWait($lockedAuthor),
             ]);
@@ -93,7 +96,9 @@ final class AddPlace
 
         $isNew = $author->created_at !== null && $author->created_at->gt(now()->subDays(self::NEW_ACCOUNT_DAYS));
         $limit = $isNew ? self::NEW_ACCOUNT_LIMIT : self::KNOWN_ACCOUNT_LIMIT;
-        $recent = Place::where('author_id', $author->id)->where('created_at', '>=', now()->subDay())->count();
+        $key = $this->hashGoogleId->handle((string) $author->google_id);
+        $recent = Place::where('created_at', '>=', now()->subDay())
+            ->where(fn ($query) => $query->where('author_key', $key)->orWhere('author_id', $author->id))->count();
 
         return $recent >= $limit;
     }

@@ -37,6 +37,7 @@ export const privacy = {
             title: 'Supprimer ton compte',
             body: [
                 "Tu peux le faire depuis ton profil, dans l'application. Ton nom, ton adresse électronique, le lien avec ton compte Google, tes photos et tes favoris sont effacés. Une photo déjà ouverte peut rester accessible quelque temps par son lien direct.",
+                "Beef garde au moins 30 jours une empreinte de ton identifiant Google, qui ne permet pas de le retrouver. Elle évite qu'un compte recréé remette à zéro un blocage ou une limite, et reste tant que le compte est bloqué.",
                 'Tes repas, tes notes et tes commentaires restent dans la bande, sous le nom « Ancien membre », pour ne pas fausser les moyennes.',
             ],
         },

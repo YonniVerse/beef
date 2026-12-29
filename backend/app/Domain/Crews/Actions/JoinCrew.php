@@ -33,6 +33,9 @@ final class JoinCrew
             }
 
             if ($membership->wasRecentlyCreated) {
+                if ($crew->creator_id === null) {
+                    $crew->update(['creator_id' => $user->id]);
+                }
                 $this->notifyMembers->handle(new CrewEvent(NotificationType::MemberJoined, $crew->id, $user->id, $user->id));
             }
 
