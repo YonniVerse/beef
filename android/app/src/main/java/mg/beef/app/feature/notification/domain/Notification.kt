@@ -1,6 +1,7 @@
 package mg.beef.app.feature.notification.domain
 
 import kotlinx.coroutines.flow.Flow
+import mg.beef.app.feature.profile.domain.NotificationTopic
 
 /** Ce dont parle une notification. */
 enum class NotificationSubject { MEAL, OUTING, CREW }
@@ -15,6 +16,23 @@ enum class NotificationType(val code: String, val subject: NotificationSubject) 
     GOAL_ACHIEVED("goal_achieved", NotificationSubject.CREW),
     MEMBER_JOINED("member_joined", NotificationSubject.CREW)
 }
+
+/** Famille que la personne peut couper, la même que chez le serveur. */
+val NotificationType.topic: NotificationTopic
+    get() = when (this) {
+        NotificationType.MEAL_TO_RATE -> NotificationTopic.MEALS_TO_RATE
+
+        NotificationType.RATINGS_REVEALED -> NotificationTopic.RATINGS_REVEALED
+
+        NotificationType.PHOTOS_ADDED -> NotificationTopic.PHOTOS
+
+        NotificationType.OUTING_PROPOSED, NotificationType.OUTING_CHANGED, NotificationType.OUTING_CANCELLED ->
+            NotificationTopic.OUTINGS
+
+        NotificationType.GOAL_ACHIEVED -> NotificationTopic.GOALS
+
+        NotificationType.MEMBER_JOINED -> NotificationTopic.MEMBERS
+    }
 
 /** Ce que l'appui ouvre. */
 sealed interface NotificationTarget {

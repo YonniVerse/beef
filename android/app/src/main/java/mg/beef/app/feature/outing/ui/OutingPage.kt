@@ -73,11 +73,13 @@ fun ProposeOutingSheet(
     placeId: String,
     places: List<Place>,
     onClose: () -> Unit,
+    onProposed: () -> Unit,
     viewModel: OutingsViewModel = viewModel(factory = OutingsViewModel.Factory)
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     PlanOutingSheet(PlanStart(OutingMoment(LocalDate.now()), placeId), places, uiState.meals, onClose) { at, chosenId ->
         viewModel.propose(at, chosenId)
         onClose()
+        onProposed()
     }
 }

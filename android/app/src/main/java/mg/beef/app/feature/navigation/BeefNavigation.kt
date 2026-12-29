@@ -32,6 +32,7 @@ import mg.beef.app.feature.map.ui.MapContent
 import mg.beef.app.feature.map.ui.MapScreen
 import mg.beef.app.feature.map.ui.PlacesPanelActions
 import mg.beef.app.feature.map.ui.TopActions
+import mg.beef.app.feature.notification.ui.AlertsViewModel
 import mg.beef.app.feature.outing.ui.OutingsExits
 import mg.beef.app.feature.outing.ui.OutingsScreen
 import mg.beef.app.feature.outing.ui.OutingsViewModel
@@ -76,37 +77,43 @@ fun BeefNavigation(crew: Crew, session: SessionUiState, crewActions: CrewActions
     val waiting = rememberWaiting(crew)
     val orderLinks = rememberOrderLinks(pages, waiting.gate)
     val adding = rememberPlaceAdding()
+    val alerts: AlertsViewModel = viewModel(factory = AlertsViewModel.Factory)
     ForgetPositionWhenDone(pages, choose)
 
     Box(modifier.fillMaxSize()) {
         Box(if (hasPage || waiting.uiState.hasArrival) Modifier.clearAndSetSemantics { } else Modifier) {
-            Home(crew, viewModel, uiState, opening, pages, orderLinks, waiting, adding::open)
+            Home(crew, viewModel, uiState, opening, pages, orderLinks, waiting, adding::open, alerts::offerOnce)
         }
         Pages(
             pages = pages,
             context = PageContext(
                 crew = crew,
-                session = session,
-                crewActions = crewActions,
+                account = PageAccount(session, crewActions),
                 places = uiState.places,
-                placeLinks = PlaceLinks(
-                    onOpen = { opening.open(it, null) },
-                    onFavorite = viewModel::toggleFavorite,
-                    onAdd = adding::open,
-                    onCorrect = viewModel::correct,
-                    hiddenPlaces = uiState.hiddenPlaces,
-                    added = adding.forMeal
-                ),
-                orderLinks = orderLinks
+                placeLinks = placeLinks(viewModel, uiState, opening, adding),
+                orderLinks = orderLinks,
+                onUsefulAction = alerts::offerOnce
             ),
             choose = choose
         )
     }
     adding.Sheet(uiState, pages, onShow = viewModel::select)
     WaitingLayers(waiting, session, crewActions, canCelebrate = !hasPage && !adding.isOpen)
+    val isFree = !hasPage && !adding.isOpen && !waiting.uiState.hasArrival && uiState.refusal == null
+    PhoneNotices(pages, alerts, canOffer = isFree)
     // Un refus reçu pendant une saisie attend qu'elle soit finie.
     if (!hasPage) uiState.refusal?.let { RefusalDialog(it, onDismiss = { viewModel.dismissRefusal(it.id) }) }
 }
+
+private fun placeLinks(viewModel: PlacesViewModel, uiState: PlacesUiState, opening: PlaceOpening, adding: PlaceAdding) =
+    PlaceLinks(
+        onOpen = { opening.open(it, null) },
+        onFavorite = viewModel::toggleFavorite,
+        onAdd = adding::open,
+        onCorrect = viewModel::correct,
+        hiddenPlaces = uiState.hiddenPlaces,
+        added = adding.forMeal
+    )
 
 /** La position ne sert qu'aux pages de choix. */
 @Composable
@@ -124,7 +131,8 @@ private fun Home(
     pages: MutableList<NavKey>,
     orderLinks: OrderLinks,
     waiting: Waiting,
-    onAdd: (String) -> Unit
+    onAdd: (String) -> Unit,
+    onProposed: () -> Unit
 ) {
     val backStack = rememberNavBackStack(MapKey)
     val dock: @Composable () -> Unit = {
@@ -148,7 +156,7 @@ private fun Home(
             MapTab(crew, uiState, choose, mapActions(viewModel, choose, opening, pages, onAdd), dock)
         },
         outingsScreen = {
-            OutingsTab(crew, uiState.places + uiState.hiddenPlaces, pages, waiting.gate, dock)
+            OutingsTab(crew, uiState.places + uiState.hiddenPlaces, pages, waiting.gate, onProposed, dock)
         },
         // Sous un lieu ouvert, TalkBack ne doit lire que le lieu.
         modifier = if (opening.isOpen) Modifier.clearAndSetSemantics { } else Modifier
@@ -237,6 +245,7 @@ private fun OutingsTab(
     places: List<Place>,
     pages: MutableList<NavKey>,
     gate: CrewGate,
+    onProposed: () -> Unit,
     dock: @Composable () -> Unit
 ) {
     val exits = OutingsExits(
@@ -244,7 +253,8 @@ private fun OutingsTab(
         onOpenNotifications = { pages.add(NotificationsKey) },
         onOpenMeal = { pages.add(MealKey(it)) },
         onOpenOuting = { pages.add(OutingKey(it)) },
-        onPlan = gate::through
+        onPlan = gate::through,
+        onProposed = onProposed
     )
     OutingsScreen(
         crew = crew,

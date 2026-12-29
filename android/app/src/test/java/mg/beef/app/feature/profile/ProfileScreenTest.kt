@@ -12,6 +12,7 @@ import mg.beef.app.core.ui.theme.ColorTheme
 import mg.beef.app.feature.crew.ui.CrewActions
 import mg.beef.app.feature.meal.FakePhotoImports
 import mg.beef.app.feature.meal.ui.PhotoImportViewModel
+import mg.beef.app.feature.notification.domain.AlertState
 import mg.beef.app.feature.profile.ui.IdentityActions
 import mg.beef.app.feature.profile.ui.ProfileActions
 import mg.beef.app.feature.profile.ui.ProfilePart
@@ -33,6 +34,7 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 
 private const val COPY = "Copier dans la galerie"
+private const val SILENT = "Notifications silencieuses"
 
 @RunWith(RobolectricTestRunner::class)
 @Config(application = Application::class, sdk = [36], qualifiers = "w393dp-h600dp")
@@ -41,6 +43,7 @@ class ProfileScreenTest {
     val screen = ScreenRule()
     private val crew =
         Crew("c1", "Bande", checkNotNull(InviteCode.parse("BEEF2345")), true, listOf(CrewMember("ana", "Ana")), "ana")
+    private var allowCount = 0
     private var uiState by mutableStateOf(ProfileUiState())
 
     private fun show(start: ProfilePart) {
@@ -50,7 +53,14 @@ class ProfileScreenTest {
         }
         val onTheme = { theme: ThemeChoice -> uiState = uiState.copy(theme = theme) }
         val onColors = { colors: ColorTheme -> uiState = uiState.copy(colors = colors) }
-        val settings = SettingsActions({ _, _ -> }, onTheme, onColors, onCopy)
+        val settings = SettingsActions(
+            { _, _ -> },
+            onTheme,
+            onColors,
+            onCopy,
+            onAllowAlerts = { allowCount++ },
+            onSilence = { uiState = uiState.copy(isSilent = it) }
+        )
         val actions = ProfileActions({ }, IdentityActions({ }, { _, _ -> }, { }), settings, { }, { })
         val imports = PhotoImportViewModel(SavedStateHandle(), FakePhotoImports())
         screen.show {
@@ -59,6 +69,38 @@ class ProfileScreenTest {
         // Comme dans l'app, les réglages arrivent une fois la page affichée : elle défile alors.
         uiState = uiState.copy(mutedTopics = emptySet())
         screen.settle()
+    }
+
+    @Test
+    fun `le texte des notifications suit ce que le téléphone permet`() {
+        show(ProfilePart.NOTIFICATIONS)
+        assertTrue("Elles arrivent dans l'app, sans faire sonner ton téléphone." in screen.texts())
+
+        uiState = uiState.copy(alerts = AlertState.ALLOWED)
+        screen.settle()
+        assertTrue("Elles arrivent même quand Beef est fermé." in screen.texts())
+
+        uiState = uiState.copy(alerts = AlertState.NOT_ASKED)
+        screen.settle()
+        screen.tap("Recevoir les notifications")
+        uiState = uiState.copy(alerts = AlertState.REFUSED)
+        screen.settle()
+        assertTrue("Ton téléphone les bloque. Tu les retrouves dans l'app." in screen.texts())
+        screen.tap("Ouvrir les réglages du téléphone")
+        assertEquals(2, allowCount)
+    }
+
+    @Test
+    fun `le silence se choisit, si le téléphone laisse passer les notifications`() {
+        show(ProfilePart.NOTIFICATIONS)
+        assertFalse(SILENT in screen.texts())
+
+        uiState = uiState.copy(alerts = AlertState.ALLOWED)
+        screen.settle()
+        screen.tap(SILENT)
+        assertTrue(uiState.isSilent)
+        screen.tap(SILENT)
+        assertFalse(uiState.isSilent)
     }
 
     @Test

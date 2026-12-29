@@ -25,5 +25,7 @@ class SettingsActions(
     val onSwitch: (NotificationTopic, Boolean) -> Unit,
     val onTheme: (ThemeChoice) -> Unit,
     val onColors: (ColorTheme) -> Unit,
-    val onCopyToGallery: (Boolean) -> Unit
+    val onCopyToGallery: (Boolean) -> Unit,
+    val onAllowAlerts: () -> Unit,
+    val onSilence: (Boolean) -> Unit
 )

@@ -11,6 +11,7 @@ import androidx.work.WorkManager
 import kotlinx.coroutines.runBlocking
 import mg.beef.app.R
 import mg.beef.app.feature.meal.domain.MealMode
+import mg.beef.app.feature.notification.data.PhoneAlerts
 import mg.beef.app.feature.order.data.OrderNotices
 import mg.beef.app.feature.order.data.readOrderLink
 import mg.beef.app.feature.order.domain.OrderLink
@@ -44,7 +45,7 @@ class OrderNoticesTest {
         repository.orders.value = repository.orders.value.map { it.copy(isStartedHere = true) }
     }
 
-    private fun notices() = OrderNotices(context, repository) { now }
+    private fun notices() = OrderNotices(context, repository, PhoneAlerts(context, hasPush = false)) { now }
 
     private fun refresh(notices: OrderNotices = notices()) = runBlocking { notices.refresh() }
 
@@ -123,6 +124,7 @@ class OrderNoticesTest {
     fun `l'autorisation ne se demande qu'une fois`() {
         assertFalse("Déjà donnée", notices().shouldAsk())
         shadowOf(context).denyPermissions(POST_NOTIFICATIONS)
+        shadowOf(manager).setNotificationsEnabled(false)
 
         assertTrue(notices().shouldAsk())
         assertFalse(notices().shouldAsk())

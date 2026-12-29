@@ -19,6 +19,7 @@ import mg.beef.app.core.data.photo.PhotoUploader
 import mg.beef.app.core.data.session.KeystoreCipher
 import mg.beef.app.core.data.session.TokenStore
 import mg.beef.app.core.sync.EntrySender
+import mg.beef.app.core.sync.SyncOutcome
 import mg.beef.app.core.sync.SyncStore
 import mg.beef.app.core.sync.Synchronizer
 import mg.beef.app.core.sync.WorkSyncScheduler
@@ -40,6 +41,8 @@ import mg.beef.app.feature.meal.domain.MealRepository
 import mg.beef.app.feature.meal.domain.PhotoImports
 import mg.beef.app.feature.menu.data.RoomMenuRepository
 import mg.beef.app.feature.menu.domain.MenuRepository
+import mg.beef.app.feature.notification.data.PushServices
+import mg.beef.app.feature.notification.data.PushSources
 import mg.beef.app.feature.notification.data.RoomNotificationRepository
 import mg.beef.app.feature.notification.domain.NotificationRepository
 import mg.beef.app.feature.order.data.OrderNotices
@@ -112,7 +115,11 @@ class AppServices(context: Context) {
         RoomNotificationRepository(database, syncScheduler, System::currentTimeMillis)
     val profileRepository: ProfileRepository =
         RoomProfileRepository(database, entryApi.profile, photoFiles, syncScheduler)
-    val orderNotices = OrderNotices(context, orderRepository, System::currentTimeMillis)
+    val push = PushServices(
+        context,
+        PushSources(entryApi.profile, notificationRepository, profileRepository, sessionRepository, ::synchronize)
+    )
+    val orderNotices = OrderNotices(context, orderRepository, push.alerts, System::currentTimeMillis)
 
     /** Commande touchée dans une notification, jusqu'à ce que l'app l'ouvre. */
     val orderLink = MutableStateFlow<OrderLink?>(null)
@@ -124,8 +131,13 @@ class AppServices(context: Context) {
     )
 
     init {
-        CoroutineScope(SupervisorJob() + Dispatchers.Default).launch { orderNotices.follow() }
+        val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
+        scope.launch { orderNotices.follow() }
+        push.followIn(scope)
     }
+
+    /** Un passage. Quelqu'un a pu arrêter une commande : son chrono s'éteint avant que ce processus se ferme. */
+    suspend fun synchronize(): SyncOutcome = synchronizer.run().also { orderNotices.refresh() }
 
     /** Une fois par passage réussi, rien ne presse. */
     suspend fun deleteOrphanPhotos() =

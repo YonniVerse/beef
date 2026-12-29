@@ -860,6 +860,23 @@
     <string name="theme_dark">Sombre</string>
     <string name="colors_title">Couleurs</string>
     <string name="profile_topics_reason">Elles arrivent dans l\'app, sans faire sonner ton téléphone.</string>
+    <string name="alerts_allowed">Elles arrivent même quand Beef est fermé.</string>
+    <string name="alerts_silent">Notifications silencieuses</string>
+    <string name="alerts_silent_reason">Elles s\'affichent sans son ni vibration.</string>
+    <string name="alerts_refused">Ton téléphone les bloque. Tu les retrouves dans l\'app.</string>
+    <string name="alerts_not_asked">Pour l\'instant, tu les vois seulement en ouvrant Beef.</string>
+    <string name="alerts_allow">Recevoir les notifications</string>
+    <string name="alerts_open_settings">Ouvrir les réglages du téléphone</string>
+    <string name="alerts_offer_title">Savoir quand la bande bouge ?</string>
+    <string name="alerts_offer_reason">Un repas à noter, une sortie proposée : ton téléphone te prévient. Tu pourras changer d\'avis dans ton profil.</string>
+    <string name="alerts_offer_accept">Recevoir les notifications</string>
+    <string name="alerts_offer_skip">Non merci</string>
+    <string name="push_public">Du nouveau dans ta bande</string>
+    <plurals name="push_count">
+        <item quantity="one">%1$d nouvelle</item>
+        <item quantity="many">%1$d nouvelles</item>
+        <item quantity="other">%1$d nouvelles</item>
+    </plurals>
     <string name="profile_topics_waiting">Tes choix arriveront avec le réseau.</string>
     <string name="topic_meals_to_rate">Repas à noter</string>
     <string name="topic_ratings_revealed">Notes révélées</string>

@@ -20,6 +20,7 @@ import mg.beef.app.core.data.display.paintWindow
 import mg.beef.app.core.data.display.recreateOnDisplayChange
 import mg.beef.app.core.ui.BeefTheme
 import mg.beef.app.core.ui.LocalPhotoLoader
+import mg.beef.app.feature.notification.data.readNoticeIds
 import mg.beef.app.feature.order.data.readOrderLink
 import mg.beef.app.feature.session.domain.Invitation
 import mg.beef.app.feature.session.domain.InviteCode
@@ -56,7 +57,7 @@ class MainActivity : ComponentActivity() {
         MapLibre.getInstance(this)
         readInvitation(intent, isNew = savedInstanceState == null)
         // Recréée, l'activité garde l'ancienne demande : elle ne se suit qu'une fois.
-        if (savedInstanceState == null) readOrder(intent)
+        if (savedInstanceState == null) readNotice(intent)
         recreateOnDisplayChange(themeStore)
         val photoLoader = (application as BeefApplication).services.photoLoader
         setContent {
@@ -69,11 +70,15 @@ class MainActivity : ComponentActivity() {
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
         readInvitation(intent, isNew = true)
-        readOrder(intent)
+        readNotice(intent)
     }
 
-    private fun readOrder(intent: Intent) {
-        intent.readOrderLink()?.let { (application as BeefApplication).services.orderLink.value = it }
+    /** Rouverte depuis les applications récentes, l'app reçoit encore la notification touchée la veille. */
+    private fun readNotice(intent: Intent) {
+        if (intent.flags and Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY != 0) return
+        val services = (application as BeefApplication).services
+        intent.readOrderLink()?.let { services.orderLink.value = it }
+        intent.readNoticeIds()?.let { services.push.openedIds.value = it }
     }
 
     /** Le lien vient de l'extérieur : seul un code bien formé en est gardé, et la personne le confirme. */

@@ -1,3 +1,4 @@
+import groovy.json.JsonSlurper
 import java.util.Properties
 
 plugins {
@@ -20,6 +21,24 @@ fun buildSetting(name: String): String? = providers.gradleProperty(name).orNull 
 
 val apiUrl = buildSetting("beef.apiUrl")
 
+/** Valeurs de `google-services.json`, gardé hors du dépôt. Sans `beef.firebaseConfig`, elles sont vides. */
+fun readFirebaseConfig(applicationId: String): Map<String, String> {
+    val path = buildSetting("beef.firebaseConfig") ?: return emptyMap()
+    val json = providers.fileContents(layout.projectDirectory.file(path)).asText.orNull
+    val config = JsonSlurper().parseText(checkNotNull(json) { "beef.firebaseConfig ne mène à aucun fichier." })
+    val project = (config as Map<*, *>)["project_info"] as Map<*, *>
+    val client = (config["client"] as List<*>).map { it as Map<*, *> }.single {
+        val info = it["client_info"] as Map<*, *>
+        (info["android_client_info"] as Map<*, *>)["package_name"] == applicationId
+    }
+    return mapOf(
+        "APP_ID" to (client["client_info"] as Map<*, *>)["mobilesdk_app_id"].toString(),
+        "API_KEY" to ((client["api_key"] as List<*>).first() as Map<*, *>)["current_key"].toString(),
+        "PROJECT_ID" to project["project_id"].toString(),
+        "SENDER_ID" to project["project_number"].toString()
+    )
+}
+
 android {
     namespace = "mg.beef.app"
     compileSdk {
@@ -34,6 +53,10 @@ android {
         versionName = "1.0.0"
         // Identifiant public du client Web. Absent, comme en CI, l'app se compile et la connexion le dit.
         buildConfigField("String", "GOOGLE_CLIENT_ID", "\"${buildSetting("beef.googleClientId").orEmpty()}\"")
+        val firebase = readFirebaseConfig("mg.beef.app")
+        listOf("APP_ID", "API_KEY", "PROJECT_ID", "SENDER_ID").forEach { name ->
+            buildConfigField("String", "FIREBASE_$name", "\"${firebase[name].orEmpty()}\"")
+        }
     }
 
     // La clé reste hors du dépôt. Sans elle, l'APK de version se construit, non signé.
@@ -170,6 +193,7 @@ dependencies {
     implementation(libs.androidx.credentials.play)
     implementation(libs.googleid)
     implementation(libs.androidx.exifinterface)
+    implementation(libs.firebase.messaging)
 
     testImplementation(libs.junit)
     testImplementation(libs.kotlinx.coroutines.test)

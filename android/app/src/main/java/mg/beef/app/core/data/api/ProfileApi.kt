@@ -36,6 +36,9 @@ data class NamePayload(val name: String)
 @Serializable
 data class TopicPayload(val topic: String, val isEnabled: Boolean)
 
+@Serializable
+data class DevicePayload(val installationId: String)
+
 /** Mon nom, ma photo, mes réglages et mes notifications : aucune route ne prend l'identifiant d'un compte. */
 class ProfileApi(private val client: ApiClient) {
     suspend fun read(): ApiResult<ProfilePayload> = client.sendSignedIn(client.request("profile"), ::readData)
@@ -54,6 +57,12 @@ class ProfileApi(private val client: ApiClient) {
 
     suspend fun switchTopic(body: String): ApiResult<ProfilePayload> =
         client.sendSignedIn(client.request("profile/notifications").put(body.toJsonBody()), ::readData)
+
+    /** Rattache ce téléphone à la session, qui l'emporte en se fermant. Peut se rejouer. */
+    suspend fun registerDevice(installationId: String): ApiResult<Unit> {
+        val body = BeefJson.encodeToString(DevicePayload(installationId)).toJsonBody()
+        return client.sendSignedIn(client.request("devices/current").put(body)) { }
+    }
 
     suspend fun markRead(notificationId: String): ApiResult<Unit> =
         client.sendSignedIn(client.request("notifications/$notificationId/read").put("".toJsonBody())) { }

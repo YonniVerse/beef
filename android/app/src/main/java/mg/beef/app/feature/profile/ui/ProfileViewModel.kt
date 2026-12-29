@@ -17,20 +17,23 @@ import mg.beef.app.core.data.photo.GalleryStore
 import mg.beef.app.core.domain.GalleryCopies
 import mg.beef.app.core.domain.ThemeChoice
 import mg.beef.app.core.ui.theme.ColorTheme
+import mg.beef.app.feature.notification.domain.AlertState
 import mg.beef.app.feature.profile.domain.NotificationTopic
 import mg.beef.app.feature.profile.domain.PersonFigures
 import mg.beef.app.feature.profile.domain.PersonName
 import mg.beef.app.feature.profile.domain.PhotoFrame
 import mg.beef.app.feature.profile.domain.ProfileRepository
 
-/** [mutedTopics] nul : le serveur n'a pas encore donné les réglages. */
+/** [mutedTopics] nul : le serveur n'a pas encore donné les réglages. [alerts] et [isSilent] viennent du téléphone. */
 @Immutable
 data class ProfileUiState(
     val figures: PersonFigures? = null,
     val mutedTopics: Set<NotificationTopic>? = null,
     val theme: ThemeChoice = ThemeChoice.PHONE,
     val colors: ColorTheme = ColorTheme.DEFAULT,
-    val galleryCopies: GalleryCopies = GalleryCopies.UNAVAILABLE
+    val galleryCopies: GalleryCopies = GalleryCopies.UNAVAILABLE,
+    val alerts: AlertState = AlertState.IN_APP_ONLY,
+    val isSilent: Boolean = false
 )
 
 class ProfileViewModel(
@@ -45,9 +48,10 @@ class ProfileViewModel(
             repository.mutedTopics,
             themes.theme,
             themes.colors,
-            gallery.copies,
-            ::ProfileUiState
-        ).stateIn(viewModelScope, SharingStarted.Eagerly, initialState())
+            gallery.copies
+        ) { figures, mutedTopics, theme, colors, copies ->
+            ProfileUiState(figures, mutedTopics, theme, colors, copies)
+        }.stateIn(viewModelScope, SharingStarted.Eagerly, initialState())
 
     private fun initialState() = ProfileUiState(
         theme = themes.theme.value,

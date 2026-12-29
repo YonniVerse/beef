@@ -95,7 +95,7 @@ class PagesTest {
                     val links = PlaceLinks(onOpen = { }, onFavorite = { }, onAdd = { })
                     val orderLinks = OrderLinks(orders, ordersViewModel, pages, CrewGate(crew) { })
                     val session = SessionUiState(Session.InCrew(crew))
-                    Pages(pages, PageContext(crew, session, actions, places, links, orderLinks), choose)
+                    Pages(pages, PageContext(crew, PageAccount(session, actions), places, links, orderLinks), choose)
                 }
             }
             settle()
