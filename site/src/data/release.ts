@@ -25,6 +25,6 @@ export const release = {
     downloadUrl: `${REPOSITORY}/releases/latest/download/beef.apk`,
     version: readGradle(/versionName\s*=\s*"([^"]+)"/),
     minimumAndroid: nameAndroid(readGradle(/minSdk\s*=\s*(\d+)/)),
-    // Taille de l'APK 1.0.0, à relever à chaque publication.
-    sizeInMegabytes: 27,
+    // Taille de l'APK publiée, à relever à chaque publication.
+    sizeInMegabytes: 28,
 };
