@@ -14,7 +14,6 @@ import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.systemBars
 import androidx.compose.foundation.layout.union
-import androidx.compose.foundation.layout.weight
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -46,7 +45,6 @@ import mg.beef.app.feature.update.domain.UpdateDecision
 private val StripShape = RoundedCornerShape(24.dp)
 private val COMPACT_STRIP_WIDTH = 500.dp
 private val WIDE_BUTTON_MIN_WIDTH = 220.dp
-private const val BUTTON_SHARE = 0.8f
 
 /** La mise à jour proposée sur l'accueil, au-dessus de la barre. */
 @Composable
@@ -117,7 +115,7 @@ private fun UpdateStripActions(
     isCompact: Boolean
 ) {
     val buttonModifier = if (isCompact) {
-        Modifier.weight(BUTTON_SHARE)
+        Modifier.fillMaxWidth()
     } else {
         Modifier.widthIn(min = WIDE_BUTTON_MIN_WIDTH)
     }
