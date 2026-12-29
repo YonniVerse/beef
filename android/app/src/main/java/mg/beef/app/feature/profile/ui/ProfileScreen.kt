@@ -1,6 +1,5 @@
 package mg.beef.app.feature.profile.ui
 
-import androidx.annotation.StringRes
 import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -28,7 +27,6 @@ import kotlin.math.roundToInt
 import mg.beef.app.BuildConfig
 import mg.beef.app.R
 import mg.beef.app.core.domain.GalleryCopies
-import mg.beef.app.core.ui.ColorPair
 import mg.beef.app.core.ui.FigureRow
 import mg.beef.app.core.ui.LinkRow
 import mg.beef.app.core.ui.PageFrame
@@ -40,7 +38,6 @@ import mg.beef.app.feature.crew.ui.CrewActions
 import mg.beef.app.feature.crew.ui.SignOutAction
 import mg.beef.app.feature.meal.ui.GalleryQuestion
 import mg.beef.app.feature.meal.ui.PhotoImportViewModel
-import mg.beef.app.feature.profile.domain.NotificationTopic
 import mg.beef.app.feature.profile.domain.PersonFigures
 import mg.beef.app.feature.session.domain.Crew
 import mg.beef.app.feature.session.ui.SessionUiState
@@ -76,7 +73,7 @@ fun ProfileScreen(
                 ColorChoices(uiState.colors, actions.settings.onColors, Modifier.padding(top = 20.dp))
             }
             GallerySwitch(uiState.galleryCopies, actions.settings.onCopyToGallery)
-            TopicSwitches(uiState.mutedTopics, actions.settings.onSwitch, placeOf(ProfilePart.NOTIFICATIONS))
+            NotificationSettings(uiState, actions.settings, placeOf(ProfilePart.NOTIFICATIONS))
             Section(stringResource(R.string.profile_crew)) {
                 val members = pluralStringResource(R.plurals.profile_crew_size, crew.members.size, crew.members.size)
                 LinkRow(crew.name, members, actions.onOpenCrew)
@@ -129,32 +126,3 @@ private fun GallerySwitch(copies: GalleryCopies, onCopy: (Boolean) -> Unit) {
         )
     }
 }
-
-/** Un type coupé n'est plus créé par le serveur : il ne vient ni dans la liste, ni dans le compteur. */
-@Composable
-private fun TopicSwitches(
-    mutedTopics: Set<NotificationTopic>?,
-    onSwitch: (NotificationTopic, Boolean) -> Unit,
-    modifier: Modifier = Modifier
-) = Section(stringResource(R.string.notifications_title), modifier) {
-    if (mutedTopics == null) {
-        Text(stringResource(R.string.profile_topics_waiting), color = ColorPair.SECONDARY.foreground)
-        return@Section
-    }
-    Text(stringResource(R.string.profile_topics_reason), color = ColorPair.SECONDARY.foreground)
-    NotificationTopic.entries.forEachIndexed { index, topic ->
-        if (index > 0) RowDivider()
-        SwitchRow(stringResource(topic.label), topic !in mutedTopics, onChange = { onSwitch(topic, it) })
-    }
-}
-
-@get:StringRes
-private val NotificationTopic.label: Int
-    get() = when (this) {
-        NotificationTopic.MEALS_TO_RATE -> R.string.topic_meals_to_rate
-        NotificationTopic.RATINGS_REVEALED -> R.string.topic_ratings_revealed
-        NotificationTopic.OUTINGS -> R.string.topic_outings
-        NotificationTopic.GOALS -> R.string.goals_title_short
-        NotificationTopic.MEMBERS -> R.string.topic_members
-        NotificationTopic.PHOTOS -> R.string.topic_photos
-    }

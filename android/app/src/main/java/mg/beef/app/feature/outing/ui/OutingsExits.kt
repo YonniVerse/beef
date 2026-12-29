@@ -6,5 +6,6 @@ class OutingsExits(
     val onOpenNotifications: () -> Unit,
     val onOpenMeal: (String) -> Unit,
     val onOpenOuting: (String) -> Unit,
-    val onPlan: (open: () -> Unit) -> Unit
+    val onPlan: (open: () -> Unit) -> Unit,
+    val onProposed: () -> Unit
 )

@@ -2,7 +2,6 @@ package mg.beef.app.feature.navigation
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.remember
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation3.runtime.EntryProviderScope
@@ -15,10 +14,9 @@ import mg.beef.app.feature.crew.ui.CrewPage
 import mg.beef.app.feature.goal.ui.GoalActions
 import mg.beef.app.feature.goal.ui.GoalsViewModel
 import mg.beef.app.feature.map.ui.CrewStatus
-import mg.beef.app.feature.notification.domain.NotificationTarget
-import mg.beef.app.feature.notification.ui.NotificationActions
-import mg.beef.app.feature.notification.ui.NotificationsScreen
+import mg.beef.app.feature.notification.ui.AlertsViewModel
 import mg.beef.app.feature.notification.ui.NotificationsViewModel
+import mg.beef.app.feature.notification.ui.rememberAlertRequest
 import mg.beef.app.feature.place.ui.PlaceEdits
 import mg.beef.app.feature.profile.ui.IdentityActions
 import mg.beef.app.feature.profile.ui.ProfileActions
@@ -73,7 +71,7 @@ fun EntryProviderScope<NavKey>.profileEntries(pages: MutableList<NavKey>, latest
 }
 
 /** La bande et le profil se mènent l'un à l'autre : la page déjà ouverte dessous revient, sans s'empiler. */
-private fun MutableList<NavKey>.turnTo(page: NavKey) {
+fun MutableList<NavKey>.turnTo(page: NavKey) {
     val opened = indexOfFirst { it::class == page::class }
     if (opened < 0) add(page) else while (lastIndex > opened) removeAt(lastIndex)
 }
@@ -84,8 +82,8 @@ private fun CrewEntry(key: CrewKey, pages: MutableList<NavKey>, context: PageCon
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     CrewPage(
         crew = context.crew,
-        uiState = context.session,
-        actions = context.crewActions,
+        uiState = context.account.session,
+        actions = context.account.actions,
         goals = uiState,
         places = context.knownPlaces,
         goalActions = GoalActions(viewModel::save, viewModel::remove),
@@ -101,6 +99,9 @@ private fun CrewEntry(key: CrewKey, pages: MutableList<NavKey>, context: PageCon
 private fun ProfileEntry(key: ProfileKey, pages: MutableList<NavKey>, context: PageContext) {
     val viewModel: ProfileViewModel = viewModel(factory = ProfileViewModel.factory(context.crew.selfId))
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+    val alerts: AlertsViewModel = viewModel(factory = AlertsViewModel.Factory)
+    val alertState by alerts.state.collectAsStateWithLifecycle()
+    val isSilent by alerts.isSilent.collectAsStateWithLifecycle()
     val actions = ProfileActions(
         onClose = { pages.closePage(key) },
         identity = IdentityActions(viewModel::rename, viewModel::changePhoto, viewModel::removePhoto),
@@ -108,32 +109,19 @@ private fun ProfileEntry(key: ProfileKey, pages: MutableList<NavKey>, context: P
             viewModel::switchTopic,
             viewModel::chooseTheme,
             viewModel::chooseColors,
-            viewModel::copyToGallery
+            viewModel::copyToGallery,
+            onAllowAlerts = rememberAlertRequest(alerts),
+            onSilence = alerts::silence
         ),
         onOpenCrew = { pages.turnTo(CrewKey) },
         onOpenCredits = { pages.turnTo(CreditsKey) }
     )
-    ProfileScreen(context.crew, context.session, uiState, context.crewActions, actions, key.start)
-}
-
-@Composable
-private fun NotificationsEntry(key: NotificationsKey, pages: MutableList<NavKey>, context: PageContext) {
-    val viewModel: NotificationsViewModel = viewModel(factory = NotificationsViewModel.Factory)
-    val notifications by viewModel.notifications.collectAsStateWithLifecycle()
-    val now = remember(notifications) { System.currentTimeMillis() }
-    val actions = NotificationActions(
-        onClose = { pages.closePage(key) },
-        onOpen = { notification ->
-            viewModel.markRead(notification)
-            when (val target = notification.target) {
-                is NotificationTarget.Meal -> pages.turnTo(MealKey(target.mealId))
-                NotificationTarget.Crew -> pages.turnTo(CrewKey)
-                is NotificationTarget.Outing -> pages.turnTo(OutingKey(target.outingId))
-                null -> Unit
-            }
-        },
-        onReadAll = viewModel::markAllRead,
-        onOpenSettings = { pages.turnTo(ProfileKey(ProfilePart.NOTIFICATIONS)) }
+    ProfileScreen(
+        context.crew,
+        context.account.session,
+        uiState.copy(alerts = alertState, isSilent = isSilent),
+        context.account.actions,
+        actions,
+        key.start
     )
-    NotificationsScreen(notifications, context.crew, now, actions)
 }

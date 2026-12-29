@@ -57,7 +57,7 @@ class ProfilePhotoScreenTest {
 
     private fun show() {
         val identity = IdentityActions({ }, { id, frame -> sent += id to frame }, { removalCount++ })
-        val actions = ProfileActions({ }, identity, SettingsActions({ _, _ -> }, { }, { }, { }), { }, { })
+        val actions = ProfileActions({ }, identity, SettingsActions({ _, _ -> }, { }, { }, { }, { }, { }), { }, { })
         screen.show {
             val crew = Crew("c1", "Bande", checkNotNull(InviteCode.parse("BEEF2345")), true, listOf(self), "ana")
             val session = SessionUiState(Session.InCrew(crew))

@@ -5,3 +5,5 @@
 *.log
 *.dump
 *.apk
+google-services.json
+*firebase-adminsdk*.json

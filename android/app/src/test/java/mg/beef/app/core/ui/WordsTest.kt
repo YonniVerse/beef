@@ -14,7 +14,7 @@ class WordsTest {
     private val aboutRatings = setOf(
         "crew_reason", "rating_open", "rating_reason", "rating_missing", "rating_correct", "status_to_fill",
         "status_to_fill_late", "status_to_rate", "score_missing", "reveal_not_rated", "refusal_already_rated",
-        "notifications_empty", "topic_meals_to_rate"
+        "notifications_empty", "topic_meals_to_rate", "alerts_offer_reason"
     )
 
     @Test

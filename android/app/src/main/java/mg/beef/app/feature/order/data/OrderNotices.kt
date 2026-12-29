@@ -1,22 +1,18 @@
 package mg.beef.app.feature.order.data
 
-import android.Manifest.permission.POST_NOTIFICATIONS
 import android.app.NotificationManager
 import android.content.Context
-import android.content.pm.PackageManager
-import android.os.Build
-import androidx.core.content.edit
 import androidx.core.content.getSystemService
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
+import mg.beef.app.feature.notification.domain.AlertAccess
 import mg.beef.app.feature.order.domain.Order
 import mg.beef.app.feature.order.domain.OrderAlerts
 import mg.beef.app.feature.order.domain.OrderRepository
 import mg.beef.app.feature.order.domain.offeredAt
 
 private const val NOTICE_ID = 1
-private const val ASKED = "isPermissionAsked"
 
 /** Réveillé pile à la limite, rien n'aurait encore changé. */
 private const val PAST_LIMIT_MILLIS = 1_000L
@@ -26,10 +22,13 @@ private const val PAST_LIMIT_MILLIS = 1_000L
  * départ : aucun service ne tourne. Les commandes des autres se voient dans l'app seulement : ce téléphone ne saurait
  * pas quand elles s'arrêtent.
  */
-class OrderNotices(private val context: Context, private val repository: OrderRepository, private val now: () -> Long) :
-    OrderAlerts {
+class OrderNotices(
+    private val context: Context,
+    private val repository: OrderRepository,
+    private val access: AlertAccess,
+    private val now: () -> Long
+) : OrderAlerts {
     private val manager = checkNotNull(context.getSystemService<NotificationManager>())
-    private val settings by lazy { context.getSharedPreferences("orders", Context.MODE_PRIVATE) }
     private val oneAtATime = Mutex()
 
     /** Déjà montrées : une notification balayée ne revient pas à chaque synchronisation. */
@@ -37,13 +36,7 @@ class OrderNotices(private val context: Context, private val repository: OrderRe
 
     private data class Notice(val startedAt: Long, val isForgotten: Boolean)
 
-    override fun shouldAsk(): Boolean {
-        val isNeeded = Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
-            context.checkSelfPermission(POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED
-        if (!isNeeded || settings.getBoolean(ASKED, false)) return false
-        settings.edit { putBoolean(ASKED, true) }
-        return true
-    }
+    override fun shouldAsk(): Boolean = access.takePrompt()
 
     override suspend fun refresh() = show(repository.orders.first())
 

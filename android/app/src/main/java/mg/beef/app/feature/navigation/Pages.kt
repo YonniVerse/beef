@@ -82,14 +82,17 @@ fun MutableList<NavKey>.closePage(page: NavKey) {
     if (size > 1 && last() == page) removeAt(lastIndex)
 }
 
-/** Ce que les pages ont en commun. */
+/** Mon compte, et ce que je peux y faire. */
+class PageAccount(val session: SessionUiState, val actions: CrewActions)
+
+/** Ce que les pages ont en commun. [onUsefulAction] : la personne vient d'enregistrer un repas ou une sortie. */
 class PageContext(
     val crew: Crew,
-    val session: SessionUiState,
-    val crewActions: CrewActions,
+    val account: PageAccount,
     val places: List<Place>,
     val placeLinks: PlaceLinks,
-    val orderLinks: OrderLinks
+    val orderLinks: OrderLinks,
+    val onUsefulAction: () -> Unit = { }
 ) {
     val gate: CrewGate get() = orderLinks.gate
 
@@ -197,6 +200,7 @@ private fun RecordMealPage(key: RecordMealKey, pages: NavBackStack<NavKey>, cont
             // La sortie est close : sa page n'a plus rien à montrer sous celle du repas.
             pages.removeAll { it is OutingKey && it.outingId == key.planned?.outingId }
             pages.add(MealKey(mealId, startsWithRating = true))
+            context.onUsefulAction()
         },
         onAddDish = { placeId -> pages.add(DishKey(placeId)) },
         onAddPlace = context.placeLinks.onAdd

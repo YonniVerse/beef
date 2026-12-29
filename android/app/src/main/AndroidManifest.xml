@@ -5,7 +5,7 @@
     <uses-permission android:name="android.permission.INTERNET" />
     <!-- Distingue l'absence de réseau d'un serveur qui ne répond pas. -->
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
-    <!-- Demandée au premier chrono, qui marche aussi sans elle. -->
+    <!-- Demandée une fois, au premier chrono ou après une première action utile. L'app marche aussi sans elle. -->
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
     <!-- Un redémarrage efface la notification du chrono. -->
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
@@ -52,6 +52,22 @@
                 <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
             </intent-filter>
         </receiver>
+
+        <!-- Reçoit un type et un identifiant : le reste se lit sur notre serveur. -->
+        <service android:name=".feature.notification.data.BeefMessagingService" android:exported="false">
+            <intent-filter>
+                <action android:name="com.google.firebase.MESSAGING_EVENT" />
+            </intent-filter>
+        </service>
+        <!-- Rien ne part vers Firebase avant l'entrée dans une bande. -->
+        <meta-data android:name="firebase_messaging_auto_init_enabled" android:value="false" />
+        <meta-data android:name="firebase_data_collection_default_enabled" android:value="false" />
+        <meta-data android:name="firebase_messaging_installation_id_enabled" android:value="true" />
+        <!-- L'app démarre Firebase elle-même, et seulement si elle a été construite avec sa configuration. -->
+        <provider
+            android:name="com.google.firebase.provider.FirebaseInitProvider"
+            android:authorities="${applicationId}.firebaseinitprovider"
+            tools:node="remove" />
 
         <!-- L'appareil photo du téléphone écrit ici, et nulle part ailleurs. -->
         <provider

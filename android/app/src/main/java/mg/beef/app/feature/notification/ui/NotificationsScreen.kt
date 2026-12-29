@@ -18,6 +18,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
@@ -126,6 +127,7 @@ private fun NotificationRow(
     hasDivider: Boolean = false
 ) {
     val actor = notification.actorIn(crew)
+    val resources = LocalResources.current
     // Sur le fond gris, le texte secondaire clair manquerait de contraste.
     val faded = if (notification.isRead) ColorPair.SECONDARY.foreground else ColorPair.FIELD.foreground
     val ring = if (notification.isRead) ColorPair.BODY.background else ColorPair.FIELD.background
@@ -142,7 +144,7 @@ private fun NotificationRow(
         ) {
             actor?.let { MemberFaces(listOf(it), crew, ring = ring, size = 46.dp) }
             val moment = notification.occurredAt.agoText(now)
-            NotificationText(notification.title(actor), notification.detail(), moment, faded)
+            NotificationText(notification.title(resources, actor), notification.detail(resources), moment, faded)
         }
     }
 }

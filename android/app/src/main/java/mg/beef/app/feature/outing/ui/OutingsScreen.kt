@@ -86,6 +86,7 @@ fun OutingsScreen(
         PlanOutingSheet(PlanStart(OutingMoment(day)), places, uiState.meals, { plannedDay = null }) { at, placeId ->
             viewModel.propose(at, placeId)
             plannedDay = null
+            exits.onProposed()
         }
     }
 }
