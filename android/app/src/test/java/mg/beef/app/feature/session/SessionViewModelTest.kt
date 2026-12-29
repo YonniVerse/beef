@@ -93,6 +93,22 @@ class SessionViewModelTest {
     }
 
     @Test
+    fun `renommer et retirer un ami attendent une seule réponse réseau`() {
+        val viewModel = SessionViewModel(repository)
+
+        viewModel.updateCrew(SessionAction.RENAME_CREW, "Nouveau groupe")
+        viewModel.updateCrew(SessionAction.RENAME_CREW, "Nouveau groupe")
+        assertTrue(viewModel.uiState.value.isRunning(SessionAction.RENAME_CREW))
+        assertEquals(1, repository.callCount)
+
+        repository.answer.complete(SessionResult.Done)
+        repository.answer = CompletableDeferred()
+        viewModel.updateCrew(SessionAction.REMOVE_MEMBER, "ben")
+        assertTrue(viewModel.uiState.value.isRunning(SessionAction.REMOVE_MEMBER))
+        assertEquals(2, repository.callCount)
+    }
+
+    @Test
     fun `une suppression réussie se dit, jusqu'à l'action suivante`() {
         val viewModel = SessionViewModel(repository)
         viewModel.deleteAccount()
@@ -137,7 +153,7 @@ class SessionViewModelTest {
 
 private class ControlledRepository : SessionRepository {
     override val session = MutableStateFlow<Session>(Session.SignedOut())
-    val answer = CompletableDeferred<SessionResult>()
+    var answer = CompletableDeferred<SessionResult>()
     var callCount = 0
     val acceptedLosses = mutableListOf<Boolean>()
     val signIns = mutableListOf<Pair<String, Boolean>>()
@@ -150,6 +166,10 @@ private class ControlledRepository : SessionRepository {
     override suspend fun createCrew(name: CrewName) = call()
 
     override suspend fun joinCrew(code: InviteCode) = call()
+
+    override suspend fun renameCrew(name: CrewName) = call()
+
+    override suspend fun removeCrewMember(memberId: String) = call()
 
     override suspend fun refreshCrew() = call()
 

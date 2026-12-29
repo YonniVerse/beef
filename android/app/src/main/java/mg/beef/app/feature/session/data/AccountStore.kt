@@ -122,7 +122,9 @@ private fun CrewWithMembers.toCrew(selfId: String) = Crew(
     inviteCode = checkNotNull(InviteCode.parse(crew.inviteCode)) { "Code hors du format du contrat" },
     isReady = crew.isReady,
     members = members.sortedBy { it.rank }.map { CrewMember(it.userId, it.name, it.avatarUrl) },
-    selfId = selfId
+    selfId = selfId,
+    createdAt = crew.createdAt,
+    creatorId = crew.creatorId
 )
 
 private suspend fun BeefDatabase.eraseAll() {

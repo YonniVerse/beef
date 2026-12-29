@@ -322,6 +322,22 @@ class SynchronizerTest {
     }
 
     @Test
+    fun `retiré du groupe, le téléphone n'en garde ni les repas ni les saisies`() {
+        answerPage(PageJson("k0", lists = mapOf("meals" to listOf(mealJson("m1")))))
+        sync()
+        addPlace("Un")
+        phone.receivedRequests()
+        answerPage(PageJson("k1", reset = true, crew = null))
+
+        assertEquals(SyncOutcome.DONE, sync())
+
+        assertEquals(listOf("GET /sync"), phone.receivedRequests())
+        assertTrue(column("SELECT id FROM crews").isEmpty())
+        assertTrue(column("SELECT id FROM meals").isEmpty())
+        assertEquals(0, pendingCount())
+    }
+
+    @Test
     fun `un curseur refusé fait tout recevoir de nouveau, sans perdre les saisies`() {
         answerPage(PageJson("k0", lists = mapOf("places" to listOf(placeJson("disparu")))))
         sync()

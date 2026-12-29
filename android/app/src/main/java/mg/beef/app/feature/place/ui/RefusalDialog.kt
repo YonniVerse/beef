@@ -112,6 +112,12 @@ private val Refusal.explanation: Int
 
         RefusalReason.GOAL_GONE -> R.string.refusal_goal_gone
 
+        RefusalReason.ADDING_BLOCKED -> R.string.refusal_adding_blocked
+
+        RefusalReason.MENU_LIMIT -> R.string.refusal_menu_limit
+
+        RefusalReason.REQUEST_TOO_LARGE -> R.string.refusal_request_too_large
+
         RefusalReason.OTHER -> kind.unexplained
     }
 

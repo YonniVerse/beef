@@ -27,6 +27,9 @@ enum class SessionError {
     INVALID_INVITE_CODE,
     UNKNOWN_INVITE_CODE,
     ALREADY_IN_CREW,
+    NOT_CREW_CREATOR,
+    CANNOT_REMOVE_SELF,
+    CREW_MEMBER_NOT_FOUND,
     TOO_MANY_ATTEMPTS
 }
 
@@ -61,6 +64,10 @@ interface SessionRepository {
     suspend fun createCrew(name: CrewName): SessionResult
 
     suspend fun joinCrew(code: InviteCode): SessionResult
+
+    suspend fun renameCrew(name: CrewName): SessionResult
+
+    suspend fun removeCrewMember(memberId: String): SessionResult
 
     /** Relit la bande. Peut se répéter : sans changement, rien d'autre n'est demandé au serveur. */
     suspend fun refreshCrew(): SessionResult

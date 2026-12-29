@@ -11,22 +11,32 @@ import androidx.compose.ui.unit.dp
 
 /**
  * Seule question posée avant de perdre quelque chose. Le bouton plein garde tout, et fermer revient à [keep].
- * [destroy] est en texte rouge.
+ * [destroy] est en texte rouge. [name] complète le titre et ce bouton quand la perte touche une personne.
  */
 @Composable
-fun ConfirmDialog(@StringRes title: Int, @StringRes reason: Int, keep: DialogChoice, destroy: DialogChoice) {
+fun ConfirmDialog(
+    @StringRes title: Int,
+    @StringRes reason: Int,
+    keep: DialogChoice,
+    destroy: DialogChoice,
+    name: String? = null
+) {
     AlertDialog(
         onDismissRequest = keep.onChoose,
         confirmButton = {
             Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 BeefButton(stringResource(keep.label), keep.onChoose, style = ButtonStyle.KEEP)
-                BeefButton(stringResource(destroy.label), destroy.onChoose, style = ButtonStyle.DESTROY)
+                BeefButton(namedText(destroy.label, name), destroy.onChoose, style = ButtonStyle.DESTROY)
             }
         },
-        title = { Text(stringResource(title), style = BeefText.sheetTitle) },
+        title = { Text(namedText(title, name), style = BeefText.sheetTitle) },
         text = { Text(stringResource(reason), style = BeefText.body) },
         containerColor = ColorPair.BODY.background,
         titleContentColor = ColorPair.BODY.foreground,
         textContentColor = ColorPair.BODY.foreground
     )
 }
+
+@Composable
+private fun namedText(@StringRes text: Int, name: String?): String =
+    if (name == null) stringResource(text) else stringResource(text, name)

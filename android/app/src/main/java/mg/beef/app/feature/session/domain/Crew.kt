@@ -19,9 +19,13 @@ data class Crew(
     val inviteCode: InviteCode,
     val isReady: Boolean,
     val members: List<CrewMember>,
-    val selfId: String
+    val selfId: String,
+    val createdAt: String = "",
+    val creatorId: String? = null
 ) {
     val self: CrewMember? get() = members.find { it.id == selfId }
+
+    val isCreator: Boolean get() = creatorId == selfId
 
     fun with(pending: PendingSelf): Crew = copy(members = members.map { if (it.id == selfId) it.with(pending) else it })
 }

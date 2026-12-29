@@ -19,5 +19,8 @@ val SessionError.message: Int
         SessionError.INVALID_INVITE_CODE -> R.string.error_invalid_invite_code
         SessionError.UNKNOWN_INVITE_CODE -> R.string.error_unknown_invite_code
         SessionError.ALREADY_IN_CREW -> R.string.error_already_in_crew
+        SessionError.NOT_CREW_CREATOR -> R.string.error_not_crew_creator
+        SessionError.CANNOT_REMOVE_SELF -> R.string.error_cannot_remove_self
+        SessionError.CREW_MEMBER_NOT_FOUND -> R.string.error_crew_member_not_found
         SessionError.TOO_MANY_ATTEMPTS -> R.string.error_too_many_attempts
     }
