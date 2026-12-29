@@ -959,7 +959,6 @@
     <string name="crew_figures">Vos chiffres</string>
     <string name="crew_created_date">Groupe créé le %1$s</string>
     <string name="crew_rename">Changer le nom</string>
-    <string name="crew_rename_detail">Le nom visible par tout le groupe</string>
     <string name="crew_rename_running">Enregistrement du nom</string>
     <string name="crew_rename_name">Nom du groupe</string>
     <string name="crew_remove_member_short">Retirer</string>
