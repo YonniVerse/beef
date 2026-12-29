@@ -48,7 +48,7 @@ services:
             retries: 10
 
     semgrep:
-        image: semgrep/semgrep:1.185.0
+        image: semgrep/semgrep:1.189.0
         profiles: [tools]
         working_dir: /src
         volumes:
@@ -58,7 +58,7 @@ services:
 
     # Règles copiées hors du projet : .semgrepignore exclut leurs fichiers de test, volontairement fautifs.
     semgrep-test:
-        image: semgrep/semgrep:1.185.0
+        image: semgrep/semgrep:1.189.0
         profiles: [tools]
         volumes:
             - ./.semgrep:/rules-src:ro
