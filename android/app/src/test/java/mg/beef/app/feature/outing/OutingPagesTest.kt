@@ -57,7 +57,7 @@ class OutingPagesTest {
         screen.type("Rechercher un lieu", "sans")
 
         assertTrue(screen.isShown("Essai Sans Carte"))
-        assertTrue(screen.boundsOf("Essai Sans Carte").bottom < screen.boundsOf("Proposer à la bande").top)
+        assertTrue(screen.boundsOf("Essai Sans Carte").bottom < screen.boundsOf("Proposer au groupe").top)
     }
 
     private fun showOuting(shown: PlannedOuting, crew: Crew = this.crew) {

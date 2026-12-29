@@ -93,7 +93,7 @@ class PlaceScreensTest {
     @Test
     fun `chaque lieu garde sa mention`() {
         val mentions = mapOf(
-            known.copy(origin = PlaceOrigin(isPending = true)) to "En attente de validation, visible par ta bande",
+            known.copy(origin = PlaceOrigin(isPending = true)) to "En attente de validation, visible par ton groupe",
             known.copy(isHidden = true) to "Retiré du plan. Vos anciens repas restent là.",
             known.copy(isClosed = true) to "Fermé définitivement. Restaurant"
         )

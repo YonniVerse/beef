@@ -1,14 +1,14 @@
 import { release } from './release';
 
 export const texts = {
-    title: 'Beef, note tes restos avec tes potes',
+    title: 'Beef, note tes restos entre amis',
     description:
-        "Une appli Android pour noter les plats de tes restos avec tes potes, garder les photos et savoir ce qu'il te reste à goûter.",
+        "Une appli Android pour noter les plats de tes restos entre amis, garder les photos et savoir ce qu'il te reste à goûter.",
     skip: 'Aller au contenu',
     download: release.isPublished ? 'Télécharger' : 'Bientôt disponible',
     hero: {
         name: 'Beef',
-        pitch: 'Note tes restos avec tes potes.',
+        pitch: 'Note tes restos entre amis.',
         button: 'Télécharger pour Android',
         facts: `Android ${release.minimumAndroid} ou plus récent, ${release.sizeInMegabytes} Mo.`,
         discover: 'Voir comment ça marche',
@@ -26,7 +26,7 @@ export const texts = {
         body: "Tout le monde note dans son coin. Tu ne vois pas les notes des autres avant d'avoir mis la tienne.",
         hidden: 'A noté',
         dish: 'Pizza blanche',
-        average: 'La moyenne de la bande. Toky a mis la meilleure note.',
+        average: 'La moyenne du groupe. Toky a mis la meilleure note.',
     },
     takeaway: {
         title: 'À emporter',
@@ -60,7 +60,7 @@ export const texts = {
     },
     memories: {
         title: 'Les photos de vos repas',
-        body: "Ajoute tes photos à chaque repas. Toute la bande les retrouve dans l'album et le calendrier.",
+        body: "Ajoute tes photos à chaque repas. Tout le groupe les retrouve dans l'album et le calendrier.",
         month: 'Décembre 2026',
         days: ['lun.', 'mar.', 'mer.', 'jeu.', 'ven.', 'sam.', 'dim.'],
     },
@@ -73,13 +73,13 @@ export const texts = {
         steps: [
             'Télécharge le fichier beef.apk depuis ton téléphone.',
             "Ouvre-le. Android te demande d'autoriser ton navigateur à installer des applications : accepte.",
-            "Touche Installer, ouvre Beef et connecte-toi avec ton compte Google. Pour rejoindre une bande, entre ensuite le code d'invitation de ton pote.",
+            "Touche Installer, ouvre Beef et connecte-toi avec ton compte Google. Pour rejoindre un groupe, entre ensuite le code d'invitation d'un ami.",
         ],
         offlineTitle: 'Sans réseau',
         offline: "Tu peux noter un repas sans connexion. Beef l'envoie quand le réseau revient.",
         privacyTitle: 'Ce que Beef garde',
         privacy: [
-            "Ton nom, ton adresse électronique, tes repas, tes notes et tes photos. Seule ta bande voit tes notes et tes photos. Les coordonnées GPS sont retirées des photos avant l'envoi.",
+            "Ton nom, ton adresse électronique, tes repas, tes notes et tes photos. Seul ton groupe voit tes notes et tes photos. Les coordonnées GPS sont retirées des photos avant l'envoi.",
             "Pour prouver un repas sur place ou à emporter, Beef utilise ta position ou une photo. En livraison, une photo suffit et ta position n'est pas envoyée.",
         ],
         sourceTitle: 'Le code',

@@ -9,7 +9,7 @@ export default function CrewsPage({ crews = [] }: { crews?: Crew[] }) {
                 <Table>
                     <thead>
                         <tr>
-                            <th className="p-3">Bande</th>
+                            <th className="p-3">Groupe</th>
                             <th className="p-3">Membres</th>
                         </tr>
                     </thead>
@@ -31,7 +31,7 @@ export default function CrewsPage({ crews = [] }: { crews?: Crew[] }) {
                     </li>
                 ))}
             </ul>
-            {crews.length === 0 && <p className="text-sm text-stone-700">Aucune bande enregistrée.</p>}
+            {crews.length === 0 && <p className="text-sm text-stone-700">Aucun groupe enregistré.</p>}
         </AdminLayout>
     );
 }

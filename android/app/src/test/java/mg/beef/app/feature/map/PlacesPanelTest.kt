@@ -109,7 +109,7 @@ class PlacesPanelTest {
 
         assertTrue(screen.isShown("Favoris"))
         assertTrue(screen.isShown("Tous les lieux"))
-        assertFalse(screen.isShown("Les envies de la bande"))
+        assertFalse(screen.isShown("Les envies du groupe"))
     }
 
     @Test

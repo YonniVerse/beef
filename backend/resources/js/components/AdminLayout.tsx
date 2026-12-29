@@ -8,7 +8,7 @@ const pages = {
     places: 'Lieux',
     community: 'Communauté',
     accounts: 'Comptes',
-    crews: 'Bandes',
+    crews: 'Groupes',
 };
 const navigationClassName = [
     'shrink-0 rounded-lg px-3 py-2 text-sm focus-visible:outline',

@@ -60,7 +60,7 @@ class ConfirmationsTest {
         val exits = CrewExits({ }, { })
         screen.show { CrewPage(crew, session, crewActions, GoalsUiState(), emptyList(), goals, exits, { }) }
 
-        assertKeepsFirst("Rester dans la bande", "Quitter la bande")
+        assertKeepsFirst("Rester dans le groupe", "Quitter le groupe")
     }
 
     @Test

@@ -18,7 +18,7 @@ final class CrewResource extends JsonResource
     {
         $this->resource->load('city', 'members.user');
         if ($this->created_at === null) {
-            throw new LogicException('Une bande doit avoir une date de création.');
+            throw new LogicException('Un groupe doit avoir une date de création.');
         }
 
         return [
