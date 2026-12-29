@@ -27,7 +27,7 @@ final class FillShareRequest extends FormRequest
     /** @return list<DishChoice> */
     public function dishes(): array
     {
-        /** @var list<array{menuItemId: string, sizeLabel?: ?string, price?: ?int}> $dishes */
+        /** @var list<array{menuItemId: string, sizeLabel?: ?string, price?: ?int, sharedWith?: ?list<string>}> $dishes */
         $dishes = $this->validated('dishes');
 
         return DishChoices::from($dishes);

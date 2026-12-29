@@ -1032,12 +1032,12 @@ components:
               name: {type: string}
               avatarUrl: {type: string, nullable: true, description: 'Photo choisie dans l''application. Nul aussi pour une personne qui n''est plus dans la bande'}
               filledById: {type: string, format: uuid, nullable: true, description: 'Qui a saisi ses plats. Nul : personne. Égal à id : part confirmée, elle seule la modifie.'}
-              dishes: {type: array, items: {type: object, additionalProperties: false, required: [menuItemId, sizeLabel, price], properties: {menuItemId: {type: string, format: uuid}, sizeLabel: {type: string, maxLength: 40, nullable: true}, price: {type: integer, minimum: 0, maximum: 100000000, nullable: true}}}}
+              dishes: {type: array, items: {type: object, additionalProperties: false, required: [menuItemId, sizeLabel, price, sharedWith], properties: {menuItemId: {type: string, format: uuid}, sizeLabel: {type: string, maxLength: 40, nullable: true}, price: {type: integer, minimum: 0, maximum: 100000000, nullable: true}, sharedWith: {type: array, items: {type: string, format: uuid}, description: 'Autres personnes qui ont mangé dans la même assiette'}}}}
         isRevealed: {type: boolean}
         revealsAt: {type: string, format: date-time}
         ratedUserIds: {type: array, items: {type: string, format: uuid}, description: 'Notes complètes seulement : un plat ajouté après la note en retire la personne jusqu''à ce qu''il soit noté'}
         ratings: {type: array, items: {type: object, additionalProperties: false, required: [userId, tastes, quantity, price, ambiance, welcome, service, comment], properties: {userId: {type: string, format: uuid}, tastes: {type: array, items: {$ref: '#/components/schemas/Taste'}}, quantity: {type: integer, minimum: 1, maximum: 5, nullable: true}, price: {type: integer, minimum: 1, maximum: 5, nullable: true}, ambiance: {type: integer, minimum: 1, maximum: 5, nullable: true}, welcome: {type: integer, minimum: 1, maximum: 5, nullable: true}, service: {type: integer, minimum: 1, maximum: 5, nullable: true}, comment: {type: string, nullable: true}}}}
-    DishChoice: {type: object, additionalProperties: false, required: [menuItemId], properties: {menuItemId: {type: string, format: uuid}, sizeLabel: {type: string, maxLength: 40, nullable: true}, price: {type: integer, minimum: 0, maximum: 100000000, nullable: true}}}
+    DishChoice: {type: object, additionalProperties: false, required: [menuItemId], properties: {menuItemId: {type: string, format: uuid}, sizeLabel: {type: string, maxLength: 40, nullable: true}, price: {type: integer, minimum: 0, maximum: 100000000, nullable: true}, sharedWith: {type: array, maxItems: 50, items: {type: string, format: uuid}, nullable: true, description: 'Autres personnes qui ont mangé dans la même assiette. Vide : chacun la sienne. Absent : le partage ne change pas'}}}
     MealEnvelope:
       type: object
       additionalProperties: false

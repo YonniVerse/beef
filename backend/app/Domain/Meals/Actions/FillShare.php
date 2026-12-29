@@ -17,6 +17,7 @@ final class FillShare
         private readonly ChangeMeal $changeMeal,
         private readonly PriceDishes $priceDishes,
         private readonly ReplaceDishes $replaceDishes,
+        private readonly ShareDishes $shareDishes,
     ) {}
 
     /** @param list<DishChoice> $choices plats de `$eaterId`, qui peut être quelqu'un d'autre ; vide pour effacer sa propre part */
@@ -38,16 +39,15 @@ final class FillShare
 
             $dishes = $this->priceDishes->handle($meal, $eaterId, $choices);
             ksort($dishes);
+            $isOpen = $meal->acceptsDishes($eaterId, $user->id);
             if ($dishes === $meal->dishesOf($eaterId)) {
                 $meal->markFilled($eaterId, $user->id);
-
-                return;
-            }
-            if (! $meal->acceptsDishes($eaterId, $user->id)) {
+            } elseif ($isOpen) {
+                $this->replaceDishes->handle($meal, $eaterId, $dishes, $user->id);
+            } else {
                 throw new MealRevealed;
             }
-
-            $this->replaceDishes->handle($meal, $eaterId, $dishes, $user->id);
+            $this->shareDishes->handle($meal, $eaterId, $user->id, $choices, $isOpen);
         });
     }
 

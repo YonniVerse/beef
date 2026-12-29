@@ -36,7 +36,7 @@ final class RecordMealRequest extends MealExtrasRequest
 
     public function meal(): NewMeal
     {
-        /** @var list<array{id: string, dishes?: list<array{menuItemId: string, sizeLabel?: ?string, price?: ?int}>}> $participants */
+        /** @var list<array{id: string, dishes?: list<array{menuItemId: string, sizeLabel?: ?string, price?: ?int, sharedWith?: ?list<string>}>}> $participants */
         $participants = $this->validated('participants');
         $shares = [];
         foreach ($participants as $participant) {

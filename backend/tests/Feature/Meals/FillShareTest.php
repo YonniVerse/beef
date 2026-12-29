@@ -47,7 +47,7 @@ it('replaces my dishes only, each with my size and my price', function (): void 
 
     assertMatchesContract($response, 'put', '/meals/{meal}/dishes');
     expect(shareIn($response, $this->user))->toMatchArray([
-        'filledById' => $this->user->id, 'dishes' => [['menuItemId' => $this->pizza->id, 'sizeLabel' => 'GM', 'price' => 7000]],
+        'filledById' => $this->user->id, 'dishes' => [['menuItemId' => $this->pizza->id, 'sizeLabel' => 'GM', 'price' => 7000, 'sharedWith' => []]],
     ])->and(shareIn($response, $this->mate)['dishes'][0])->toMatchArray(['sizeLabel' => null, 'price' => 5000]);
 });
 
