@@ -1,0 +1,56 @@
+#!/usr/bin/env bash
+# Écrit les notes de la version déclarée dans Android, lues dans le fichier des nouveautés du site.
+set -euo pipefail
+
+cd "$(dirname "$0")/.."
+
+python3 - <<'PY'
+import json
+import re
+import sys
+
+with open('android/app/build.gradle.kts', encoding='utf-8') as file:
+    gradle = file.read()
+
+version_match = re.search(r'\bversionName\s*=\s*"([^"]+)"', gradle)
+code_match = re.search(r'\bversionCode\s*=\s*(\d+)', gradle)
+if not version_match or not code_match:
+    sys.exit('versionName ou versionCode absent de android/app/build.gradle.kts.')
+
+version = version_match.group(1)
+version_code = int(code_match.group(1))
+
+try:
+    with open('site/src/data/releases.json', encoding='utf-8') as file:
+        content = json.load(file)
+except (OSError, json.JSONDecodeError) as error:
+    sys.exit(f'site/src/data/releases.json illisible ou mal formé : {error}')
+
+entries = content.get('releases') if isinstance(content, dict) else None
+if not isinstance(entries, list):
+    sys.exit('site/src/data/releases.json ne contient pas de liste releases.')
+
+release = next(
+    (entry for entry in entries if isinstance(entry, dict) and entry.get('version') == version),
+    None,
+)
+if release is None:
+    sys.exit(f'Version {version} absente de site/src/data/releases.json.')
+
+if release.get('versionCode') != version_code:
+    actual_code = release.get('versionCode')
+    sys.exit(
+        f'versionCode {version_code} dans Android, {actual_code} dans releases.json pour la version {version}.'
+    )
+
+changes = release.get('changes')
+if not isinstance(changes, list) or not changes:
+    sys.exit(f"La version {version} n'a aucune phrase dans site/src/data/releases.json.")
+if not all(isinstance(change, str) and change.strip() for change in changes):
+    sys.exit(f"La version {version} contient une phrase vide dans site/src/data/releases.json.")
+
+for change in changes:
+    print(f'- {change}')
+print()
+print('Pour Android 8 ou plus récent.')
+PY

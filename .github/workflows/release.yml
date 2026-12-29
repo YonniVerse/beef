@@ -21,6 +21,8 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+      - name: Préparer les notes de version
+        run: ./bin/release-notes > "$RUNNER_TEMP/release-notes.md"
       - run: JAVA_HOME="$JAVA_HOME_21_X64" ./bin/ci android
       - name: Construire l'APK signé
         env:
@@ -35,4 +37,4 @@ jobs:
         run: |
           version="$(sed -n 's/.*versionName = "\(.*\)"/\1/p' android/app/build.gradle.kts)"
           gh release create "v$version" beef.apk --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" \
-            --title "Beef $version" --notes "Pour Android 8 ou plus récent."
+            --title "Beef $version" --notes-file "$RUNNER_TEMP/release-notes.md"
