@@ -121,6 +121,6 @@ class MealViewModel(
 
 val Meal.facts: MealFacts get() = MealFacts(eatenAt.toMillis(), extras)
 
-fun MealDish.toChoice() = DishChoice(id, sizeLabel)
+fun MealDish.toChoice() = DishChoice(id, sizeLabel, sharedWith)
 
 fun List<MealDish>.toChoices(): List<DishChoice> = map { it.toChoice() }

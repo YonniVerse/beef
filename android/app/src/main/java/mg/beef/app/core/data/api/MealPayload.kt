@@ -48,7 +48,8 @@ data class MealPayload(
         eaters = participants.flatMap { person ->
             person.dishes.map { dish ->
                 val taste = tasteOf(dish.menuItemId, person.id)
-                MealDishEaterEntity(id, dish.menuItemId, person.id, dish.sizeLabel, dish.price, taste)
+                val companions = dish.sharedWith.orEmpty()
+                MealDishEaterEntity(id, dish.menuItemId, person.id, dish.sizeLabel, dish.price, taste, companions)
             }
         },
         ratings = ratings.map { it.toRow(id) },

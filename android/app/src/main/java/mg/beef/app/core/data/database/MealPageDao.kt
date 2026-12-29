@@ -38,8 +38,8 @@ interface MealPageDao {
     )
     suspend fun menuPast(mealId: String): List<DishPastRow>
 
-    @Query("SELECT menuItemId FROM meal_dish_eaters WHERE mealId = :mealId AND userId = :userId")
-    suspend fun dishIdsOf(mealId: String, userId: String): List<String>
+    @Query("SELECT * FROM meal_dish_eaters WHERE mealId = :mealId AND userId = :userId")
+    suspend fun dishesOf(mealId: String, userId: String): List<MealDishEaterEntity>
 
     /** Photos de la bande, celles du repas le plus récent d'abord. Celle qu'on vient d'effacer ne se montre plus. */
     @Query(

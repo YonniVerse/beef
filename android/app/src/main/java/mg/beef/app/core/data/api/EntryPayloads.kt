@@ -38,9 +38,17 @@ data class NewMealPayload(
 @Serializable
 data class NewParticipantPayload(val id: String, val dishes: List<DishChoicePayload>)
 
-/** Plat d'une personne, avec sa taille et le prix vu au moment du repas. */
+/**
+ * Plat d'une personne, avec sa taille et le prix vu au moment du repas. [sharedWith] : ceux qui mangent dans la même
+ * assiette. À l'envoi, un champ absent laisse le partage comme il est.
+ */
 @Serializable
-data class DishChoicePayload(val menuItemId: String, val sizeLabel: String? = null, val price: Long? = null)
+data class DishChoicePayload(
+    val menuItemId: String,
+    val sizeLabel: String? = null,
+    val price: Long? = null,
+    val sharedWith: List<String>? = null
+)
 
 /** Tous les plats d'une personne. Sans [userId], les miens. */
 @Serializable

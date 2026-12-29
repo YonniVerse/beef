@@ -8,6 +8,7 @@ import mg.beef.app.feature.meal.domain.MealProblem
 import mg.beef.app.feature.meal.domain.ProofType
 import mg.beef.app.feature.meal.domain.isAtPlace
 import mg.beef.app.feature.meal.domain.toggle
+import mg.beef.app.feature.meal.domain.toggleCompanion
 import mg.beef.app.feature.meal.domain.withSize
 import mg.beef.app.feature.place.domain.GeoPoint
 import org.junit.Assert.assertEquals
@@ -49,6 +50,24 @@ class MealDraftTest {
             .withShare("ben", listOf(DishChoice("reine", "L")))
 
         assertEquals(mapOf("ana" to listOf(DishChoice("reine", "M"))), shared.togglePerson("ben").shares)
+    }
+
+    @Test
+    fun `retirer une personne la retire aussi des plats partagés`() {
+        val shared = complete.togglePerson("chloé")
+            .withShare("ana", listOf(DishChoice("reine", sharedWith = listOf("ben", "chloé"))))
+
+        assertEquals(listOf("chloé"), shared.togglePerson("ben").shareOf("ana").single().sharedWith)
+    }
+
+    @Test
+    fun `toucher un visage partage le plat, le toucher encore le rend`() {
+        val chosen = listOf(DishChoice("reine"), DishChoice("royale"))
+
+        val shared = chosen.toggleCompanion("reine", "ben")
+
+        assertEquals(listOf(listOf("ben"), emptyList()), shared.map { it.sharedWith })
+        assertEquals(chosen, shared.toggleCompanion("reine", "ben"))
     }
 
     @Test

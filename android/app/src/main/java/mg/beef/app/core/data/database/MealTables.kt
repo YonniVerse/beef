@@ -64,7 +64,9 @@ data class MealDishEaterEntity(
     val userId: String,
     val sizeLabel: String?,
     val price: Long?,
-    val taste: Int?
+    val taste: Int?,
+    /** Les autres personnes de la même assiette. */
+    @ColumnInfo(defaultValue = "[]") val sharedWith: List<String> = emptyList()
 )
 
 @Entity(
