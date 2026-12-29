@@ -46,6 +46,9 @@ import mg.beef.app.feature.place.ui.RefusalDialog
 import mg.beef.app.feature.place.ui.rememberPlaceOpening
 import mg.beef.app.feature.session.domain.Crew
 import mg.beef.app.feature.session.ui.SessionUiState
+import mg.beef.app.feature.update.ui.UpdateNewsNotice
+import mg.beef.app.feature.update.ui.UpdateStrip
+import mg.beef.app.feature.update.ui.UpdateViewModel
 
 @Serializable
 data object MapKey : NavKey
@@ -78,6 +81,8 @@ fun BeefNavigation(crew: Crew, session: SessionUiState, crewActions: CrewActions
     val orderLinks = rememberOrderLinks(pages, waiting.gate)
     val adding = rememberPlaceAdding()
     val alerts: AlertsViewModel = viewModel(factory = AlertsViewModel.Factory)
+    val update: UpdateViewModel = viewModel(factory = UpdateViewModel.Factory)
+    val updateState by update.state.collectAsStateWithLifecycle()
     ForgetPositionWhenDone(pages, choose)
 
     Box(modifier.fillMaxSize()) {
@@ -100,10 +105,16 @@ fun BeefNavigation(crew: Crew, session: SessionUiState, crewActions: CrewActions
     adding.Sheet(uiState, pages, onShow = viewModel::select)
     WaitingLayers(waiting, session, crewActions, canCelebrate = !hasPage && !adding.isOpen)
     val isFree = !hasPage && !adding.isOpen && !waiting.uiState.hasArrival && uiState.refusal == null
-    PhoneNotices(pages, alerts, canOffer = isFree)
+    // Une fenêtre à la fois : les nouveautés passent avant la question des notifications.
+    val news = updateState.newsToShow
+    if (isFree && news != null) UpdateNewsNotice(news, update::markNewsSeen)
+    PhoneNotices(pages, alerts, canOffer = isFree && news == null)
     // Un refus reçu pendant une saisie attend qu'elle soit finie.
     if (!hasPage) uiState.refusal?.let { RefusalDialog(it, onDismiss = { viewModel.dismissRefusal(it.id) }) }
 }
+
+private fun Waiting.stripFor(crew: Crew): (@Composable () -> Unit)? =
+    if (crew.isReady) null else ({ WaitingStrip(uiState.sign, viewModel::invite) })
 
 private fun placeLinks(viewModel: PlacesViewModel, uiState: PlacesUiState, opening: PlaceOpening, adding: PlaceAdding) =
     PlaceLinks(
@@ -136,8 +147,7 @@ private fun Home(
 ) {
     val backStack = rememberNavBackStack(MapKey)
     val dock: @Composable () -> Unit = {
-        val strip: @Composable () -> Unit = { WaitingStrip(waiting.uiState.sign, waiting.viewModel::invite) }
-        HomeDock(orderLinks.orders, orderLinks::openStrip, strip.takeUnless { crew.isReady }) { placed ->
+        HomeDock(orderLinks.orders, orderLinks::openStrip, waiting.stripFor(crew), { UpdateStrip() }) { placed ->
             BeefDock(
                 current = backStack.last(),
                 onSelect = { backStack.switchTo(it) },

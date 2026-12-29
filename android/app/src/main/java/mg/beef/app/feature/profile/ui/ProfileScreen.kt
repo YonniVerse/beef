@@ -33,7 +33,6 @@ import mg.beef.app.core.ui.PageFrame
 import mg.beef.app.core.ui.RowDivider
 import mg.beef.app.core.ui.Section
 import mg.beef.app.core.ui.SwitchRow
-import mg.beef.app.core.ui.TextLink
 import mg.beef.app.feature.crew.ui.CrewActions
 import mg.beef.app.feature.crew.ui.SignOutAction
 import mg.beef.app.feature.meal.ui.GalleryQuestion
@@ -82,10 +81,11 @@ fun ProfileScreen(
                 SignOutAction(session, crewActions, text = R.string.profile_sign_out)
                 DeleteAccountAction(session, crewActions)
             }
-            Section(stringResource(R.string.profile_about), Modifier.padding(bottom = 24.dp)) {
-                Text(stringResource(R.string.profile_version, BuildConfig.VERSION_NAME))
-                TextLink(stringResource(R.string.photo_credits_title), actions.onOpenCredits)
-            }
+            LinkRow(
+                stringResource(R.string.profile_about),
+                stringResource(R.string.profile_version, BuildConfig.VERSION_NAME),
+                actions.onOpenAbout
+            )
         }
     }
 }

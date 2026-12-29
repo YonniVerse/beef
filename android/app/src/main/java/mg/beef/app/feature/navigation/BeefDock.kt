@@ -87,10 +87,12 @@ fun HomeDock(
     orders: List<Order>,
     onOpenOrders: () -> Unit,
     waiting: (@Composable () -> Unit)? = null,
+    update: (@Composable () -> Unit)? = null,
     dock: @Composable (Modifier) -> Unit
 ) {
     if (!isWideWindow() || (orders.isEmpty() && waiting == null)) {
         Column {
+            update?.invoke()
             waiting?.invoke()
             OrderStrip(orders, onOpenOrders)
             dock(Modifier)
@@ -100,6 +102,7 @@ fun HomeDock(
     if (isLargeText()) {
         // À côté de la barre, une phrase prendrait quatre lignes.
         Column(Modifier.background(ColorPair.BODY.background)) {
+            update?.invoke()
             Row(verticalAlignment = Alignment.Bottom) {
                 waiting?.let { Box(Modifier.weight(1f)) { it() } }
                 if (orders.isNotEmpty()) OrderStrip(orders, onOpenOrders, Modifier.weight(1f))
@@ -111,6 +114,7 @@ fun HomeDock(
     val sides = WindowInsets.systemBars.union(WindowInsets.displayCutout)
     Row(Modifier.background(ColorPair.BODY.background)) {
         Column(Modifier.weight(1f).consumeWindowInsets(sides.only(WindowInsetsSides.End))) {
+            update?.invoke()
             waiting?.invoke()
             OrderStrip(orders, onOpenOrders)
         }
