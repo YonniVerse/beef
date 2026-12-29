@@ -14,7 +14,7 @@ internal class PlacePlanner(
 ) {
     /** Rend `null` si quelqu'un n'a rien à y manger, ou si le budget ne suffit pas. */
     fun suggest(place: Place): PlaceSuggestion? {
-        val card = place.dishes.filter { it.isCounted }.map { ReadDish(it) }
+        val card = place.dishes.filter { it.isOffered }.map { ReadDish(it) }
         // Sans carte, le lieu reste proposé : on ne sait simplement pas quoi y prendre.
         if (card.isEmpty()) return describe(place, emptyList(), emptyList())
         return people.map { judge.findOptions(card, it) }.planUnder(request.budget)?.let { explain(place, card, it) }

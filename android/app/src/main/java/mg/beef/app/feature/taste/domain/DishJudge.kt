@@ -7,6 +7,9 @@ internal class ReadDish(val dish: Dish) {
     val makeup: DishMakeup = dish.readMakeup()
 }
 
+/** Un plat retiré de la carte garde ses notes, mais ne se propose plus. */
+internal val Dish.isOffered: Boolean get() = isCounted && !isRetired
+
 /** Envie d'une personne pour un plat. [hasDoubt] : il contient peut-être ce qu'elle ne mange jamais. */
 internal class DishAppeal(val liking: Double, val isNew: Boolean, val hasDoubt: Boolean)
 

@@ -32,7 +32,7 @@ class TasteEngine(private val memory: TasteMemory, private val now: Long) {
     fun rankDishes(dishes: List<Dish>, personIds: List<String>): List<DishSuggestion> {
         val people = personIds.distinct().map { judge.knowPerson(it) }
         if (people.isEmpty()) return emptyList()
-        return dishes.filter { it.isCounted }.mapNotNull { suggestDish(ReadDish(it), people) }
+        return dishes.filter { it.isOffered }.mapNotNull { suggestDish(ReadDish(it), people) }
             .sortedByDescending { it.score }
     }
 

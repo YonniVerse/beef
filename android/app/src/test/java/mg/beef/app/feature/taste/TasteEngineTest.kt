@@ -183,4 +183,15 @@ class TasteEngineTest {
         assertTrue(unknown.picks.isEmpty())
         assertFalse(unknown.total.isExact)
     }
+
+    @Test
+    fun `un plat retiré de la carte compte dans les goûts, mais ne se propose plus`() {
+        val gone = cheese.copy(id = "ancien", isRetired = true)
+        val memory = TasteMemory(eaten = listOf(gone.eatenBy(ANA, 5)))
+        val dishes = TasteEngine(memory, NOW).rankDishes(listOf(gone, ham), listOf(ANA))
+        val found = placesFor(memory, PlaceRequest(listOf(ANA)), place("p", gone, ham))
+
+        assertEquals(listOf(ham), dishes.map { it.dish })
+        assertEquals(listOf(ham), found.fitting.single().picks.map { it.dish })
+    }
 }
