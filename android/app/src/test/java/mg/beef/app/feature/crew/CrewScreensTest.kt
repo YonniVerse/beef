@@ -113,12 +113,15 @@ class CrewScreensTest {
     }
 
     @Test
-    fun `« Réglages » se voit en haut de la page de la bande`() {
+    fun `les membres passent avant la gestion et les réglages`() {
         uiState = SessionUiState(Session.InCrew(crew))
         screen.show { CrewPage(crew, uiState, actions, GoalsUiState(), emptyList(), goals, CrewExits({ }, { }), { }) }
 
+        assertTrue(screen.isShown("Membres"))
+        assertTrue(screen.boundsOf("Membres").top < screen.boundsOf("Ana (toi)").top)
+        screen.scrollTo("Réglages")
         assertTrue(screen.isShown("Réglages"))
-        assertTrue(screen.boundsOf("Réglages").top < screen.boundsOf("Ana (toi)").top)
+        assertTrue(screen.boundsOf("Ana (toi)").top < screen.boundsOf("Réglages").top)
     }
 
     @Test
@@ -142,8 +145,9 @@ class CrewScreensTest {
 
         assertTrue(screen.isShown("Groupe créé le 28 décembre 2026"))
         screen.scrollTo("Ben")
-        assertFalse(screen.isShown("Retirer Ana du groupe"))
-        screen.tap("Retirer Ben du groupe")
+        assertFalse(screen.isDescribed("Retirer Ana du groupe"))
+        assertTrue(screen.isDescribed("Retirer Ben du groupe"))
+        screen.tap("Retirer")
         assertTrue(screen.isShown("Retirer Ben du groupe ?"))
         assertTrue(screen.texts().toString().contains("Le code d'invitation changera."))
     }
@@ -156,6 +160,7 @@ class CrewScreensTest {
             CrewPage(memberCrew, uiState, actions, GoalsUiState(), emptyList(), goals, CrewExits({ }, { }), { })
         }
 
+        screen.scrollTo("Changer le nom")
         assertTrue(screen.isShown("Changer le nom"))
         assertFalse(screen.texts().any { it.startsWith("Retirer") })
     }

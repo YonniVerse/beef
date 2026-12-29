@@ -45,9 +45,10 @@ class ProfileScreenTest {
         Crew("c1", "Bande", checkNotNull(InviteCode.parse("BEEF2345")), true, listOf(CrewMember("ana", "Ana")), "ana")
     private var allowCount = 0
     private var aboutCount = 0
+    private var settingsCount = 0
     private var uiState by mutableStateOf(ProfileUiState())
 
-    private fun show(start: ProfilePart) {
+    private fun show(start: ProfilePart, isLoaded: Boolean = true) {
         val crewActions = CrewActions({ }, { }, { }, { })
         val onCopy = { isKept: Boolean ->
             uiState = uiState.copy(galleryCopies = if (isKept) GalleryCopies.KEPT else GalleryCopies.SKIPPED)
@@ -62,14 +63,22 @@ class ProfileScreenTest {
             onAllowAlerts = { allowCount++ },
             onSilence = { uiState = uiState.copy(isSilent = it) }
         )
-        val actions = ProfileActions({ }, IdentityActions({ }, { _, _ -> }, { }), settings, { }, { aboutCount++ })
+        val actions = ProfileActions(
+            { },
+            IdentityActions({ }, { _, _ -> }, { }),
+            settings,
+            { },
+            { aboutCount++ },
+            { settingsCount++ }
+        )
         val imports = PhotoImportViewModel(SavedStateHandle(), FakePhotoImports())
         screen.show {
             ProfileScreen(crew, SessionUiState(Session.InCrew(crew)), uiState, crewActions, actions, start, imports)
         }
-        // Comme dans l'app, les réglages arrivent une fois la page affichée : elle défile alors.
-        uiState = uiState.copy(mutedTopics = emptySet())
-        screen.settle()
+        if (isLoaded) {
+            uiState = uiState.copy(mutedTopics = emptySet())
+            screen.settle()
+        }
     }
 
     @Test
@@ -145,16 +154,29 @@ class ProfileScreenTest {
     }
 
     @Test
-    fun `chaque entrée ouvre sa catégorie`() {
-        show(ProfilePart.NOTIFICATIONS)
+    fun `chaque entrée affiche son titre et sa catégorie`() {
+        show(ProfilePart.TOP)
+        assertTrue(screen.isShown("Ton profil"))
+        assertFalse("Apparence" in screen.texts())
+        screen.scrollTo("Réglages")
+        screen.tap("Réglages")
+        assertEquals(1, settingsCount)
 
+        show(ProfilePart.SETTINGS)
+        assertTrue(screen.isShown("Réglages"))
+        assertFalse("Ton profil" in screen.texts())
+        assertFalse("Changer la photo" in screen.texts())
+
+        uiState = uiState.copy(mutedTopics = null)
+        show(ProfilePart.NOTIFICATIONS, isLoaded = false)
+        assertTrue(screen.isShown("Réglages"))
         assertTrue(screen.isShown("Notifications"))
-        assertTrue(screen.isShown("Repas à noter"))
+        assertTrue(screen.isShown("Tes choix arriveront avec le réseau."))
     }
 
     @Test
     fun `la ligne a propos ouvre son ecran`() {
-        show(ProfilePart.TOP)
+        show(ProfilePart.SETTINGS)
 
         screen.scrollTo("À propos")
         screen.tap("À propos")

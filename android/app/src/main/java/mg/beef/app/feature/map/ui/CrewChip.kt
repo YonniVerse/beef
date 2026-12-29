@@ -23,6 +23,7 @@ import androidx.compose.ui.unit.dp
 import mg.beef.app.R
 import mg.beef.app.core.ui.BeefText
 import mg.beef.app.core.ui.ColorPair
+import mg.beef.app.core.ui.nameLines
 import mg.beef.app.core.ui.pressable
 import mg.beef.app.feature.notification.ui.NotificationBell
 import mg.beef.app.feature.session.domain.Crew
@@ -30,8 +31,14 @@ import mg.beef.app.feature.session.ui.MemberFaces
 
 /** La bande et ses notifications, en haut des deux onglets. */
 @Composable
-fun CrewChips(crew: Crew, status: CrewStatus, onOpenCrew: () -> Unit, onOpenNotifications: () -> Unit) {
-    Row(horizontalArrangement = Arrangement.SpaceBetween, modifier = Modifier.fillMaxWidth()) {
+fun CrewChips(
+    crew: Crew,
+    status: CrewStatus,
+    onOpenCrew: () -> Unit,
+    onOpenNotifications: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    Row(horizontalArrangement = Arrangement.SpaceBetween, modifier = modifier.fillMaxWidth()) {
         // Un long nom de bande ne pousse pas la cloche dehors.
         Box(Modifier.weight(1f).padding(end = 12.dp)) { CrewChip(crew, status.isOffline, onOpenCrew) }
         NotificationBell(status.unreadCount, onOpenNotifications)
@@ -48,11 +55,11 @@ private fun CrewChip(crew: Crew, isOffline: Boolean, onOpen: () -> Unit, modifie
             .shadow(6.dp, RoundedCornerShape(24.dp))
             .background(ColorPair.BODY.background)
             .heightIn(min = 48.dp)
-            .padding(start = 7.dp, end = 18.dp)
+            .padding(start = 7.dp, end = 18.dp, top = 6.dp, bottom = 6.dp)
     ) {
         MemberFaces(crew.members, crew)
         Column {
-            Text(crew.name, style = BeefText.label, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(crew.name, style = BeefText.label, maxLines = nameLines(), overflow = TextOverflow.Ellipsis)
             if (isOffline) {
                 Text(
                     text = stringResource(R.string.crew_offline),

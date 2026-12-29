@@ -42,6 +42,8 @@ class MapActions(
 /** [onAnswer] dit si la personne donne accès à sa position. [onListOpened] ne la demande jamais. */
 class LocationActions(val onAnswer: (Boolean) -> Unit, val onListOpened: () -> Unit)
 
+class TopActions(val onOpenCrew: () -> Unit, val onOpenNotifications: () -> Unit)
+
 /** Le plan, et par-dessus la recherche, le panneau des lieux et [dock], la barre commune aux onglets. */
 @Composable
 fun MapScreen(content: MapContent, actions: MapActions, dock: @Composable () -> Unit, modifier: Modifier = Modifier) {

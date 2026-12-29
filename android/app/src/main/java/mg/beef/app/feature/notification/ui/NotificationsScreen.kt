@@ -23,6 +23,7 @@ import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.unit.dp
 import mg.beef.app.R
 import mg.beef.app.core.ui.BeefButton
@@ -131,6 +132,7 @@ private fun NotificationRow(
     // Sur le fond gris, le texte secondaire clair manquerait de contraste.
     val faded = if (notification.isRead) ColorPair.SECONDARY.foreground else ColorPair.FIELD.foreground
     val ring = if (notification.isRead) ColorPair.BODY.background else ColorPair.FIELD.background
+    val unreadLabel = stringResource(R.string.notification_unread_state)
     Column(modifier.fillMaxWidth()) {
         if (hasDivider) RowDivider(Modifier.padding(horizontal = 12.dp))
         // Déjà lue et sans rien à ouvrir, elle ne répond pas à l'appui.
@@ -139,6 +141,7 @@ private fun NotificationRow(
             horizontalArrangement = Arrangement.spacedBy(14.dp),
             modifier = Modifier
                 .fillMaxWidth()
+                .semantics { if (!notification.isRead) stateDescription = unreadLabel }
                 .clickable(enabled = canOpen, onClick = onOpen)
                 .padding(horizontal = 12.dp, vertical = 13.dp)
         ) {
