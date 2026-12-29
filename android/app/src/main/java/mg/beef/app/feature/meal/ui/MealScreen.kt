@@ -1,29 +1,18 @@
 package mg.beef.app.feature.meal.ui
 
 import androidx.activity.compose.BackHandler
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import mg.beef.app.R
 import mg.beef.app.core.ui.BeefButton
-import mg.beef.app.core.ui.BeefText
 import mg.beef.app.core.ui.ButtonStyle
-import mg.beef.app.core.ui.PageFrame
 import mg.beef.app.feature.meal.domain.Meal
 import mg.beef.app.feature.meal.domain.MealStage
 import mg.beef.app.feature.meal.domain.RatingDraft
@@ -31,7 +20,6 @@ import mg.beef.app.feature.meal.domain.Reveal
 import mg.beef.app.feature.meal.domain.canCorrectRating
 import mg.beef.app.feature.meal.domain.canFill
 import mg.beef.app.feature.meal.domain.canJoin
-import mg.beef.app.feature.meal.domain.photoRoom
 import mg.beef.app.feature.place.domain.Place
 import mg.beef.app.feature.session.domain.Crew
 
@@ -57,9 +45,7 @@ fun MealScreen(
     BackHandler(enabled = shown != null) { pane = null }
     val close = { pane = null }
     when (shown) {
-        null -> PageFrame(meal.placeName, exits.onClose, action = { MealAction(meal, viewModel) { pane = it } }) {
-            MealContent(meal, crew, viewModel, exits.onOpenPlace, onOpen = { pane = it })
-        }
+        null -> MealHome(meal, crew, viewModel, exits, onOpen = { pane = it })
 
         MealPane.Rating -> {
             val start = viewModel.ratingDraft ?: RatingDraft.of(meal.myRating)
@@ -79,7 +65,7 @@ fun MealScreen(
 
         is MealPane.Share -> {
             val menu = places.find { it.id == meal.placeId }?.dishes.orEmpty()
-            ShareScreen(meal, shown.personId, menu, close, { exits.onAddDish(meal.placeId) }) { dishes ->
+            ShareScreen(meal, shown.personId, menu, crew, close, { exits.onAddDish(meal.placeId) }) { dishes ->
                 viewModel.fillShare(shown.personId, dishes)
                 // Mes plats choisis, il reste à les noter.
                 pane = MealPane.Rating.takeIf { shown.personId == meal.selfId && dishes.isNotEmpty() }
@@ -122,35 +108,20 @@ private fun MealAction(meal: Meal, viewModel: MealViewModel, onOpen: (MealPane) 
     }
 }
 
+/** La page elle-même, et ses options derrière « Modifier ». */
 @Composable
-private fun MealContent(
-    meal: Meal,
-    crew: Crew,
-    viewModel: MealViewModel,
-    onOpenPlace: (String) -> Unit,
-    onOpen: (MealPane) -> Unit
-) {
-    Column(
-        verticalArrangement = Arrangement.spacedBy(22.dp),
-        modifier = Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(horizontal = 20.dp)
-    ) {
-        Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-            Text(stringResource(R.string.meal_moment, meal.eatenAt.dayText(), meal.eatenAt.hourText()))
-            MealFactLines(meal)
-        }
-        MealStatus(meal)
-        // Les notes attendent d'être retournées, même déjà reçues.
-        if (meal.stage == MealStage.REVEALED && meal.isRevealSeen) {
-            RevealedRatings(meal, crew)
-        } else {
-            PeopleDishes(meal, crew, onFill = { onOpen(MealPane.Share(it)) }, onTakeToo = viewModel::takeToo)
-        }
-        Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            Text(stringResource(R.string.photos_title), style = BeefText.cardTitle)
-            PhotoGrid(meal.photos, stringResource(R.string.photo_open), onClick = { onOpen(MealPane.Photo(it.id)) })
-            if (meal.photos.any { !it.isSent }) Text(stringResource(R.string.photos_pending))
-            PhotoButtons(meal.photoRoom, viewModel::addPhotos)
-        }
-        MealOptions(meal, viewModel, onOpenPlace, onCorrect = { onOpen(MealPane.Facts) })
+private fun MealHome(meal: Meal, crew: Crew, viewModel: MealViewModel, exits: MealExits, onOpen: (MealPane) -> Unit) {
+    var isEditing by rememberSaveable { mutableStateOf(false) }
+    val pageExits = MealPageExits(exits.onClose, { isEditing = true }) { onOpen(MealPane.Photo(it.id)) }
+    MealPage(meal.photos.firstOrNull(), pageExits, action = { MealAction(meal, viewModel, onOpen) }) {
+        MealContent(meal, crew, viewModel, onOpen)
+    }
+    if (isEditing) {
+        val options = MealOptionExits(
+            onOpenPlace = { exits.onOpenPlace(meal.placeId) },
+            onFill = { onOpen(MealPane.Share(meal.selfId)) },
+            onCorrect = { onOpen(MealPane.Facts) }
+        )
+        MealOptions(meal, viewModel, options, onDismiss = { isEditing = false })
     }
 }

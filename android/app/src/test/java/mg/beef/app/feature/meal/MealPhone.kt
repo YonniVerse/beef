@@ -59,8 +59,12 @@ class MealPhone(private val rule: ServerRule) {
 
     fun meal(id: String = "m1"): Meal = checkNotNull(find(id))
 
-    fun fill(vararg dishIds: String, personId: String = USER_ID, mealId: String = "m1") =
-        runBlocking { edits.fillShare(mealId, personId, dishIds.map { DishChoice(it) }) }
+    fun fill(
+        vararg dishIds: String,
+        personId: String = USER_ID,
+        mealId: String = "m1",
+        sharedWith: List<String> = emptyList()
+    ) = runBlocking { edits.fillShare(mealId, personId, dishIds.map { DishChoice(it, sharedWith = sharedWith) }) }
 
     fun rate(vararg tastes: Pair<String, Int>, mealId: String = "m1") = runBlocking {
         val scores = listOf(Criterion.QUANTITY, Criterion.PRICE, Criterion.AMBIANCE, Criterion.WELCOME)

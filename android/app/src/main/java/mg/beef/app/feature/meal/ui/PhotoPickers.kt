@@ -8,7 +8,11 @@ import androidx.activity.result.contract.ActivityResultContracts.TakePicture
 import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -16,9 +20,12 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.onClick
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
+import kotlinx.coroutines.cancel
+import kotlinx.coroutines.launch
 import mg.beef.app.R
 import mg.beef.app.core.data.photo.CaptureFile
 import mg.beef.app.core.ui.BeefButton
@@ -29,6 +36,7 @@ import mg.beef.app.core.ui.DialogChoice
 import mg.beef.app.core.ui.ErrorMessage
 import mg.beef.app.core.ui.NoticeDialog
 import mg.beef.app.feature.meal.domain.MAX_PHOTOS
+import org.maplibre.android.style.expressions.Expression.get
 
 /** Ouvre le sélecteur du téléphone, plusieurs photos à la fois. */
 @Composable
@@ -81,8 +89,8 @@ fun PhotoButtons(
 fun PhotoSources(imports: PhotoImportViewModel, importingSource: ImportSource?, isSingle: Boolean = false) {
     val choose = if (isSingle) rememberSinglePick(imports::import) else rememberGallery(imports::import)
     val take = rememberCamera(imports::importCapture)
-    Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-        val button = Modifier.weight(1f)
+    Row(Modifier.height(IntrinsicSize.Max), Arrangement.spacedBy(10.dp)) {
+        val button = Modifier.weight(1f).fillMaxHeight()
         PhotoButton(
             if (importingSource == ImportSource.CAMERA) R.string.photo_importing else R.string.photo_take,
             importingSource == null,

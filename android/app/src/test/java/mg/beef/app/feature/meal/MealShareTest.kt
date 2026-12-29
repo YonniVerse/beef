@@ -11,6 +11,7 @@ import mg.beef.app.core.data.mealJson
 import mg.beef.app.core.data.personJson
 import mg.beef.app.core.domain.EntryKind
 import mg.beef.app.core.sync.SyncOutcome
+import mg.beef.app.feature.meal.domain.DishChoice
 import mg.beef.app.feature.meal.domain.MealFacts
 import mg.beef.app.feature.meal.domain.MealStage
 import mg.beef.app.feature.meal.ui.facts
@@ -58,6 +59,51 @@ class MealShareTest {
         assertEquals(lines, sent.map { it.line() })
         assertEquals("""{"dishes":[{"menuItemId":"d1","price":32000}]}""", sent[2].text())
         assertTrue(""""score":5""" in sent[3].text())
+    }
+
+    @Test
+    fun `un plat partagé se voit chez les deux avant l'envoi, et part avec les personnes`() {
+        startWith(nobodyAte)
+        phone.fill("d1", sharedWith = listOf("u2"))
+
+        assertEquals(listOf("u2"), phone.meal().myDishes.single().sharedWith)
+        val ben = phone.meal().people.single { it.id == "u2" }
+        assertEquals(USER_ID to listOf(USER_ID), ben.filledById to ben.dishes.single().sharedWith)
+
+        phone.answerPage()
+        val shared = listOf(
+            personJson(USER_ID, "Ana", sharedWith = listOf("u2")),
+            personJson("u2", "Ben", USER_ID, sharedWith = listOf(USER_ID))
+        )
+        phone.answerMeal(mealJson("m1", people = shared, isRated = false))
+        phone.sync()
+        assertTrue(""""sharedWith":["u2"]""" in phone.requests().last().text())
+        assertEquals(listOf("u2"), phone.meal().myDishes.single().sharedWith)
+    }
+
+    @Test
+    fun `un partage inchangé ne se redit pas, l'arrêter se dit`() {
+        val shared = listOf(
+            personJson(USER_ID, "Ana", sharedWith = listOf("u2")),
+            personJson("u2", "Ben", sharedWith = listOf(USER_ID))
+        )
+        startWith(shared)
+        phone.fill("d1", "d2", sharedWith = listOf("u2"))
+        assertTrue("""{"menuItemId":"d1","price":32000}""" in phone.waiting().single().body)
+        assertEquals(listOf("u2"), phone.meal().myDishes.first { it.id == "d1" }.sharedWith)
+
+        phone.fill("d1")
+        assertTrue(""""sharedWith":[]""" in phone.waiting().single().body)
+        assertTrue(phone.meal().people.all { person -> person.dishes.all { it.sharedWith.isEmpty() } })
+    }
+
+    @Test
+    fun `le repas enregistré montre déjà le plat partagé chez les deux`() {
+        phone.start()
+        val choice = DishChoice("d1", sharedWith = listOf("u2"))
+        runBlocking { phone.drafts.record(phone.draft.withShare(USER_ID, listOf(choice))) }
+
+        assertEquals(listOf(listOf("u2"), listOf(USER_ID)), phone.meal().people.map { it.dishes.single().sharedWith })
     }
 
     @Test

@@ -3,6 +3,7 @@ package mg.beef.app.feature.meal.ui
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts.RequestMultiplePermissions
+import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -10,14 +11,16 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
+import kotlinx.coroutines.launch
 import mg.beef.app.R
 import mg.beef.app.core.ui.BeefButton
-import mg.beef.app.core.ui.ButtonStyle
 import mg.beef.app.core.ui.ErrorMessage
 import mg.beef.app.core.ui.PageFrame
+import mg.beef.app.core.ui.PageStep
 import mg.beef.app.feature.addplace.data.LocationPermissions
 import mg.beef.app.feature.addplace.data.canLocate
 import mg.beef.app.feature.meal.domain.MealDraft
@@ -40,7 +43,7 @@ class RecordMealExits(
 /** Lieu ajouté pendant la saisie. [onTaken] : le repas l'a pris. */
 class AddedPlace(val id: String, val onTaken: () -> Unit)
 
-/** Où et avec qui, puis mes plats si je veux, puis la preuve. */
+/** Où et avec qui, puis mes plats si je veux, puis la photo. */
 @Composable
 fun RecordMealScreen(
     start: RecordStart,
@@ -94,15 +97,12 @@ private fun RecordSteps(
 ) {
     val place = places.find { it.id == draft.placeId }
     PageFrame(
-        title = stringResource(uiState.step.titleFor(draft.mode)),
-        onClose = exits.onClose,
+        title = null,
+        onClose = { if (uiState.step == RecordStep.CIRCUMSTANCES) exits.onClose() else viewModel.back() },
+        step = PageStep(uiState.step.ordinal + 1, RecordStep.entries.size),
         action = {
             uiState.problem?.let { ErrorMessage(stringResource(it.messageFor(draft.mode))) }
-            // Au-dessus : le bouton du bas avance à chaque étape, un appui répété ne renvoie pas en arrière.
-            if (uiState.step != RecordStep.CIRCUMSTANCES) {
-                BeefButton(stringResource(R.string.record_back), viewModel::back, style = ButtonStyle.QUIET)
-            }
-            BeefButton(stringResource(uiState.step.action), viewModel::next)
+            BeefButton(uiState.step.actionText(draft), viewModel::next)
         }
     ) {
         when (uiState.step) {
@@ -132,15 +132,18 @@ private fun rememberLocate(viewModel: RecordMealViewModel): () -> Unit {
     return { if (context.canLocate()) viewModel.locate() else request.launch(LocationPermissions) }
 }
 
-/** Pour une livraison, la preuve n'est jamais qu'une photo : le titre la demande. */
-private fun RecordStep.titleFor(mode: MealMode): Int = when (this) {
-    RecordStep.CIRCUMSTANCES -> R.string.rate_meal_action
-    RecordStep.DISHES -> R.string.record_dishes_title
-    RecordStep.PROOF -> if (mode.acceptsPosition) R.string.record_proof_title else R.string.proof_delivery_title
-}
+/** Chaque bouton dit ce qui vient après. Sans plat, on continue quand même : chacun peut choisir plus tard. */
+@Composable
+private fun RecordStep.actionText(draft: MealDraft): String = when (this) {
+    RecordStep.CIRCUMSTANCES -> stringResource(R.string.record_choose_dishes)
 
-private val RecordStep.action: Int
-    get() = if (this == RecordStep.PROOF) R.string.record_save else R.string.record_continue
+    RecordStep.DISHES -> when (val count = draft.shareOf(draft.authorId).size) {
+        0 -> stringResource(R.string.record_continue_empty)
+        else -> pluralStringResource(R.plurals.record_continue_dishes, count, count)
+    }
+
+    RecordStep.PROOF -> stringResource(R.string.record_save)
+}
 
 fun MealProblem.messageFor(mode: MealMode): Int = when (this) {
     MealProblem.NO_PLACE -> R.string.error_meal_place

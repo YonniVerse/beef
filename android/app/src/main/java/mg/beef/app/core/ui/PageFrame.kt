@@ -21,12 +21,13 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import mg.beef.app.R
+import mg.beef.app.feature.notification.ui.title
 
 private const val MAX_TITLE_LINES = 2
 
 /**
  * Page claire posée sur l'écran : fermeture en haut, contenu qui défile, action principale en bas. Sans [title],
- * la page porte le sien.
+ * la page porte le sien. Avec [step], l'avancement prend la place du titre et la croix devient un retour.
  */
 @Composable
 fun PageFrame(
@@ -34,6 +35,7 @@ fun PageFrame(
     onClose: () -> Unit,
     modifier: Modifier = Modifier,
     trailing: (@Composable () -> Unit)? = null,
+    step: PageStep? = null,
     action: @Composable ColumnScope.() -> Unit = {},
     content: @Composable () -> Unit
 ) {
@@ -45,30 +47,41 @@ fun PageFrame(
             .background(ColorPair.BODY.background)
             .safeDrawingPadding()
     ) {
-        Row(
-            horizontalArrangement = Arrangement.spacedBy(12.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 10.dp)
-        ) {
-            RoundButton(R.drawable.ic_close, stringResource(R.string.close_action), onClose)
-            Box(Modifier.weight(1f)) {
-                title?.let {
-                    Text(
-                        text = it,
-                        modifier = Modifier.semantics { heading() },
-                        style = BeefText.sheetTitle,
-                        maxLines = MAX_TITLE_LINES,
-                        overflow = TextOverflow.Ellipsis
-                    )
-                }
-            }
-            trailing?.invoke()
-        }
+        PageHeader(title, step, onClose, trailing)
         Box(Modifier.weight(1f).fillMaxWidth()) { content() }
         Column(
             verticalArrangement = Arrangement.spacedBy(10.dp),
             modifier = Modifier.padding(horizontal = 20.dp, vertical = 12.dp),
             content = action
         )
+    }
+}
+
+@Composable
+private fun PageHeader(title: String?, step: PageStep?, onClose: () -> Unit, trailing: (@Composable () -> Unit)?) {
+    Row(
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 10.dp)
+    ) {
+        if (step == null || step.number == 1) {
+            RoundButton(R.drawable.ic_close, stringResource(R.string.close_action), onClose)
+        } else {
+            RoundButton(R.drawable.ic_arrow_left, stringResource(R.string.record_back), onClose)
+        }
+        Box(Modifier.weight(1f)) {
+            // La même marge des deux côtés garde les traits au milieu de l'écran.
+            step?.let { StepBar(it, Modifier.padding(end = 60.dp)) }
+            title?.let {
+                Text(
+                    text = it,
+                    modifier = Modifier.semantics { heading() },
+                    style = BeefText.sheetTitle,
+                    maxLines = MAX_TITLE_LINES,
+                    overflow = TextOverflow.Ellipsis
+                )
+            }
+        }
+        trailing?.invoke()
     }
 }

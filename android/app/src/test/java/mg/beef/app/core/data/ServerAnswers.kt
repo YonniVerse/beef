@@ -40,8 +40,17 @@ fun dishJson(id: String, name: String = id, isRetired: Boolean = false, isCounte
     "isCounted":$isCounted,"isRetired":$isRetired}"""
 
 /** Une personne du repas. Sans [filledById], elle n'a rien rempli. */
-fun personJson(id: String, name: String, filledById: String? = id, dishIds: List<String> = listOf("d1")): String {
-    val dishes = dishIds.joinToString { """{"menuItemId":"$it","sizeLabel":null,"price":32000}""" }
+fun personJson(
+    id: String,
+    name: String,
+    filledById: String? = id,
+    dishIds: List<String> = listOf("d1"),
+    sharedWith: List<String> = emptyList()
+): String {
+    val companions = sharedWith.joinToString { "\"$it\"" }
+    val dishes = dishIds.joinToString {
+        """{"menuItemId":"$it","sizeLabel":null,"price":32000,"sharedWith":[$companions]}"""
+    }
     val filler = filledById?.let { "\"$it\"" }
     return """{"id":"$id","name":"$name","avatarUrl":null,"filledById":$filler,"dishes":[$dishes]}"""
 }

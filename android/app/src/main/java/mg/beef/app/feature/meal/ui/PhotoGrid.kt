@@ -23,6 +23,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.onClick
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
@@ -37,7 +38,7 @@ private const val LEFT_OUT_ALPHA = 0.35f
 
 /**
  * Vignettes carrées. [clickLabel] dit à TalkBack ce que fait l'appui. [keptIds] : les photos gardées.
- * [isRemoving] : l'appui retire la photo, et une croix le montre.
+ * [isRemoving] : l'appui retire la photo, et une croix le montre. [firstNumber] continue un compte commencé avant.
  */
 @Composable
 fun PhotoGrid(
@@ -46,13 +47,14 @@ fun PhotoGrid(
     onClick: (MealPhoto) -> Unit,
     modifier: Modifier = Modifier,
     keptIds: Set<String>? = null,
-    isRemoving: Boolean = false
+    isRemoving: Boolean = false,
+    firstNumber: Int = 1
 ) {
     Column(modifier, verticalArrangement = Arrangement.spacedBy(8.dp)) {
         photos.chunked(COLUMNS).forEachIndexed { rowIndex, row ->
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 row.forEachIndexed { index, photo ->
-                    val name = stringResource(R.string.photo_number, rowIndex * COLUMNS + index + 1)
+                    val name = stringResource(R.string.photo_number, rowIndex * COLUMNS + index + firstNumber)
                     val isKept = keptIds?.contains(photo.id)
                     val mark = when {
                         isRemoving -> R.drawable.ic_close

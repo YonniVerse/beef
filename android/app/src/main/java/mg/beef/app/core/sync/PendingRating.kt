@@ -24,6 +24,6 @@ suspend fun BeefDatabase.alignRating(mealId: String) {
 private suspend fun BeefDatabase.myDishIds(mealId: String, pending: List<OutboxEntity>): Set<String> {
     val selfId = syncState().current()?.userId.orEmpty()
     val share = pending.lastOrNull { it.kind == EntryKind.FILL_SHARE && it.subjectId == selfId }
-        ?: return mealPages().dishIdsOf(mealId, selfId).toSet()
+        ?: return mealPages().dishesOf(mealId, selfId).map { it.menuItemId }.toSet()
     return BeefJson.decodeFromString<SharePayload>(share.body).dishes.map { it.menuItemId }.toSet()
 }

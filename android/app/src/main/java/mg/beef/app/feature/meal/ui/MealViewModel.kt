@@ -24,8 +24,10 @@ import mg.beef.app.feature.meal.domain.MealEditRepository
 import mg.beef.app.feature.meal.domain.MealFacts
 import mg.beef.app.feature.meal.domain.MealPhoto
 import mg.beef.app.feature.meal.domain.MealRepository
+import mg.beef.app.feature.meal.domain.Plate
 import mg.beef.app.feature.meal.domain.RatingDraft
 import mg.beef.app.feature.place.domain.Spot
+import org.maplibre.android.style.expressions.Expression.get
 
 /** [meal] nul après la lecture : le repas n'existe plus. */
 data class MealUiState(val meal: Meal? = null, val isLoaded: Boolean = false, val spots: List<Spot> = emptyList())
@@ -85,10 +87,11 @@ class MealViewModel(
         viewModelScope.launch { edits.fillShare(mealId, personId, dishes) }
     }
 
-    /** « Moi aussi » : le même plat, dans la même taille. */
-    fun takeToo(dish: MealDish) {
+    /** « J'en ai mangé aussi » : je rejoins cette assiette, avec tous ceux qui en mangent. */
+    fun joinPlate(plate: Plate) {
         val meal = uiState.value.meal ?: return
-        fillShare(meal.selfId, meal.myDishes.toChoices().filter { it.dishId != dish.id } + dish.toChoice())
+        val joined = plate.dish.toChoice().copy(sharedWith = plate.eaters.map { it.id })
+        fillShare(meal.selfId, meal.myDishes.toChoices().filter { it.dishId != joined.dishId } + joined)
     }
 
     fun setPresence(isPresent: Boolean) {
@@ -121,6 +124,6 @@ class MealViewModel(
 
 val Meal.facts: MealFacts get() = MealFacts(eatenAt.toMillis(), extras)
 
-fun MealDish.toChoice() = DishChoice(id, sizeLabel)
+fun MealDish.toChoice() = DishChoice(id, sizeLabel, sharedWith)
 
 fun List<MealDish>.toChoices(): List<DishChoice> = map { it.toChoice() }

@@ -73,4 +73,24 @@ class BeefDatabaseTest {
         }
         database.close()
     }
+
+    @Test
+    fun `un plat déjà enregistré reste à chacun, et tout se relit pour connaître les partages`() {
+        helper.createDatabase(BeefDatabase.NAME, 5).use {
+            it.execSQL(
+                "INSERT INTO meals (id, authorId, placeId, eatenAt, mode, proofType, isRevealed) " +
+                    "VALUES ('m1', 'u1', 'p1', 0, 'on_site', 'photo', 0)"
+            )
+            it.execSQL("INSERT INTO meal_dish_eaters (mealId, menuItemId, userId) VALUES ('m1', 'd1', 'u1')")
+            it.execSQL("INSERT INTO sync_state VALUES ('u1', 'k1', 0, 1)")
+        }
+
+        val database = BeefDatabase.open(RuntimeEnvironment.getApplication())
+
+        runBlocking {
+            assertEquals(emptyList<String>(), database.mealPages().dishesOf("m1", "u1").single().sharedWith)
+            assertNull("Les partages déjà passés doivent arriver", database.syncState().current()?.cursor)
+        }
+        database.close()
+    }
 }

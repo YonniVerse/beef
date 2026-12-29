@@ -38,7 +38,7 @@ class RereadEverything : AutoMigrationSpec {
  * Stocker une nouvelle liste du serveur demande aussi d'oublier le curseur, sinon ses anciens éléments manqueraient.
  */
 @Database(
-    version = 5,
+    version = 6,
     entities = [
         CrewEntity::class, CrewMemberEntity::class, PlaceEntity::class, MenuItemEntity::class, FavoriteEntity::class,
         MealEntity::class,
@@ -52,7 +52,8 @@ class RereadEverything : AutoMigrationSpec {
         AutoMigration(from = 1, to = 2, spec = RereadEverything::class),
         AutoMigration(from = 2, to = 3, spec = RereadEverything::class),
         AutoMigration(from = 3, to = 4),
-        AutoMigration(from = 4, to = 5)
+        AutoMigration(from = 4, to = 5),
+        AutoMigration(from = 5, to = 6, spec = RereadEverything::class)
     ]
 )
 @TypeConverters(NameListConverter::class, SizeListConverter::class)

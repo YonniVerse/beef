@@ -11,7 +11,14 @@ val MealMode.criteria: List<Criterion>
         MealMode.TAKEAWAY, MealMode.DELIVERY -> listOf(Criterion.QUANTITY, Criterion.PRICE, Criterion.SERVICE)
     }
 
-data class MealDish(val id: String, val name: String, val sizeLabel: String? = null, val price: Long? = null)
+/** [sharedWith] : les autres personnes qui mangent dans la même assiette. Vide, chacun a la sienne. */
+data class MealDish(
+    val id: String,
+    val name: String,
+    val sizeLabel: String? = null,
+    val price: Long? = null,
+    val sharedWith: List<String> = emptyList()
+)
 
 /**
  * [filledById] a saisi ses plats : personne si nul, elle-même si sa part est confirmée.

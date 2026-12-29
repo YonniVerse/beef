@@ -17,8 +17,11 @@ import mg.beef.app.core.data.database.requeue
 import mg.beef.app.core.data.photo.PhotoFiles
 import mg.beef.app.core.domain.EntryKind
 import mg.beef.app.core.sync.SyncScheduler
+import mg.beef.app.feature.meal.domain.MealDish
 import mg.beef.app.feature.meal.domain.MealDraft
 import mg.beef.app.feature.meal.domain.MealDraftRepository
+import mg.beef.app.feature.meal.domain.MealPerson
+import mg.beef.app.feature.meal.domain.fillPlates
 import mg.beef.app.feature.order.data.currentOrderId
 import mg.beef.app.feature.order.data.readOrders
 import mg.beef.app.feature.order.domain.offeredAt
@@ -100,6 +103,7 @@ class RoomMealDraftRepository(
 
     private suspend fun MealDraft.toRows(payload: NewMealPayload): MealRows {
         val members = database.crews().members().associateBy { it.userId }
+        val people = payload.participants.toPeople(authorId) { members[it]?.name.orEmpty() }
         return MealRows(
             meal = MealEntity(
                 id = id,
@@ -115,16 +119,26 @@ class RoomMealDraftRepository(
                 isRevealed = false,
                 revealsAt = null
             ),
-            participants = payload.participants.map { (personId, dishes) ->
-                val member = members[personId]
-                val fillerId = authorId.takeIf { dishes.isNotEmpty() }
-                MealParticipantEntity(id, personId, member?.name.orEmpty(), member?.avatarUrl, false, fillerId)
+            participants = people.map { person ->
+                val member = members[person.id]
+                MealParticipantEntity(id, person.id, person.name, member?.avatarUrl, false, person.filledById)
             },
-            eaters = payload.participants.flatMap { (personId, dishes) ->
-                dishes.map { MealDishEaterEntity(id, it.menuItemId, personId, it.sizeLabel, it.price, taste = null) }
+            eaters = people.flatMap { person ->
+                person.dishes.map {
+                    MealDishEaterEntity(id, it.id, person.id, it.sizeLabel, it.price, taste = null, it.sharedWith)
+                }
             },
             ratings = emptyList(),
             photos = emptyList()
         )
+    }
+}
+
+/** Les plats partagés arrivent aussi chez les autres, comme chez le serveur. Leur nom se lit dans la carte. */
+private fun List<NewParticipantPayload>.toPeople(authorId: String, nameOf: (String) -> String): List<MealPerson> {
+    val nobodyAte = map { MealPerson(it.id, nameOf(it.id)) }
+    return filter { it.dishes.isNotEmpty() }.fold(nobodyAte) { people, (personId, dishes) ->
+        val plates = dishes.map { MealDish(it.menuItemId, "", it.sizeLabel, it.price, it.sharedWith.orEmpty()) }
+        people.fillPlates(personId, plates, authorId)
     }
 }

@@ -78,7 +78,14 @@ data class MealDraft(
 
     fun togglePerson(id: String): MealDraft = when (id) {
         authorId -> this
-        in participantIds -> copy(participantIds = participantIds - id, shares = shares - id)
+
+        in participantIds -> copy(
+            participantIds = participantIds - id,
+            shares = (shares - id).mapValues {
+                it.value.without(id)
+            }
+        )
+
         else -> copy(participantIds = participantIds + id)
     }
 

@@ -11,7 +11,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -21,21 +20,16 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import mg.beef.app.R
 import mg.beef.app.core.ui.BeefButton
-import mg.beef.app.core.ui.BeefText
 import mg.beef.app.core.ui.BottomSheet
 import mg.beef.app.core.ui.ColorPair
 import mg.beef.app.core.ui.isLargeText
 import mg.beef.app.core.ui.pressable
 import mg.beef.app.feature.session.domain.Crew
 import mg.beef.app.feature.session.domain.CrewMember
+import mg.beef.app.feature.session.ui.FaceCell
 import mg.beef.app.feature.session.ui.MemberFaces
 
 private const val PER_ROW = 4
@@ -107,28 +101,6 @@ private fun InviteFace(onInvite: () -> Unit, modifier: Modifier) {
                 modifier = Modifier.size(PlusSize)
             )
         }
-    }
-}
-
-@Composable
-private fun FaceCell(name: String, spoken: String, modifier: Modifier, face: @Composable () -> Unit) {
-    Column(
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(8.dp),
-        modifier = modifier.semantics(mergeDescendants = true) { contentDescription = spoken }
-    ) {
-        face()
-        // Le nom passe à la ligne entre deux mots et rétrécit un peu, plutôt que d'être coupé au milieu d'un mot.
-        Text(
-            text = name.replaceFirst(' ', '\n'),
-            autoSize = TextAutoSize.StepBased(minFontSize = 10.sp, maxFontSize = BeefText.small.fontSize),
-            modifier = Modifier.padding(horizontal = 3.dp),
-            style = BeefText.small.copy(fontWeight = FontWeight.SemiBold),
-            textAlign = TextAlign.Center,
-            maxLines = 2,
-            softWrap = false,
-            overflow = TextOverflow.Clip
-        )
     }
 }
 

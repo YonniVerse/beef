@@ -5,9 +5,11 @@ import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import mg.beef.app.core.data.api.BeefJson
+import mg.beef.app.core.data.api.DishChoicePayload
 import mg.beef.app.core.data.api.SharePayload
 import mg.beef.app.core.data.api.toWireDate
 import mg.beef.app.core.data.database.BeefDatabase
+import mg.beef.app.core.data.database.MealDishEaterEntity
 import mg.beef.app.core.data.database.queue
 import mg.beef.app.core.data.database.requeue
 import mg.beef.app.core.domain.EntryKind
@@ -25,9 +27,17 @@ class RoomMealEditRepository(private val database: BeefDatabase, private val sch
     /** Jamais écrit dans une ouverture encore en file : elle a pu arriver sans que sa réponse nous parvienne. */
     override suspend fun fillShare(mealId: String, personId: String, dishes: List<DishChoice>) = edit(mealId) { id ->
         val isMine = personId == database.syncState().current()?.userId
-        val share = SharePayload(database.priced(dishes), personId.takeUnless { isMine })
+        val known = database.mealPages().dishesOf(id, personId)
+        val share = SharePayload(database.priced(dishes).map { it.comparedTo(known) }, personId.takeUnless { isMine })
         database.requeue(EntryKind.FILL_SHARE, personId, BeefJson.encodeToString(share), id)
         if (isMine) moveRatingLast(id)
+    }
+
+    /** Un partage inchangé ne se redit pas : quelqu'un a pu rejoindre l'assiette depuis, et il en partirait. */
+    private fun DishChoicePayload.comparedTo(known: List<MealDishEaterEntity>): DishChoicePayload {
+        val received = known.find { it.menuItemId == menuItemId && it.sizeLabel == sizeLabel }?.sharedWith.orEmpty()
+        val chosen = sharedWith.orEmpty()
+        return copy(sharedWith = chosen.takeIf { it.toSet() != received.toSet() })
     }
 
     /** Le serveur juge la note d'après les plats qu'il connaît : elle part après eux. */

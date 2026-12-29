@@ -2,6 +2,8 @@ package mg.beef.app.feature.meal
 
 import android.app.Application
 import androidx.compose.ui.semantics.SemanticsActions
+import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.state.ToggleableState
 import java.lang.reflect.Proxy
 import java.time.LocalDateTime
 import kotlinx.coroutines.flow.flowOf
@@ -9,6 +11,7 @@ import mg.beef.app.BeefApplication
 import mg.beef.app.R
 import mg.beef.app.core.ui.ScreenRule
 import mg.beef.app.feature.meal.domain.Criterion
+import mg.beef.app.feature.meal.domain.DishChoice
 import mg.beef.app.feature.meal.domain.Meal
 import mg.beef.app.feature.meal.domain.MealDish
 import mg.beef.app.feature.meal.domain.MealDraft
@@ -33,6 +36,8 @@ import mg.beef.app.feature.meal.ui.RecordStart
 import mg.beef.app.feature.meal.ui.RevealScreen
 import mg.beef.app.feature.meal.ui.RevealedRatings
 import mg.beef.app.feature.meal.ui.messageFor
+import mg.beef.app.feature.menu.domain.Dish
+import mg.beef.app.feature.menu.domain.DishSize
 import mg.beef.app.feature.order.MemoryOrders
 import mg.beef.app.feature.place.MemoryPlaces
 import mg.beef.app.feature.place.domain.CityArea
@@ -84,33 +89,57 @@ class MealScreensTest {
         assertEquals(1, closeCount)
     }
 
+    private fun rate(meal: Meal, start: RatingDraft = RatingDraft(), onSave: (RatingDraft) -> Unit = { }) =
+        screen.show { RatingScreen(meal, RatingEntry(start, { }, onSave), onClose = { }) }
+
+    @Test
+    fun `on note un plat à la fois, puis le reste du repas`() {
+        val royale = MealDish("royale", "Royale")
+        val people = listOf(MealPerson("ana", "Ana", false, "ana", listOf(reine, royale)), MealPerson("ben", "Ben"))
+        var saved: RatingDraft? = null
+        rate(meal.copy(people = people)) { saved = it }
+        assertTrue(screen.texts().toString(), "Reine, c'était comment ?" in screen.texts())
+        assertTrue("Ben verra ta note après avoir donné la sienne." in screen.texts())
+
+        screen.tap("Et Royale ?")
+        assertTrue("Rien ne passe sans note", "Donne d'abord une note à ce plat." in screen.texts())
+        screen.tap("Reine : 4, Bon")
+        assertEquals(true, screen.semanticsOf("Reine : 4, Bon")[SemanticsProperties.Selected])
+        screen.tap("Et Royale ?")
+        screen.tap("Royale : 2, Bof")
+        screen.tap("Et le reste du repas")
+        listOf("Quantité : 3, Correcte", "Rapport qualité-prix : 5, Très bon prix", "Service : 1, Mauvais")
+            .forEach(screen::tap)
+        screen.tap("Enregistrer ma note")
+
+        assertEquals(mapOf("reine" to 4, "royale" to 2), saved?.tastes)
+        assertEquals(listOf(3, 5, 1), saved?.scores?.values?.toList())
+    }
+
+    @Test
+    fun `le retour ramène au plat d'avant sans perdre sa note`() {
+        rate(meal, RatingDraft(tastes = mapOf("reine" to 4)))
+        screen.tap("Et le reste du repas")
+        assertTrue("Le reste du repas" in screen.texts())
+
+        screen.pressBack()
+
+        assertEquals(true, screen.semanticsOf("Reine : 4, Bon")[SemanticsProperties.Selected])
+    }
+
     @Test
     fun `une note incomplète désigne ses lignes, et le message part dès qu'on corrige`() {
-        val started = RatingDraft(scores = mapOf(Criterion.QUANTITY to 3))
-        screen.show { RatingScreen(meal, RatingEntry(started, { }, { }), onClose = { }) }
+        rate(meal, RatingDraft(mapOf("reine" to 5), mapOf(Criterion.QUANTITY to 3)))
+        screen.tap("Et le reste du repas")
         assertFalse(screen.texts().toString(), screen.texts().any { "à noter" in it })
 
         screen.tap("Enregistrer ma note")
         assertTrue(MISSING in screen.texts())
-        assertEquals(listOf("Reine : à noter", "Rapport qualité-prix : à noter", "Service : à noter"), missingLines())
-
-        screen.tap("5")
-        assertFalse("Le message reste pendant qu'on corrige", MISSING in screen.texts())
         assertEquals(listOf("Rapport qualité-prix : à noter", "Service : à noter"), missingLines())
-    }
 
-    @Test
-    fun `le mot de la note apparaît après l'appui et se lit avec elle`() {
-        val rated = RatingDraft(scores = mapOf(Criterion.QUANTITY to 4, Criterion.PRICE to 1))
-        screen.show { RatingScreen(meal, RatingEntry(rated, { }, { }), onClose = { }) }
-        assertTrue(screen.texts().toString(), screen.texts().containsAll(listOf("Copieuse", "Beaucoup trop cher")))
-        assertFalse("Rien avant l'appui", "Mauvais" in screen.texts())
-
-        screen.tap("Reine : 1, Mauvais")
-
-        assertTrue(screen.texts().toString(), "Mauvais" in screen.texts())
-        assertTrue(screen.isDescribed("Quantité : 4, Copieuse"))
-        assertTrue(screen.isDescribed("Service : 5, Excellent"))
+        screen.tap("Rapport qualité-prix : 4, Bon prix")
+        assertFalse("Le message reste pendant qu'on corrige", MISSING in screen.texts())
+        assertEquals(listOf("Service : à noter"), missingLines())
     }
 
     private fun revealed(gain: MealGain?): List<String> {
@@ -149,8 +178,9 @@ class MealScreensTest {
         val start = RecordStart("p1", isChosen = true, memberIds = setOf("ana", "ben"))
         val exits = RecordMealExits(onClose = { }, onRecorded = { }, onAddDish = { })
         screen.show { RecordMealScreen(start, emptyList(), crew, exits, viewModel) }
-        repeat(2) { screen.tap("Continuer") }
-        assertTrue(screen.texts().toString(), "Une photo du repas" in screen.texts())
+        screen.tap("Choisir les plats")
+        screen.tap("Continuer sans plat")
+        assertFalse("La position ne prouve pas une livraison", "Utiliser ma position" in screen.texts())
 
         screen.tap("Enregistrer le repas")
 
@@ -171,8 +201,8 @@ class MealScreensTest {
 
         val texts = screen.texts()
         val lines = listOf(
-            "Les plats", "Reine", "Ana 4", "Ancien membre 2", "Poulet coco", "Ancien membre 5",
-            "Le repas", "Quantité", "Ana 3", "Ancien membre 1", "« On y retourne »"
+            "Reine : pas d'accord !", "Reine", "À deux", "Ana 4, Ancien membre 2", "Poulet coco", "Ancien membre 5",
+            "Le reste du repas", "Quantité", "Ana 3, Ancien membre 1", "« On y retourne »"
         )
         assertEquals(lines, texts.filter { it in lines })
     }
@@ -180,7 +210,7 @@ class MealScreensTest {
     private fun missingLines() = screen.texts().filter { "à noter" in it }
 
     @Test
-    fun `« Continuer » garde sa place d'une étape à l'autre`() {
+    fun `le bouton du bas garde sa place d'une étape à l'autre`() {
         val places = MemoryPlaces()
         val place = Place("p1", "Su e Giù", PlaceType.RESTAURANT, CityArea.center)
         val viewModel = RecordMealViewModel(MemoryDrafts(), places, MemoryOrders(), { null }) { 5_000 }
@@ -189,12 +219,11 @@ class MealScreensTest {
         screen.show { RecordMealScreen(start, listOf(place), crew, exits, viewModel) }
         viewModel.change { it.togglePerson("ben") }
         screen.settle()
-        val first = screen.boundsOf("Continuer")
+        val first = screen.boundsOf("Choisir les plats")
 
-        screen.tap("Continuer")
+        screen.tap("Choisir les plats")
 
-        assertTrue(screen.texts().toString(), "Tes plats" in screen.texts())
-        assertEquals(first, screen.boundsOf("Continuer"))
+        assertEquals(first.center.y, screen.boundsOf("Continuer sans plat").center.y)
     }
 
     @Test
@@ -222,9 +251,10 @@ class MealScreensTest {
         val start = RecordStart("p1", isChosen = true, memberIds = setOf("ana", "ben"))
         val exits = RecordMealExits(onClose = { }, onRecorded = { }, onAddDish = { })
         screen.show { RecordMealScreen(start, emptyList(), crew, exits, viewModel) }
-        repeat(2) { screen.tap("Continuer") }
+        screen.tap("Choisir les plats")
+        screen.tap("Continuer sans plat")
 
-        screen.tap("Photo 1")
+        screen.tap("Retirer la photo")
 
         assertEquals(listOf("f2"), viewModel.uiState.value.draft?.photoIds)
     }
@@ -242,10 +272,9 @@ class MealScreensTest {
 
         screen.scrollToEnd()
         screen.tap("Photo 2")
-        assertFalse("La photo est ouverte", "Ce que vous avez mangé" in screen.texts())
+        assertFalse("La photo est ouverte", "Sur la table" in screen.texts())
         assertFalse("Supprimer" in screen.texts())
         screen.tap("Fermer")
-        screen.scrollToEnd()
         screen.tap("Photo 1")
         screen.tap("Supprimer")
         assertEquals("Rien ne part sans confirmation", emptyList<String>(), meals.deletedIds)
@@ -253,6 +282,45 @@ class MealScreensTest {
 
         assertEquals(listOf("f1"), meals.deletedIds)
         assertTrue(screen.texts().toString(), "Photos" in screen.texts())
+    }
+
+    @Test
+    @Config(application = BeefApplication::class)
+    fun `un plat touché se partage d'un appui sur un visage`() {
+        val dish = Dish("reine", "Reine", sizes = listOf(DishSize(price = 30_000)))
+        val place = Place("p1", "Su e Giù", PlaceType.RESTAURANT, CityArea.center, dishes = listOf(dish))
+        val drafts = MemoryDrafts()
+        drafts.kept = MealDraft("m1", "ana", 1_000, "p1", MealMode.ON_SITE, setOf("ana", "ben"))
+        val viewModel = RecordMealViewModel(drafts, MemoryPlaces(), MemoryOrders(), { null }) { 5_000 }
+        val start = RecordStart("p1", isChosen = true, memberIds = setOf("ana", "ben"))
+        val exits = RecordMealExits(onClose = { }, onRecorded = { }, onAddDish = { })
+        screen.show { RecordMealScreen(start, listOf(place), crew, exits, viewModel) }
+        screen.tap("Choisir les plats")
+
+        screen.tap("Reine")
+        assertTrue(screen.texts().toString(), "À partager ?" in screen.texts())
+        screen.tap("Ben")
+
+        assertTrue("Partagé avec Ben" in screen.texts())
+        assertEquals(ToggleableState.On, screen.semanticsOf("Ben")[SemanticsProperties.ToggleableState])
+        assertEquals(listOf(DishChoice("reine", null, listOf("ben"))), viewModel.uiState.value.draft?.shareOf("ana"))
+        assertTrue("Continuer avec 1 plat" in screen.texts())
+    }
+
+    @Test
+    @Config(application = BeefApplication::class)
+    fun `sur la table, un plat partagé n'est écrit qu'une fois`() {
+        val shared = reine.copy(price = 30_000)
+        val people = listOf(
+            MealPerson("ana", "Ana", false, "ana", listOf(shared.copy(sharedWith = listOf("ben")))),
+            MealPerson("ben", "Ben", false, "ana", listOf(shared.copy(sharedWith = listOf("ana"))))
+        )
+        val viewModel = MealViewModel("m1", OneMeal(meal.copy(people = people)), unused(), flowOf(emptyList()))
+        screen.show { MealScreen("m1", false, emptyList(), crew, MealExits({ }, { }, { }), viewModel) }
+        screen.settle()
+
+        assertEquals(1, screen.texts().count { it == "Reine" })
+        assertTrue(screen.texts().toString(), screen.texts().any { it.startsWith("À deux, 30") })
     }
 
     @Test

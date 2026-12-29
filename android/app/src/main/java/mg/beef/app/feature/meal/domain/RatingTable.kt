@@ -30,3 +30,24 @@ fun Meal.comments(): List<PersonComment> = people.mapNotNull { person ->
 }
 
 private fun Meal.ratingOf(person: MealPerson): MealRating? = ratings.find { it.userId == person.id }
+
+/** Ce que les notes des plats racontent. [dish] n'est donné que s'il divise. */
+data class Verdict(val mood: Mood, val dish: MealDish? = null)
+
+enum class Mood { SPLIT, CLOSE, SAME, UNKNOWN }
+
+private const val SPLIT_GAP = 2
+
+/** Le plat qui divise le plus, s'il y a deux points d'écart. Un plat noté par une seule personne ne dit rien. */
+fun Meal.verdict(): Verdict {
+    val gaps = scoresByDish().mapNotNull { row ->
+        val scores = row.scores.mapNotNull { it.score }
+        if (scores.size < 2) null else row.dish to scores.max() - scores.min()
+    }
+    val (dish, gap) = gaps.maxByOrNull { it.second } ?: return Verdict(Mood.UNKNOWN)
+    return when {
+        gap >= SPLIT_GAP -> Verdict(Mood.SPLIT, dish)
+        gap == 0 -> Verdict(Mood.SAME)
+        else -> Verdict(Mood.CLOSE)
+    }
+}
