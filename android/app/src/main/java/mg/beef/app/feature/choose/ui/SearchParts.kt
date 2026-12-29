@@ -1,5 +1,6 @@
 package mg.beef.app.feature.choose.ui
 
+import androidx.annotation.DrawableRes
 import androidx.compose.foundation.background
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
@@ -8,14 +9,17 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
@@ -40,10 +44,16 @@ import mg.beef.app.feature.place.domain.PlaceType
 import mg.beef.app.feature.place.ui.label
 
 private val ActionShape = RoundedCornerShape(26.dp)
+private val ACTION_ICON_SIZE = 18.dp
 
 /** Deux actions secondaires tiennent côte à côte, ce que le grand bouton ne permet pas. */
 @Composable
-fun QuietAction(text: String, onClick: () -> Unit, modifier: Modifier = Modifier) {
+fun QuietAction(
+    text: String,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    @DrawableRes icon: Int? = null
+) {
     Box(
         contentAlignment = Alignment.Center,
         modifier = modifier
@@ -52,7 +62,20 @@ fun QuietAction(text: String, onClick: () -> Unit, modifier: Modifier = Modifier
             .heightIn(min = 52.dp)
             .padding(horizontal = 16.dp, vertical = 8.dp)
     ) {
-        Text(text, color = ColorPair.FIELD.foreground, style = BeefText.label, textAlign = TextAlign.Center)
+        Row(
+            horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            icon?.let {
+                Icon(
+                    painterResource(it),
+                    contentDescription = null,
+                    tint = ColorPair.FIELD.foreground,
+                    modifier = Modifier.size(ACTION_ICON_SIZE)
+                )
+            }
+            Text(text, color = ColorPair.FIELD.foreground, style = BeefText.label, textAlign = TextAlign.Center)
+        }
     }
 }
 
@@ -108,8 +131,8 @@ fun placeCount(count: Int): String =
 @Composable
 fun OtherWays(onAround: () -> Unit, onDraw: () -> Unit, modifier: Modifier = Modifier) {
     Row(horizontalArrangement = Arrangement.spacedBy(10.dp), modifier = modifier.padding(bottom = 12.dp)) {
-        QuietAction(stringResource(R.string.around_title), onAround, Modifier.weight(1f))
-        QuietAction(stringResource(R.string.draw_action), onDraw, Modifier.weight(1f))
+        QuietAction(stringResource(R.string.around_title), onAround, Modifier.weight(1f), icon = R.drawable.ic_locate)
+        QuietAction(stringResource(R.string.draw_action), onDraw, Modifier.weight(1f), icon = R.drawable.ic_die)
     }
 }
 

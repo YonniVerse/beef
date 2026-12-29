@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.systemBars
 import androidx.compose.foundation.layout.union
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
@@ -43,6 +44,7 @@ import mg.beef.app.feature.update.domain.UpdateDecision
 
 private val StripShape = RoundedCornerShape(24.dp)
 private val COMPACT_STRIP_WIDTH = 500.dp
+private val WIDE_BUTTON_MIN_WIDTH = 220.dp
 private const val BUTTON_SHARE = 0.8f
 
 /** La mise à jour proposée sur l'accueil, au-dessus de la barre. */
@@ -93,12 +95,12 @@ private fun UpdateStripContent(
         if (compact) {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 UpdateStripText(decision, release, error, Modifier.fillMaxWidth())
-                UpdateStripActions(decision, release, installation, onInstall, onLater)
+                UpdateStripActions(decision, release, installation, onInstall, onLater, isCompact = true)
             }
         } else {
             Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
                 UpdateStripText(decision, release, error, Modifier.weight(1f))
-                UpdateStripActions(decision, release, installation, onInstall, onLater)
+                UpdateStripActions(decision, release, installation, onInstall, onLater, isCompact = false)
             }
         }
     }
@@ -110,10 +112,16 @@ private fun UpdateStripActions(
     release: Release,
     installation: InstallState,
     onInstall: (Release) -> Unit,
-    onLater: (Int) -> Unit
+    onLater: (Int) -> Unit,
+    isCompact: Boolean
 ) {
+    val buttonModifier = if (isCompact) {
+        Modifier.weight(BUTTON_SHARE)
+    } else {
+        Modifier.widthIn(min = WIDE_BUTTON_MIN_WIDTH)
+    }
     Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
-        InstallButton(release, installation, onInstall, Modifier.weight(BUTTON_SHARE))
+        InstallButton(release, installation, onInstall, buttonModifier)
         if (decision is UpdateDecision.Available) {
             TextLink(stringResource(R.string.update_later), { onLater(release.versionCode) })
         }

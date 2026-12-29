@@ -35,6 +35,7 @@ import mg.beef.app.feature.meal.ui.PhotoSources
 import mg.beef.app.feature.session.domain.Crew
 import mg.beef.app.feature.session.domain.CrewMember
 import mg.beef.app.feature.session.ui.MemberFaces
+import mg.beef.app.feature.session.ui.ProfilePhotoViewer
 
 /** Ma photo et mon nom, tels que ma bande les voit. */
 @Composable
@@ -42,15 +43,43 @@ fun ProfileIdentity(crew: Crew, actions: IdentityActions, imports: PhotoImportVi
     val self = crew.self ?: return
     var isRenaming by rememberSaveable { mutableStateOf(false) }
     var isChoosing by rememberSaveable { mutableStateOf(false) }
-    val changePhoto = stringResource(R.string.profile_photo_change)
+    var isViewingPhoto by rememberSaveable { mutableStateOf(false) }
+    val hasPhoto = self.photo != null
+    val avatarLabel = if (hasPhoto) {
+        stringResource(R.string.profile_photo_open, self.name)
+    } else {
+        stringResource(R.string.profile_photo_change)
+    }
+    IdentityRow(self, crew, avatarLabel) { if (hasPhoto) isViewingPhoto = true else isChoosing = true }
+    IdentityButtons(onPhoto = { isChoosing = true }, onRename = { isRenaming = true })
+    IdentityOverlays(
+        self = self,
+        crew = crew,
+        isViewingPhoto = isViewingPhoto,
+        isChoosing = isChoosing,
+        isRenaming = isRenaming,
+        actions = actions,
+        imports = imports,
+        onCloseViewer = { isViewingPhoto = false },
+        onSwitchToPicker = {
+            isViewingPhoto = false
+            isChoosing = true
+        },
+        onClosePicker = { isChoosing = false },
+        onCloseRename = { isRenaming = false }
+    )
+}
+
+@Composable
+private fun IdentityRow(self: CrewMember, crew: Crew, avatarLabel: String, onAvatarClick: () -> Unit) {
     Row(horizontalArrangement = Arrangement.spacedBy(16.dp), verticalAlignment = Alignment.CenterVertically) {
         MemberFaces(
             members = listOf(self),
             crew = crew,
             size = 76.dp,
-            modifier = Modifier
-                .clip(CircleShape)
-                .clickable(onClickLabel = changePhoto, role = Role.Button) { isChoosing = true }
+            modifier = Modifier.clip(CircleShape).clickable(onClickLabel = avatarLabel, role = Role.Button) {
+                onAvatarClick()
+            }
         )
         Column(Modifier.weight(1f)) {
             Text(self.name, style = BeefText.screenTitle)
@@ -63,11 +92,27 @@ fun ProfileIdentity(crew: Crew, actions: IdentityActions, imports: PhotoImportVi
             }
         }
     }
-    IdentityButtons(onPhoto = { isChoosing = true }, onRename = { isRenaming = true })
-    if (isChoosing) PhotoSheet(self, actions.onRemovePhoto, imports, onDismiss = { isChoosing = false })
+}
+
+@Composable
+private fun IdentityOverlays(
+    self: CrewMember,
+    crew: Crew,
+    isViewingPhoto: Boolean,
+    isChoosing: Boolean,
+    isRenaming: Boolean,
+    actions: IdentityActions,
+    imports: PhotoImportViewModel,
+    onCloseViewer: () -> Unit,
+    onSwitchToPicker: () -> Unit,
+    onClosePicker: () -> Unit,
+    onCloseRename: () -> Unit
+) {
+    if (isViewingPhoto) ProfilePhotoViewer(self, crew, onCloseViewer, onSwitchToPicker)
+    if (isChoosing) PhotoSheet(self, actions.onRemovePhoto, imports, onDismiss = onClosePicker)
     if (!isRenaming) return
-    RenameSheet(self.name, onDismiss = { isRenaming = false }) { name ->
-        isRenaming = false
+    RenameSheet(self.name, onDismiss = onCloseRename) { name ->
+        onCloseRename()
         actions.onRename(name)
     }
 }

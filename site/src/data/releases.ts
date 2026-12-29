@@ -1,5 +1,8 @@
 import rawReleases from './releases.json?raw';
 
+const MAX_CHANGES = 5;
+const MAX_CHANGE_LENGTH = 120;
+
 export type Release = {
     version: string;
     versionCode: number;
@@ -35,8 +38,12 @@ function readRelease(value: unknown, index: number): Release {
     }
     if (typeof date !== 'string' || !isIsoDate(date)) fail(`date invalide pour la version ${version}.`);
     if (!Array.isArray(changes) || changes.length === 0) fail(`la version ${version} n'a aucune phrase.`);
+    if (changes.length > MAX_CHANGES) fail(`la version ${version} contient plus de ${MAX_CHANGES} phrases.`);
     if (!changes.every((change) => typeof change === 'string' && change.trim() !== '')) {
         fail(`la version ${version} contient une phrase vide.`);
+    }
+    if (changes.some((change) => change.length > MAX_CHANGE_LENGTH)) {
+        fail(`la version ${version} contient une phrase de plus de ${MAX_CHANGE_LENGTH} caractères.`);
     }
     return { version, versionCode, date, changes };
 }

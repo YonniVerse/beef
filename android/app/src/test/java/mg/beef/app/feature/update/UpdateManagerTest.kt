@@ -114,6 +114,32 @@ class UpdateManagerTest {
     }
 
     @Test
+    fun `la verification attend 5 heures avant de relancer`() = runTest {
+        val fiveHours = 5L * 60L * 60L * 1000L
+        var currentTime = fiveHours * 2
+        var fetches = 0
+        val memory = FakeUpdateMemory().apply { lastCheckedAt = currentTime }
+        val manager = UpdateManager(
+            memory,
+            UpdateFetcher {
+                fetches++
+                RAW
+            },
+            now = { currentTime },
+            installedVersionCode = 1,
+            scope = CoroutineScope(Dispatchers.Unconfined)
+        )
+
+        currentTime += fiveHours - 1L
+        manager.checkIfDue()
+        assertEquals(0, fetches)
+
+        currentTime += 1L
+        manager.checkIfDue()
+        assertEquals(1, fetches)
+    }
+
+    @Test
     fun `l URL APK est produite a partir de la version valide`() {
         assertEquals(
             "https://github.com/YonniVerse/beef/releases/download/v1.1.0/beef.apk",

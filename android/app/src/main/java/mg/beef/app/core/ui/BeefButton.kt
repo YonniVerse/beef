@@ -1,6 +1,9 @@
 package mg.beef.app.core.ui
 
+import androidx.annotation.DrawableRes
 import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.EnterTransition
+import androidx.compose.animation.ExitTransition
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.rememberInfiniteTransition
@@ -65,7 +68,8 @@ fun BeefButton(
     modifier: Modifier = Modifier,
     isEnabled: Boolean = true,
     style: ButtonStyle = ButtonStyle.MAIN,
-    state: ButtonState = ButtonState.READY
+    state: ButtonState = ButtonState.READY,
+    @DrawableRes icon: Int? = null
 ) {
     val interactions = remember { MutableInteractionSource() }
     val isFocused by interactions.collectIsFocusedAsState()
@@ -83,37 +87,59 @@ fun BeefButton(
             .padding(horizontal = 16.dp, vertical = 12.dp)
             .semantics { if (state != ButtonState.READY) liveRegion = LiveRegionMode.Polite }
     ) {
-        ButtonLabel(text, state, textColor)
+        ButtonLabel(text, state, textColor, icon)
     }
 }
 
 @Composable
-private fun ButtonLabel(text: String, state: ButtonState, color: Color) {
+private fun ButtonLabel(text: String, state: ButtonState, color: Color, @DrawableRes icon: Int?) {
+    Row(
+        horizontalArrangement = Arrangement.spacedBy(10.dp, Alignment.CenterHorizontally),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        // L'indicateur reste monté tant que l'état ne change pas : un pourcentage qui monte ne le redémarre pas.
+        ButtonMark(state, color, icon)
+        ButtonText(text, state, color)
+    }
+}
+
+@Composable
+private fun ButtonMark(state: ButtonState, color: Color, @DrawableRes icon: Int?) {
+    when (state) {
+        ButtonState.WAITING -> WaitingArc(color)
+        ButtonState.DONE -> Icon(painterResource(R.drawable.ic_check), null, Modifier.size(20.dp), tint = color)
+        ButtonState.READY -> icon?.let {
+            Icon(painterResource(it), null, Modifier.size(20.dp), tint = color)
+        }
+    }
+}
+
+@Composable
+private fun ButtonText(text: String, state: ButtonState, color: Color) {
     val shiftPx = with(LocalDensity.current) { LabelShift.roundToPx() }
     val isMotionAllowed = BeefMotion.isAllowed()
     AnimatedContent(
         targetState = text to state,
         transitionSpec = {
-            if (isMotionAllowed) {
-                (slideInVertically(BeefMotion.state()) { shiftPx } + fadeIn(BeefMotion.state())) togetherWith
-                    (slideOutVertically(BeefMotion.quick()) { -shiftPx } + fadeOut(BeefMotion.quick()))
-            } else {
-                fadeIn(BeefMotion.fade()) togetherWith fadeOut(BeefMotion.quick())
+            when {
+                initialState.second == ButtonState.WAITING && targetState.second == ButtonState.WAITING ->
+                    EnterTransition.None togetherWith ExitTransition.None
+
+                isMotionAllowed ->
+                    (slideInVertically(BeefMotion.state()) { shiftPx } + fadeIn(BeefMotion.state())) togetherWith
+                        (slideOutVertically(BeefMotion.quick()) { -shiftPx } + fadeOut(BeefMotion.quick()))
+
+                else -> fadeIn(BeefMotion.fade()) togetherWith fadeOut(BeefMotion.quick())
             }
         },
         label = "ButtonLabel"
     ) { (shownText, shownState) ->
-        Row(
-            horizontalArrangement = Arrangement.spacedBy(10.dp, Alignment.CenterHorizontally),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            when (shownState) {
-                ButtonState.WAITING -> WaitingArc(color)
-                ButtonState.DONE -> Icon(painterResource(R.drawable.ic_check), null, tint = color)
-                ButtonState.READY -> Unit
-            }
-            Text(shownText, color = color, style = BeefText.action, textAlign = TextAlign.Center)
+        val style = if (shownState == ButtonState.WAITING) {
+            BeefText.action.copy(fontFeatureSettings = "tnum")
+        } else {
+            BeefText.action
         }
+        Text(shownText, color = color, style = style, textAlign = TextAlign.Center)
     }
 }
 

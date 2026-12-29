@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
-# Écrit les notes de la version déclarée dans Android, lues dans le fichier des nouveautés du site.
+# Écrit des notes courtes, naturelles et utiles pour les personnes qui utilisent Beef.
+# Chaque phrase doit décrire un bénéfice visible, sans jargon technique ni détail interne.
 set -euo pipefail
 
 cd "$(dirname "$0")/.."
@@ -48,6 +49,10 @@ if not isinstance(changes, list) or not changes:
     sys.exit(f"La version {version} n'a aucune phrase dans site/src/data/releases.json.")
 if not all(isinstance(change, str) and change.strip() for change in changes):
     sys.exit(f"La version {version} contient une phrase vide dans site/src/data/releases.json.")
+if len(changes) > 5:
+    sys.exit(f"La version {version} contient trop de phrases : 5 maximum.")
+if any(len(change) > 120 for change in changes):
+    sys.exit(f"La version {version} contient une phrase de plus de 120 caractères.")
 
 for change in changes:
     print(f'- {change}')

@@ -34,7 +34,7 @@ fun InvitePanel(
         Text(stringResource(R.string.invite_reason))
         WaitingLine(sign, crew)
         InviteCodeField(crew.inviteCode)
-        BeefButton(stringResource(R.string.invite_share_action), rememberInvitation(crew))
+        BeefButton(stringResource(R.string.invite_share_action), rememberInvitation(crew), icon = R.drawable.ic_share)
         Column {
             TextLink(stringResource(R.string.waiting_explore), onExplore)
             // Une bande créée par erreur empêcherait de rejoindre celle d'un pote.

@@ -1,5 +1,6 @@
 package mg.beef.app.feature.crew.ui
 
+import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -72,7 +73,8 @@ fun SignOutAction(
     uiState: SessionUiState,
     actions: CrewActions,
     modifier: Modifier = Modifier,
-    @StringRes text: Int = R.string.sign_out_action
+    @StringRes text: Int = R.string.sign_out_action,
+    @DrawableRes icon: Int? = null
 ) {
     val isRunning = uiState.isRunning(SessionAction.SIGN_OUT)
     Column(modifier, verticalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -81,7 +83,8 @@ fun SignOutAction(
             onClick = { actions.onSignOut(false) },
             isEnabled = !uiState.isBusy,
             style = ButtonStyle.QUIET,
-            state = if (isRunning) ButtonState.WAITING else ButtonState.READY
+            state = if (isRunning) ButtonState.WAITING else ButtonState.READY,
+            icon = icon
         )
         ActionError(uiState, SessionAction.SIGN_OUT)
     }

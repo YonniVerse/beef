@@ -93,6 +93,22 @@ class ProfilePhotoScreenTest {
     }
 
     @Test
+    fun `avec une photo, la pastille l ouvre en grand et permet d en changer`() {
+        val file = folder.newFile("ana.png")
+        val bitmap = Bitmap.createBitmap(64, 64, Bitmap.Config.ARGB_8888).apply {
+            eraseColor(android.graphics.Color.GREEN)
+        }
+        file.outputStream().use { bitmap.compress(Bitmap.CompressFormat.PNG, 100, it) }
+        self = self.copy(photo = file.toURI().toString())
+        show()
+
+        screen.tap("Ana")
+        assertTrue(screen.isDescribed("Fermer"))
+        screen.tap(CHANGE)
+        assertTrue(listOf("Prendre une photo", "En choisir une").all(screen::isShown))
+    }
+
+    @Test
     fun `une photo choisie se retire`() {
         self = self.copy(photo = "file:/absente.jpg")
         show()

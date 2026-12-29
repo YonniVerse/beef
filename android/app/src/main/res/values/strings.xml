@@ -721,6 +721,7 @@
         <item>onze</item>
         <item>douze</item>
     </string-array>
+    <string name="goals_done_short">Fait</string>
     <string name="goals_title">Vos objectifs</string>
     <string name="goals_title_short">Objectifs</string>
     <string name="goals_empty">Une sortie par mois, toute une carte à goûter : choisissez ce que vous voulez atteindre ensemble.</string>
@@ -845,6 +846,7 @@
     <!-- Profil et groupe -->
     <string name="profile_title">Ton profil</string>
     <string name="profile_name">Ton nom</string>
+    <string name="profile_photo_open">Voir la photo de %1$s</string>
     <string name="profile_photo_change">Changer la photo</string>
     <string name="profile_photo_title">Ta photo de profil</string>
     <string name="profile_photo_reason">Seul ton groupe la voit.</string>
