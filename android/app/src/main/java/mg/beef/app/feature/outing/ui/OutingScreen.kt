@@ -96,8 +96,8 @@ fun OutingScreen(
                 OutingHeading(outing, place, crew, today, Modifier.photoScrim(tint).windowInsetsPadding(sides))
                 Column(Modifier.background(tint).windowInsetsPadding(sides).padding(horizontal = 20.dp)) {
                     AnswerChoice(outing.answers[crew.selfId], actions.onAnswer)
-                    OutingMembers(outing, crew, Modifier.padding(top = 14.dp))
                     OutingLinks(outing, crew, actions)
+                    OutingMembers(outing, crew, Modifier.padding(top = 4.dp, bottom = 12.dp))
                 }
             }
             RecordMealButton(
@@ -175,7 +175,7 @@ private fun RecordMealButton(isDue: Boolean, onRecordMeal: () -> Unit, modifier:
 /** Gestes rares, en retrait sous les réponses : ils défilent avec la page. */
 @Composable
 private fun OutingLinks(outing: PlannedOuting, crew: Crew, actions: OutingActions) {
-    FlowRow(Modifier.padding(top = 10.dp, bottom = 12.dp)) {
+    FlowRow(Modifier.padding(top = 10.dp)) {
         OutingLink(stringResource(R.string.outing_edit_action), actions.onChange)
         if (outing.canCancel(crew)) OutingLink(stringResource(R.string.outing_cancel_action), actions.onCancel)
     }

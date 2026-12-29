@@ -2,6 +2,15 @@
   "minimumVersionCode": 1,
   "releases": [
     {
+      "version": "1.1.1",
+      "versionCode": 3,
+      "date": "2026-12-29",
+      "changes": [
+        "Répare l'icône pour modifier le lieu pendant l'ajout d'un repas.",
+        "Rend l'annulation d'une sortie prévue facile à trouver pour la personne qui l'a proposée."
+      ]
+    },
+    {
       "version": "1.1.0",
       "versionCode": 2,
       "date": "2026-12-29",

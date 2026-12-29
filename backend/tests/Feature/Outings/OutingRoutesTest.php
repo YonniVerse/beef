@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 use App\Domain\Accounts\Models\User;
 use App\Domain\Crews\Models\CrewMember;
+use App\Domain\Meals\Models\Meal;
 use App\Domain\Outings\Models\Outing;
 use App\Domain\Places\Models\Place;
 use Illuminate\Support\Str;
@@ -113,6 +114,18 @@ it('cancels for good, and accepts the same request again', function (): void {
     $this->patchJson($this->url, [])->assertNotFound()->assertJsonPath('code', 'outing_not_found');
     $this->putJson("$this->url/answer", ['answer' => 'present'])->assertNotFound();
     $this->postJson('/api/v1/outings', [...$this->input, 'id' => $this->outing->id])->assertNotFound();
+});
+
+it('cancels a future outing without turning it into a meal or deleting one', function (): void {
+    $meal = mealOf($this->crew, [$this->user, $this->mate]);
+
+    $this->deleteJson($this->url)->assertNoContent();
+
+    $outing = $this->outing->fresh();
+    expect($outing->cancelled_at)->not->toBeNull()
+        ->and($outing->meal_id)->toBeNull()
+        ->and(Meal::count())->toBe(1)
+        ->and($meal->fresh())->not->toBeNull();
 });
 
 it('keeps one answer per member, the last one', function (): void {

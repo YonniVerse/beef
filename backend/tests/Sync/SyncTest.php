@@ -213,6 +213,22 @@ it('sends an outing, its answers, its meal and its cancellation', function (): v
     pull()->assertJsonPath('outings.*.id', [$closed->id])->assertJsonPath('deletions.outingIds', []);
 });
 
+it('announces the cancellation of a future outing to the other member', function (): void {
+    $outing = Outing::factory()->create([
+        'crew_id' => $this->crew->id, 'author_id' => $this->user->id, 'planned_at' => now()->addWeek(),
+    ]);
+    Sanctum::actingAs($this->mate);
+    $cursor = collect(pullAll())->last()->json('nextCursor');
+
+    Sanctum::actingAs($this->user);
+    $this->deleteJson("/api/v1/outings/{$outing->id}")->assertNoContent();
+
+    Sanctum::actingAs($this->mate);
+    pull($cursor)->assertJsonPath('outings', [])
+        ->assertJsonPath('deletions.outingIds', [$outing->id]);
+    expect($this->meal->fresh())->not->toBeNull();
+});
+
 it('sends an outing again when a member who answered leaves', function (): void {
     $outing = Outing::factory()->create(['crew_id' => $this->crew->id, 'author_id' => $this->user->id]);
     $outing->answers()->create(['user_id' => $this->mate->id, 'answer' => 'present']);
