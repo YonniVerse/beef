@@ -22,16 +22,19 @@ private const val MEAL = "meal"
 private const val ASKING = "asking"
 
 enum class ImportProblem { UNREADABLE, NOT_IN_GALLERY }
+enum class ImportSource { CAMERA, GALLERY }
 
 /** [picked] : photos prêtes, qui attendent d'aller dans un repas. [mealId] : celui qu'on a déjà choisi. */
 @Immutable
 data class PhotoImportUiState(
     val picked: List<String> = emptyList(),
     val mealId: String? = null,
-    val isImporting: Boolean = false,
+    val importingSource: ImportSource? = null,
     val isAskingToKeep: Boolean = false,
     val problem: ImportProblem? = null
-)
+) {
+    val isImporting: Boolean get() = importingSource != null
+}
 
 /** Photos choisies ou prises, jusqu'à leur ajout. Le choix survit à une rotation et à l'arrêt de l'app par Android. */
 class PhotoImportViewModel(private val saved: SavedStateHandle, private val imports: PhotoImports) : ViewModel() {
@@ -55,9 +58,11 @@ class PhotoImportViewModel(private val saved: SavedStateHandle, private val impo
     /** À choisir avant d'ouvrir le sélecteur : l'app peut s'arrêter pendant qu'il est ouvert. */
     fun aim(mealId: String?) = change { it.copy(mealId = mealId) }
 
-    fun import(addresses: List<String>) = prepare(addresses.size) { addresses.mapNotNull { imports.import(it) } }
+    fun import(addresses: List<String>) = prepare(ImportSource.GALLERY, addresses.size) {
+        addresses.mapNotNull { imports.import(it) }
+    }
 
-    fun importCapture() = prepare(expectedCount = 1) {
+    fun importCapture() = prepare(ImportSource.CAMERA, expectedCount = 1) {
         val ids = listOfNotNull(imports.importCapture())
         when (imports.galleryCopies.takeIf { ids.isNotEmpty() }) {
             GalleryCopies.UNDECIDED -> change { it.copy(isAskingToKeep = true) }
@@ -67,13 +72,13 @@ class PhotoImportViewModel(private val saved: SavedStateHandle, private val impo
         ids
     }
 
-    private fun prepare(expectedCount: Int, read: suspend () -> List<String>) {
-        change { it.copy(isImporting = true, problem = null) }
+    private fun prepare(source: ImportSource, expectedCount: Int, read: suspend () -> List<String>) {
+        change { it.copy(importingSource = source, problem = null) }
         viewModelScope.launch {
             val ids = read()
             change {
                 val problem = if (ids.size < expectedCount) ImportProblem.UNREADABLE else it.problem
-                it.copy(picked = it.picked + ids, isImporting = false, problem = problem)
+                it.copy(picked = it.picked + ids, importingSource = null, problem = problem)
             }
         }
     }

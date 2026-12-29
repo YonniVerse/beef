@@ -45,7 +45,7 @@ import mg.beef.app.core.ui.ButtonStyle
 import mg.beef.app.core.ui.HomeVeil
 import mg.beef.app.core.ui.RoundButton
 import mg.beef.app.core.ui.TintedPage
-import mg.beef.app.core.ui.photoScrim
+import mg.beef.app.core.ui.albumPhotoScrim
 import mg.beef.app.core.ui.rememberPhoto
 import mg.beef.app.feature.album.domain.AlbumPhoto
 import mg.beef.app.feature.album.domain.MealPhotos
@@ -123,7 +123,7 @@ private fun PhotoFooter(meal: MealPhotos, page: Int, crew: Crew, actions: PhotoA
         modifier = modifier
             .fillMaxWidth()
             // La photo passe derrière le texte : claire, elle le rendrait illisible.
-            .photoScrim(HomeVeil.backdrop)
+            .albumPhotoScrim(HomeVeil.backdrop)
             .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Bottom + WindowInsetsSides.Horizontal))
             .padding(horizontal = 20.dp, vertical = 14.dp)
     ) {

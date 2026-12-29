@@ -321,9 +321,12 @@
     <string name="record_restart">Recommencer à zéro</string>
     <string name="record_place_label">Lieu</string>
     <string name="record_place_missing">Choisir le lieu</string>
-    <string name="record_change">%1$s, changer</string>
+    <string name="record_change_accessible">%1$s, %2$s, changer</string>
+    <string name="record_choose_accessible">%1$s, choisir le lieu</string>
     <string name="record_day_label">Jour</string>
     <string name="record_hour_label">Heure</string>
+    <string name="moment_choose">Choisir</string>
+    <string name="moment_cancel">Annuler</string>
     <string name="record_people_label">Qui était là</string>
     <string name="record_dishes_title">Tes plats</string>
     <string name="record_eater_label">Les plats de qui ?</string>

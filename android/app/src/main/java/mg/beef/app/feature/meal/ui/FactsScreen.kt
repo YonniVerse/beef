@@ -17,11 +17,13 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import java.time.LocalDate
 import kotlinx.serialization.json.Json
 import mg.beef.app.R
 import mg.beef.app.core.ui.BeefButton
 import mg.beef.app.core.ui.ColorPair
 import mg.beef.app.core.ui.ErrorMessage
+import mg.beef.app.core.ui.MomentFields
 import mg.beef.app.core.ui.PageFrame
 import mg.beef.app.feature.meal.domain.Meal
 import mg.beef.app.feature.meal.domain.MealFacts
@@ -76,7 +78,12 @@ private fun FactsFields(
         modifier = Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(horizontal = 20.dp)
     ) {
         Text(stringResource(R.string.facts_reason), color = ColorPair.SECONDARY.foreground)
-        MomentSteppers(facts.eatenAt.toLocalDateTime()) { onChange(facts.copy(eatenAt = it.toMillis())) }
+        MomentFields(
+            moment = facts.eatenAt.toLocalDateTime(),
+            dayLabel = stringResource(R.string.record_day_label),
+            timeLabel = stringResource(R.string.record_hour_label),
+            maxDate = LocalDate.now()
+        ) { onChange(facts.copy(eatenAt = it.toMillis())) }
         if (mode != MealMode.ON_SITE) {
             ExtrasFields(
                 mode = mode,

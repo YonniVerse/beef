@@ -66,6 +66,15 @@ class ContrastTest {
     }
 
     @Test
+    fun `le texte et les boutons de l'album se lisent sur une photo blanche`() {
+        listOf(ALBUM_SCRIM_ALPHA_AT_TEXT, ALBUM_SCRIM_BOTTOM_ALPHA).forEach { alpha ->
+            assertReadable(HomeVeil.backdrop.copy(alpha = alpha).compositeOver(Color.White), TEXT)
+        }
+        val bottom = HomeVeil.backdrop.copy(alpha = ALBUM_SCRIM_BOTTOM_ALPHA).compositeOver(Color.White)
+        assertReadable(TintedPage.selectedTab.compositeOver(bottom), TEXT)
+    }
+
+    @Test
     fun `les éléments posés sur une page teintée restent lisibles`() {
         lightestTints.forEach { tint ->
             assertReadable(TintedPage.track.compositeOver(tint), GRAPHIC)

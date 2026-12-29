@@ -1,6 +1,7 @@
 package mg.beef.app.feature.meal
 
 import android.app.Application
+import androidx.compose.ui.semantics.SemanticsActions
 import java.lang.reflect.Proxy
 import java.time.LocalDateTime
 import kotlinx.coroutines.flow.flowOf
@@ -21,6 +22,7 @@ import mg.beef.app.feature.meal.domain.RatingDraft
 import mg.beef.app.feature.meal.ui.MealExits
 import mg.beef.app.feature.meal.ui.MealScreen
 import mg.beef.app.feature.meal.ui.MealViewModel
+import mg.beef.app.feature.meal.ui.PickedValue
 import mg.beef.app.feature.meal.ui.RatingEntry
 import mg.beef.app.feature.meal.ui.RatingScreen
 import mg.beef.app.feature.meal.ui.RecordMealExits
@@ -207,6 +209,19 @@ class MealScreensTest {
         screen.settle()
 
         assertTrue(screen.texts().toString(), "Voir les notes" in screen.texts())
+    }
+
+    @Test
+    fun `le lieu absent reste pressable par TalkBack`() {
+        var picked = false
+        screen.show {
+            PickedValue("Lieu", null, "À choisir") { picked = true }
+        }
+
+        val semantics = screen.semanticsOf("Lieu, choisir le lieu")
+        assertTrue(SemanticsActions.OnClick in semantics)
+        screen.tap("Lieu, choisir le lieu")
+        assertTrue(picked)
     }
 }
 

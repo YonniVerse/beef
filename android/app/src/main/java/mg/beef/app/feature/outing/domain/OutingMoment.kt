@@ -11,14 +11,9 @@ private val Earliest = LocalTime.of(11, 0)
 private val Latest = LocalTime.of(23, 0)
 private val Usual = LocalTime.of(19, 30)
 
-/** Moment proposé, réglé par demi-heure entre le déjeuner et la fin de soirée, jamais dans le passé. */
+/** Moment proposé, jamais dans le passé. Une heure passée laisse place à la prochaine demi-heure, de 11 h à 23 h. */
 data class OutingMoment(val day: LocalDate, val time: LocalTime = Usual) {
     val dateTime: LocalDateTime get() = day.atTime(time)
-
-    fun later(): OutingMoment = if (time >= Latest) this else copy(time = minOf(time.plusMinutes(STEP_MINUTES), Latest))
-
-    fun earlier(now: LocalDateTime): OutingMoment =
-        if (time <= Earliest) this else copy(time = maxOf(time.minusMinutes(STEP_MINUTES), Earliest)).notBefore(now)
 
     fun notBefore(now: LocalDateTime): OutingMoment {
         if (dateTime > now) return this

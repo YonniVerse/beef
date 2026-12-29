@@ -74,7 +74,7 @@ class PlacePickerTest {
         var added by mutableStateOf<AddedPlace?>(null)
         screen.show { RecordMealScreen(start, places, crew, exits, viewModel, added) }
         screen.settle()
-        screen.tap("Table 1, changer")
+        screen.tap("Lieu, Table 1, changer")
         screen.tap(ADD)
 
         added = AddedPlace("p7", onTaken = { events += "pris" })

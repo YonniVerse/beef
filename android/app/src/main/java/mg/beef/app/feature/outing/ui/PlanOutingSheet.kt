@@ -3,6 +3,7 @@ package mg.beef.app.feature.outing.ui
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
@@ -18,6 +19,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
@@ -29,8 +31,8 @@ import mg.beef.app.R
 import mg.beef.app.core.ui.BeefButton
 import mg.beef.app.core.ui.BeefText
 import mg.beef.app.core.ui.ColorPair
-import mg.beef.app.core.ui.Stepper
-import mg.beef.app.feature.meal.ui.hourText
+import mg.beef.app.core.ui.MomentDayPicker
+import mg.beef.app.core.ui.MomentTimePicker
 import mg.beef.app.feature.outing.domain.CalendarMeal
 import mg.beef.app.feature.outing.domain.OutingMoment
 import mg.beef.app.feature.outing.domain.PlanStart
@@ -85,7 +87,9 @@ fun ColumnScope.PlanOutingContent(
             style = BeefText.sheetTitle,
             modifier = sides.semantics { heading() }
         )
-        MomentChoice(moment, remember { daysToPropose(day, openedAt) }, change)
+        val proposedDays = remember { daysToPropose(day, openedAt) }
+        val visibleDays = remember(proposedDays, day) { (proposedDays + day).distinct().sorted() }
+        MomentChoice(moment, visibleDays, change)
         PlacePicks(places, meals, placeId) { placeId = it }
         if (!start.isChange) {
             Text(stringResource(R.string.outing_notice), sides, color = ColorPair.SECONDARY.foreground)
@@ -102,14 +106,20 @@ fun ColumnScope.PlanOutingContent(
 private fun MomentChoice(moment: OutingMoment, days: List<LocalDate>, onChange: (OutingMoment) -> Unit) {
     val sides = Modifier.fillMaxWidth().padding(horizontal = 20.dp)
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        Text(moment.day.dayTitle(), sides, style = BeefText.label)
+        Row(sides, horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+            Text(moment.day.dayTitle(), style = BeefText.label)
+            MomentDayPicker(
+                date = moment.day,
+                label = stringResource(R.string.record_day_label),
+                minDate = LocalDate.now(),
+                compact = true
+            ) { onChange(moment.copy(day = it)) }
+        }
         DayStrip(days, moment.day) { onChange(moment.copy(day = it)) }
     }
-    Stepper(
-        label = stringResource(R.string.outing_time_label),
-        value = moment.dateTime.hourText(),
-        onLess = { onChange(moment.earlier(LocalDateTime.now())) },
-        onMore = { onChange(moment.later()) },
-        modifier = sides
-    )
+    MomentTimePicker(
+        moment.time,
+        stringResource(R.string.outing_time_label),
+        sides
+    ) { onChange(moment.copy(time = it)) }
 }

@@ -1,17 +1,22 @@
 package mg.beef.app.core.ui
 
 import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.snap
 import androidx.compose.foundation.background
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.Text
+import androidx.compose.foundation.text.BasicText
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -21,6 +26,7 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.DrawScope
+import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -29,6 +35,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.em
+import kotlin.math.abs
 
 val SegmentsShape = RoundedCornerShape(24.dp)
 
@@ -54,7 +61,11 @@ fun Segments(
     style: SegmentStyle = SegmentStyle.MAIN,
     describe: (Int) -> String = labels::get
 ) {
-    val position = animateFloatAsState((selected ?: 0).toFloat(), BeefMotion.state())
+    val position = animateFloatAsState(
+        targetValue = (selected ?: 0).toFloat(),
+        animationSpec = if (BeefMotion.isAllowed()) BeefMotion.segment() else snap(),
+        label = "SegmentPosition"
+    )
     val colors = style.colors()
     Row(
         verticalAlignment = Alignment.CenterVertically,
@@ -66,20 +77,52 @@ fun Segments(
             .selectableGroup()
     ) {
         labels.forEachIndexed { index, label ->
-            val isSelected = index == selected
-            Box(
-                contentAlignment = Alignment.Center,
-                modifier = Modifier
-                    .weight(1f)
-                    .selectable(isSelected, role = style.role) { onSelect(index) }
-                    .semantics { contentDescription = describe(index) }
-                    .heightIn(min = 52.dp)
-                    .padding(horizontal = style.textMargin, vertical = 8.dp)
-            ) {
-                val color = if (isSelected) colors.selectedText else colors.text
-                Text(label, color = color, style = style.textStyle(), textAlign = TextAlign.Center)
-            }
+            SegmentItem(index, label, selected, { position.value }, colors, style, { onSelect(index) }, describe(index))
         }
+    }
+}
+
+@Composable
+private fun RowScope.SegmentItem(
+    index: Int,
+    label: String,
+    selected: Int?,
+    position: () -> Float,
+    colors: SegmentColors,
+    style: SegmentStyle,
+    onSelect: () -> Unit,
+    describe: String
+) {
+    val interactions = remember { MutableInteractionSource() }
+    Box(
+        contentAlignment = Alignment.Center,
+        modifier = Modifier
+            .weight(1f)
+            .pressableScale(interactions)
+            .selectable(
+                selected = index == selected,
+                role = style.role,
+                interactionSource = interactions,
+                indication = null,
+                onClick = onSelect
+            )
+            .semantics { contentDescription = describe }
+            .focusRing(interactions, colors.selectedText, SegmentsShape)
+            .heightIn(min = 52.dp)
+            .padding(horizontal = style.textMargin, vertical = 8.dp)
+    ) {
+        BasicText(
+            text = label,
+            style = style.textStyle().copy(textAlign = TextAlign.Center),
+            color = {
+                val selectedFraction = if (selected == null) {
+                    0f
+                } else {
+                    (1f - abs(position() - index)).coerceIn(0f, 1f)
+                }
+                lerp(colors.text, colors.selectedText, selectedFraction)
+            }
+        )
     }
 }
 

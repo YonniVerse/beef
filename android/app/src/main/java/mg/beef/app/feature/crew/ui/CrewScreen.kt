@@ -25,6 +25,7 @@ import mg.beef.app.R
 import mg.beef.app.core.ui.BeefButton
 import mg.beef.app.core.ui.BeefField
 import mg.beef.app.core.ui.BeefText
+import mg.beef.app.core.ui.ButtonState
 import mg.beef.app.core.ui.ButtonStyle
 import mg.beef.app.core.ui.ErrorMessage
 import mg.beef.app.core.ui.ScreenColumn
@@ -79,7 +80,8 @@ fun SignOutAction(
             text = stringResource(if (isRunning) R.string.sign_out_running else text),
             onClick = { actions.onSignOut(false) },
             isEnabled = !uiState.isBusy,
-            style = ButtonStyle.QUIET
+            style = ButtonStyle.QUIET,
+            state = if (isRunning) ButtonState.WAITING else ButtonState.READY
         )
         ActionError(uiState, SessionAction.SIGN_OUT)
     }
@@ -153,7 +155,8 @@ private fun CrewForm(
             text = stringResource(if (uiState.isRunning(form.action)) form.texts.running else form.texts.submit),
             onClick = submit,
             isEnabled = !uiState.isBusy,
-            style = buttonStyle
+            style = buttonStyle,
+            state = if (uiState.isRunning(form.action)) ButtonState.WAITING else ButtonState.READY
         )
     }
 }

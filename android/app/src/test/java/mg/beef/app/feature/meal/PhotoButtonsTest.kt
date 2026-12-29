@@ -15,8 +15,10 @@ import androidx.navigation3.runtime.entryProvider
 import androidx.navigation3.runtime.rememberNavBackStack
 import androidx.navigation3.runtime.rememberSaveableStateHolderNavEntryDecorator
 import androidx.navigation3.ui.NavDisplay
+import kotlinx.coroutines.CompletableDeferred
 import mg.beef.app.core.domain.GalleryCopies
 import mg.beef.app.core.ui.ScreenRule
+import mg.beef.app.feature.meal.ui.ImportSource
 import mg.beef.app.feature.meal.ui.PhotoButtons
 import mg.beef.app.feature.meal.ui.PhotoImportViewModel
 import mg.beef.app.feature.navigation.NoPageKey
@@ -109,5 +111,20 @@ class PhotoButtonsTest {
         screen.tap("Ajouter 1 photo")
 
         assertEquals(listOf("a"), added)
+    }
+
+    @Test
+    fun `seule la source photo touchee attend`() {
+        imports.gate = CompletableDeferred()
+        show()
+
+        viewModel.import(listOf("choisie"))
+        screen.settle()
+
+        assertEquals(ImportSource.GALLERY, viewModel.uiState.value.importingSource)
+        assertTrue(viewModel.uiState.value.isImporting)
+
+        imports.gate.complete(Unit)
+        screen.settle()
     }
 }
