@@ -49,8 +49,8 @@ android {
         applicationId = "mg.beef.app"
         minSdk = 26
         targetSdk = 36
-        versionCode = 2
-        versionName = "1.1.0"
+        versionCode = 3
+        versionName = "1.1.1"
         // Identifiant public du client Web. Absent, comme en CI, l'app se compile et la connexion le dit.
         buildConfigField("String", "GOOGLE_CLIENT_ID", "\"${buildSetting("beef.googleClientId").orEmpty()}\"")
         val firebase = readFirebaseConfig("mg.beef.app")
