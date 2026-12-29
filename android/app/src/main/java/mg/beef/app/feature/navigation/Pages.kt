@@ -73,6 +73,18 @@ data class AroundKey(val startsPicking: Boolean = false) : ChooseKey
 @Serializable
 data object DrawKey : ChooseKey
 
+/** Trouver où manger avec une somme donnée. */
+@Serializable
+data object BudgetKey : ChooseKey
+
+/** Le jeu des goûts, un aliment à la fois. */
+@Serializable
+data object TasteGameKey : NavKey
+
+/** Mes réponses, à relire et à changer. */
+@Serializable
+data object TastesKey : NavKey
+
 /** Lieu ouvert depuis une page : la fermer y ramène. */
 @Serializable
 data class PlaceKey(val placeId: String) : NavKey
@@ -140,6 +152,8 @@ fun Pages(pages: NavBackStack<NavKey>, context: PageContext, choose: ChooseViewM
             entry<RecordMealKey> { key -> RecordMealPage(key, pages, latest) }
             entry<MealKey> { key -> MealPage(key, pages, latest) }
             chooseEntries(pages, { latest }, choose)
+            budgetEntries(pages, { latest }, choose)
+            tasteEntries(pages) { latest }
             orderEntries(pages) { latest.orderLinks }
             entry<PlaceKey> { key -> PlacePage(key, pages, latest) }
             entry<DishKey> { key ->

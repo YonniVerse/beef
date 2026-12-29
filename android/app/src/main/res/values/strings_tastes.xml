@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="taste_cheese">le fromage</string>
+    <string name="taste_pork">le porc</string>
+    <string name="taste_beef">le zébu</string>
+    <string name="taste_chicken">le poulet</string>
+    <string name="taste_fish">le poisson</string>
+    <string name="taste_seafood">les fruits de mer</string>
+    <string name="taste_spicy">le piment</string>
+    <string name="taste_mushroom">les champignons</string>
+    <string name="taste_vegetables">les légumes</string>
+    <string name="taste_sweet">le sucré</string>
+    <string name="taste_fried">les fritures</string>
+    <string name="taste_pizza">les pizzas</string>
+    <string name="taste_burger">les burgers</string>
+    <string name="taste_rice">le riz</string>
+    <string name="taste_noodles">les pâtes</string>
+    <string name="reason_love_self">Tu aimes %1$s.</string>
+    <string name="reason_love_with_self">%1$s et toi, vous aimez %2$s.</string>
+    <string name="reason_love_one">%1$s aime %2$s.</string>
+    <string name="reason_love_several">%1$s aiment %2$s.</string>
+    <string name="reason_favorite_self">Tu as envie d\'y aller.</string>
+    <string name="reason_favorite_with_self">%1$s et toi, vous avez envie d\'y aller.</string>
+    <string name="reason_favorite_one">%1$s a envie d\'y aller.</string>
+    <string name="reason_favorite_several">%1$s ont envie d\'y aller.</string>
+    <plurals name="reason_new_dishes">
+        <item quantity="one">Il reste %1$d plat à goûter.</item>
+        <item quantity="other">Il reste %1$d plats à goûter.</item>
+    </plurals>
+    <string name="reason_under_budget">Il vous reste %1$s.</string>
+</resources>

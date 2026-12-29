@@ -16,8 +16,12 @@ data class EatenDish(
     val isRevealed: Boolean = true
 )
 
+/** « Pas ce soir » : caché jusqu'à [hiddenUntil], puis un peu moins proposé pendant un temps. En millisecondes. */
+data class SkippedPlace(val placeId: String, val skippedAt: Long, val hiddenUntil: Long)
+
 /** Tout ce que le moteur sait des goûts : les réponses déclarées, par personne, et les repas du groupe. */
 data class TasteMemory(
     val answers: Map<String, Map<TasteFamily, TasteAnswer>> = emptyMap(),
-    val eaten: List<EatenDish> = emptyList()
+    val eaten: List<EatenDish> = emptyList(),
+    val skips: List<SkippedPlace> = emptyList()
 )

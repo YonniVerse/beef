@@ -59,6 +59,8 @@ import mg.beef.app.feature.profile.domain.ProfileRepository
 import mg.beef.app.feature.session.data.AccountRepository
 import mg.beef.app.feature.session.data.AccountStore
 import mg.beef.app.feature.session.data.forgetGoogleAccount
+import mg.beef.app.feature.taste.data.RoomTasteRepository
+import mg.beef.app.feature.taste.domain.TasteRepository
 import mg.beef.app.feature.update.data.AndroidUpdateInstaller
 import mg.beef.app.feature.update.data.HttpUpdateFetcher
 import mg.beef.app.feature.update.data.PreferencesUpdateMemory
@@ -127,6 +129,7 @@ class AppServices(context: Context) {
         RoomNotificationRepository(database, syncScheduler, System::currentTimeMillis)
     val profileRepository: ProfileRepository =
         RoomProfileRepository(database, entryApi.profile, photoFiles, syncScheduler)
+    val tasteRepository: TasteRepository = RoomTasteRepository()
     val push = PushServices(
         context,
         PushSources(entryApi.profile, notificationRepository, profileRepository, sessionRepository, ::synchronize)
