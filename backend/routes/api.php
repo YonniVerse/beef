@@ -80,6 +80,7 @@ Route::middleware(['auth:sanctum', 'throttle:account'])->group(function (): void
         Route::put('profile/photo', [ProfilePhotoController::class, 'update']);
         Route::delete('profile/photo', [ProfilePhotoController::class, 'destroy']);
         Route::put('profile/notifications', [ProfileController::class, 'switchTopic']);
+        Route::put('profile/tastes', [ProfileController::class, 'replaceTastes']);
     });
 
     Route::get('profile', [ProfileController::class, 'show']);
