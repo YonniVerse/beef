@@ -59,6 +59,7 @@ class ConfirmationsTest {
         val goals = GoalActions({ _, _ -> }, { })
         val exits = CrewExits({ }, { })
         screen.show { CrewPage(crew, session, crewActions, GoalsUiState(), emptyList(), goals, exits, { }) }
+        screen.tap("Modifier")
 
         assertKeepsFirst("Rester dans le groupe", "Quitter le groupe")
     }

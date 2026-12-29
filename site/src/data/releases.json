@@ -2,6 +2,18 @@
   "minimumVersionCode": 1,
   "releases": [
     {
+      "version": "1.4.0",
+      "versionCode": 6,
+      "date": "2026-12-30",
+      "changes": [
+        "Retrouve tes amis en grand sur la page du groupe, avec une place pour inviter le prochain.",
+        "Remplissez vos objectifs comme des assiettes, avec les photos de vos repas.",
+        "Revois vos souvenirs ensemble et ouvre l'album en un geste.",
+        "Découvre ton plat préféré sur ton profil, choisi d'après tes notes.",
+        "Retire une photo pendant l'ajout d'un repas, ou supprime-la depuis la page du repas."
+      ]
+    },
+    {
       "version": "1.3.0",
       "versionCode": 5,
       "date": "2026-12-29",
@@ -9,7 +21,7 @@
         "Trouve plus vite les actions importantes grâce à des icônes claires.",
         "Ouvre les photos de profil de tes amis et la tienne en grand.",
         "Retrouve une page Groupe plus simple, avec le nom et les réglages mieux placés.",
-        "Suis tes objectifs et les souvenirs de la bande dans des cartes plus lisibles.",
+        "Suis tes objectifs et les souvenirs du groupe dans des cartes plus lisibles.",
         "Les mises à jour sont vérifiées plus souvent et le téléchargement reste stable."
       ]
     },
@@ -18,10 +30,10 @@
       "versionCode": 4,
       "date": "2026-12-29",
       "changes": [
-        "Le nom de ta bande est visible sur le Plan et dans les Sorties.",
+        "Le nom de ton groupe est visible sur le Plan et dans les Sorties.",
         "Ton profil et tes réglages sont maintenant séparés.",
         "Les nouvelles notifications se repèrent plus facilement.",
-        "La page de la bande est plus claire pour inviter tes amis et suivre vos objectifs."
+        "La page du groupe est plus claire pour inviter tes amis et suivre vos objectifs."
       ]
     },
     {
@@ -39,8 +51,8 @@
       "date": "2026-12-29",
       "changes": [
         "Mets Beef à jour directement depuis l'application.",
-        "Reste au courant de ce qui se passe dans ta bande.",
-        "Gère plus facilement le nom et les membres de ta bande.",
+        "Reste au courant de ce qui se passe dans ton groupe.",
+        "Gère plus facilement le nom et les membres de ton groupe.",
         "Choisis le jour et l'heure d'une sortie plus simplement.",
         "Retrouve la version et les nouveautés dans À propos."
       ]
@@ -51,7 +63,7 @@
       "date": "2026-12-29",
       "changes": [
         "Note les plats de tes restos entre amis.",
-        "Découvre les notes de la bande quand tout le monde a répondu.",
+        "Découvre les notes du groupe quand tout le monde a répondu.",
         "Garde les photos de vos repas dans l'album et le calendrier.",
         "Trouve un lieu, garde tes favoris ou laisse Beef choisir pour toi.",
         "Continue à noter tes repas même sans réseau."

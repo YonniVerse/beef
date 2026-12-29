@@ -33,7 +33,7 @@ class AlbumAddingTest {
     @get:Rule
     val rule = ServerRule()
     private val phone by lazy { MealPhone(rule) }
-    private val album by lazy { RoomAlbumRepository(rule.database, phone.meals, rule.photos, rule.scheduler) }
+    private val album by lazy { RoomAlbumRepository(rule.database, phone.meals, rule.photos) }
 
     private fun meal(id: String = "m1") = runBlocking { album.meals().first().single { it.mealId == id } }
 

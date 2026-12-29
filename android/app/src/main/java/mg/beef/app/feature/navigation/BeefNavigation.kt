@@ -33,9 +33,11 @@ import mg.beef.app.feature.map.ui.MapScreen
 import mg.beef.app.feature.map.ui.PlacesPanelActions
 import mg.beef.app.feature.map.ui.TopActions
 import mg.beef.app.feature.notification.ui.AlertsViewModel
+import mg.beef.app.feature.outing.ui.AlbumRequest
 import mg.beef.app.feature.outing.ui.OutingsExits
 import mg.beef.app.feature.outing.ui.OutingsScreen
 import mg.beef.app.feature.outing.ui.OutingsViewModel
+import mg.beef.app.feature.outing.ui.rememberAlbumRequest
 import mg.beef.app.feature.place.domain.Place
 import mg.beef.app.feature.place.ui.PlaceActions
 import mg.beef.app.feature.place.ui.PlaceOpening
@@ -76,24 +78,24 @@ fun BeefNavigation(crew: Crew, session: SessionUiState, crewActions: CrewActions
     val opening = rememberPlaceOpening()
     val pages = rememberNavBackStack(NoPageKey)
     val hasPage = pages.size > 1
+    val album = rememberAlbumRequest()
     val choose: ChooseViewModel = viewModel(factory = ChooseViewModel.Factory)
     val waiting = rememberWaiting(crew)
     val orderLinks = rememberOrderLinks(pages, waiting.gate)
     val adding = rememberPlaceAdding()
     val alerts: AlertsViewModel = viewModel(factory = AlertsViewModel.Factory)
     val update: UpdateViewModel = viewModel(factory = UpdateViewModel.Factory)
-    val updateState by update.state.collectAsStateWithLifecycle()
     ForgetPositionWhenDone(pages, choose)
 
     Box(modifier.fillMaxSize()) {
         Box(if (hasPage || waiting.uiState.hasArrival) Modifier.clearAndSetSemantics { } else Modifier) {
-            Home(crew, viewModel, uiState, opening, pages, orderLinks, waiting, adding::open, alerts::offerOnce)
+            Home(crew, viewModel, uiState, opening, pages, orderLinks, waiting, album, adding::open, alerts::offerOnce)
         }
         Pages(
             pages = pages,
             context = PageContext(
                 crew = crew,
-                account = PageAccount(session, crewActions),
+                account = PageAccount(session, crewActions, album::ask),
                 places = uiState.places,
                 placeLinks = placeLinks(viewModel, uiState, opening, adding),
                 orderLinks = orderLinks,
@@ -106,7 +108,7 @@ fun BeefNavigation(crew: Crew, session: SessionUiState, crewActions: CrewActions
     WaitingLayers(waiting, session, crewActions, canCelebrate = !hasPage && !adding.isOpen)
     val isFree = !hasPage && !adding.isOpen && !waiting.uiState.hasArrival && uiState.refusal == null
     // Une fenêtre à la fois : les nouveautés passent avant la question des notifications.
-    val news = updateState.newsToShow
+    val news = update.state.collectAsStateWithLifecycle().value.newsToShow
     if (isFree && news != null) UpdateNewsNotice(news, update::markNewsSeen)
     PhoneNotices(pages, alerts, canOffer = isFree && news == null)
     // Un refus reçu pendant une saisie attend qu'elle soit finie.
@@ -142,10 +144,12 @@ private fun Home(
     pages: MutableList<NavKey>,
     orderLinks: OrderLinks,
     waiting: Waiting,
+    album: AlbumRequest,
     onAdd: (String) -> Unit,
     onProposed: () -> Unit
 ) {
     val backStack = rememberNavBackStack(MapKey)
+    OpenAskedAlbum(album, opening, backStack)
     val dock: @Composable () -> Unit = {
         HomeDock(orderLinks.orders, orderLinks::openStrip, waiting.stripFor(crew), { UpdateStrip() }) { placed ->
             BeefDock(
@@ -166,7 +170,7 @@ private fun Home(
             MapTab(crew, uiState, choose, mapActions(viewModel, choose, opening, pages, onAdd), dock)
         },
         outingsScreen = {
-            OutingsTab(crew, uiState.places + uiState.hiddenPlaces, pages, waiting.gate, onProposed, dock)
+            OutingsTab(crew, uiState.places + uiState.hiddenPlaces, pages, waiting.gate, album, onProposed, dock)
         },
         // Sous un lieu ouvert, TalkBack ne doit lire que le lieu.
         modifier = if (opening.isOpen) Modifier.clearAndSetSemantics { } else Modifier
@@ -255,6 +259,7 @@ private fun OutingsTab(
     places: List<Place>,
     pages: MutableList<NavKey>,
     gate: CrewGate,
+    albumRequest: AlbumRequest,
     onProposed: () -> Unit,
     dock: @Composable () -> Unit
 ) {
@@ -274,6 +279,7 @@ private fun OutingsTab(
         album = viewModel(factory = AlbumViewModel.Factory),
         exits = exits,
         isOnTop = pages.size == 1,
+        albumRequest = albumRequest,
         dock = dock
     )
 }

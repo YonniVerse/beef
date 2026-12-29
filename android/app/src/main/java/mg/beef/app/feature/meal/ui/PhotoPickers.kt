@@ -5,7 +5,6 @@ import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts.PickMultipleVisualMedia
 import androidx.activity.result.contract.ActivityResultContracts.PickVisualMedia
 import androidx.activity.result.contract.ActivityResultContracts.TakePicture
-import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -89,16 +88,14 @@ fun PhotoSources(imports: PhotoImportViewModel, importingSource: ImportSource?, 
             importingSource == null,
             button,
             take,
-            isWaiting = importingSource == ImportSource.CAMERA,
-            icon = R.drawable.ic_camera
+            isWaiting = importingSource == ImportSource.CAMERA
         )
         PhotoButton(
             if (isSingle) R.string.photo_choose_one else R.string.photo_choose,
             importingSource == null,
             button,
             choose,
-            isWaiting = importingSource == ImportSource.GALLERY,
-            icon = R.drawable.ic_image
+            isWaiting = importingSource == ImportSource.GALLERY
         )
     }
 }
@@ -147,8 +144,7 @@ private fun PhotoButton(
     isEnabled: Boolean,
     modifier: Modifier,
     onClick: () -> Unit,
-    isWaiting: Boolean,
-    @DrawableRes icon: Int
+    isWaiting: Boolean
 ) {
     BeefButton(
         stringResource(text),
@@ -156,8 +152,7 @@ private fun PhotoButton(
         modifier,
         isEnabled = isEnabled,
         style = ButtonStyle.QUIET,
-        state = if (isWaiting) ButtonState.WAITING else ButtonState.READY,
-        icon = icon
+        state = if (isWaiting) ButtonState.WAITING else ButtonState.READY
     )
 }
 

@@ -22,6 +22,7 @@ import mg.beef.app.feature.meal.domain.Meal
 import mg.beef.app.feature.meal.domain.MealDish
 import mg.beef.app.feature.meal.domain.MealEditRepository
 import mg.beef.app.feature.meal.domain.MealFacts
+import mg.beef.app.feature.meal.domain.MealPhoto
 import mg.beef.app.feature.meal.domain.MealRepository
 import mg.beef.app.feature.meal.domain.RatingDraft
 import mg.beef.app.feature.place.domain.Spot
@@ -73,6 +74,11 @@ class MealViewModel(
 
     fun addPhotos(photoIds: List<String>) {
         viewModelScope.launch { repository.addPhotos(mealId, photoIds) }
+    }
+
+    fun deletePhoto(photo: MealPhoto) {
+        if (photo.authorId != uiState.value.meal?.selfId) return
+        viewModelScope.launch { repository.deletePhoto(mealId, photo.id, photo.isSent) }
     }
 
     fun fillShare(personId: String, dishes: List<DishChoice>) {

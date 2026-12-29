@@ -9,12 +9,10 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import mg.beef.app.R
-import mg.beef.app.core.ui.ConfirmDialog
-import mg.beef.app.core.ui.DialogChoice
 import mg.beef.app.core.ui.LightSystemIcons
 import mg.beef.app.feature.album.domain.AlbumPhoto
 import mg.beef.app.feature.album.domain.MealPhotos
+import mg.beef.app.feature.meal.ui.DeletePhotoDialog
 import mg.beef.app.feature.session.domain.Crew
 
 /** La photo ouverte, posée sur tout l'écran. [isOnTop] : aucune page ne la couvre. */
@@ -45,7 +43,7 @@ fun AlbumOverlay(viewModel: AlbumViewModel, crew: Crew, opening: PhotoOpening, i
     )
     AlbumViewer(meal, crew, opening, actions)
     meal.photos.find { it.id == deleted }?.let { photo ->
-        DeleteDialog(onKeep = { deleted = null }) {
+        DeletePhotoDialog(onKeep = { deleted = null }) {
             deleted = null
             opening.close()
             viewModel.delete(photo)
@@ -63,12 +61,4 @@ class PhotoActions(
     val onSave: (AlbumPhoto) -> Unit,
     val onDelete: (AlbumPhoto) -> Unit,
     val exportOf: (AlbumPhoto) -> ExportState?
-)
-
-@Composable
-private fun DeleteDialog(onKeep: () -> Unit, onDelete: () -> Unit) = ConfirmDialog(
-    title = R.string.photo_delete_title,
-    reason = R.string.photo_delete_reason,
-    keep = DialogChoice(R.string.photo_delete_cancel, onKeep),
-    destroy = DialogChoice(R.string.photo_delete_action, onDelete)
 )

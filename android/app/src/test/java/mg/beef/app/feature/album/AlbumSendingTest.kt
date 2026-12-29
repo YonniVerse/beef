@@ -31,7 +31,7 @@ class AlbumSendingTest {
     @get:Rule
     val rule = ServerRule()
     private val phone by lazy { MealPhone(rule) }
-    private val album by lazy { RoomAlbumRepository(rule.database, phone.meals, rule.photos, rule.scheduler) }
+    private val album by lazy { RoomAlbumRepository(rule.database, phone.meals, rule.photos) }
     private val outings by lazy { RoomOutingRepository(rule.database, rule.scheduler) }
     private val places by lazy { RoomPlaceRepository(rule.database, rule.scheduler, Dispatchers.Unconfined) }
     private val mine = mealJson("m1", photoIds = listOf("f1")).replace(""""id":"f1","authorId":"u2"""", MY_PHOTO)

@@ -96,7 +96,10 @@ private fun CrewEntry(key: CrewKey, pages: MutableList<NavKey>, context: PageCon
         goalActions = GoalActions(viewModel::save, viewModel::remove),
         exits = CrewExits(
             onOpenProfile = { pages.turnTo(ProfileKey()) },
-            onOpenSettings = { pages.turnTo(ProfileKey(ProfilePart.SETTINGS)) }
+            onOpenAlbum = {
+                pages.closePage(key)
+                context.account.onOpenAlbum()
+            }
         ),
         onClose = { pages.closePage(key) }
     )
@@ -120,7 +123,7 @@ private fun ProfileEntry(key: ProfileKey, pages: MutableList<NavKey>, context: P
             onAllowAlerts = rememberAlertRequest(alerts),
             onSilence = alerts::silence
         ),
-        onOpenCrew = { pages.turnTo(CrewKey) },
+        onOpenMeal = { pages.add(MealKey(it)) },
         onOpenAbout = { pages.turnTo(AboutKey) },
         onOpenSettings = { pages.add(ProfileKey(ProfilePart.SETTINGS)) }
     )

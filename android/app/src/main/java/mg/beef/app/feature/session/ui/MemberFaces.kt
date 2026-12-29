@@ -48,6 +48,7 @@ private const val LIGHT = 0.5f
 private const val STORED_SIDE = 512
 private val FaceOverlap = 9.dp
 private val LargeFace = 60.dp
+private val HugeFace = 110.dp
 private val RingWidth = 2.dp
 
 /**
@@ -85,7 +86,11 @@ private fun MemberFace(member: CrewMember, crew: Crew, ring: Color, size: Dp) {
             Text(
                 text = initialOf(member.name),
                 color = Color.White,
-                style = if (size < LargeFace) BeefText.face else BeefText.sheetTitle
+                style = when {
+                    size < LargeFace -> BeefText.face
+                    size < HugeFace -> BeefText.sheetTitle
+                    else -> BeefText.initial
+                }
             )
         } else {
             val image = remember(photo) { photo.bitmap.asImageBitmap() }

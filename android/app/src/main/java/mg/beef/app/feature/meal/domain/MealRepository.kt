@@ -36,6 +36,9 @@ interface MealRepository {
 
     suspend fun addPhotos(mealId: String, photoIds: List<String>)
 
+    /** Seul son auteur supprime une photo. [isSent] : le serveur l'a déjà. */
+    suspend fun deletePhoto(mealId: String, photoId: String, isSent: Boolean)
+
     suspend fun markRevealSeen(mealId: String)
 }
 

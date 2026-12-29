@@ -62,10 +62,12 @@ fun OutingsScreen(
     album: AlbumViewModel,
     exits: OutingsExits,
     isOnTop: Boolean,
-    dock: @Composable () -> Unit
+    dock: @Composable () -> Unit,
+    albumRequest: AlbumRequest = rememberAlbumRequest()
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     var tab by rememberSaveable { mutableIntStateOf(0) }
+    OnAlbumAsked(albumRequest) { tab = 1 }
     var plannedDay by rememberSaveable { mutableStateOf<LocalDate?>(null) }
     val opening = rememberPhotoOpening()
     Box(Modifier.fillMaxSize().background(ColorPair.BODY.background)) {
@@ -99,6 +101,13 @@ fun OutingsScreen(
             exits.onProposed()
         }
     }
+}
+
+@Composable
+private fun OnAlbumAsked(request: AlbumRequest, onOpen: () -> Unit) = LaunchedEffect(request.isAsked) {
+    if (!request.isAsked) return@LaunchedEffect
+    onOpen()
+    request.onShown()
 }
 
 /** Les deux pages gardent leur position. L'album n'est chargé qu'à sa première visite. */

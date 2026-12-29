@@ -15,6 +15,9 @@ concurrency:
 jobs:
   changes:
     runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+      actions: read
     outputs:
       backend: ${{ steps.filter.outputs.backend }}
       android: ${{ steps.filter.outputs.android }}
@@ -29,8 +32,20 @@ jobs:
         env:
           BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
           HEAD_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+          GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
+
+          # Vrai si la demande de fusion a déjà contrôlé exactement ces fichiers.
+          is_already_checked() {
+            [ "$GITHUB_EVENT_NAME" = push ] || return 1
+            branch=$(git rev-parse --verify --quiet 'HEAD^2') || return 1
+            [ "$(git rev-parse 'HEAD^{tree}')" = "$(git rev-parse "$branch^{tree}")" ] || return 1
+            passed=$(gh api --jq .total_count \
+              "repos/$GITHUB_REPOSITORY/actions/workflows/ci.yml/runs?head_sha=$branch&event=pull_request&status=success") ||
+              return 1
+            [ "$passed" -gt 0 ]
+          }
 
           if [[ "$BASE_SHA" =~ ^0+$ ]]; then
             changed_files=$(git ls-files)
@@ -43,11 +58,20 @@ jobs:
           site=false
           security=false
 
+          # Le cache Gradle de main sert à toutes les branches : une bibliothèque qui change le remplit ici.
+          if is_already_checked && ! grep -qE '^android/(.*\.gradle\.kts|gradle/.*)$' <<< "$changed_files"; then
+            echo "Déjà contrôlé par la demande de fusion."
+            changed_files=""
+          fi
+
           while IFS= read -r file; do
             [ -n "$file" ] || continue
             case "$file" in
               docs/*|AGENTS.md|CLAUDE.md)
                 continue
+                ;;
+              .github/workflows/release.yml|.github/workflows/pages.yml|.github/dependabot.yml|bin/release-*)
+                security=true
                 ;;
               .github/*|bin/*|compose.yaml|compose.*|Dockerfile*|render.yaml)
                 backend=true
@@ -117,6 +141,11 @@ jobs:
             ~/.gradle/wrapper
           key: gradle-${{ hashFiles('android/**/*.gradle.kts', 'android/gradle/libs.versions.toml', 'android/gradle/wrapper/gradle-wrapper.properties') }}
           restore-keys: gradle-
+      - name: Donner à Gradle toute la machine de GitHub
+        run: |
+          mkdir -p ~/.gradle
+          printf 'org.gradle.jvmargs=-Xmx4g -Dfile.encoding=UTF-8\norg.gradle.workers.max=4\nbeef.testForks=3\n' \
+            >> ~/.gradle/gradle.properties
       # Le SDK Android et le JDK 21 sont déjà installés sur la machine de GitHub.
       - run: JAVA_HOME="$JAVA_HOME_21_X64" ./bin/ci android
 

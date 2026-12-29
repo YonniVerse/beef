@@ -14,13 +14,18 @@ data class AlbumPhoto(
     val isSent: Boolean = true
 )
 
-/** Un repas et ses photos, dans l'ordre où elles s'affichent. [photoRoom] : ce que je peux encore y ajouter. */
+/**
+ * Un repas et ses photos, dans l'ordre où elles s'affichent. [photoRoom] : ce que je peux encore y ajouter.
+ * [guestIds] : qui était là.
+ */
 data class MealPhotos(
     val mealId: String,
     val placeName: String,
     val eatenAt: LocalDateTime,
     val photos: List<AlbumPhoto>,
-    val photoRoom: Int = 0
+    val photoRoom: Int = 0,
+    val placeId: String = "",
+    val guestIds: Set<String> = emptySet()
 )
 
 interface AlbumRepository {

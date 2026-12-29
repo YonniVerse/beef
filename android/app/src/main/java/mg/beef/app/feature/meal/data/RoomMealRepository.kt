@@ -114,6 +114,22 @@ class RoomMealRepository(
         scheduler.request()
     }
 
+    /**
+     * Envoyée, la photo reste dans la base, cachée tant que la demande attend : un refus la rend donc seul. Pas encore
+     * partie, elle quitte la file, et sa copie s'efface avec les photos sans repas : son envoi a pu commencer.
+     */
+    override suspend fun deletePhoto(mealId: String, photoId: String, isSent: Boolean) {
+        database.withTransaction {
+            val id = database.currentMealId(mealId)
+            if (isSent) {
+                database.requeue(EntryKind.DELETE_PHOTO, photoId, body = "", id)
+            } else {
+                database.outbox().removeEntry(EntryKind.ADD_PHOTO, photoId, id)
+            }
+        }
+        scheduler.request()
+    }
+
     override suspend fun markRevealSeen(mealId: String) =
         database.mealDrafts().saveSeenReveal(SeenRevealEntity(database.currentMealId(mealId)))
 }

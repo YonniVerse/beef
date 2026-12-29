@@ -49,8 +49,8 @@ android {
         applicationId = "mg.beef.app"
         minSdk = 26
         targetSdk = 36
-        versionCode = 5
-        versionName = "1.3.0"
+        versionCode = 6
+        versionName = "1.4.0"
         // Identifiant public du client Web. Absent, comme en CI, l'app se compile et la connexion le dit.
         buildConfigField("String", "GOOGLE_CLIENT_ID", "\"${buildSetting("beef.googleClientId").orEmpty()}\"")
         val firebase = readFirebaseConfig("mg.beef.app")
@@ -112,6 +112,8 @@ android {
         unitTests.all { test ->
             // Les heures attendues sont celles de Diego, quel que soit le réglage de la machine.
             test.systemProperty("user.timezone", "Indian/Antananarivo")
+            // Un seul processus sur un poste de 8 Go ; GitHub en demande plus.
+            test.maxParallelForks = providers.gradleProperty("beef.testForks").map(String::toInt).getOrElse(1)
             // La CI tourne avec --quiet : sans cela, elle ne dit pas quel test échoue.
             test.testLogging.quiet {
                 events("failed")

@@ -78,7 +78,7 @@ fun MonthDetails(summary: MonthSummary, places: List<Place>, actions: CalendarAc
             } else {
                 stringResource(R.string.calendar_plan_other)
             }
-            BeefButton(text, { actions.onPlan(day) }, style = ButtonStyle.QUIET, icon = R.drawable.ic_calendar)
+            BeefButton(text, { actions.onPlan(day) }, style = ButtonStyle.QUIET)
         }
     }
 }

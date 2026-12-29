@@ -28,15 +28,15 @@ import kotlin.math.roundToInt
 import mg.beef.app.BuildConfig
 import mg.beef.app.R
 import mg.beef.app.core.domain.GalleryCopies
-import mg.beef.app.core.ui.FigureGrid
-import mg.beef.app.core.ui.FigureSpec
+import mg.beef.app.core.ui.BeefText
+import mg.beef.app.core.ui.ColorPair
 import mg.beef.app.core.ui.LinkRow
 import mg.beef.app.core.ui.PageFrame
 import mg.beef.app.core.ui.RowDivider
 import mg.beef.app.core.ui.Section
 import mg.beef.app.core.ui.SwitchRow
+import mg.beef.app.feature.choose.ui.QuietAction
 import mg.beef.app.feature.crew.ui.CrewActions
-import mg.beef.app.feature.crew.ui.SignOutAction
 import mg.beef.app.feature.meal.ui.GalleryQuestion
 import mg.beef.app.feature.meal.ui.PhotoImportViewModel
 import mg.beef.app.feature.profile.domain.PersonFigures
@@ -77,7 +77,11 @@ private fun ProfileOverview(
     actions: ProfileActions,
     imports: PhotoImportViewModel
 ) {
-    PageFrame(stringResource(R.string.profile_title), actions.onClose) {
+    PageFrame(
+        title = null,
+        onClose = actions.onClose,
+        trailing = { QuietAction(stringResource(R.string.crew_settings), actions.onOpenSettings) }
+    ) {
         Column(
             Modifier
                 .fillMaxWidth()
@@ -86,19 +90,8 @@ private fun ProfileOverview(
                 .padding(bottom = 20.dp)
         ) {
             ProfileIdentity(crew, actions.identity, imports)
+            uiState.favorite?.let { FavoriteDishCard(it, onOpen = { actions.onOpenMeal(it.mealId) }) }
             uiState.figures?.let { Figures(it) }
-            Section(stringResource(R.string.profile_crew)) {
-                val members = pluralStringResource(R.plurals.profile_crew_size, crew.members.size, crew.members.size)
-                LinkRow(crew.name, members, actions.onOpenCrew, icon = R.drawable.ic_users, showArrow = true)
-            }
-            RowDivider(Modifier.padding(top = 16.dp, bottom = 4.dp))
-            LinkRow(
-                title = stringResource(R.string.crew_settings),
-                detail = stringResource(R.string.crew_settings_detail),
-                onOpen = actions.onOpenSettings,
-                icon = R.drawable.ic_settings,
-                showArrow = true
-            )
         }
     }
 }
@@ -122,21 +115,16 @@ private fun SettingsContent(
                 .padding(bottom = 20.dp)
         ) {
             ThemeChoices(uiState.theme, actions.settings.onTheme, topPadding = 8.dp)
-            ColorChoices(uiState.colors, actions.settings.onColors, Modifier.padding(top = 20.dp))
-            GallerySwitch(uiState.galleryCopies, actions.settings.onCopyToGallery)
+            ColorChoices(uiState.colors, actions.settings.onColors, Modifier.padding(top = 16.dp))
             NotificationSettings(uiState, actions.settings, placeOf(ProfilePart.NOTIFICATIONS))
+            GallerySwitch(uiState.galleryCopies, actions.settings.onCopyToGallery)
             Section(stringResource(R.string.profile_account)) {
-                SignOutAction(session, crewActions, text = R.string.profile_sign_out, icon = R.drawable.ic_sign_out)
+                SignOutRow(session, crewActions)
+                RowDivider()
                 DeleteAccountAction(session, crewActions)
+                RowDivider()
+                LinkRow(stringResource(R.string.profile_about), actions.onOpenAbout, value = BuildConfig.VERSION_NAME)
             }
-            RowDivider(Modifier.padding(top = 16.dp, bottom = 4.dp))
-            LinkRow(
-                title = stringResource(R.string.profile_about),
-                detail = stringResource(R.string.profile_version, BuildConfig.VERSION_NAME),
-                onOpen = actions.onOpenAbout,
-                icon = R.drawable.ic_info,
-                showArrow = true
-            )
         }
     }
 }
@@ -162,14 +150,22 @@ private fun rememberPlacing(start: ProfilePart, scroll: ScrollState): (ProfilePa
 }
 
 @Composable
-private fun Figures(figures: PersonFigures) = Section(stringResource(R.string.profile_figures)) {
-    FigureGrid(
-        listOf(
-            FigureSpec(figures.mealCount, R.plurals.profile_meals, R.drawable.ic_utensils),
-            FigureSpec(figures.dishCount, R.plurals.profile_dishes, R.drawable.ic_dish),
-            FigureSpec(figures.photoCount, R.plurals.profile_photos, R.drawable.ic_image)
+private fun Figures(figures: PersonFigures) {
+    if (figures.mealCount == 0) return
+    Section(stringResource(R.string.profile_figures)) {
+        Text(
+            text = pluralStringResource(R.plurals.profile_meals, figures.mealCount, figures.mealCount),
+            style = BeefText.screenTitle
         )
-    )
+        val dishes = pluralStringResource(R.plurals.dish_count, figures.dishCount, figures.dishCount)
+        val photos = pluralStringResource(R.plurals.photo_count, figures.photoCount, figures.photoCount)
+        val detail = if (figures.photoCount == 0) {
+            stringResource(R.string.profile_figures_detail, dishes)
+        } else {
+            stringResource(R.string.profile_figures_detail_photos, dishes, photos)
+        }
+        Text(detail, Modifier.padding(top = 6.dp), color = ColorPair.SECONDARY.foreground)
+    }
 }
 
 @Composable
@@ -180,8 +176,7 @@ private fun GallerySwitch(copies: GalleryCopies, onCopy: (Boolean) -> Unit) {
             label = stringResource(R.string.gallery_setting),
             isOn = copies == GalleryCopies.KEPT,
             onChange = onCopy,
-            reason = stringResource(R.string.gallery_setting_reason),
-            icon = R.drawable.ic_image
+            reason = stringResource(R.string.gallery_setting_reason)
         )
     }
 }

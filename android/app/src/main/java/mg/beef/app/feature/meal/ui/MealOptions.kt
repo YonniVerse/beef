@@ -1,6 +1,5 @@
 package mg.beef.app.feature.meal.ui
 
-import androidx.annotation.DrawableRes
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.runtime.Composable
@@ -24,8 +23,8 @@ import mg.beef.app.feature.meal.domain.canLeave
 fun MealOptions(meal: Meal, viewModel: MealViewModel, onOpenPlace: (String) -> Unit, onCorrect: () -> Unit) {
     var isDeleting by rememberSaveable { mutableStateOf(false) }
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        QuietButton(R.string.outing_open_place, icon = R.drawable.ic_pin) { onOpenPlace(meal.placeId) }
-        if (meal.self != null) QuietButton(R.string.facts_open, icon = R.drawable.ic_edit, onClick = onCorrect)
+        QuietButton(R.string.outing_open_place) { onOpenPlace(meal.placeId) }
+        if (meal.self != null) QuietButton(R.string.facts_open, onCorrect)
         if (meal.canLeave) QuietButton(R.string.presence_leave) { viewModel.setPresence(isPresent = false) }
         if (meal.canDelete) QuietButton(R.string.meal_delete) { isDeleting = true }
     }
@@ -33,8 +32,8 @@ fun MealOptions(meal: Meal, viewModel: MealViewModel, onOpenPlace: (String) -> U
 }
 
 @Composable
-private fun QuietButton(text: Int, @DrawableRes icon: Int? = null, onClick: () -> Unit) =
-    BeefButton(stringResource(text), onClick, style = ButtonStyle.QUIET, icon = icon)
+private fun QuietButton(text: Int, onClick: () -> Unit) =
+    BeefButton(stringResource(text), onClick, style = ButtonStyle.QUIET)
 
 @Composable
 private fun DeleteDialog(onDismiss: () -> Unit, onDelete: () -> Unit) = ConfirmDialog(

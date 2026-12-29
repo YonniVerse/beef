@@ -15,6 +15,7 @@ import mg.beef.app.feature.meal.domain.MealDraft
 import mg.beef.app.feature.meal.domain.MealGain
 import mg.beef.app.feature.meal.domain.MealMode
 import mg.beef.app.feature.meal.domain.MealPerson
+import mg.beef.app.feature.meal.domain.MealPhoto
 import mg.beef.app.feature.meal.domain.MealProblem
 import mg.beef.app.feature.meal.domain.MealRating
 import mg.beef.app.feature.meal.domain.MealRepository
@@ -212,6 +213,49 @@ class MealScreensTest {
     }
 
     @Test
+    @Config(application = BeefApplication::class)
+    fun `une photo ajoutée se retire avant d'enregistrer le repas`() {
+        val drafts = MemoryDrafts()
+        val draft = MealDraft("m1", "ana", 1_000, "p1", MealMode.TAKEAWAY, setOf("ana", "ben"))
+        drafts.kept = draft.copy(photoIds = listOf("f1", "f2"))
+        val viewModel = RecordMealViewModel(drafts, MemoryPlaces(), MemoryOrders(), { null }) { 5_000 }
+        val start = RecordStart("p1", isChosen = true, memberIds = setOf("ana", "ben"))
+        val exits = RecordMealExits(onClose = { }, onRecorded = { }, onAddDish = { })
+        screen.show { RecordMealScreen(start, emptyList(), crew, exits, viewModel) }
+        repeat(2) { screen.tap("Continuer") }
+
+        screen.tap("Photo 1")
+
+        assertEquals(listOf("f2"), viewModel.uiState.value.draft?.photoIds)
+    }
+
+    @Test
+    @Config(application = BeefApplication::class)
+    fun `ma photo se supprime depuis le repas avant la note, pas celle d'un ami`() {
+        val photos = listOf("f1" to "ana", "f2" to "ben").map { (id, author) ->
+            MealPhoto(id, "file:/$id", "file:/$id", author)
+        }
+        val meals = OneMeal(meal.copy(photos = photos))
+        val viewModel = MealViewModel("m1", meals, unused(), flowOf(emptyList()))
+        screen.show { MealScreen("m1", false, emptyList(), crew, MealExits({ }, { }, { }), viewModel) }
+        screen.settle()
+
+        screen.scrollToEnd()
+        screen.tap("Photo 2")
+        assertFalse("La photo est ouverte", "Ce que vous avez mangé" in screen.texts())
+        assertFalse("Supprimer" in screen.texts())
+        screen.tap("Fermer")
+        screen.scrollToEnd()
+        screen.tap("Photo 1")
+        screen.tap("Supprimer")
+        assertEquals("Rien ne part sans confirmation", emptyList<String>(), meals.deletedIds)
+        screen.tap("Supprimer la photo")
+
+        assertEquals(listOf("f1"), meals.deletedIds)
+        assertTrue(screen.texts().toString(), "Photos" in screen.texts())
+    }
+
+    @Test
     fun `le lieu absent reste pressable par TalkBack`() {
         var picked = false
         screen.show {
@@ -227,6 +271,12 @@ class MealScreensTest {
 
 private class OneMeal(private val meal: Meal) : MealRepository by unused() {
     override fun observe(mealId: String) = flowOf(meal)
+
+    val deletedIds = mutableListOf<String>()
+
+    override suspend fun deletePhoto(mealId: String, photoId: String, isSent: Boolean) {
+        deletedIds += photoId
+    }
 
     override suspend fun ratingDraft(mealId: String): RatingDraft? = null
 

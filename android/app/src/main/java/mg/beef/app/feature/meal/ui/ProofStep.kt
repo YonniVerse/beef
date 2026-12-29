@@ -49,11 +49,9 @@ fun ProofStep(
                     MealPhoto(id, address, address, draft.authorId, isSent = false)
                 },
                 clickLabel = stringResource(R.string.photo_remove),
-                onClick = { photo -> onChange { it.copy(photoIds = it.photoIds - photo.id) } }
+                onClick = { photo -> onChange { it.copy(photoIds = it.photoIds - photo.id) } },
+                isRemoving = true
             )
-            if (draft.photoIds.isNotEmpty()) {
-                Text(stringResource(R.string.photo_remove_hint), color = ColorPair.SECONDARY.foreground)
-            }
             PhotoButtons(draft.photoRoom, onAdded = { ids -> onChange { it.copy(photoIds = it.photoIds + ids) } })
         }
     }
@@ -77,8 +75,7 @@ private fun PositionProof(draft: MealDraft, position: PositionStatus, onLocate: 
                 text = stringResource(R.string.proof_position_action),
                 onClick = onLocate,
                 isEnabled = position != PositionStatus.SEARCHING,
-                style = ButtonStyle.QUIET,
-                icon = R.drawable.ic_locate
+                style = ButtonStyle.QUIET
             )
         }
     }

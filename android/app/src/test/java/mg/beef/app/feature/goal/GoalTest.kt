@@ -1,5 +1,8 @@
 package mg.beef.app.feature.goal
 
+import java.time.LocalDate
+import java.time.LocalDateTime
+import mg.beef.app.feature.album.domain.MealPhotos
 import mg.beef.app.feature.goal.domain.Goal
 import mg.beef.app.feature.goal.domain.GoalPeriod
 import mg.beef.app.feature.goal.domain.GoalPlan
@@ -7,6 +10,7 @@ import mg.beef.app.feature.goal.domain.GoalProblem
 import mg.beef.app.feature.goal.domain.GoalProgress
 import mg.beef.app.feature.goal.domain.problemOf
 import mg.beef.app.feature.goal.ui.GoalForm
+import mg.beef.app.feature.goal.ui.countedMeals
 import mg.beef.app.feature.goal.ui.goalCandidates
 import mg.beef.app.feature.menu.domain.Dish
 import mg.beef.app.feature.menu.domain.DishCategory
@@ -64,5 +68,19 @@ class GoalTest {
 
         assertEquals(listOf("entame", "neuf"), places.goalCandidates("", null).map { it.id })
         assertEquals(listOf("sans-carte"), places.goalCandidates("sans", null).map { it.id })
+    }
+
+    @Test
+    fun `une assiette se remplit avec un repas de la période, où tout le groupe était là s'il le faut`() {
+        fun meal(id: String, month: Int, vararg guests: String) =
+            MealPhotos(id, id, LocalDateTime.of(2026, month, 5, 12, 0), emptyList(), guestIds = guests.toSet())
+        val meals = listOf(meal("tous", 12, "ana", "ben"), meal("seule", 12, "ana"), meal("avant", 11, "ana", "ben"))
+        val monthly = GoalPlan.Outings(3, GoalPeriod.MONTH, isWholeCrewRequired = false)
+        fun counted(plan: GoalPlan.Outings) =
+            plan.countedMeals(meals, setOf("ana", "ben"), LocalDate.of(2026, 12, 30)).map { it.mealId }
+
+        assertEquals(listOf("tous", "seule"), counted(monthly))
+        assertEquals(listOf("tous"), counted(monthly.copy(isWholeCrewRequired = true)))
+        assertEquals(listOf("avant", "tous"), counted(yearly))
     }
 }

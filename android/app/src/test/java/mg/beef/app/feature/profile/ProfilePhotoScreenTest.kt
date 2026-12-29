@@ -35,6 +35,7 @@ import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 
 private const val CHANGE = "Changer la photo"
+private const val EDIT = "Modifier"
 private const val REMOVE = "Retirer la photo"
 private const val USE = "Utiliser cette photo"
 
@@ -83,11 +84,13 @@ class ProfilePhotoScreenTest {
 
     @Test
     fun `ma pastille ou le bouton ouvrent le choix, sans rien à retirer si je n'ai pas de photo`() {
-        listOf("Ana", CHANGE).forEach { entry ->
+        listOf(true, false).forEach { isFromFace ->
             show()
-            screen.tap(entry)
+            if (!isFromFace) screen.tap(EDIT)
+            // Sans photo, la pastille porte la même description que le bouton.
+            screen.tap(CHANGE)
 
-            assertTrue(entry, listOf("Prendre une photo", "En choisir une").all(screen::isShown))
+            assertTrue(listOf("Prendre une photo", "En choisir une").all(screen::isShown))
             assertFalse(REMOVE in screen.texts())
         }
     }
@@ -102,7 +105,7 @@ class ProfilePhotoScreenTest {
         self = self.copy(photo = file.toURI().toString())
         show()
 
-        screen.tap("Ana")
+        screen.tap("Voir la photo de Ana")
         assertTrue(screen.isDescribed("Fermer"))
         screen.tap(CHANGE)
         assertTrue(listOf("Prendre une photo", "En choisir une").all(screen::isShown))
@@ -112,6 +115,7 @@ class ProfilePhotoScreenTest {
     fun `une photo choisie se retire`() {
         self = self.copy(photo = "file:/absente.jpg")
         show()
+        screen.tap(EDIT)
         screen.tap(CHANGE)
         screen.tap(REMOVE)
 
@@ -133,7 +137,7 @@ class ProfilePhotoScreenTest {
 
         val (id, frame) = sent.single()
         assertEquals("f1" to Triple(344, 80, 640), id to Triple(frame.left, frame.top, frame.side))
-        assertTrue("Le profil revient", screen.isShown(CHANGE))
+        assertTrue("Le profil revient", screen.isShown(EDIT))
     }
 
     @Test
@@ -143,7 +147,7 @@ class ProfilePhotoScreenTest {
         screen.tap("Fermer")
 
         assertEquals(listOf("f1"), imports.deleted)
-        assertTrue(sent.isEmpty() && screen.isShown(CHANGE))
+        assertTrue(sent.isEmpty() && screen.isShown(EDIT))
     }
 
     @Test
