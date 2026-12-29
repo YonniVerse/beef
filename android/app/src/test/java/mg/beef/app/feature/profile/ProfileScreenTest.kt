@@ -44,6 +44,7 @@ class ProfileScreenTest {
     private val crew =
         Crew("c1", "Bande", checkNotNull(InviteCode.parse("BEEF2345")), true, listOf(CrewMember("ana", "Ana")), "ana")
     private var allowCount = 0
+    private var aboutCount = 0
     private var uiState by mutableStateOf(ProfileUiState())
 
     private fun show(start: ProfilePart) {
@@ -61,7 +62,7 @@ class ProfileScreenTest {
             onAllowAlerts = { allowCount++ },
             onSilence = { uiState = uiState.copy(isSilent = it) }
         )
-        val actions = ProfileActions({ }, IdentityActions({ }, { _, _ -> }, { }), settings, { }, { })
+        val actions = ProfileActions({ }, IdentityActions({ }, { _, _ -> }, { }), settings, { }, { aboutCount++ })
         val imports = PhotoImportViewModel(SavedStateHandle(), FakePhotoImports())
         screen.show {
             ProfileScreen(crew, SessionUiState(Session.InCrew(crew)), uiState, crewActions, actions, start, imports)
@@ -149,5 +150,15 @@ class ProfileScreenTest {
 
         assertTrue(screen.isShown("Notifications"))
         assertTrue(screen.isShown("Repas à noter"))
+    }
+
+    @Test
+    fun `la ligne a propos ouvre son ecran`() {
+        show(ProfilePart.TOP)
+
+        screen.scrollTo("À propos")
+        screen.tap("À propos")
+
+        assertEquals(1, aboutCount)
     }
 }

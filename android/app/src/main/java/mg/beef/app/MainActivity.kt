@@ -89,6 +89,8 @@ class MainActivity : ComponentActivity() {
     /** À chaque retour dans l'app : ce que les autres ont ajouté arrive. */
     override fun onStart() {
         super.onStart()
-        (application as BeefApplication).services.syncScheduler.request()
+        val services = (application as BeefApplication).services
+        services.syncScheduler.request()
+        services.updateManager.checkIfDue()
     }
 }

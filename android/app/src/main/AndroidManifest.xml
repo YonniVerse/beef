@@ -7,6 +7,8 @@
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
     <!-- Demandée une fois, au premier chrono ou après une première action utile. L'app marche aussi sans elle. -->
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <!-- Demandée seulement quand la personne choisit de mettre Beef à jour. -->
+    <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
     <!-- Un redémarrage efface la notification du chrono. -->
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
     <!-- Demandée par MapLibre, inutile ici : la carte vient de l'APK. -->
@@ -52,6 +54,7 @@
                 <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
             </intent-filter>
         </receiver>
+        <receiver android:name=".feature.update.data.UpdateInstallReceiver" android:exported="false" />
 
         <!-- Reçoit un type et un identifiant : le reste se lit sur notre serveur. -->
         <service android:name=".feature.notification.data.BeefMessagingService" android:exported="false">

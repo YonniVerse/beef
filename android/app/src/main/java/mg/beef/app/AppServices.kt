@@ -1,6 +1,7 @@
 package mg.beef.app
 
 import android.content.Context
+import android.content.pm.PackageManager
 import java.io.File
 import java.util.concurrent.TimeUnit
 import kotlinx.coroutines.CoroutineScope
@@ -58,6 +59,10 @@ import mg.beef.app.feature.profile.domain.ProfileRepository
 import mg.beef.app.feature.session.data.AccountRepository
 import mg.beef.app.feature.session.data.AccountStore
 import mg.beef.app.feature.session.data.forgetGoogleAccount
+import mg.beef.app.feature.update.data.AndroidUpdateInstaller
+import mg.beef.app.feature.update.data.HttpUpdateFetcher
+import mg.beef.app.feature.update.data.PreferencesUpdateMemory
+import mg.beef.app.feature.update.data.UpdateManager
 import okhttp3.Cache
 import okhttp3.OkHttpClient
 
@@ -74,6 +79,13 @@ class AppServices(context: Context) {
         .readTimeout(WAKE_UP_SECONDS, TimeUnit.SECONDS)
         .build()
     val network = PhoneNetwork(context)
+    val updateInstaller = AndroidUpdateInstaller(context, client)
+    val updateManager =
+        UpdateManager(
+            PreferencesUpdateMemory(context),
+            HttpUpdateFetcher(client, Dispatchers.IO, network::isOnline),
+            hasInstalledUpdate = { context.hasInstalledUpdate() }
+        )
     private val database = BeefDatabase.open(context)
 
     // Hors de toute sauvegarde Android, comme la clé qui le chiffre.
@@ -142,4 +154,10 @@ class AppServices(context: Context) {
     /** Une fois par passage réussi, rien ne presse. */
     suspend fun deleteOrphanPhotos() =
         photoFiles.deleteOrphans(System.currentTimeMillis(), database.mealDrafts()::isPhotoUsed)
+}
+
+@Suppress("DEPRECATION")
+private fun Context.hasInstalledUpdate(): Boolean {
+    val info = packageManager.getPackageInfo(packageName, PackageManager.GET_META_DATA)
+    return info.firstInstallTime != info.lastUpdateTime
 }

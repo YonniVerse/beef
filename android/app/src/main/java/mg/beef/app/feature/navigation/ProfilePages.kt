@@ -24,6 +24,7 @@ import mg.beef.app.feature.profile.ui.ProfilePart
 import mg.beef.app.feature.profile.ui.ProfileScreen
 import mg.beef.app.feature.profile.ui.ProfileViewModel
 import mg.beef.app.feature.profile.ui.SettingsActions
+import mg.beef.app.feature.update.ui.AboutScreen
 
 @Serializable
 data object CrewKey : NavKey
@@ -36,6 +37,9 @@ data object NotificationsKey : NavKey
 
 @Serializable
 data object CreditsKey : NavKey
+
+@Serializable
+data object AboutKey : NavKey
 
 @Serializable
 data class EditPlaceKey(val placeId: String) : NavKey
@@ -61,6 +65,9 @@ fun EntryProviderScope<NavKey>.profileEntries(pages: MutableList<NavKey>, latest
     entry<ProfileKey> { key -> ProfileEntry(key, pages, latest()) }
     entry<NotificationsKey> { key -> NotificationsEntry(key, pages, latest()) }
     entry<CreditsKey> { key -> PhotoCreditsScreen(onClose = { pages.closePage(key) }) }
+    entry<AboutKey> { key ->
+        AboutScreen(onClose = { pages.closePage(key) }, onOpenPhotoCredits = { pages.add(CreditsKey) })
+    }
     entry<EditPlaceKey> { key ->
         val place = latest().find(key.placeId) ?: return@entry
         EditPlaceScreen(place, onClose = { pages.closePage(key) }, onSave = {
@@ -114,7 +121,7 @@ private fun ProfileEntry(key: ProfileKey, pages: MutableList<NavKey>, context: P
             onSilence = alerts::silence
         ),
         onOpenCrew = { pages.turnTo(CrewKey) },
-        onOpenCredits = { pages.turnTo(CreditsKey) }
+        onOpenAbout = { pages.turnTo(AboutKey) }
     )
     ProfileScreen(
         context.crew,

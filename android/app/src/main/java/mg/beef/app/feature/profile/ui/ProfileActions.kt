@@ -11,7 +11,7 @@ class ProfileActions(
     val identity: IdentityActions,
     val settings: SettingsActions,
     val onOpenCrew: () -> Unit,
-    val onOpenCredits: () -> Unit
+    val onOpenAbout: () -> Unit
 )
 
 /** [onPhoto] reçoit la photo choisie et le carré à garder. */
