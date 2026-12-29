@@ -13,6 +13,7 @@ use App\Domain\Places\Actions\ListFavorites;
 use App\Domain\Shared\Exceptions\InvalidCursor;
 use App\Domain\Sync\Data\SyncCursor;
 use App\Domain\Sync\Data\SyncPage;
+use App\Domain\Tastes\Actions\ListTastes;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\DB;
@@ -28,6 +29,7 @@ final class PullChanges
         private readonly ReadChanges $read,
         private readonly ListGoals $listGoals,
         private readonly ListFavorites $listFavorites,
+        private readonly ListTastes $listTastes,
     ) {}
 
     public function handle(User $user, ?string $encoded): SyncPage
@@ -98,6 +100,7 @@ final class PullChanges
             orders: $found['orders']->take(self::PER_PAGE['orders']),
             goals: $goals,
             favorites: $this->listFavorites->handle($cursor->userId, $crew?->id),
+            tastes: $this->listTastes->handle($cursor->userId, $crew?->id),
             notifications: $found['notifications']->take(self::PER_PAGE['notifications']),
             deletedPhotoIds: array_slice($found['photos'], 0, self::PER_PAGE['photos']),
             cancelledOutingIds: array_slice($found['cancelledOutings'], 0, self::PER_PAGE['cancelledOutings']),

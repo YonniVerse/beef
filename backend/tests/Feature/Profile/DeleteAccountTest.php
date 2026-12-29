@@ -31,6 +31,7 @@ it('erases the person but keeps the ratings', function (): void {
     Rating::factory()->create(['meal_id' => $this->meal->id, 'user_id' => $this->user->id]);
     Notification::factory()->create(['user_id' => $this->user->id, 'crew_id' => $this->crew->id]);
     DB::table('favorites')->insert(['user_id' => $this->user->id, 'place_id' => $this->meal->place_id]);
+    DB::table('taste_answers')->insert(['user_id' => $this->user->id, 'family' => 'pork', 'answer' => 'never']);
     DB::table('notification_mutes')->insert(['user_id' => $this->user->id, 'topic' => 'photos']);
 
     assertMatchesContract($this->deleteJson('/api/v1/profile')->assertNoContent(), 'delete', '/profile');
@@ -42,7 +43,7 @@ it('erases the person but keeps the ratings', function (): void {
         ->and(Rating::where('user_id', $this->user->id)->count())->toBe(1)
         ->and(CrewMember::pluck('user_id')->all())->toBe([$this->mate->id])
         ->and($this->user->tokens()->count() + Device::count() + Notification::count())->toBe(0)
-        ->and(DB::table('notification_mutes')->count() + DB::table('favorites')->count())->toBe(0);
+        ->and(DB::table('notification_mutes')->count() + DB::table('favorites')->count() + DB::table('taste_answers')->count())->toBe(0);
     foreach ($this->photos as $photo) {
         Http::assertSent(fn (Request $request): bool => $request['public_id'] === $photo->public_id && $request['invalidate'] === 'true');
     }

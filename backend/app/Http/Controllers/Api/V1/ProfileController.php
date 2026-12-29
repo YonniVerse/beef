@@ -8,7 +8,9 @@ use App\Domain\Accounts\Actions\DeleteAccount;
 use App\Domain\Accounts\Actions\ReadProfile;
 use App\Domain\Accounts\Models\User;
 use App\Domain\Notifications\Actions\SwitchTopic;
+use App\Domain\Tastes\Actions\ReplaceTastes;
 use App\Http\Controllers\Controller;
+use App\Http\Requests\ReplaceTastesRequest;
 use App\Http\Requests\SwitchTopicRequest;
 use App\Http\Requests\UpdateProfileRequest;
 use App\Http\Resources\ProfileResource;
@@ -37,6 +39,13 @@ final class ProfileController extends Controller
         $switch->handle($user, $request->topic(), $request->boolean('isEnabled'));
 
         return ProfileResource::make($this->readProfile->handle($user));
+    }
+
+    public function replaceTastes(ReplaceTastesRequest $request, ReplaceTastes $replace, #[CurrentUser] User $user): Response
+    {
+        $replace->handle($user, $request->answers());
+
+        return response()->noContent();
     }
 
     public function destroy(DeleteAccount $delete, #[CurrentUser] User $user): Response

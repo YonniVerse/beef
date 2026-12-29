@@ -812,6 +812,15 @@ paths:
         '429': {$ref: '#/components/responses/TooManyAttempts'}
         '401': {$ref: '#/components/responses/Unauthenticated'}
         '422': {description: 'Saisie invalide', content: {application/json: {schema: {$ref: '#/components/schemas/ValidationError'}}}}
+  /profile/tastes:
+    put:
+      summary: 'Remplace tous ses goûts déclarés, rejouable. Une famille absente n''a plus de réponse, une liste vide efface tout'
+      requestBody: {required: true, content: {application/json: {schema: {type: object, additionalProperties: false, required: [answers], properties: {answers: {type: array, maxItems: 15, description: 'Une réponse au plus par famille', items: {$ref: '#/components/schemas/TasteAnswer'}}}}}}}
+      responses:
+        '204': {description: 'Goûts enregistrés'}
+        '429': {$ref: '#/components/responses/TooManyAttempts'}
+        '401': {$ref: '#/components/responses/Unauthenticated'}
+        '422': {description: 'Saisie invalide', content: {application/json: {schema: {$ref: '#/components/schemas/ValidationError'}}}}
   /sync:
     get:
       summary: 'Changements depuis le curseur. Avec reset, le téléphone efface tout avant d''appliquer la page'
@@ -1037,6 +1046,7 @@ components:
         revealsAt: {type: string, format: date-time}
         ratedUserIds: {type: array, items: {type: string, format: uuid}, description: 'Notes complètes seulement : un plat ajouté après la note en retire la personne jusqu''à ce qu''il soit noté'}
         ratings: {type: array, items: {type: object, additionalProperties: false, required: [userId, tastes, quantity, price, ambiance, welcome, service, comment], properties: {userId: {type: string, format: uuid}, tastes: {type: array, items: {$ref: '#/components/schemas/Taste'}}, quantity: {type: integer, minimum: 1, maximum: 5, nullable: true}, price: {type: integer, minimum: 1, maximum: 5, nullable: true}, ambiance: {type: integer, minimum: 1, maximum: 5, nullable: true}, welcome: {type: integer, minimum: 1, maximum: 5, nullable: true}, service: {type: integer, minimum: 1, maximum: 5, nullable: true}, comment: {type: string, nullable: true}}}}
+    TasteAnswer: {type: object, additionalProperties: false, required: [family, answer], description: 'Goût déclaré pour une famille d aliments', properties: {family: {type: string, enum: [cheese, pork, beef, chicken, fish, seafood, spicy, mushroom, vegetables, sweet, fried, pizza, burger, rice, noodles]}, answer: {type: string, enum: [love, meh, never]}}}
     DishChoice: {type: object, additionalProperties: false, required: [menuItemId], properties: {menuItemId: {type: string, format: uuid}, sizeLabel: {type: string, maxLength: 40, nullable: true}, price: {type: integer, minimum: 0, maximum: 100000000, nullable: true}, sharedWith: {type: array, maxItems: 50, items: {type: string, format: uuid}, nullable: true, description: 'Autres personnes qui ont mangé dans la même assiette. Vide : chacun la sienne. Absent : le partage ne change pas'}}}
     MealEnvelope:
       type: object
@@ -1231,7 +1241,7 @@ components:
     SyncPage:
       type: object
       additionalProperties: false
-      required: [reset, hasMore, nextCursor, crew, places, menuItems, meals, outings, orders, goals, favorites, notifications, deletions]
+      required: [reset, hasMore, nextCursor, crew, places, menuItems, meals, outings, orders, goals, favorites, tastes, notifications, deletions]
       properties:
         reset: {type: boolean}
         hasMore: {type: boolean}
@@ -1244,5 +1254,6 @@ components:
         orders: {type: array, items: {$ref: '#/components/schemas/Order'}}
         goals: {type: array, description: 'Tous les objectifs actifs, à chaque page : la liste remplace celle du téléphone, un objectif absent est retiré', items: {$ref: '#/components/schemas/Goal'}}
         favorites: {type: array, description: 'Tous les favoris du lecteur et de sa bande, à chaque page : la liste remplace celle du téléphone. Une personne sans favori est absente', items: {type: object, additionalProperties: false, required: [userId, placeIds], properties: {userId: {type: string, format: uuid}, placeIds: {type: array, maxItems: 200, items: {type: string, format: uuid}}}}}
+        tastes: {type: array, description: 'Tous les goûts déclarés du lecteur et de sa bande, à chaque page : la liste remplace celle du téléphone. Une personne sans réponse est absente', items: {type: object, additionalProperties: false, required: [userId, answers], properties: {userId: {type: string, format: uuid}, answers: {type: array, minItems: 1, maxItems: 15, items: {$ref: '#/components/schemas/TasteAnswer'}}}}}
         notifications: {type: array, items: {$ref: '#/components/schemas/Notification'}}
         deletions: {type: object, additionalProperties: false, required: [photoIds, outingIds, mealIds, orderIds], properties: {mealIds: {type: array, items: {type: string, format: uuid}, description: 'Effacer aussi les notifications de ces repas'}, photoIds: {type: array, items: {type: string, format: uuid}}, outingIds: {type: array, items: {type: string, format: uuid}}, orderIds: {type: array, items: {type: string, format: uuid}}}}
