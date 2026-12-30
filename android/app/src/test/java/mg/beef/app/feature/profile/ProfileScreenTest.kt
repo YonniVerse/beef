@@ -47,6 +47,7 @@ class ProfileScreenTest {
     private var allowCount = 0
     private var aboutCount = 0
     private var settingsCount = 0
+    private var tastesCount = 0
     private val openedMeals = mutableListOf<String>()
     private var uiState by mutableStateOf(ProfileUiState())
 
@@ -67,7 +68,7 @@ class ProfileScreenTest {
         )
         val actions = ProfileActions(
             { },
-            IdentityActions({ }, { _, _ -> }, { }),
+            IdentityActions({ }, { _, _ -> }, { }, { tastesCount++ }),
             settings,
             { openedMeals += it },
             { aboutCount++ },
@@ -173,6 +174,13 @@ class ProfileScreenTest {
         assertTrue(screen.isShown("Réglages"))
         assertTrue(screen.isShown("Notifications"))
         assertTrue(screen.isShown("Tes choix arriveront avec le réseau."))
+    }
+
+    @Test
+    fun `mes goûts s'ouvrent depuis mon profil`() {
+        show(ProfilePart.TOP)
+        screen.tap("Tes goûts")
+        assertEquals(1, tastesCount)
     }
 
     @Test

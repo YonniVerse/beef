@@ -35,6 +35,7 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.viewmodel.compose.viewModel
 import mg.beef.app.R
 import mg.beef.app.core.ui.BeefText
 import mg.beef.app.core.ui.PhotoOrInitial
@@ -69,7 +70,14 @@ class PlaceActions(
 
 /** [hasOrder] : une commande de la bande court ici, ou son repas reste à ajouter. */
 @Composable
-fun PlaceScreen(place: Place, crew: Crew, hasOrder: Boolean, actions: PlaceActions, modifier: Modifier = Modifier) {
+fun PlaceScreen(
+    place: Place,
+    crew: Crew,
+    hasOrder: Boolean,
+    actions: PlaceActions,
+    modifier: Modifier = Modifier,
+    tastes: ForYouViewModel = viewModel(factory = ForYouViewModel.Factory)
+) {
     val tint = rememberPhoto(place.photo)?.tint ?: place.tone
     val windowHeight = with(LocalDensity.current) { LocalWindowInfo.current.containerSize.height.toDp() }
     val titleTop = minOf(MaxTitleTop, windowHeight * TITLE_HEIGHT_SHARE)
@@ -83,6 +91,7 @@ fun PlaceScreen(place: Place, crew: Crew, hasOrder: Boolean, actions: PlaceActio
             tint = tint,
             list = list,
             edits = actions.edits,
+            forYou = rememberForYou(place, crew, tastes),
             bottom = with(LocalDensity.current) { buttonsHeight.toDp() } + SpaceAboveButtons,
             heading = { PlaceHeading(place, tint, titleTop, sides) },
             footer = { PlaceDetails(place, crew, actions.edits.onPlace, it) }

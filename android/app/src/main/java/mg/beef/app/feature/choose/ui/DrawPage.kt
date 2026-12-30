@@ -11,24 +11,20 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.foundation.text.input.rememberTextFieldState
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
-import androidx.compose.ui.semantics.liveRegion
-import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.viewmodel.compose.viewModel
 import mg.beef.app.R
 import mg.beef.app.core.domain.toSearchText
 import mg.beef.app.core.ui.BeefButton
 import mg.beef.app.core.ui.BeefField
-import mg.beef.app.core.ui.BeefText
-import mg.beef.app.core.ui.ButtonStyle
+import mg.beef.app.core.ui.ButtonState
 import mg.beef.app.core.ui.ChoiceChip
 import mg.beef.app.core.ui.PageFrame
 import mg.beef.app.core.ui.Segments
@@ -48,62 +44,85 @@ class DrawExits(
     val onClose: () -> Unit,
     val onOpenPlace: (String) -> Unit,
     val onPickPoint: () -> Unit,
-    val onProposeOuting: (String) -> Unit
+    val onProposeOuting: (String) -> Unit,
+    val onPlay: () -> Unit = { }
 )
 
-/** Laisser faire le hasard : parmi quoi tirer, puis le tirage par-dessus. */
+/** Laisser faire le hasard : parmi quoi tirer, puis le tirage par-dessus. [tastes] ne se lit que si on les demande. */
 @Composable
-fun DrawPage(places: List<Place>, crew: Crew, viewModel: ChooseViewModel, uiState: ChooseUiState, exits: DrawExits) {
+fun DrawPage(
+    places: List<Place>,
+    crew: Crew,
+    viewModel: ChooseViewModel,
+    uiState: ChooseUiState,
+    exits: DrawExits,
+    tastes: @Composable () -> TasteDrawViewModel = { viewModel(factory = TasteDrawViewModel.Factory) }
+) {
     val request = uiState.request
     val asked = remember(places, request, uiState.point) { places.askedBy(request, uiState.point) }
-    val candidates = remember(asked, request) { asked.candidatesOf(request) }
+    val possible = remember(asked, request) { asked.candidatesOf(request) }
+    val candidates =
+        if (request.isByTaste) rememberTasteCandidates(possible, uiState, crew, tastes()) else DrawCandidates(possible)
+    // Pendant le calcul des goûts, relancer attend : tirer sans eux trahirait la demande.
+    val draw = { if (candidates.isReady) viewModel.draw(candidates.places, candidates.byTaste) }
     val search = rememberTextFieldState()
     LocateForDraw(viewModel, uiState)
     Box {
         // Sous le tirage, TalkBack ne doit lire que lui.
         val reading = if (uiState.draw == null) Modifier else Modifier.clearAndSetSemantics { }
         PageFrame(stringResource(R.string.draw_title), exits.onClose, reading, action = {
-            DrawAction(candidates, onDraw = { viewModel.draw(candidates) }, exits.onOpenPlace)
+            DrawAction(candidates, onDraw = draw, exits.onOpenPlace)
         }) {
             LazyColumn(contentPadding = PaddingValues(horizontal = 20.dp)) {
                 item(key = "source") {
                     SourceChoice(uiState, hasBarsToKeep = asked.any { it.type == PlaceType.BAR }, viewModel::ask)
                 }
-                item(key = "say") { DrawSentence(uiState, candidates, exits.onPickPoint) }
+                item(key = "taste") {
+                    TasteChoice(request, crew, candidates.littleKnownIds, viewModel::ask, exits.onPlay)
+                }
+                item(key = "say") {
+                    val isReduced = candidates.places.size < possible.size
+                    DrawSentence(uiState, candidates.places, isReduced, exits.onPickPoint)
+                }
                 if (request.source == DrawSource.SELECTION) {
                     item(key = "search") { SelectionSearch(search) }
                     checkRows(places.named(search.text.toString()), uiState, viewModel::ask)
                 } else {
-                    items(candidates, key = { it.id }) { place ->
-                        PlaceRow(place, uiState.point, onOpen = { exits.onOpenPlace(place.id) })
-                    }
+                    placeRows(candidates.places, uiState, exits.onOpenPlace)
                 }
             }
         }
-        uiState.draw?.let { draw ->
-            DrawStage(draw, crew, viewModel::closeDraw, onAgain = {
-                viewModel.draw(candidates)
-            }, exits.onOpenPlace, exits.onProposeOuting)
+        uiState.draw?.let {
+            DrawStage(it, crew, viewModel::closeDraw, draw, exits.onOpenPlace, exits.onProposeOuting)
         }
     }
 }
 
 /** Avec un seul lieu, tirer au sort ne servirait à rien. */
 @Composable
-private fun DrawAction(candidates: List<Place>, onDraw: () -> Unit, onOpenPlace: (String) -> Unit) {
-    val single = candidates.singleOrNull()
+private fun DrawAction(candidates: DrawCandidates, onDraw: () -> Unit, onOpenPlace: (String) -> Unit) {
+    val single = candidates.places.singleOrNull()
     val text = when {
         single != null -> stringResource(R.string.draw_see_only)
-        candidates.isEmpty() -> stringResource(R.string.draw_start_empty)
-        else -> stringResource(R.string.draw_start, placeCount(candidates.size))
+        candidates.places.isEmpty() -> stringResource(R.string.draw_start_empty)
+        else -> stringResource(R.string.draw_start, placeCount(candidates.places.size))
     }
-    BeefButton(text, { if (single != null) onOpenPlace(single.id) else onDraw() }, isEnabled = candidates.isNotEmpty())
+    BeefButton(
+        text = text,
+        onClick = { if (single != null) onOpenPlace(single.id) else onDraw() },
+        isEnabled = candidates.isReady && candidates.places.isNotEmpty(),
+        // Garde ses couleurs pendant le calcul des goûts.
+        state = if (candidates.isReady) ButtonState.READY else ButtonState.WAITING
+    )
 }
 
 private fun List<Place>.named(typed: String): List<Place> {
     val query = typed.toSearchText()
     return filter { !it.isClosed && query in it.name.toSearchText() }
 }
+
+private fun LazyListScope.placeRows(shown: List<Place>, uiState: ChooseUiState, onOpen: (String) -> Unit) =
+    items(shown, key = { it.id }) { place -> PlaceRow(place, uiState.point, onOpen = { onOpen(place.id) }) }
 
 private fun LazyListScope.checkRows(shown: List<Place>, uiState: ChooseUiState, onAsk: (DrawRequest) -> Unit) =
     items(shown, key = { it.id }) { place ->
@@ -147,36 +166,6 @@ private fun SourceChoice(uiState: ChooseUiState, hasBarsToKeep: Boolean, onAsk: 
                 onAsk(request.copy(hasBars = it))
             }
             ChoiceChip(stringResource(R.string.draw_with_bars), request.hasBars, toggle)
-        }
-    }
-}
-
-/** Ce qui manque pour tirer, ou pourquoi c'est inutile. */
-@Composable
-private fun DrawSentence(uiState: ChooseUiState, candidates: List<Place>, onPickPoint: () -> Unit) {
-    val needsPoint = uiState.request.source == DrawSource.AROUND && uiState.point == null
-    val sentence = when {
-        candidates.size == 1 && uiState.request.source != DrawSource.SELECTION ->
-            stringResource(R.string.draw_only_one, candidates.first().name)
-
-        uiState.request.source == DrawSource.SELECTION && candidates.size < 2 -> stringResource(R.string.draw_pick_two)
-
-        candidates.isNotEmpty() -> null
-
-        uiState.request.source == DrawSource.FAVORITES -> stringResource(R.string.draw_no_favorite)
-
-        needsPoint && uiState.here is Here.Searching -> stringResource(R.string.around_searching)
-
-        needsPoint -> stringResource(R.string.draw_no_position)
-
-        else -> stringResource(R.string.around_none)
-    }
-    Column(Modifier.padding(vertical = 14.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        sentence?.let {
-            Text(it, Modifier.semantics { liveRegion = LiveRegionMode.Polite }, style = BeefText.action)
-        }
-        if (needsPoint) {
-            BeefButton(stringResource(R.string.around_pick_point), onPickPoint, style = ButtonStyle.QUIET)
         }
     }
 }

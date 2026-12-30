@@ -19,9 +19,12 @@ import mg.beef.app.feature.choose.domain.DrawRequest
 import mg.beef.app.feature.choose.domain.PlaceDraw
 import mg.beef.app.feature.choose.domain.PlaceFilter
 import mg.beef.app.feature.choose.domain.draw
+import mg.beef.app.feature.choose.domain.drawTo
 import mg.beef.app.feature.place.domain.CityArea
 import mg.beef.app.feature.place.domain.GeoPoint
 import mg.beef.app.feature.place.domain.Place
+import mg.beef.app.feature.taste.domain.PlaceSuggestion
+import mg.beef.app.feature.taste.domain.drawByTaste
 
 /** Une dizaine de fiches passent avant celle du lieu tiré. */
 private const val SLIP_COUNT = 11
@@ -86,9 +89,19 @@ class ChooseViewModel(private val locator: Locator, private val random: Random =
 
     fun ask(request: DrawRequest) = mutableUiState.update { it.copy(request = request) }
 
-    /** Tire un lieu. Relancer écarte celui qui vient de sortir. */
-    fun draw(candidates: List<Place>) =
-        mutableUiState.update { it.copy(draw = candidates.draw(it.draw?.winner?.id, SLIP_COUNT, random)) }
+    /**
+     * Tire un lieu parmi [candidates]. Relancer écarte celui qui vient de sortir. Avec [byTaste], qui les classe tous,
+     * ce qui plaît sort plus souvent.
+     */
+    fun draw(candidates: List<Place>, byTaste: List<PlaceSuggestion>? = null) = mutableUiState.update { state ->
+        val previousId = state.draw?.winner?.id
+        val draw = if (byTaste == null) {
+            candidates.draw(previousId, SLIP_COUNT, random)
+        } else {
+            byTaste.drawByTaste(previousId, random)?.let { candidates.drawTo(it.place, SLIP_COUNT, random) }
+        }
+        state.copy(draw = draw)
+    }
 
     fun closeDraw() = mutableUiState.update { it.copy(draw = null) }
 
