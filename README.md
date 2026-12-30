@@ -110,7 +110,8 @@ cd android && ./gradlew installDebug
 ```
 
 Signing in requires a Google client ID of type Web, set in `android/local.properties` as `beef.googleClientId`. Without it, the
-app compiles but nobody can sign in.
+app compiles but nobody can sign in. The [contributing guide](CONTRIBUTING.md#run-the-app-without-a-google-account) shows how to
+open a local session instead.
 
 Before sending a change:
 
@@ -123,7 +124,7 @@ make ci
 ## Contribute
 
 Found a bug or have an idea? Open an [issue](https://github.com/YonniVerse/beef/issues) with your phone model, the app version and
-what happened. For code, start from a branch, add a test and open a pull request against `main`.
+what happened. For code, [`CONTRIBUTING.md`](CONTRIBUTING.md) covers the setup, the checks and the pull request.
 
 Issues and pull requests are in English. Older commits, code comments and the app's text are in French.
 

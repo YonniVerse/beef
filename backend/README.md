@@ -26,6 +26,8 @@ database and enables the Git hooks. The server then answers at <http://localhost
 | All checks | `make ci` |
 | Some of the checks | `bin/ci backend`, `bin/ci android`, `bin/ci security` |
 
+On a new clone, some tests fail until the admin pages are built. `bin/ci backend` builds them.
+
 ## Database
 
 Backups use the `pg_dump` custom format and are encrypted with authenticated encryption before being written. The file is
