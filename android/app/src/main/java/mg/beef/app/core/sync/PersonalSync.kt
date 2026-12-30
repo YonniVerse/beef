@@ -1,10 +1,13 @@
 package mg.beef.app.core.sync
 
 import mg.beef.app.core.data.api.ApiResult
+import mg.beef.app.core.data.api.BeefJson
 import mg.beef.app.core.data.api.GoalApi
 import mg.beef.app.core.data.api.GoalPayload
+import mg.beef.app.core.data.api.MyTastesPayload
 import mg.beef.app.core.data.api.ProfileApi
 import mg.beef.app.core.data.api.ProfilePayload
+import mg.beef.app.core.data.api.TasteAnswerPayload
 import mg.beef.app.core.data.database.BeefDatabase
 import mg.beef.app.core.data.database.OutboxEntity
 import mg.beef.app.core.domain.EntryKind
@@ -23,6 +26,8 @@ sealed interface PersonalAnswer : Received {
     data class NotificationsRead(val lastId: String) : PersonalAnswer
 
     data class NotificationGone(val id: String) : PersonalAnswer
+
+    data class TastesSaved(val userId: String, val answers: List<TasteAnswerPayload>) : PersonalAnswer
 
     data class Profile(val profile: ProfilePayload) : PersonalAnswer
 }
@@ -54,6 +59,11 @@ suspend fun ProfileApi.send(entry: OutboxEntity): ApiResult<Received> = when (en
 
     EntryKind.SWITCH_TOPIC -> switchTopic(entry.body).map(PersonalAnswer::Profile)
 
+    // Le serveur ne renvoie rien : ce qui vient de partir est ce qu'il a gardé.
+    EntryKind.SET_TASTES -> saveTastes(entry.body).map {
+        PersonalAnswer.TastesSaved(entry.subjectId, BeefJson.decodeFromString<MyTastesPayload>(entry.body).answers)
+    }
+
     else -> error("Pas une saisie de profil : ${entry.kind}")
 }
 
@@ -72,6 +82,12 @@ suspend fun BeefDatabase.receivePersonal(answer: PersonalAnswer) {
         is PersonalAnswer.NotificationsRead -> notifications.markReadUpTo(answer.lastId)
 
         is PersonalAnswer.NotificationGone -> notifications.delete(answer.id)
+
+        is PersonalAnswer.TastesSaved ->
+            // Le compte a pu changer pendant l'envoi : ses réponses ne doivent pas revenir ici.
+            if (syncState().current()?.userId == answer.userId) {
+                tastes.replaceAnswersOf(answer.userId, answer.answers.map { it.toRow(answer.userId) })
+            }
 
         is PersonalAnswer.Profile -> {
             profiles.save(answer.profile.toRow())

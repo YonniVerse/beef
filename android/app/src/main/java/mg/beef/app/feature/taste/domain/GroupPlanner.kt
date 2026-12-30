@@ -1,24 +1,23 @@
 package mg.beef.app.feature.taste.domain
 
-import mg.beef.app.feature.menu.domain.Dish
-import mg.beef.app.feature.menu.domain.DishSize
-
-/** Un plat possible pour une personne, dans une taille. Un prix inconnu compte pour zéro : total « au moins ». */
-internal class MealOption(val dish: Dish, val size: DishSize, val appeal: DishAppeal, val liking: Double) {
-    val price: Long = size.price ?: 0
+/** Ce qu'on peut choisir pour une personne ou une tablée. [price] est en ariary. */
+internal interface PlanChoice {
+    val price: Long
+    val liking: Double
 }
 
 /**
- * Un plat par personne, pour la plus grande envie du groupe sans dépasser [budget], en ariary. Le résultat est le
- * meilleur possible, à [TasteSettings.SMALLEST_SLOT] près : aucun autre partage du budget ne fait mieux.
+ * Un choix par personne ou par tablée, pour la plus grande envie du groupe sans dépasser [budget], en ariary. Le
+ * résultat est le meilleur possible, à [TasteSettings.SMALLEST_SLOT] près : aucun autre partage du budget ne fait
+ * mieux.
  */
-internal class GroupPlanner(options: List<List<MealOption>>, private val budget: Long) {
+internal class GroupPlanner<T : PlanChoice>(options: List<List<T>>, private val budget: Long) {
     private val choices = options.map { it.keepUnbeaten() }
     private val slot = choices.flatten().findSlot(budget)
     private val slotCount = (budget / slot).toInt()
 
     /** Rend `null` si quelqu'un n'a aucun plat, ou si même les moins chers dépassent le budget. */
-    fun plan(): List<MealOption>? {
+    fun plan(): List<T>? {
         if (budget < 0 || choices.isEmpty() || choices.any { it.isEmpty() }) return null
         val favorites = choices.map { it.last() }
         // Chacun a son plat préféré : aucun calcul à faire.
@@ -29,7 +28,7 @@ internal class GroupPlanner(options: List<List<MealOption>>, private val budget:
      * Le plus petit contentement ne s'additionne pas : on l'impose, du plus haut au plus bas, et on garde le meilleur.
      * Inutile de continuer quand même la meilleure moyenne ne rattraperait plus.
      */
-    private fun raiseLeastHappy(happiest: List<MealOption>): List<MealOption> {
+    private fun raiseLeastHappy(happiest: List<T>): List<T> {
         val bestAverage = happiest.map { it.liking }.average()
         var best = happiest
         findFloors(happiest).takeWhile { blendLiking(bestAverage, it) > best.groupLiking() + TasteSettings.SAME }
@@ -39,7 +38,7 @@ internal class GroupPlanner(options: List<List<MealOption>>, private val budget:
     }
 
     /** Une suite paresseuse : chaque plan trouvé peut arrêter la recherche. */
-    private fun findFloors(happiest: List<MealOption>): Sequence<Double> {
+    private fun findFloors(happiest: List<T>): Sequence<Double> {
         val lowest = happiest.minOf { it.liking }
         val highest = choices.minOf { it.last().liking }
         return choices.flatten().map { it.liking }.filter { it > lowest && it <= highest }
@@ -47,7 +46,7 @@ internal class GroupPlanner(options: List<List<MealOption>>, private val budget:
     }
 
     /** Programmation dynamique : pour chaque dépense possible, la plus grande envie des premières personnes. */
-    private fun fillSlots(options: List<List<MealOption>>): List<MealOption>? {
+    private fun fillSlots(options: List<List<T>>): List<T>? {
         var likings = DoubleArray(slotCount + 1)
         val picks = options.map { list ->
             val step = PersonStep(list.map { it.slots() }.toIntArray(), list.map { it.liking }.toDoubleArray())
@@ -64,10 +63,10 @@ internal class GroupPlanner(options: List<List<MealOption>>, private val budget:
         }.reversed()
     }
 
-    private fun MealOption.slots(): Int = price.toSlots(slot).toInt()
+    private fun T.slots(): Int = price.toSlots(slot).toInt()
 }
 
-private fun List<MealOption>.groupLiking(): Double = map { it.liking }.toGroupLiking()
+private fun List<PlanChoice>.groupLiking(): Double = map { it.liking }.toGroupLiking()
 
 /** Ajoute une personne au calcul. [slots] monte avec [likings] : ses plats sont rangés du moins cher au plus cher. */
 private class PersonStep(private val slots: IntArray, private val likings: DoubleArray) {
@@ -87,17 +86,17 @@ private class PersonStep(private val slots: IntArray, private val likings: Doubl
     }
 }
 
-/** Les plats que nul autre ne bat à la fois en prix et en envie, du moins cher au plus cher. */
-private fun List<MealOption>.keepUnbeaten(): List<MealOption> {
-    val kept = mutableListOf<MealOption>()
-    sortedWith(compareBy<MealOption> { it.price }.thenByDescending { it.liking }).forEach { option ->
+/** Les choix que nul autre ne bat à la fois en prix et en envie, du moins cher au plus cher. */
+private fun <T : PlanChoice> List<T>.keepUnbeaten(): List<T> {
+    val kept = mutableListOf<T>()
+    sortedWith(compareBy<T> { it.price }.thenByDescending { it.liking }).forEach { option ->
         if (kept.isEmpty() || option.liking > kept.last().liking + TasteSettings.SAME) kept += option
     }
     return kept
 }
 
 /** La plus grande tranche qui tombe juste sur tous les prix, sans devenir trop fine pour un vieux téléphone. */
-private fun List<MealOption>.findSlot(budget: Long): Long {
+private fun List<PlanChoice>.findSlot(budget: Long): Long {
     val shared = fold(0L) { divisor, option -> greatestDivisor(option.price, divisor) }
     return maxOf(shared, TasteSettings.SMALLEST_SLOT, budget.toSlots(TasteSettings.MOST_SLOTS))
 }

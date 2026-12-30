@@ -11,15 +11,23 @@ import mg.beef.app.feature.place.domain.PlaceType
 class TasteEngine(private val memory: TasteMemory, private val now: Long) {
     private val judge = DishJudge(memory, now)
 
-    /** À envie égale, l'ordre reçu est gardé. */
-    fun suggestPlaces(places: List<Place>, request: PlaceRequest): PlaceSuggestions {
+    /**
+     * À envie égale, l'ordre reçu est gardé. [onPlace] est appelé avant chaque lieu : y lever une exception arrête un
+     * calcul devenu inutile.
+     */
+    fun suggestPlaces(places: List<Place>, request: PlaceRequest, onPlace: () -> Unit = { }): PlaceSuggestions {
         val asked = request.copy(personIds = request.personIds.distinct())
         if (asked.personIds.isEmpty()) return PlaceSuggestions()
         val people = asked.personIds.map { judge.knowPerson(it) }
-        val planner = PlacePlanner(judge, people, asked, PlaceScore(asked, memory.eaten, now))
+        val planner = PlacePlanner(MealPlanner(judge, people, asked), asked, PlaceScore(asked, memory, now))
+        val skippedIds = memory.skips.filter { now < it.hiddenUntil }.map { it.placeId }.toSet()
         val (fitting, toCheck) = places
             .filter { !it.isClosed && !it.isHidden && (asked.hasBars || it.type != PlaceType.BAR) }
-            .mapNotNull { planner.suggest(it) }
+            .filter { it.id !in skippedIds }
+            .mapNotNull {
+                onPlace()
+                planner.suggest(it)
+            }
             .sortedByDescending { it.score }
             .partition { asked.budget == null || it.total.isExact }
         return PlaceSuggestions(fitting, toCheck, people.filter { it.isLittleKnown }.map { it.id })

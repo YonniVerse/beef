@@ -7,6 +7,8 @@ import androidx.test.platform.app.InstrumentationRegistry
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import mg.beef.app.core.data.database.BeefDatabase
+import mg.beef.app.core.data.database.SkippedPlaceEntity
+import mg.beef.app.core.data.database.TasteAnswerEntity
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Rule
@@ -90,6 +92,29 @@ class BeefDatabaseTest {
         runBlocking {
             assertEquals(emptyList<String>(), database.mealPages().dishesOf("m1", "u1").single().sharedWith)
             assertNull("Les partages déjà passés doivent arriver", database.syncState().current()?.cursor)
+        }
+        database.close()
+    }
+
+    @Test
+    fun `la sixième base garde ses favoris et ses saisies, et relit tout pour connaître les goûts`() {
+        helper.createDatabase(BeefDatabase.NAME, 6).use {
+            it.execSQL("INSERT INTO favorites VALUES ('u1', 'p1')")
+            it.execSQL("INSERT INTO sync_state VALUES ('u1', 'k1', 0, 1)")
+            it.execSQL(
+                "INSERT INTO outbox (crewId, kind, subjectId, body, isReady) VALUES (NULL, 'ADD_PLACE', 'p2', '{}', 1)"
+            )
+        }
+
+        val database = BeefDatabase.open(RuntimeEnvironment.getApplication())
+
+        runBlocking {
+            assertEquals("p1", database.places().observeFavorites().first().single().placeId)
+            assertEquals("p2", database.outbox().next()?.subjectId)
+            assertNull("Les goûts déjà donnés doivent arriver", database.syncState().current()?.cursor)
+            database.tastes.insertAnswers(listOf(TasteAnswerEntity("u1", "pork", "never")))
+            assertEquals("pork", database.tastes.answers().single().family)
+            assertEquals(emptyList<SkippedPlaceEntity>(), database.skippedPlaces.all())
         }
         database.close()
     }

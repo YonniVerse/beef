@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="taste_answer_love">J\'adore</string>
+    <string name="taste_answer_meh">Bof</string>
+    <string name="taste_answer_never">Je n\'en mange pas</string>
+    <string name="game_skip">Passer</string>
+    <string name="game_previous">Question d\'avant</string>
+    <string name="game_start">Commencer le jeu</string>
+    <string name="game_resume">Reprendre le jeu</string>
+    <string name="tastes_title">Tes goûts</string>
+    <string name="tastes_shared">Ton groupe les voit, pour choisir un lieu qui va à tout le monde.</string>
+    <string name="tastes_none">Un aliment à la fois, dis si tu adores, si c\'est bof ou si tu n\'en manges pas. Tu t\'arrêtes quand tu veux.</string>
+    <string name="tastes_loved">Tu adores</string>
+    <string name="tastes_never">Tu n\'en manges pas</string>
+    <string name="tastes_change">Changer</string>
+    <string name="tastes_remove">Retirer</string>
+    <string name="tastes_profile_detail">Ce que tu adores et ce que tu ne manges pas</string>
+    <string name="draw_by_taste">Selon vos goûts</string>
+    <string name="draw_by_taste_reason">Ce qui vous plaît sort plus souvent.</string>
+    <string name="draw_who">Qui vient ?</string>
+    <string name="draw_unknown_self">On connaît mal tes goûts. Le jeu prend une minute.</string>
+    <string name="draw_unknown_others">On connaît mal les goûts de %1$s. Le jeu prend une minute.</string>
+    <string name="draw_unknown_all">On connaît mal tes goûts et ceux de %1$s. Le jeu prend une minute.</string>
+    <string name="draw_none_fits">Aucun de ces lieux ne vous va ce soir.</string>
+    <string name="for_you_title">Pour toi</string>
+    <string name="for_you_doubt">La carte ne dit pas tout ce qu\'il y a dedans.</string>
+</resources>

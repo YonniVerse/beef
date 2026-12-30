@@ -2,7 +2,9 @@ package mg.beef.app.feature.profile.ui
 
 import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -90,6 +92,12 @@ private fun ProfileOverview(
                 .padding(bottom = 20.dp)
         ) {
             ProfileIdentity(crew, actions.identity, imports)
+            Spacer(Modifier.height(20.dp))
+            LinkRow(
+                title = stringResource(R.string.tastes_title),
+                onOpen = actions.identity.onOpenTastes,
+                detail = stringResource(R.string.tastes_profile_detail)
+            )
             uiState.favorite?.let { FavoriteDishCard(it, onOpen = { actions.onOpenMeal(it.mealId) }) }
             uiState.figures?.let { Figures(it) }
         }

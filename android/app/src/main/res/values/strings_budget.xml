@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="budget_action">Avec un budget</string>
+    <string name="budget_title">Vous avez combien ?</string>
+    <string name="budget_amount_label">Somme en ariary</string>
+    <string name="budget_unit">Ar</string>
+    <string name="budget_for_all">Pour tout le monde</string>
+    <string name="budget_per_person">Par personne</string>
+    <string name="budget_own_dish">Chacun son plat</string>
+    <string name="budget_shared">On partage</string>
+    <string name="budget_people">Qui vient ?</string>
+    <string name="budget_find">Trouver où manger</string>
+    <string name="budget_searching">On regarde les cartes</string>
+    <string name="budget_back">Revenir à la somme</string>
+    <string name="budget_skip">Pas ce soir</string>
+    <string name="budget_go">On y va</string>
+    <string name="budget_skipped">%1$s reviendra demain.</string>
+    <string name="budget_undo">Annuler</string>
+    <plurals name="budget_pizzas">
+        <item quantity="one">%1$d pizza pour %2$s</item>
+        <item quantity="other">%1$d pizzas pour %2$s</item>
+    </plurals>
+    <string name="budget_new_dish">à découvrir</string>
+    <string name="budget_price_unknown">prix inconnu</string>
+    <string name="budget_doubt">On ne sait pas s\'il y a %1$s.</string>
+    <string name="budget_or">%1$s ou %2$s</string>
+    <string name="budget_left">Il vous reste %1$s</string>
+    <string name="budget_left_alone">Il te reste %1$s</string>
+    <string name="budget_at_least_one">Au moins %1$s, un prix manque</string>
+    <plurals name="budget_at_least">
+        <item quantity="one">Au moins %2$s, %1$d prix manque</item>
+        <item quantity="other">Au moins %2$s, %1$d prix manquent</item>
+    </plurals>
+    <string name="budget_no_price">Aucun prix connu, à vérifier sur place</string>
+    <string name="budget_no_menu">On n\'a pas encore sa carte. Regarde les prix avant de commander.</string>
+    <string name="budget_little_known">On connaît mal tes goûts.</string>
+    <string name="budget_tell_tastes">Dire ce que tu aimes</string>
+    <string name="budget_nothing">Rien à proposer pour %1$s</string>
+    <string name="budget_nothing_per_person">Rien à proposer pour %1$s par personne</string>
+    <string name="budget_nothing_left">Rien d\'autre à proposer pour %1$s</string>
+    <string name="budget_nothing_left_per_person">Rien d\'autre à proposer pour %1$s par personne</string>
+    <string name="budget_nothing_reason">Essaie une autre somme, ou change qui vient.</string>
+    <string name="budget_change">Changer la somme</string>
+
+    <string name="doubt_cheese">du fromage</string>
+    <string name="doubt_pork">du porc</string>
+    <string name="doubt_beef">du zébu</string>
+    <string name="doubt_chicken">du poulet</string>
+    <string name="doubt_fish">du poisson</string>
+    <string name="doubt_seafood">des fruits de mer</string>
+    <string name="doubt_spicy">du piment</string>
+    <string name="doubt_mushroom">des champignons</string>
+    <string name="doubt_vegetables">des légumes</string>
+    <string name="doubt_sweet">du sucré</string>
+    <string name="doubt_fried">de la friture</string>
+    <string name="doubt_pizza">de la pizza</string>
+    <string name="doubt_burger">un burger</string>
+    <string name="doubt_rice">du riz</string>
+    <string name="doubt_noodles">des pâtes</string>
+</resources>

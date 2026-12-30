@@ -25,6 +25,7 @@ data class SyncPayload(
     val outings: List<OutingPayload>,
     val goals: List<GoalPayload>,
     val favorites: List<FavoritesPayload> = emptyList(),
+    val tastes: List<PersonTastesPayload> = emptyList(),
     val orders: List<OrderPayload> = emptyList(),
     val notifications: List<NotificationPayload> = emptyList(),
     val deletions: DeletionsPayload

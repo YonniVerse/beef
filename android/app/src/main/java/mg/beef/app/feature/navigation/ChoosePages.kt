@@ -32,7 +32,8 @@ fun EntryProviderScope<NavKey>.chooseEntries(
             onClose = { pages.closePage(key) },
             onOpenPlace = openPlace,
             onPickPoint = { pages.add(AroundKey(startsPicking = true)) },
-            onProposeOuting = { id -> context().gate.through { proposedPlaceId = id } }
+            onProposeOuting = { id -> context().gate.through { proposedPlaceId = id } },
+            onPlay = { pages.add(TasteGameKey) }
         )
         DrawPage(context().places, context().crew, viewModel, uiState, exits)
         proposedPlaceId?.let {

@@ -53,6 +53,7 @@ class AccountStore(private val database: BeefDatabase, private val photos: Photo
                 if (!losesUnfinished && hasUnfinishedEntry()) return@withTransaction SessionError.UNFINISHED_ENTRY
                 database.forgetUnfinished()
                 database.profiles.clear()
+                database.skippedPlaces.clear()
                 database.clearReceived()
                 state.save(SyncStateEntity(userId))
             }
@@ -130,6 +131,7 @@ private fun CrewWithMembers.toCrew(selfId: String) = Crew(
 private suspend fun BeefDatabase.eraseAll() {
     forgetUnfinished()
     profiles.clear()
+    skippedPlaces.clear()
     clearReceived()
     syncState().clearRefusals()
     mealDrafts().clearSeenReveals()

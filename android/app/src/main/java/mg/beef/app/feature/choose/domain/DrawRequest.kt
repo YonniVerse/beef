@@ -7,12 +7,17 @@ import mg.beef.app.feature.place.domain.PlaceType
 /** D'où vient le tirage. */
 enum class DrawSource { FAVORITES, AROUND, SELECTION }
 
-/** Ce que la personne a demandé au hasard. [selectedIds] ne sert qu'à une sélection à la main. */
+/**
+ * Ce que la personne a demandé au hasard. [selectedIds] ne sert qu'à une sélection à la main. [companionIds] : qui
+ * vient avec moi, seulement utile avec [isByTaste].
+ */
 data class DrawRequest(
     val source: DrawSource = DrawSource.FAVORITES,
     val radius: Radius = Radius.WALK,
     val hasBars: Boolean = false,
-    val selectedIds: Set<String> = emptySet()
+    val selectedIds: Set<String> = emptySet(),
+    val isByTaste: Boolean = false,
+    val companionIds: Set<String> = emptySet()
 )
 
 /** Les lieux demandés, bars compris mais jamais fermés pour de bon, du plus proche au plus loin si [here] est connu. */

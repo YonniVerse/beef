@@ -55,6 +55,7 @@ class SyncStore(private val database: BeefDatabase) {
         page.outings.forEach { database.plans().replaceOuting(it.toRow(), it.toAnswerRows()) }
         database.goals.replaceGoals(page.goals.map { it.toRow() })
         database.places().replaceFavorites(page.favorites.flatMap { it.toRows() })
+        database.tastes.replaceAnswers(page.tastes.flatMap { it.toRows() })
         database.meals().deletePhotos(page.deletions.photoIds)
         page.deletions.mealIds.forEach { database.forgetMeal(it) }
         database.plans().cancelOutings(page.deletions.outingIds)
@@ -106,6 +107,7 @@ suspend fun BeefDatabase.clearReceived() {
     places().clearReceived()
     menu().clearReceived()
     places().clearFavorites()
+    tastes.clearAnswers()
     meals().clearReceived()
     plans().clearOutings()
     goals.clearGoals()
