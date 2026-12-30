@@ -14,7 +14,7 @@ import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.systemBars
 import androidx.compose.foundation.layout.union
-import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
@@ -44,7 +44,7 @@ import mg.beef.app.feature.update.domain.UpdateDecision
 
 private val StripShape = RoundedCornerShape(24.dp)
 private val COMPACT_STRIP_WIDTH = 500.dp
-private val WIDE_BUTTON_MIN_WIDTH = 220.dp
+private val WIDE_BUTTON_WIDTH = 240.dp
 
 /** La mise à jour proposée sur l'accueil, au-dessus de la barre. */
 @Composable
@@ -78,7 +78,6 @@ private fun UpdateStripContent(
     onLater: (Int) -> Unit,
     modifier: Modifier
 ) {
-    val error = (installation.phase as? InstallPhase.Failed)?.error
     val sides = WindowInsets.systemBars.union(WindowInsets.displayCutout).only(WindowInsetsSides.Horizontal)
     BoxWithConstraints(
         modifier
@@ -93,12 +92,12 @@ private fun UpdateStripContent(
         val compact = maxWidth < COMPACT_STRIP_WIDTH || isLargeText()
         if (compact) {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                UpdateStripText(decision, release, error, Modifier.fillMaxWidth())
+                UpdateStripText(decision, release, installation, Modifier.fillMaxWidth())
                 UpdateStripActions(decision, release, installation, onInstall, onLater, isCompact = true)
             }
         } else {
             Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
-                UpdateStripText(decision, release, error, Modifier.weight(1f))
+                UpdateStripText(decision, release, installation, Modifier.weight(1f))
                 UpdateStripActions(decision, release, installation, onInstall, onLater, isCompact = false)
             }
         }
@@ -114,21 +113,33 @@ private fun UpdateStripActions(
     onLater: (Int) -> Unit,
     isCompact: Boolean
 ) {
-    val buttonModifier = if (isCompact) {
-        Modifier.fillMaxWidth()
-    } else {
-        Modifier.widthIn(min = WIDE_BUTTON_MIN_WIDTH)
-    }
-    Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
-        InstallButton(release, installation, onInstall, buttonModifier)
+    val later: @Composable () -> Unit = {
         if (decision is UpdateDecision.Available) {
             TextLink(stringResource(R.string.update_later), { onLater(release.versionCode) })
+        }
+    }
+    if (isLargeText()) {
+        Column(horizontalAlignment = Alignment.CenterHorizontally) {
+            InstallButton(release, installation, onInstall)
+            later()
+        }
+    } else {
+        Row(horizontalArrangement = Arrangement.spacedBy(16.dp), verticalAlignment = Alignment.CenterVertically) {
+            // Le bouton prend ce qui reste : sans ce partage, il ne laisserait aucune place à « Plus tard ».
+            val width = if (isCompact) Modifier.weight(1f) else Modifier.width(WIDE_BUTTON_WIDTH)
+            InstallButton(release, installation, onInstall, width)
+            later()
         }
     }
 }
 
 @Composable
-private fun UpdateStripText(decision: UpdateDecision, release: Release, error: InstallError?, modifier: Modifier) {
+private fun UpdateStripText(
+    decision: UpdateDecision,
+    release: Release,
+    installation: InstallState,
+    modifier: Modifier
+) {
     val title = when (decision) {
         is UpdateDecision.Available -> stringResource(R.string.update_available, release.version)
         is UpdateDecision.Minimum -> stringResource(R.string.update_minimum, release.version)
@@ -136,10 +147,13 @@ private fun UpdateStripText(decision: UpdateDecision, release: Release, error: I
     }
     Column(modifier, verticalArrangement = Arrangement.spacedBy(2.dp)) {
         Text(title, style = BeefText.label)
-        if (error == null) {
-            Text(release.changes.first(), style = BeefText.body, maxLines = 1, overflow = TextOverflow.Ellipsis)
-        } else {
-            Text(stringResource(error.message), style = BeefText.body)
+        when (val phase = installation.phase) {
+            is InstallPhase.Failed -> Text(stringResource(phase.error.message), style = BeefText.body)
+
+            is InstallPhase.Downloading, InstallPhase.AwaitingUser ->
+                Text(stringResource(R.string.update_will_close), style = BeefText.body)
+
+            else -> Text(release.changes.first(), style = BeefText.body, maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
     }
 }

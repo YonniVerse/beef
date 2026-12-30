@@ -25,6 +25,8 @@ import mg.beef.app.feature.profile.ui.ProfileScreen
 import mg.beef.app.feature.profile.ui.ProfileViewModel
 import mg.beef.app.feature.profile.ui.SettingsActions
 import mg.beef.app.feature.update.ui.AboutScreen
+import mg.beef.app.feature.update.ui.LicenseScreen
+import mg.beef.app.feature.update.ui.LicenseText
 
 @Serializable
 data object CrewKey : NavKey
@@ -40,6 +42,9 @@ data object CreditsKey : NavKey
 
 @Serializable
 data object AboutKey : NavKey
+
+@Serializable
+data class LicenseKey(val license: LicenseText) : NavKey
 
 @Serializable
 data class EditPlaceKey(val placeId: String) : NavKey
@@ -66,8 +71,13 @@ fun EntryProviderScope<NavKey>.profileEntries(pages: MutableList<NavKey>, latest
     entry<NotificationsKey> { key -> NotificationsEntry(key, pages, latest()) }
     entry<CreditsKey> { key -> PhotoCreditsScreen(onClose = { pages.closePage(key) }) }
     entry<AboutKey> { key ->
-        AboutScreen(onClose = { pages.closePage(key) }, onOpenPhotoCredits = { pages.add(CreditsKey) })
+        AboutScreen(
+            onClose = { pages.closePage(key) },
+            onOpenPhotoCredits = { pages.add(CreditsKey) },
+            onOpenLicense = { pages.add(LicenseKey(it)) }
+        )
     }
+    entry<LicenseKey> { key -> LicenseScreen(key.license, onClose = { pages.closePage(key) }) }
     entry<EditPlaceKey> { key ->
         val place = latest().find(key.placeId) ?: return@entry
         EditPlaceScreen(place, onClose = { pages.closePage(key) }, onSave = {

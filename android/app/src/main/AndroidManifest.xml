@@ -55,6 +55,11 @@
             </intent-filter>
         </receiver>
         <receiver android:name=".feature.update.data.UpdateInstallReceiver" android:exported="false" />
+        <receiver android:name=".feature.update.data.UpdatedReceiver" android:exported="false">
+            <intent-filter>
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
+            </intent-filter>
+        </receiver>
 
         <!-- Reçoit un type et un identifiant : le reste se lit sur notre serveur. -->
         <service android:name=".feature.notification.data.BeefMessagingService" android:exported="false">
