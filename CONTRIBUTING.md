@@ -35,15 +35,16 @@ Signing in normally requires your own Google client ID. A debug build can open a
    cd android && ./gradlew installDebug && cd ..
    ```
 
-3. Create a user on your local server. This prints an `adb` command:
+3. Fill your local server with a made-up group. This prints an `adb` command:
 
    ```sh
-   docker compose exec -e XDG_CONFIG_HOME=/tmp app php artisan tinker --execute='
-   $user = App\Domain\Accounts\Models\User::firstOrCreate(["google_id" => "local-ana"], ["name" => "Ana", "email" => "ana@example.test"]);
-   echo "adb shell \"am start --activity-clear-task -n mg.beef.app/.DebugStartActivity --es userId $user->id --es token \x27".$user->createToken("android")->plainTextToken."\x27\"\n";'
+   docker compose exec app php artisan beef:demo
    ```
 
-4. Run the printed command. Beef opens as Ana, who can create a group.
+4. Run the printed command. Beef opens as Ana, with three friends, a meal to compare, an outing to answer and a meal that waits
+   for her rating. Rate it to play the reveal.
+
+Run `beef:demo` again whenever you need a new meal to rate or a new outing. It keeps the same group.
 
 Photos need Cloudinary keys and push notifications need Firebase. Without them, the rest still works.
 

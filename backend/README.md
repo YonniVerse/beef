@@ -20,6 +20,7 @@ database and enables the Git hooks. The server then answers at <http://localhost
 | Need | Command |
 |---|---|
 | Start, stop | `make up`, `make down` |
+| Made-up group to try the app | `docker compose exec app php artisan beef:demo` |
 | Tests | `docker compose exec app ./vendor/bin/pest` |
 | Fix code style | `docker compose exec app ./vendor/bin/pint` |
 | New migration | `docker compose exec app php artisan make:migration` |
