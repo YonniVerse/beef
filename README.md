@@ -31,7 +31,15 @@ We always go back to the same restaurants, and we always order the same thing. B
 and what is left to try. After a meal, everyone rates their dishes on their own. You only see the others' ratings once you've
 given yours, so nobody copies.
 
-It started in Diego Suarez, Madagascar, and that's the only city it covers for now.
+## How it started
+
+Two friends and I promised each other we'd go out to eat at least once a month. This year, it finally became a habit.
+
+One evening, a friend said: why don't we rate the dishes? We loved the idea. Then came the very niche dream: to
+eat at every restaurant in Diego Suarez, our city in the north of Madagascar.
+
+I thought we could make an app for that, just for us. That's Beef. We still have a lot of restaurants to go, and Diego is the
+only city in the app for now.
 
 ## An evening with Beef
 
