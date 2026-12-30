@@ -1,48 +1,48 @@
-# Serveur de Beef
+# Beef server
 
-API Laravel 13 et PostgreSQL, avec une page d'administration en React. Le contrat de l'API est dans [`openapi.yaml`](openapi.yaml).
+Laravel 13 API with PostgreSQL, plus an admin page in React. The API contract is in [`openapi.yaml`](openapi.yaml).
 
-Les commandes se lancent depuis la racine du dépôt.
+Run every command from the root of the repository.
 
-## Installer
+## Install
 
-Il faut Docker et Git.
+You need Docker and Git.
 
 ```sh
 make setup
 ```
 
-La commande crée la configuration locale avec un mot de passe aléatoire, construit l'image, installe les dépendances,
-prépare la base et active les hooks Git. Le serveur répond ensuite sur <http://localhost:18000/up>.
+This creates the local configuration with a random password, builds the image, installs the dependencies, prepares the
+database and enables the Git hooks. The server then answers at <http://localhost:18000/up>.
 
-## Au quotidien
+## Day to day
 
-| Besoin | Commande |
+| Need | Command |
 |---|---|
-| Démarrer, arrêter | `make up`, `make down` |
+| Start, stop | `make up`, `make down` |
 | Tests | `docker compose exec app ./vendor/bin/pest` |
-| Corriger le style | `docker compose exec app ./vendor/bin/pint` |
-| Nouvelle migration | `docker compose exec app php artisan make:migration` |
-| Tous les contrôles | `make ci` |
-| Une partie des contrôles | `bin/ci backend`, `bin/ci android`, `bin/ci security` |
+| Fix code style | `docker compose exec app ./vendor/bin/pint` |
+| New migration | `docker compose exec app php artisan make:migration` |
+| All checks | `make ci` |
+| Some of the checks | `bin/ci backend`, `bin/ci android`, `bin/ci security` |
 
-## Base de données
+## Database
 
-Les sauvegardes utilisent le format custom de `pg_dump` et sont chiffrées avec un chiffrement authentifié avant d'être
-écrites. Le fichier est créé avec les droits 600 et un fichier incomplet est supprimé en cas d'échec.
+Backups use the `pg_dump` custom format and are encrypted with authenticated encryption before being written. The file is
+created with 600 permissions, and an incomplete file is deleted if the backup fails.
 
 ```sh
 read -r -s BACKUP_PASSPHRASE
 export BACKUP_PASSPHRASE
 ```
 
-Sauvegarder la base locale du projet :
+Back up the project's local database:
 
 ```sh
 bin/db-backup beef.dump.enc
 ```
 
-Pour sauvegarder une base distante, lire `SOURCE_DATABASE_URL` sans la laisser dans l'historique du shell :
+To back up a remote database, read `SOURCE_DATABASE_URL` without leaving it in the shell history:
 
 ```sh
 read -r -s SOURCE_DATABASE_URL
@@ -50,20 +50,20 @@ export SOURCE_DATABASE_URL
 bin/db-backup neon.dump.enc
 ```
 
-Restaurer une sauvegarde dans la base locale du projet uniquement. La commande demande confirmation, sauf avec `--yes` :
+Restore a backup, into the project's local database only. The command asks for confirmation unless you pass `--yes`:
 
 ```sh
 bin/db-restore beef.dump.enc
 bin/db-restore --yes beef.dump.enc
 ```
 
-Un mauvais mot de passe, un fichier tronqué ou modifié est refusé sans modifier la base. La restauration remplace le
-schéma `public` et restaure la sauvegarde en une seule transaction.
+A wrong password, or a truncated or altered file, is rejected without touching the database. Restoring replaces the `public`
+schema and loads the backup in a single transaction.
 
 ## Production
 
-L'image de production est la cible `production` de `backend/Dockerfile`. Elle applique les migrations au démarrage et
-écoute sur le port donné par `PORT`. Elle attend `APP_KEY` (32 octets en base64) et `DB_URL`.
+The production image is the `production` target of `backend/Dockerfile`. It runs the migrations on startup and listens on the
+port given by `PORT`. It expects `APP_KEY` (32 bytes in base64) and `DB_URL`.
 
-`render.yaml` décrit le service gratuit de Render : dans Render, créer un Blueprint à partir du dépôt, puis saisir les secrets
-demandés. Chaque envoi sur `main` est mis en ligne une fois les contrôles GitHub passés.
+`render.yaml` describes the free Render service: in Render, create a Blueprint from the repository, then enter the secrets it
+asks for. Every push to `main` is deployed once the GitHub checks pass.

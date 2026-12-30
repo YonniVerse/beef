@@ -1,14 +1,14 @@
-# Droits et exceptions
+# Rights and exceptions
 
 Copyright (C) 2026 YonniVerse.
 
-Le code de Beef est distribué sous la licence publique générale GNU Affero, version 3 (AGPL-3.0). Le texte complet est dans
-[`LICENSE`](LICENSE). Beef est fourni sans aucune garantie.
+Beef's code is distributed under the GNU Affero General Public License, version 3 (AGPL-3.0). The full text is in
+[`LICENSE`](LICENSE). Beef comes with no warranty.
 
-## Exception pour les bibliothèques Google
+## Exception for Google libraries
 
-L'application Android utilise des bibliothèques Google dont certaines ne sont pas libres, pour la connexion et les
-notifications. La permission suivante s'ajoute à la licence, comme le prévoit sa section 7. Le texte anglais fait foi.
+The Android app uses Google libraries for sign-in and notifications, and some of them are not free software. The following
+permission is added to the license, as its section 7 allows.
 
 > Additional permission under GNU AGPL version 3 section 7
 >
@@ -18,25 +18,23 @@ notifications. La permission suivante s'ajoute à la licence, comme le prévoit 
 > Corresponding Source for a non-source form of such a combination does not need to include the source code of those
 > libraries.
 
-En clair : tu peux distribuer ta version de l'app avec ces bibliothèques, sans devoir fournir leur code source.
+In short: you can distribute your version of the app with these libraries without having to provide their source code.
 
-## Nom et logo
+## Name and logo
 
-La licence porte sur le code. Elle ne donne pas le droit d'utiliser le nom « Beef » ni son logo pour une autre application.
-Si tu distribues ta propre version, donne-lui un autre nom et un autre logo. Tu peux dire qu'elle vient de Beef.
+The license covers the code. It does not give you the right to use the name "Beef" or its logo for another app. If you
+distribute your own version, give it another name and another logo. You may say that it is based on Beef.
 
-## Ce qui vient d'ailleurs
+## Third-party material
 
-Ces éléments gardent leur propre licence :
+These items keep their own license:
 
-- les lieux et le plan de la ville : © les contributeurs d'[OpenStreetMap](https://www.openstreetmap.org/copyright), sous
-  licence ODbL ;
-- la police Hanken Grotesk : [licence OFL](site/src/fonts/OFL.txt) ;
-- la police Noto Sans : [licence OFL](android/app/src/main/assets/licences/NotoSans-OFL.txt) ;
-- les photos de plats : Wikimedia Commons, avec les auteurs et les licences dans
-  [`photos.json`](site/src/data/photos.json) ;
-- les bibliothèques utilisées par le code : la licence de chacune.
+- the places and the city map: © [OpenStreetMap](https://www.openstreetmap.org/copyright) contributors, under the ODbL;
+- the Hanken Grotesk font: [OFL license](site/src/fonts/OFL.txt);
+- the Noto Sans font: [OFL license](android/app/src/main/assets/licences/NotoSans-OFL.txt);
+- the dish photos: Wikimedia Commons, with authors and licenses listed in [`photos.json`](site/src/data/photos.json);
+- the libraries used by the code: each under its own license.
 
 ## Contributions
 
-Une modification proposée au projet est acceptée sous la même licence, avec la même exception.
+Any change submitted to the project is accepted under the same license, with the same exception.
