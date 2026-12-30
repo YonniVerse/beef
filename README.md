@@ -1,5 +1,5 @@
 <p align="center">
-  <img src=".github/readme/bandeau.webp" alt="Beef, rate your restaurants with friends. Three screens of the app." width="100%">
+  <img src=".github/readme/banner.webp" alt="Beef, rate your restaurants with friends. Three screens of the app." width="100%">
 </p>
 
 <p align="center">
@@ -23,51 +23,64 @@
   <a href="https://beefapp.pages.dev/nouveautes/">What's new</a>
   &nbsp;·&nbsp;
   <a href="#run-the-project">Run the project</a>
+  &nbsp;·&nbsp;
+  <a href="CONTRIBUTING.md">Contribute</a>
 </p>
 
-## The idea
+We always go back to the same restaurants, and we always order the same thing. Beef keeps track of what your group has tasted
+and what is left to try. After a meal, everyone rates their dishes on their own. You only see the others' ratings once you've
+given yours, so nobody copies.
 
-We always go back to the same restaurants, and we always order the same thing. Beef keeps track of what your group has already
-tasted and what is left to try. After each meal, everyone rates their dishes on their own. You can't see the others' ratings
-until you've given yours, so nobody copies.
+It started in Diego Suarez, Madagascar, and that's the only city it covers for now.
 
-The first city is Diego Suarez, in Madagascar. The app itself is in French for now, and
-[translations are welcome](https://github.com/YonniVerse/beef/issues/50).
+## An evening with Beef
 
-## What it looks like
+### Nobody knows where to go
 
-<p align="center">
-  <img src=".github/readme/1-notes.webp" alt="A meal rated by two friends who disagree about the pizza" width="32%">
-  <img src=".github/readme/2-budget.webp" alt="A suggestion for 60,000 ariary: two pizzas for three people" width="32%">
-  <img src=".github/readme/3-lieu.webp" alt="A restaurant's menu, with five dishes tasted out of eight" width="32%">
-</p>
-<p align="center">
-  <img src=".github/readme/4-partage.webp" alt="Choosing dishes, with one pizza shared by two people" width="32%">
-  <img src=".github/readme/5-jeu.webp" alt="The taste game, asking whether you like cheese" width="32%">
-  <img src=".github/readme/6-tirage.webp" alt="The random draw, which has picked a restaurant" width="32%">
-</p>
+Say how much you have between you. Beef suggests a place, the dishes and who shares what, based on what each of you likes. Still
+can't decide? Let the random draw pick.
 
-<p align="center"><sub>The restaurants, dishes and people in these images are made up.</sub></p>
+<img src=".github/readme/choose.webp" alt="A suggested restaurant with two pizzas for three people, who shares each one, and the total of 53,000 ariary." width="100%">
 
-## What you can do
+### Two of you split a pizza
 
-| | |
-|---|---|
-| **Meals** | Pick who is at the table, what each person ate, and a photo. A shared dish only counts once. |
-| **Ratings** | Rate each dish, then compare: you see right away who disagrees. |
-| **Menus** | Follow the dishes you've tasted across the whole menu, with prices in ariary. |
-| **Budget** (beta) | Enter an amount and get a place, dishes and a total. "Pas ce soir" (not tonight) moves on to the next one. |
-| **Tastes** (beta) | Say what you love and what you don't eat. Suggestions take it into account. |
-| **Random draw** | Let chance choose among your favorites, places nearby or your own selection. |
-| **Takeaway** | Start a timer when you order to find out how long you wait. |
-| **Memories** | Find your meal photos in an album, and set goals together. |
+Add the meal, tap the faces of the people sharing a dish, and it counts once. No network at the table? Beef sends everything
+later.
 
-You can also record a meal offline. Beef sends it when the network comes back.
+<img src=".github/readme/share.webp" alt="Choosing dishes. The first pizza is shared by Mialy and Toky, and a second one can be shared by tapping a face." width="100%">
 
-## Install
+### Then everyone finds out
 
-1. Download [beef.apk](https://github.com/YonniVerse/beef/releases/latest/download/beef.apk) from your phone. You need Android 8
-   or later.
+Each person rates in secret, and the faces go to their scores one by one. The person who disagrees most with you comes last.
+
+<picture>
+  <source media="(prefers-reduced-motion: reduce)" srcset=".github/readme/reveal-still.webp">
+  <img src=".github/readme/reveal.webp" alt="Four friends sit around a pizza, then each face moves to its rating: one gives 5, two give 4, and Lova gives 2." width="100%">
+</picture>
+
+### There's always something left to taste
+
+Every restaurant keeps its menu, with what your group has tried and what you'd probably like next.
+
+<img src=".github/readme/explore.webp" alt="A restaurant page showing five dishes tasted out of eight, then dishes suggested because the person loves cheese or seafood." width="100%">
+
+### And between two meals
+
+The map shows the places around you, even offline. The calendar keeps your past meals and the next outing. A quick game asks what
+you like, so the suggestions get better.
+
+<img src=".github/readme/more.webp" alt="Three screens: the city map with a restaurant selected, a calendar with a photo on each day the group ate out, and the taste game asking about cheese." width="100%">
+
+You can also keep your photos in an album, set goals together, and time how long a takeaway takes.
+
+<sub>These are real screens with made-up restaurants and people. The app is in French for now, and
+[translations are welcome](https://github.com/YonniVerse/beef/issues/50). Budget and tastes are still in beta.</sub>
+
+## Get the app
+
+Beef is free and runs on Android 8 or later.
+
+1. Download [beef.apk](https://github.com/YonniVerse/beef/releases/latest/download/beef.apk) from your phone.
 2. Open the file and allow your browser to install apps when Android asks.
 3. Sign in with your Google account, then create a group or enter a friend's invitation code.
 
@@ -102,16 +115,16 @@ make setup
 This prepares the configuration, the image and the database. The server then answers at <http://localhost:18000/up>. Backups and
 production are covered in [`backend/README.md`](backend/README.md).
 
-For the app, you need Android SDK 37 and JDK 21. With the server running and a phone plugged in:
+For the app, you need Android SDK 37 and JDK 21. With the server running and an emulator open:
 
 ```sh
 adb reverse tcp:18000 tcp:18000
-cd android && ./gradlew installDebug
+(cd android && ./gradlew installDebug)
+docker compose exec app php artisan beef:demo
 ```
 
-Signing in requires a Google client ID of type Web, set in `android/local.properties` as `beef.googleClientId`. Without it, the
-app compiles but nobody can sign in. The [contributing guide](CONTRIBUTING.md#run-the-app-without-a-google-account) shows how to
-open a local session instead.
+The last command creates a made-up group and prints the line that opens the app as one of its members, without a Google account.
+To sign in for real, set your own Google client ID of type Web in `android/local.properties`, as `beef.googleClientId`.
 
 Before sending a change:
 
@@ -121,12 +134,15 @@ make ci
 
 `bin/ci backend`, `bin/ci android`, `bin/ci site` and `bin/ci security` each run a single part.
 
-## Contribute
+## Come and help
 
-Found a bug or have an idea? Open an [issue](https://github.com/YonniVerse/beef/issues) with your phone model, the app version and
-what happened. For code, [`CONTRIBUTING.md`](CONTRIBUTING.md) covers the setup, the checks and the pull request.
+You don't need to know the whole project. Two good places to start:
 
-Issues and pull requests are in English. Older commits, code comments and the app's text are in French.
+- [Add an outing to the phone's calendar](https://github.com/YonniVerse/beef/issues/45)
+- [Fix a label that gets cut off with large text](https://github.com/YonniVerse/beef/issues/52)
+
+[`CONTRIBUTING.md`](CONTRIBUTING.md) covers the setup, the checks and the pull request. You can also
+[browse the other issues](https://github.com/YonniVerse/beef/issues), report a bug or suggest an idea.
 
 ## Credits
 
