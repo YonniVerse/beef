@@ -4,7 +4,7 @@
     "type": "project",
     "description": "API de Beef, le carnet de repas entre amis.",
     "keywords": [],
-    "license": "MIT",
+    "license": "AGPL-3.0-only",
     "require": {
         "php": "^8.5",
         "firebase/php-jwt": "^7.3",
