@@ -24,6 +24,7 @@ import mg.beef.app.feature.notification.data.readNoticeIds
 import mg.beef.app.feature.order.data.readOrderLink
 import mg.beef.app.feature.session.domain.Invitation
 import mg.beef.app.feature.session.domain.InviteCode
+import mg.beef.app.feature.update.data.clearUpdatedNotice
 import org.maplibre.android.MapLibre
 
 class MainActivity : ComponentActivity() {
@@ -89,6 +90,7 @@ class MainActivity : ComponentActivity() {
     /** À chaque retour dans l'app : ce que les autres ont ajouté arrive. */
     override fun onStart() {
         super.onStart()
+        clearUpdatedNotice()
         val services = (application as BeefApplication).services
         services.syncScheduler.request()
         services.updateManager.checkIfDue()

@@ -955,12 +955,16 @@
     <string name="update_minimum">Cette version de Beef n\'est plus à jour. Installe la %1$s.</string>
     <string name="update_latest">Tu as la dernière version</string>
     <string name="update_install">Mettre à jour</string>
+    <string name="update_will_close">Android ferme Beef pour l\'installer. Rouvre-le ensuite.</string>
+    <string name="update_channel">Mises à jour de Beef</string>
+    <string name="update_done_title">Beef %1$s est installé</string>
+    <string name="update_done_reason">Touche ici pour le rouvrir.</string>
     <string name="update_later">Plus tard</string>
     <string name="update_check">Vérifier maintenant</string>
     <string name="update_checking">Vérification en cours</string>
     <string name="update_downloading">Téléchargement en cours</string>
     <string name="update_confirm">Installer</string>
-    <string name="update_downloading_percent">Téléchargement : %1$d %%</string>
+    <string name="update_downloading_percent">Téléchargement : %1$d\u00A0%%</string>
     <string name="update_check_failed">Impossible de vérifier. Regarde ta connexion et réessaie.</string>
     <string name="update_permission_title">Autoriser la mise à jour de Beef ?</string>
     <string name="update_permission_reason">Android doit autoriser Beef à installer la version téléchargée depuis GitHub. Tu gardes la confirmation finale.</string>

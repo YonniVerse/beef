@@ -12,6 +12,7 @@ import mg.beef.app.feature.update.data.UpdateFetcher
 import mg.beef.app.feature.update.data.UpdateManager
 import mg.beef.app.feature.update.data.UpdateMemory
 import mg.beef.app.feature.update.ui.AboutScreen
+import mg.beef.app.feature.update.ui.LicenseText
 import mg.beef.app.feature.update.ui.UpdateViewModel
 import okhttp3.OkHttpClient
 import org.junit.Assert.assertEquals
@@ -29,7 +30,8 @@ class AboutScreenTest {
     val screen = ScreenRule()
 
     @Test
-    fun `les liens de confidentialite et du code source ouvrent les bonnes pages`() {
+    fun `les liens et les licences ouvrent les bonnes pages`() {
+        val licenses = mutableListOf<LicenseText>()
         val opened = CopyOnWriteArrayList<String>()
         val handler = object : UriHandler {
             override fun openUri(uri: String) {
@@ -42,7 +44,9 @@ class AboutScreenTest {
         )
 
         screen.show {
-            CompositionLocalProvider(LocalUriHandler provides handler) { AboutScreen({}, {}, viewModel = viewModel) }
+            CompositionLocalProvider(LocalUriHandler provides handler) {
+                AboutScreen({}, {}, licenses::add, viewModel = viewModel)
+            }
         }
         screen.scrollTo("Confidentialité")
         screen.tap("Confidentialité")
@@ -50,15 +54,17 @@ class AboutScreenTest {
         screen.tap("Code source")
         screen.scrollTo("Licence AGPL-3.0")
         screen.tap("Licence AGPL-3.0")
+        screen.scrollTo("BSD-2-Clause")
+        screen.tap("BSD-2-Clause")
 
         assertEquals(
             listOf(
                 "https://beefapp.pages.dev/confidentialite/",
-                "https://github.com/YonniVerse/beef",
-                "https://github.com/YonniVerse/beef/blob/main/LICENSE"
+                "https://github.com/YonniVerse/beef"
             ),
             opened
         )
+        assertEquals(listOf(LicenseText.BEEF, LicenseText.MAPLIBRE), licenses)
     }
 }
 
