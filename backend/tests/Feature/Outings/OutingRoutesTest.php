@@ -24,13 +24,20 @@ it('plans an outing once, with or without a place', function (bool $hasPlace): v
     $input = [...$this->input, 'placeId' => $placeId];
 
     $created = $this->postJson('/api/v1/outings', $input)->assertCreated()->assertJsonPath('data.placeId', $placeId)
-        ->assertJsonPath('data.authorId', $this->user->id)->assertJsonPath('data.answers', [])
+        ->assertJsonPath('data.authorId', $this->user->id)->assertJsonPath('data.answers', [['userId' => $this->user->id, 'answer' => 'present']])
         ->assertJsonPath('data.mealId', null);
     $replayed = $this->postJson('/api/v1/outings', $input)->assertOk();
 
     assertMatchesContract($created, 'post', '/outings');
     expect($replayed->json())->toBe($created->json())->and(Outing::count())->toBe(2);
 })->with([true, false]);
+
+it('keeps the answer of its author when the creation is sent again', function (): void {
+    $this->postJson('/api/v1/outings', $this->input)->assertCreated();
+    $this->putJson("/api/v1/outings/{$this->input['id']}/answer", ['answer' => 'absent'])->assertOk();
+
+    $this->postJson('/api/v1/outings', $this->input)->assertOk()->assertJsonPath('data.answers.0.answer', 'absent');
+});
 
 it('allows lunch and dinner on the same day', function (): void {
     foreach (['2030-06-01T12:00:00+03:00', '2030-06-01T19:30:00+03:00'] as $plannedAt) {

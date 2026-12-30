@@ -641,7 +641,7 @@ paths:
         '409': {description: 'order_closed', content: {application/json: {schema: {$ref: '#/components/schemas/Error'}}}}
   /outings:
     post:
-      summary: 'Propose une sortie, rejouable. Une sortie annulée ne revient pas'
+      summary: 'Propose une sortie, rejouable. Son auteur y est noté présent. Une sortie annulée ne revient pas'
       requestBody: {required: true, content: {application/json: {schema: {type: object, additionalProperties: false, required: [id, plannedAt], properties: {id: {type: string, format: uuid}, plannedAt: {type: string, format: date-time}, placeId: {type: string, format: uuid, nullable: true}}}}}}
       responses:
         '200': {description: 'Sortie déjà proposée', content: {application/json: {schema: {$ref: '#/components/schemas/OutingEnvelope'}}}}

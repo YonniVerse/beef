@@ -41,9 +41,16 @@ private fun Map<String, PlannedOuting>.with(entry: OutboxEntity, selfId: String)
     }
 }
 
+/** Qui propose vient : le serveur l'enregistre en recevant la sortie, on le montre sans l'attendre. */
 private fun OutboxEntity.toProposal(selfId: String): PlannedOuting {
     val proposal = BeefJson.decodeFromString<NewOutingPayload>(body)
-    return PlannedOuting(proposal.id, selfId, proposal.plannedAt.toEpochMillis().toLocalDateTime(), proposal.placeId)
+    return PlannedOuting(
+        id = proposal.id,
+        authorId = selfId,
+        plannedAt = proposal.plannedAt.toEpochMillis().toLocalDateTime(),
+        placeId = proposal.placeId,
+        answers = mapOf(selfId to OutingAnswer.PRESENT)
+    )
 }
 
 private fun PlannedOuting.changedBy(entry: OutboxEntity): PlannedOuting {
