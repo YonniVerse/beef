@@ -14,6 +14,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
+import mg.beef.app.feature.notification.data.PhoneAlerts
 import mg.beef.app.feature.notification.data.PushNotices
 import mg.beef.app.feature.notification.data.createNoticeChannels
 import mg.beef.app.feature.notification.data.readNoticeIds
@@ -22,8 +23,11 @@ import mg.beef.app.feature.notification.domain.NotificationRepository
 import mg.beef.app.feature.notification.domain.NotificationTarget
 import mg.beef.app.feature.notification.domain.NotificationType
 import mg.beef.app.feature.notification.domain.VisiblePage
+import mg.beef.app.feature.order.MemoryOrders
+import mg.beef.app.feature.order.data.OrderNotices
 import mg.beef.app.feature.profile.domain.NotificationTopic
 import mg.beef.app.feature.session.domain.Session
+import mg.beef.app.feature.update.data.UpdatedReceiver
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -106,6 +110,15 @@ class PushNoticesTest {
         assertEquals(listOf("Un repas attend tes notes", "Ben a ajouté des photos"), lines)
         val intent: Intent = shadowOf(meal.contentIntent).savedIntent
         assertEquals(listOf("n2", "n1"), intent.readNoticeIds())
+    }
+
+    @Test
+    fun `le ménage au démarrage laisse la notification de mise à jour`() {
+        UpdatedReceiver().onReceive(context, Intent(Intent.ACTION_MY_PACKAGE_REPLACED))
+        scope.launch { PushNotices(context, repository, muted, session, visiblePage, isSilent).follow() }
+        runBlocking { OrderNotices(context, MemoryOrders(), PhoneAlerts(context, hasPush = false)) { 0 }.refresh() }
+
+        assertEquals("updates", shown().single().notification.channelId)
     }
 
     @Test
