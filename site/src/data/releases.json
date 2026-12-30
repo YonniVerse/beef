@@ -5,7 +5,10 @@
       "version": "1.5.3",
       "versionCode": 10,
       "date": "2026-12-30",
-      "changes": ["La notification pour rouvrir Beef après une mise à jour reste enfin affichée."]
+      "changes": [
+        "Quand tu proposes une sortie, tu es noté « Je viens » tout de suite.",
+        "La notification pour rouvrir Beef après une mise à jour reste enfin affichée."
+      ]
     },
     {
       "version": "1.5.2",
