@@ -27,18 +27,16 @@
   <a href="CONTRIBUTING.md">Contribute</a>
 </p>
 
-We always go back to the same restaurants, and we always order the same thing. Beef keeps track of what your group has tasted
-and what is left to try. After a meal, everyone rates their dishes on their own. You only see the others' ratings once you've
+Two friends and I promised each other we'd go out to eat at least once a month, and this year it became a habit. One day, while
+we were out, a friend said: why don't we rate the dishes? We loved the idea. Then came the very niche dream: to do every
+restaurant in Diego Suarez, our city in the north of Madagascar. Not just eat there once, but try everything on the menu, rate
+it all and compare.
+
+So I thought, why not make an app for it, one we'd use together? That's Beef. It keeps track of what your group has tasted and
+what is left to try. After a meal, everyone rates their dishes on their own, and you only see the others' ratings once you've
 given yours, so nobody copies.
 
-## How it started
-
-Two friends and I promised each other we'd go out to eat at least once a month, and this year it became a habit.
-
-One day, while we were out, a friend said: why don't we rate the dishes? We loved the idea. Then came the very niche dream: to
-eat at every restaurant in Diego Suarez, our city in the north of Madagascar.
-
-So I thought, why not make an app for it, one we'd use together? That's Beef. Diego is the only city it covers for now.
+Diego Suarez is the only city it covers for now.
 
 ## An evening with Beef
 
