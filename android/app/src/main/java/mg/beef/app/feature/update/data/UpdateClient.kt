@@ -14,7 +14,7 @@ import okhttp3.OkHttpClient
 import okhttp3.Request
 import okhttp3.coroutines.executeAsync
 
-private const val VERSIONS_URL = "https://yonniverse.github.io/beef/versions.json"
+private const val VERSIONS_URL = "https://beefapp.pages.dev/versions.json"
 private const val REPOSITORY = "https://github.com/YonniVerse/beef/releases/download/v"
 fun interface UpdateFetcher {
     suspend fun fetch(): String

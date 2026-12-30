@@ -50,7 +50,7 @@ class AboutScreenTest {
         screen.tap("Code source")
 
         assertEquals(
-            listOf("https://yonniverse.github.io/beef/confidentialite/", "https://github.com/YonniVerse/beef"),
+            listOf("https://beefapp.pages.dev/confidentialite/", "https://github.com/YonniVerse/beef"),
             opened
         )
     }

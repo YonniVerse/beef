@@ -18,7 +18,7 @@ import mg.beef.app.core.ui.DialogChoice
 import mg.beef.app.core.ui.NoticeDialog
 import mg.beef.app.feature.update.domain.Release
 
-private const val SITE_URL = "https://yonniverse.github.io/beef/"
+private const val SITE_URL = "https://beefapp.pages.dev/"
 
 @Composable
 fun rememberUpdateAction(viewModel: UpdateViewModel): (Release) -> Unit {
