@@ -71,6 +71,10 @@ jobs:
               docs/*|AGENTS.md|CLAUDE.md)
                 continue
                 ;;
+              # No build or test reads these, but they are public: still look for secrets.
+              README.md|CONTRIBUTING.md|.github/readme/*|.github/ISSUE_TEMPLATE/*|.github/pull_request_template.md)
+                security=true
+                ;;
               .github/workflows/release.yml|.github/workflows/pages.yml|.github/dependabot.yml|bin/release-*)
                 security=true
                 ;;
