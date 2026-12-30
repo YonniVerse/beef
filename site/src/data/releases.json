@@ -2,6 +2,12 @@
   "minimumVersionCode": 1,
   "releases": [
     {
+      "version": "1.5.3",
+      "versionCode": 10,
+      "date": "2026-12-30",
+      "changes": ["La notification pour rouvrir Beef après une mise à jour reste enfin affichée."]
+    },
+    {
       "version": "1.5.2",
       "versionCode": 9,
       "date": "2026-12-30",
