@@ -64,7 +64,14 @@ Every restaurant keeps its menu, with what your group has tried and what you'd p
 
 <img src=".github/readme/explore.webp" alt="A restaurant page showing five dishes tasted out of eight, then dishes suggested because the person loves cheese or seafood." width="100%">
 
-You can also plan outings, keep your meal photos in an album, set goals together, and time how long a takeaway takes.
+### And between two meals
+
+The map shows the places around you, even offline. The calendar keeps your past meals and the next outing. A quick game asks what
+you like, so the suggestions get better.
+
+<img src=".github/readme/more.webp" alt="Three screens: the city map with a restaurant selected, a calendar with a photo on each day the group ate out, and the taste game asking about cheese." width="100%">
+
+You can also keep your photos in an album, set goals together, and time how long a takeaway takes.
 
 <sub>These are real screens with made-up restaurants and people. The app is in French for now, and
 [translations are welcome](https://github.com/YonniVerse/beef/issues/50). Budget and tastes are still in beta.</sub>
