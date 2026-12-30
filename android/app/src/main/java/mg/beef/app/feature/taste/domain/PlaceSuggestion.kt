@@ -5,21 +5,37 @@ import mg.beef.app.feature.menu.domain.DishSize
 import mg.beef.app.feature.place.domain.GeoPoint
 import mg.beef.app.feature.place.domain.Place
 
-/** En ariary. [isPerPerson] : chacun paie sa part, et aucun plat ne dépasse ce montant. */
+/** En ariary. [isPerPerson] : chacun paie sa part, et le plat d'une personne ne dépasse pas ce montant. */
 data class Budget(val ariary: Long, val isPerPerson: Boolean = false) {
     fun totalFor(personCount: Int): Long = if (isPerPerson) ariary * personCount else ariary
 }
 
-/** Sans [budget], les prix ne comptent pas : c'est la demande du tirage. Sans [here], la distance non plus. */
+/**
+ * Sans [budget], les prix ne comptent pas : c'est la demande du tirage. Sans [here], la distance non plus.
+ * [isShared] : des pizzas à partager là où il y en a, au lieu d'un plat chacun.
+ */
 data class PlaceRequest(
     val personIds: List<String>,
     val budget: Budget? = null,
     val here: GeoPoint? = null,
-    val hasBars: Boolean = false
+    val hasBars: Boolean = false,
+    val isShared: Boolean = false
 )
 
-/** Plat proposé à une personne. [hasDoubt] : la carte ne dit pas s'il contient ce qu'elle ne mange jamais. */
-data class DishPick(val personId: String, val dish: Dish, val size: DishSize, val isNew: Boolean, val hasDoubt: Boolean)
+/**
+ * Un plat à commander et ceux qui le mangent. [doubtIds] : la carte ne dit pas s'il contient ce que ces personnes ne
+ * mangent jamais, détaillé dans [doubts].
+ */
+data class SuggestedPlate(
+    val dish: Dish,
+    val size: DishSize,
+    val personIds: List<String>,
+    val newForIds: List<String> = emptyList(),
+    val doubtIds: List<String> = emptyList(),
+    val doubts: List<TasteFamily> = emptyList()
+) {
+    val isShared: Boolean get() = personIds.size > 1
+}
 
 /** [isExact] à faux : un prix manque, ce total est un « au moins ». */
 data class PlanTotal(val ariary: Long, val isExact: Boolean)
@@ -39,10 +55,10 @@ sealed interface SuggestionReason {
     data class UnderBudget(val leftAriary: Long) : SuggestionReason
 }
 
-/** [picks] est vide pour un lieu dont on n'a pas la carte. [score] sert au classement et au tirage, pas à l'écran. */
+/** [plates] est vide pour un lieu dont on n'a pas la carte. [score] sert au classement et au tirage, pas à l'écran. */
 data class PlaceSuggestion(
     val place: Place,
-    val picks: List<DishPick>,
+    val plates: List<SuggestedPlate>,
     val total: PlanTotal,
     val score: Double,
     val reasons: List<SuggestionReason>

@@ -89,7 +89,7 @@ class TasteEngineTest {
         val found = placesFor(never, request, place("porc", ham), place("mixte", ham, fish))
 
         assertEquals(listOf("mixte"), found.fitting.map { it.place.id })
-        assertEquals("Diego", found.fitting.single().picks.first { it.personId == ANA }.dish.name)
+        assertEquals("Diego", found.fitting.single().plates.first { it.personIds == listOf(ANA) }.dish.name)
     }
 
     @Test
@@ -104,7 +104,7 @@ class TasteEngineTest {
         val places = arrayOf(place("fromage", cheese), place("mer", fish), place("deux", cheese, fish))
         val found = placesFor(opposed, request, *places)
         assertEquals("deux", found.fitting.first().place.id)
-        assertEquals(listOf("3 Formaggi", "Diego"), found.fitting.first().picks.map { it.dish.name })
+        assertEquals(listOf("3 Formaggi", "Diego"), found.fitting.first().plates.map { it.dish.name })
     }
 
     @Test
@@ -172,7 +172,7 @@ class TasteEngineTest {
         val love = answers(Triple(ANA, TasteFamily.SWEET, LOVE), Triple(BEN, TasteFamily.FISH, NEVER))
         val flan = dish("Flan", category = DishCategory.DESSERT)
         val found = placesFor(love, PlaceRequest(listOf(ANA, BEN)), place("p", flan, fish)).fitting.single()
-        assertEquals(listOf("Diego", "Flan"), found.picks.map { it.dish.name })
+        assertEquals(listOf("Diego", "Flan"), found.plates.map { it.dish.name })
     }
 
     @Test
@@ -180,7 +180,7 @@ class TasteEngineTest {
         assertTrue(placesFor(TasteMemory(), PlaceRequest(emptyList()), place("p", cheese)).fitting.isEmpty())
         assertTrue(namesFor(TasteMemory()).isEmpty())
         val unknown = placesFor(TasteMemory(), PlaceRequest(Friends), place("sans carte")).fitting.single()
-        assertTrue(unknown.picks.isEmpty())
+        assertTrue(unknown.plates.isEmpty())
         assertFalse(unknown.total.isExact)
     }
 
@@ -192,6 +192,6 @@ class TasteEngineTest {
         val found = placesFor(memory, PlaceRequest(listOf(ANA)), place("p", gone, ham))
 
         assertEquals(listOf(ham), dishes.map { it.dish })
-        assertEquals(listOf(ham), found.fitting.single().picks.map { it.dish })
+        assertEquals(listOf(ham), found.fitting.single().plates.map { it.dish })
     }
 }

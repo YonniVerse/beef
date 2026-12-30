@@ -22,7 +22,7 @@ import org.junit.Test
 
 class GroupBudgetTest {
     private fun option(price: Long, liking: Double) = dish("$price", price).let {
-        MealOption(it, it.sizes.first(), DishAppeal(liking, isNew = true, hasDoubt = false), liking)
+        MealOption(it, it.sizes.first(), DishAppeal(liking, isNew = true), liking)
     }
 
     private fun suggest(budget: Budget, vararg places: Place) =
@@ -84,7 +84,7 @@ class GroupBudgetTest {
         val love = answers(Triple(ANA, TasteFamily.CHEESE, TasteAnswer.LOVE))
         val grill = place("grill", dish("Riz", 5_000), dish("Raclette", 30_000))
         fun picksFor(budget: Budget) = TasteEngine(love, NOW)
-            .suggestPlaces(listOf(grill), PlaceRequest(Friends, budget)).fitting.single().picks.map { it.dish.name }
+            .suggestPlaces(listOf(grill), PlaceRequest(Friends, budget)).fitting.single().plates.map { it.dish.name }
 
         assertEquals(listOf("Raclette", "Riz", "Riz"), picksFor(Budget(60_000)))
         assertEquals(listOf("Riz", "Riz", "Riz"), picksFor(Budget(20_000, isPerPerson = true)))
@@ -94,7 +94,7 @@ class GroupBudgetTest {
     fun `la grande taille sort seulement si le budget la permet`() {
         val pizza = pizza("Pizza poulet").copy(sizes = listOf(DishSize("Moyenne", 15_000), DishSize("GM", 18_000)))
         fun sizesFor(budget: Long) =
-            suggest(Budget(budget), place("grill", pizza)).fitting.single().picks.mapNotNull { it.size.label }.sorted()
+            suggest(Budget(budget), place("grill", pizza)).fitting.single().plates.mapNotNull { it.size.label }.sorted()
 
         assertEquals(listOf("GM", "GM", "GM"), sizesFor(60_000))
         assertEquals(listOf("GM", "Moyenne", "Moyenne"), sizesFor(50_000))
@@ -111,7 +111,7 @@ class GroupBudgetTest {
         assertEquals(listOf("connu"), found.fitting.map { it.place.id })
         assertEquals(setOf("sans prix", "trop cher", "sans carte"), found.toCheck.map { it.place.id }.toSet())
         assertTrue(found.toCheck.none { it.total.isExact })
-        assertTrue(found.toCheck.single { it.place.id == "sans carte" }.picks.isEmpty())
+        assertTrue(found.toCheck.single { it.place.id == "sans carte" }.plates.isEmpty())
     }
 
     @Test

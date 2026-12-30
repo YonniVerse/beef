@@ -208,7 +208,8 @@ private fun mapActions(
         onFilter = choose::filter,
         onAddPlace = onAdd,
         onAround = { pages.add(AroundKey()) },
-        onDraw = { pages.add(DrawKey) }
+        onDraw = { pages.add(DrawKey) },
+        onBudget = { pages.add(BudgetKey) }
     ),
     top = TopActions(
         onOpenCrew = { pages.add(CrewKey) },

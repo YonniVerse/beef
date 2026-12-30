@@ -57,7 +57,8 @@ class HomeStage(private val screen: ScreenRule) {
             onFilter = { choose = choose.copy(filter = it) },
             onAddPlace = { events += "ajout $it" },
             onAround = { events += "autour" },
-            onDraw = { events += "hasard" }
+            onDraw = { events += "hasard" },
+            onBudget = { events += "budget" }
         ),
         top = TopActions(onOpenCrew = { events += "bande" }, onOpenNotifications = { events += "cloche" })
     )
