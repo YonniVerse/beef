@@ -10,9 +10,9 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import mg.beef.app.R
 import mg.beef.app.core.ui.BeefText
+import mg.beef.app.core.ui.ColorPair
 import mg.beef.app.core.ui.GainedPart
 import mg.beef.app.core.ui.ProgressBar
-import mg.beef.app.core.ui.TintedPage
 import mg.beef.app.feature.meal.domain.MealGain
 
 /** « 3 nouveaux plats, 43 sur 112 », et la part gagnée à la fin de la barre. */
@@ -31,12 +31,12 @@ fun GainLine(gain: MealGain, modifier: Modifier = Modifier) {
         )
     }
     Column(modifier, verticalArrangement = Arrangement.spacedBy(10.dp)) {
-        Text(sentence, color = TintedPage.text, style = BeefText.action)
+        Text(sentence, style = BeefText.action)
         ProgressBar(
             fraction = gain.share,
-            color = TintedPage.text,
-            track = TintedPage.track,
-            gained = GainedPart(gain.newShare, TintedPage.gained)
+            color = ColorPair.BODY.foreground,
+            track = ColorPair.PROGRESS.background,
+            gained = GainedPart(gain.newShare, ColorPair.PROGRESS.foreground)
         )
     }
 }

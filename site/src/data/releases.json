@@ -2,6 +2,16 @@
   "minimumVersionCode": 1,
   "releases": [
     {
+      "version": "1.6.0",
+      "versionCode": 11,
+      "date": "2026-12-30",
+      "changes": [
+        "La révélation se joue autour de la table : chacun rejoint sa note, et le plus éloigné arrive en dernier.",
+        "La page d'une sortie montre qui est à table, qui hésite et qui n'a pas encore répondu.",
+        "Une phrase dit d'un coup qui vient et qui on attend."
+      ]
+    },
+    {
       "version": "1.5.3",
       "versionCode": 10,
       "date": "2026-12-30",

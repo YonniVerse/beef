@@ -90,7 +90,7 @@ class OutingPagesTest {
         showOuting(outing)
 
         assertTrue(screen.texts().toString(), "Proposée par Ben" in screen.texts())
-        assertEquals("Seule Ana doit répondre", 1, screen.texts().count { it == "N'a pas encore répondu" })
+        assertEquals("Seule Ana doit répondre", "On attend ta réponse.", screen.texts().single { "attend" in it })
     }
 
     @Test
@@ -98,17 +98,22 @@ class OutingPagesTest {
         showOuting(outing.copy(authorId = "ana", answers = mapOf("ana" to OutingAnswer.MAYBE)))
 
         assertTrue(screen.texts().toString(), "Proposée par toi" in screen.texts())
-        assertEquals("Le choix et ma ligne", 2, screen.texts().count { it == "Peut-être" })
+        assertTrue(screen.texts().toString(), screen.texts().any { "Tu hésites." in it })
+        assertTrue(screen.isDescribed("Ana (toi) : Hésite"))
     }
 
     @Test
-    fun `répondre vient avant modifier, qui reste un lien`() {
-        showOuting(outing)
+    fun `ma chaise s'approche de la table quand je viens et recule quand j'hésite`() {
+        fun chairOf(answer: OutingAnswer, state: String): Float {
+            showOuting(outing.copy(answers = mapOf("ana" to answer, "ben" to OutingAnswer.PRESENT)))
+            return screen.boundsOf("Ana (toi) : $state").center.y
+        }
 
-        assertTrue(screen.boundsOf("Je viens").bottom < screen.boundsOf("Modifier la sortie").top)
-        assertTrue("Un lien, pas un bouton large", screen.boundsOf("Modifier la sortie").left < 40 * 2)
-        screen.settle()
-        assertTrue(screen.texts().indexOf("Je viens") < screen.texts().indexOf("Modifier la sortie"))
+        val seated = chairOf(OutingAnswer.PRESENT, "Vient")
+        assertTrue("Ben et toi venez" in screen.texts())
+        assertTrue("Tout le monde a répondu." in screen.texts())
+        assertTrue(seated < chairOf(OutingAnswer.MAYBE, "Hésite"))
+        assertTrue("Ben vient" in screen.texts())
     }
 
     @Test
@@ -119,7 +124,7 @@ class OutingPagesTest {
     }
 
     @Test
-    fun `l auteur qui propose voit annuler sans défiler, avant les membres`() {
+    fun `l auteur qui propose voit annuler sans défiler`() {
         val others = (3..8).map { CrewMember("c$it", "Membre $it") }
         val authorCrew = crew.copy(members = members + others)
         val withPhoto = place.copy(photo = "https://exemple.test/p.jpg", largePhoto = "https://exemple.test/g.jpg")
@@ -130,7 +135,6 @@ class OutingPagesTest {
 
         assertTrue(screen.texts().toString(), screen.isShown("Annuler la sortie"))
         assertTrue(screen.boundsOf("Je viens").bottom < screen.boundsOf("Annuler la sortie").top)
-        assertTrue(screen.boundsOf("Annuler la sortie").bottom < screen.boundsOf("Membre 3").top)
     }
 
     @Test

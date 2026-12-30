@@ -2,6 +2,7 @@ package mg.beef.app.feature.meal
 
 import java.time.LocalDateTime
 import mg.beef.app.feature.meal.domain.Criterion
+import mg.beef.app.feature.meal.domain.Landing
 import mg.beef.app.feature.meal.domain.Meal
 import mg.beef.app.feature.meal.domain.MealDish
 import mg.beef.app.feature.meal.domain.MealMode
@@ -12,6 +13,7 @@ import mg.beef.app.feature.meal.domain.Mood
 import mg.beef.app.feature.meal.domain.RatingDraft
 import mg.beef.app.feature.meal.domain.Verdict
 import mg.beef.app.feature.meal.domain.canCorrectRating
+import mg.beef.app.feature.meal.domain.landings
 import mg.beef.app.feature.meal.domain.toReveal
 import mg.beef.app.feature.meal.domain.verdict
 import org.junit.Assert.assertEquals
@@ -94,14 +96,26 @@ class MealTest {
     }
 
     @Test
-    fun `la révélation finit par ma carte et donne la moyenne des personnes`() {
+    fun `la révélation part de ma note, finit par l'avis le plus éloigné et donne la moyenne`() {
         val ratings = listOf(ratingOf("ana", 4, 3), ratingOf("ben", 5), ratingOf("chloé", 3))
 
         val reveal = meal.copy(ratings = ratings).toReveal()
 
-        assertEquals(listOf("ben" to 5.0, "chloé" to 3.0, "ana" to 3.5), reveal.cards.map { it.userId to it.score })
+        assertEquals(listOf("ana" to 3.5, "chloé" to 3.0, "ben" to 5.0), reveal.cards.map { it.userId to it.score })
         assertEquals(11.5 / 3, reveal.average ?: 0.0, 0.001)
         assertEquals("ben", reveal.favorite?.userId)
+    }
+
+    @Test
+    fun `une même note rassemble, et un avis à part se remarque`() {
+        val apart = meal.copy(ratings = listOf(ratingOf("ana", 5), ratingOf("ben", 2), ratingOf("chloé", 5))).toReveal()
+
+        assertEquals(listOf(Landing(5, 0, 2), Landing(5, 1, 2), Landing(2, 0, 1)), apart.landings())
+        assertEquals("ben", apart.outsider?.userId)
+        val spread = meal.copy(ratings = listOf(ratingOf("ana", 5), ratingOf("ben", 1), ratingOf("chloé", 3)))
+        assertNull("Personne n'est du même avis", spread.toReveal().outsider)
+        val two = listOf(ratingOf("ana", 5), ratingOf("ben", 1))
+        assertNull("À deux, aucun n'est à part", meal.copy(ratings = two).toReveal().outsider)
     }
 
     @Test

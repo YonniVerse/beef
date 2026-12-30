@@ -19,6 +19,9 @@ import mg.beef.app.core.ui.tick
 private const val FIRST_CARD_MILLIS = 220L
 private const val BETWEEN_CARDS_MILLIS = 540L
 
+/** L'avis le plus éloigné du mien se fait attendre. */
+private const val BEFORE_LAST_MILLIS = 420L
+
 /** Le silence avant la moyenne est le plus long. */
 private const val BEFORE_AVERAGE_MILLIS = 660L
 
@@ -27,24 +30,24 @@ private const val FRAMES_TO_SETTLE = 3
 enum class RevealPhase { WAITING, RUNNING, DONE }
 
 /**
- * Les cartes se retournent l'une après l'autre, puis la moyenne arrive. Un toucher montre tout.
- * [areKnown] dit, pour chaque carte, si la personne connaît déjà sa note : elle est alors visible dès le début.
+ * Les visages rejoignent leur note l'un après l'autre, puis la moyenne arrive. Un toucher montre tout.
  */
 @Stable
 class RevealTimeline(
     private val scope: CoroutineScope,
     private val haptics: HapticFeedback,
-    areKnown: List<Boolean>,
+    count: Int,
     private val onSeen: () -> Unit
 ) {
     var phase by mutableStateOf(RevealPhase.WAITING)
         private set
 
-    /** De 0, carte cachée, à 1, note visible. */
-    val turns = areKnown.map { Animatable(if (it) 1f else 0f) }
-    private val hiddenTurns = turns.filterIndexed { index, _ -> !areKnown[index] }
+    /** De 0, assis à table, à 1, posé sur sa note. */
+    val turns = List(count) { Animatable(0f) }
     val average = Animatable(0f)
-    val dimming = Animatable(0f)
+
+    /** Arrivée de la ligne des notes. */
+    val axis = Animatable(0f)
     private var running: Job? = null
 
     fun play() {
@@ -55,10 +58,11 @@ class RevealTimeline(
         if (!BeefMotion.isAllowed()) return finish(BeefMotion.close())
         running = scope.launch {
             letScreenSettle()
-            launch { dimming.animateTo(1f, BeefMotion.surface()) }
+            launch { axis.animateTo(1f, BeefMotion.surface()) }
             delay(FIRST_CARD_MILLIS)
-            hiddenTurns.forEachIndexed { index, turn ->
+            turns.forEachIndexed { index, turn ->
                 if (index > 0) delay(BETWEEN_CARDS_MILLIS)
+                if (index > 0 && index == turns.lastIndex) delay(BEFORE_LAST_MILLIS)
                 haptics.tick()
                 scope.launch { turn.animateTo(1f, BeefMotion.moment()) }
             }
@@ -78,9 +82,9 @@ class RevealTimeline(
         haptics.confirm()
         scope.launch {
             letScreenSettle()
-            hiddenTurns.forEach { launch { it.animateTo(1f, spec) } }
+            turns.forEach { launch { it.animateTo(1f, spec) } }
             launch { average.animateTo(1f, spec) }
-            launch { dimming.animateTo(0f, BeefMotion.surface()) }
+            launch { axis.animateTo(1f, spec) }
         }
     }
 
