@@ -51,7 +51,9 @@ jobs:
           if [[ "$BASE_SHA" =~ ^0+$ ]]; then
             changed_files=$(git ls-files)
           else
-            changed_files=$(git diff --name-only "$BASE_SHA" "$HEAD_SHA")
+            # Three dots: a branch behind main must not count main's changes as its own.
+            # No renames: a file moved out of android/ still counts as an Android change.
+            changed_files=$(git -c core.quotePath=false diff --no-renames --name-only "$BASE_SHA...$HEAD_SHA")
           fi
 
           backend=false
@@ -59,10 +61,11 @@ jobs:
           site=false
           security=false
 
-          # Le cache Gradle de main sert à toutes les branches : une bibliothèque qui change le remplit ici.
-          if is_already_checked && ! grep -qE '^android/(.*\.gradle\.kts|gradle/.*)$' <<< "$changed_files"; then
-            echo "Déjà contrôlé par la demande de fusion."
-            changed_files=""
+          # Already checked by the pull request: only new libraries run again, to fill main's Gradle cache for every branch.
+          # Versions live in android/gradle/, so a new app version alone runs nothing.
+          if is_already_checked; then
+            echo "Already checked by the pull request."
+            changed_files=$(grep '^android/gradle/' <<< "$changed_files" || true)
           fi
 
           while IFS= read -r file; do
@@ -144,7 +147,7 @@ jobs:
           path: |
             ~/.gradle/caches/modules-2
             ~/.gradle/wrapper
-          key: gradle-${{ hashFiles('android/**/*.gradle.kts', 'android/gradle/libs.versions.toml', 'android/gradle/wrapper/gradle-wrapper.properties') }}
+          key: gradle-${{ hashFiles('android/gradle/libs.versions.toml', 'android/gradle/wrapper/gradle-wrapper.properties') }}
           restore-keys: gradle-
       - name: Donner à Gradle toute la machine de GitHub
         run: |
