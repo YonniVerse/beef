@@ -100,7 +100,7 @@ make setup
 ```
 
 This prepares the configuration, the image and the database. The server then answers at <http://localhost:18000/up>. Backups and
-production are covered in [`backend/README.md`](backend/README.md) (in French).
+production are covered in [`backend/README.md`](backend/README.md).
 
 For the app, you need Android SDK 37 and JDK 21. With the server running and a phone plugged in:
 
@@ -139,4 +139,4 @@ Issues and pull requests are in English. Older commits, code comments and the ap
 Beef is free software, under the [AGPL-3.0](LICENSE) license. You can use it, change it and share it. If you distribute your version
 or offer it online, you must provide its code under the same license.
 
-The name and logo are not included. [`NOTICE.md`](NOTICE.md) (in French) has the details and the exception for Google libraries.
+The name and logo are not included. [`NOTICE.md`](NOTICE.md) has the details and the exception for Google libraries.
