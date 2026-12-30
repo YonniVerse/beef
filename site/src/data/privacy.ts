@@ -10,7 +10,7 @@ export const privacy = {
             body: [
                 "Quand tu te connectes, Google donne à Beef ton nom, ton adresse électronique, l'adresse de ta photo de profil et un identifiant de compte. Ils servent à te reconnaître et à te montrer à ton groupe. Beef ne reçoit jamais ton mot de passe.",
                 "Le serveur garde aussi ce que tu saisis : tes repas, tes notes, tes commentaires, tes photos, tes favoris, tes goûts si tu les indiques, tes sorties, et les lieux ou les plats que tu ajoutes. Si tu reçois les notifications du téléphone, il garde l'identifiant de cet appareil.",
-                "Tes goûts servent à proposer des lieux et des plats. Le calcul se fait sur le téléphone, et Beef ne demande jamais pourquoi tu ne manges pas quelque chose.",
+                'Tes goûts servent à proposer des lieux et des plats. Le calcul se fait sur le téléphone, et Beef ne demande jamais pourquoi tu ne manges pas quelque chose.',
             ],
         },
         {
