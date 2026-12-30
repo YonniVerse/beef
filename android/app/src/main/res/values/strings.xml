@@ -946,7 +946,11 @@
     <string name="about_links">Liens</string>
     <string name="about_privacy">Confidentialité</string>
     <string name="about_source">Code source</string>
-    <string name="about_credits">Crédits et licences</string>
+    <string name="about_license">Licence de Beef</string>
+    <string name="about_license_body">Beef est un logiciel libre, fourni sans garantie. Tu peux lire son code, le modifier et le partager, à condition de garder la même licence.</string>
+    <string name="about_license_link">Licence AGPL-3.0</string>
+    <string name="about_copyright">© 2026 YonniVerse</string>
+    <string name="about_credits">Ce que Beef utilise</string>
     <string name="update_available">Beef %1$s est disponible</string>
     <string name="update_minimum">Cette version de Beef n\'est plus à jour. Installe la %1$s.</string>
     <string name="update_latest">Tu as la dernière version</string>
