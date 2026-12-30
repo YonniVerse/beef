@@ -485,7 +485,6 @@
         <item>Bon prix</item>
         <item>Très bon prix</item>
     </string-array>
-    <string name="score_missing">Pas noté</string>
     <string name="ratings_comments_title">Les commentaires</string>
     <string name="ratings_line">%1$s %2$d</string>
     <string name="ratings_missing">Pas noté : %1$s</string>
