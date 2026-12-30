@@ -24,15 +24,17 @@ class IconActionsTest {
     val screen = ScreenRule()
 
     @Test
-    fun `autour de moi et tirer au sort gardent leurs libelles et leurs actions`() {
+    fun `les façons de choisir gardent leurs libelles et leurs actions`() {
         var aroundCount = 0
         var drawCount = 0
-        screen.show { OtherWays({ aroundCount++ }, { drawCount++ }) }
+        var budgetCount = 0
+        screen.show { OtherWays({ aroundCount++ }, { drawCount++ }, { budgetCount++ }) }
 
         screen.tap("Autour de moi")
         screen.tap("Au hasard")
+        screen.tap("Avec un budget")
 
-        assertEquals(1 to 1, aroundCount to drawCount)
+        assertEquals(listOf(1, 1, 1), listOf(aroundCount, drawCount, budgetCount))
     }
 
     @Test

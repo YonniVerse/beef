@@ -7,7 +7,7 @@ internal class ExplainedDish(val person: PersonTaste, val families: Set<TasteFam
 internal fun List<ExplainedDish>.findLovedFamily(): SuggestionReason.LovedFamily? = TasteFamily.entries
     .map { family ->
         val fans = filter { family in it.families && family in it.person.lovedFamilies }
-        SuggestionReason.LovedFamily(family, fans.map { it.person.id })
+        SuggestionReason.LovedFamily(family, fans.map { it.person.id }.distinct())
     }
     .filter { it.personIds.isNotEmpty() }
     .maxByOrNull { it.personIds.size }

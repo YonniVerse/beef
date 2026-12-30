@@ -62,7 +62,8 @@ class PlacesPanelActions(
     val onFilter: (PlaceFilter) -> Unit,
     val onAddPlace: (String) -> Unit,
     val onAround: () -> Unit,
-    val onDraw: () -> Unit
+    val onDraw: () -> Unit,
+    val onBudget: () -> Unit
 )
 
 /** Les lieux sur le plan : un panneau que l'on tire ou, téléphone couché, une colonne toujours ouverte. */

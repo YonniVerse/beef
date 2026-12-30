@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
@@ -104,12 +105,16 @@ fun NothingFound(typed: String, filter: PlaceFilter, onFilter: (PlaceFilter) -> 
 fun placeCount(count: Int): String =
     if (count == 0) stringResource(R.string.place_none) else pluralStringResource(R.plurals.place_count, count, count)
 
-/** Choisir sans chercher : autour de soi, ou en laissant faire le hasard. */
+/** Choisir sans chercher : selon une somme, autour de soi, ou en laissant faire le hasard. */
 @Composable
-fun OtherWays(onAround: () -> Unit, onDraw: () -> Unit, modifier: Modifier = Modifier) {
-    Row(horizontalArrangement = Arrangement.spacedBy(10.dp), modifier = modifier.padding(bottom = 12.dp)) {
-        QuietAction(stringResource(R.string.around_title), onAround, Modifier.weight(1f))
-        QuietAction(stringResource(R.string.draw_action), onDraw, Modifier.weight(1f))
+fun OtherWays(onAround: () -> Unit, onDraw: () -> Unit, onBudget: () -> Unit, modifier: Modifier = Modifier) {
+    val gap = Arrangement.spacedBy(10.dp)
+    Column(modifier.padding(bottom = 12.dp), gap) {
+        QuietAction(stringResource(R.string.budget_action), onBudget, Modifier.fillMaxWidth())
+        Row(horizontalArrangement = gap) {
+            QuietAction(stringResource(R.string.around_title), onAround, Modifier.weight(1f))
+            QuietAction(stringResource(R.string.draw_action), onDraw, Modifier.weight(1f))
+        }
     }
 }
 

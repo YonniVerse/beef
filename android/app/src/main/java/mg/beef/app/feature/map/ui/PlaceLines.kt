@@ -41,7 +41,7 @@ class PlaceLines(
     /** La liste vide propose déjà d'ajouter le nom cherché. */
     val offersNamedPlace: Boolean get() = found.isEmpty() && isNamed
 
-    /** Rang des filtres, où commence la liste entière : après les idées, leurs titres et les deux boutons. */
+    /** Rang des filtres, où commence la liste entière : après les idées, leurs titres et les boutons. */
     val allIndex: Int
         get() = if (isBrowsing) ideas.toResume.size + titled(ideas.toStart) + titled(ideas.wanted) + 1 else 0
 
@@ -72,7 +72,7 @@ fun PlaceLinesList(
         if (lines.isBrowsing) {
             ideas(lines.ideas, content, actions)
             item(key = "ways", contentType = "ways") {
-                OtherWays(actions.onAround, actions.onDraw, Modifier.padding(top = 18.dp))
+                OtherWays(actions.onAround, actions.onDraw, actions.onBudget, Modifier.padding(top = 18.dp))
             }
         }
         item(key = "filters", contentType = "filters") { FilterChips(content.filter, actions.onFilter) }

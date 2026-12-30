@@ -46,7 +46,8 @@ class PlacesPanelTest {
         onFilter = { content = content.copy(filter = it) },
         onAddPlace = { events += "ajout $it" },
         onAround = { events += "autour" },
-        onDraw = { events += "hasard" }
+        onDraw = { events += "hasard" },
+        onBudget = { events += "budget" }
     )
     private val peekActions = PeekActions(
         onOpen = { place, _ -> events += "lieu ${place.id}" },
@@ -171,6 +172,25 @@ class PlacesPanelTest {
         screen.tap("Chez Tovo")
 
         assertEquals(listOf("lieu tovo"), events)
+    }
+
+    @Test
+    @Config(qualifiers = "w360dp-h740dp-mdpi")
+    fun `les trois façons de choisir tiennent dans l'écran, même en très grand texte`() {
+        content = content.copy(places = PanelSamples.places.take(1))
+        listOf(1f, 2f).forEach { scale ->
+            RuntimeEnvironment.setFontScale(scale)
+            show()
+            if (state.stop == PanelStop.SUMMARY) screen.tap("Liste")
+            if (state.stop == PanelStop.HALF) screen.tap("Tout voir")
+            screen.scrollTo("Avec un budget")
+            listOf("Autour de moi", "Au hasard", "Avec un budget").forEach { text ->
+                val bounds = screen.boundsOf(text)
+                assertTrue("$text à $scale : $bounds", bounds.left >= 20f && bounds.right <= 340f)
+            }
+            screen.tap("Avec un budget")
+        }
+        assertEquals(listOf("budget", "budget"), events)
     }
 
     @Test

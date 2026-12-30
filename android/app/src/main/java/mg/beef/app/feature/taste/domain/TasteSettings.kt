@@ -62,6 +62,10 @@ internal object TasteSettings {
     const val RECENT_VISIT_COST = 0.2
     const val RECENT_DAYS = 30.0
 
+    /** Après un « Pas ce soir », une fois le lieu de nouveau proposé. */
+    const val SKIP_COST = 0.15
+    const val SKIP_DAYS = 14.0
+
     const val MOST_REASONS = 2
 
     /** Tirage : plus c'est petit, plus les meilleurs lieux sortent. [SMALLEST_CHANCE] reste à tout lieu possible. */
