@@ -3,7 +3,7 @@ import '../styles/base.css';
 import '../styles/theme.css';
 import '../styles/top.css';
 import font from '../fonts/hanken-grotesk.woff2?url';
-import { pathTo } from '../data/paths';
+import { officialUrl, pathTo } from '../data/paths';
 
 interface Props {
     title: string;
@@ -11,7 +11,7 @@ interface Props {
 }
 
 const { title, description } = Astro.props;
-const canonical = new URL(Astro.url.pathname, Astro.site);
+const canonical = officialUrl(Astro.url.pathname);
 ---
 
 <!doctype html>

@@ -18,9 +18,9 @@
 <p align="center">
   <a href="https://github.com/YonniVerse/beef/releases/latest/download/beef.apk"><b>Télécharger l'APK</b></a>
   &nbsp;·&nbsp;
-  <a href="https://yonniverse.github.io/beef/">Site</a>
+  <a href="https://beefapp.pages.dev/">Site</a>
   &nbsp;·&nbsp;
-  <a href="https://yonniverse.github.io/beef/nouveautes/">Nouveautés</a>
+  <a href="https://beefapp.pages.dev/nouveautes/">Nouveautés</a>
   &nbsp;·&nbsp;
   <a href="#lancer-le-projet">Lancer le projet</a>
 </p>
@@ -70,7 +70,7 @@ Un repas s'enregistre aussi sans connexion. Beef l'envoie quand le réseau revie
 2. Ouvre le fichier et autorise ton navigateur à installer des applications quand Android le demande.
 3. Connecte-toi avec ton compte Google, puis crée un groupe ou entre le code d'invitation d'un ami.
 
-L'app prévient quand une nouvelle version sort. La [page de confidentialité](https://yonniverse.github.io/beef/confidentialite/)
+L'app prévient quand une nouvelle version sort. La [page de confidentialité](https://beefapp.pages.dev/confidentialite/)
 dit ce que Beef garde et pourquoi.
 
 ## Comment c'est fait

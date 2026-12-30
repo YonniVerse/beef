@@ -128,5 +128,5 @@ private fun CreditLine(credit: Credit) {
     }
 }
 
-private const val PRIVACY_URL = "https://yonniverse.github.io/beef/confidentialite/"
+private const val PRIVACY_URL = "https://beefapp.pages.dev/confidentialite/"
 private const val SOURCE_URL = "https://github.com/YonniVerse/beef"
