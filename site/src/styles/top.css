@@ -1,0 +1,93 @@
+/* Barre pleine : le texte qui défile passe dessous sans se mélanger aux boutons. */
+.top {
+    position: fixed;
+    z-index: 10;
+    inset: 0 0 auto;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    height: var(--top);
+    padding: 0 var(--gutter);
+    background: var(--paper);
+}
+
+.top-brand {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 48px;
+    margin-right: auto;
+    font-size: 20px;
+    font-weight: 750;
+    letter-spacing: -0.02em;
+    text-decoration: none;
+}
+
+.top-download {
+    display: flex;
+    align-items: center;
+    height: 44px;
+    padding: 0 18px;
+    border-radius: 22px;
+    background: var(--ink);
+    color: var(--paper);
+    font-size: 17px;
+    font-weight: 650;
+    text-decoration: none;
+}
+
+.theme-button {
+    display: grid;
+    place-items: center;
+    width: 48px;
+    height: 48px;
+    border: 0;
+    border-radius: 50%;
+    background: none;
+    color: inherit;
+    cursor: pointer;
+    transition: transform 160ms var(--ease-out);
+}
+
+.theme-button:active {
+    transform: scale(0.94);
+}
+
+.theme-button svg {
+    width: 24px;
+    height: 24px;
+    fill: none;
+    stroke: currentcolor;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+/* L'ouverture a déjà son nom et son bouton : la barre attend qu'elle soit passée, seul le thème reste. */
+.animated .top-brand,
+.animated .top-download {
+    transition:
+        opacity 200ms ease,
+        visibility 200ms;
+}
+
+.animated .top[data-opening] {
+    background: none;
+    color: #fff;
+}
+
+.animated .top[data-opening] .theme-button {
+    background: #1c100cb8;
+}
+
+.animated .top[data-opening] .top-brand,
+.animated .top[data-opening] .top-download {
+    opacity: 0;
+    visibility: hidden;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .theme-button:active {
+        transform: none;
+    }
+}

@@ -1,0 +1,29 @@
+---
+import '../styles/article.css';
+import Mark from '../components/Mark.astro';
+import ThemeButton from '../components/ThemeButton.astro';
+import { texts } from '../data/texts';
+import Document from './Document.astro';
+
+interface Props {
+    title: string;
+    description: string;
+    back: string;
+}
+
+const { title, description, back } = Astro.props;
+---
+
+<Document title={title} description={description}>
+    <header class="top">
+        <a class="top-brand" href={`${import.meta.env.BASE_URL}/`} aria-label={back}>
+            <Mark />
+            {texts.hero.name}
+        </a>
+        <ThemeButton />
+    </header>
+    <main class="article">
+        <h1>{title}</h1>
+        <slot />
+    </main>
+</Document>

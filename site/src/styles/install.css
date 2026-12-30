@@ -36,7 +36,7 @@
     grid-template-columns: 56px 1fr;
     align-items: baseline;
     padding-top: 22px;
-    border-top: 1px solid #c9c9d0;
+    border-top: 1px solid var(--line);
     counter-increment: step;
 }
 
@@ -73,6 +73,17 @@
     font-size: 16px;
 }
 
+.footer-links {
+    display: grid;
+    margin-top: 12px;
+}
+
+.footer-links a {
+    display: inline-block;
+    padding: 10px 0;
+    font-weight: 650;
+}
+
 .footer summary {
     display: inline-block;
     padding: 14px 0;
@@ -82,16 +93,21 @@
     cursor: pointer;
 }
 
-.footer ul {
+.footer details ul {
     margin-top: 12px;
 }
 
-.footer li {
+.footer details li {
     padding: 5px 0;
     overflow-wrap: anywhere;
 }
 
 @media (min-width: 900px) {
+    .footer-links {
+        display: flex;
+        gap: 28px;
+    }
+
     .install {
         padding-top: 140px;
     }

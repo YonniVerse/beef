@@ -8,12 +8,9 @@
 }
 
 :root {
-    --ink: #111113;
-    --muted: #5c5c63;
-    --wash: #f2f2f4;
-    --line: #dedee3;
-    --red: #cf2e14;
+    --coal: #111113;
     --night: #1c100c;
+    --top: 64px;
     --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
     --gutter: clamp(20px, 5vw, 72px);
     /* Moitié de la hauteur : l'écran du téléphone fait deux fois sa largeur. */
@@ -33,7 +30,7 @@ body {
         system-ui,
         sans-serif;
     color: var(--ink);
-    background: #fff;
+    background: var(--paper);
     -webkit-font-smoothing: antialiased;
 }
 
@@ -82,7 +79,7 @@ a {
 :focus-visible {
     outline: 3px solid var(--ink);
     outline-offset: 3px;
-    box-shadow: 0 0 0 3px #fff;
+    box-shadow: 0 0 0 3px var(--paper);
 }
 
 main:focus {
@@ -99,9 +96,9 @@ section {
     overflow: clip;
 }
 
-/* Une section épinglée garde l'écran pendant deux hauteurs au plus. */
+/* Une section épinglée garde l'écran pendant une hauteur, un peu plus quand elle a plusieurs étapes. */
 .animated [data-scene] {
-    height: 300svh;
+    height: 200svh;
 }
 
 .animated .stage {
@@ -118,58 +115,12 @@ section {
     left: 12px;
     padding: 14px 20px;
     border-radius: 26px;
-    background: #fff;
+    background: var(--paper);
     transform: translateY(-200%);
 }
 
 .skip:focus {
     transform: none;
-}
-
-.top {
-    position: fixed;
-    z-index: 10;
-    inset: 0 0 auto;
-    display: flex;
-    justify-content: space-between;
-    padding: 14px var(--gutter);
-    pointer-events: none;
-}
-
-.top a {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    height: 48px;
-    padding: 0 18px;
-    border-radius: 24px;
-    font-size: 17px;
-    font-weight: 650;
-    text-decoration: none;
-    pointer-events: auto;
-}
-
-.top .top-brand {
-    background: #fff;
-    box-shadow: 0 2px 14px #0000001f;
-}
-
-.top .top-download {
-    background: var(--ink);
-    color: #fff;
-    box-shadow: 0 0 0 1.5px #ffffff40;
-}
-
-/* L'ouverture a déjà son bouton : celui du haut attend qu'il soit passé. */
-.animated .top-download {
-    transition:
-        opacity 200ms ease,
-        visibility 200ms;
-}
-
-.animated .top[data-opening] .top-download {
-    opacity: 0;
-    visibility: hidden;
 }
 
 .mark {
@@ -197,20 +148,22 @@ section {
 
 .button-light {
     background: #fff;
-    color: var(--ink);
+    color: var(--coal);
 }
 
 .button-dark {
     background: var(--ink);
-    color: #fff;
+    color: var(--paper);
 }
 
 .phone {
     width: calc(var(--phone) + 16px);
     padding: 8px;
     border-radius: 46px;
-    background: var(--ink);
-    box-shadow: 0 24px 60px #00000038;
+    background: var(--coal);
+    box-shadow:
+        0 0 0 1px var(--phone-edge),
+        0 24px 60px #00000038;
 }
 
 .phone-screen {
@@ -218,7 +171,7 @@ section {
     aspect-ratio: 1 / 2;
     overflow: hidden;
     border-radius: 38px;
-    background: #fff;
+    background: var(--paper);
 }
 
 .bar {

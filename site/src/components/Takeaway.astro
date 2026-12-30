@@ -2,24 +2,30 @@
 import { Picture } from 'astro:assets';
 import { findCapture } from '../data/captures';
 import { texts } from '../data/texts';
-import Capture from './Capture.astro';
-import Phone from './Phone.astro';
 import Photo from './Photo.astro';
+
+const plans = [
+    { name: 'plan', on: 'on-light' },
+    { name: 'plan-nuit', on: 'on-dark' },
+] as const;
 ---
 
 <section class="takeaway" id="emporter" data-scene="takeaway">
     <div class="stage">
         <div class="plan" data-plan>
-            <Picture
-                src={findCapture('plan')}
-                alt={texts.takeaway.map}
-                formats={['avif']}
-                fallbackFormat="webp"
-                quality={50}
-                widths={[1375, 2500, 4000]}
-                sizes="(min-width: 900px) 2500px, 1375px"
-                loading="lazy"
-            />
+            {plans.map(({ name, on }) => (
+                <Picture
+                    src={findCapture(name)}
+                    alt={texts.takeaway.map}
+                    formats={['avif']}
+                    fallbackFormat="webp"
+                    quality={50}
+                    widths={[1375, 2500, 4000]}
+                    sizes="(min-width: 900px) 2500px, 1375px"
+                    loading="lazy"
+                    pictureAttributes={{ class: on }}
+                />
+            ))}
             <div class="pin pin-shop" data-shop>
                 <Photo name="pizza1" decorative widths={[160]} sizes="72px" />
             </div>
@@ -42,8 +48,5 @@ import Photo from './Photo.astro';
                 <strong data-served>{texts.takeaway.served}</strong>
             </p>
         </div>
-        <Phone class="takeaway-phone">
-            <Capture name="repas" alt={texts.takeaway.screen} />
-        </Phone>
     </div>
 </section>

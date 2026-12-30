@@ -1,0 +1,30 @@
+/* Couleurs qui changent avec le thème. Celles de l'ouverture et des notes, toujours sombres, sont dans base.css. */
+:root {
+    color-scheme: light;
+    --paper: #fff;
+    --ink: #111113;
+    --muted: #5c5c63;
+    --wash: #f2f2f4;
+    --line: #cfcfd6;
+    --red: #cf2e14;
+    --sea: #bfdfea;
+    --phone-edge: transparent;
+}
+
+:root[data-theme='dark'] {
+    color-scheme: dark;
+    --paper: #1c100c;
+    --ink: #fdf3f0;
+    --muted: #c9b3ab;
+    --wash: #2a1b16;
+    --line: #553f37;
+    --red: #ff5a3c;
+    --sea: #12303a;
+    --phone-edge: #6b534a;
+}
+
+/* Une image cachée n'est pas téléchargée : chaque visite ne charge que les écrans de son thème. */
+:root:not([data-theme='dark']) .on-dark,
+:root[data-theme='dark'] .on-light {
+    display: none;
+}

@@ -1,0 +1,47 @@
+---
+import '../styles/base.css';
+import '../styles/theme.css';
+import '../styles/top.css';
+import font from '../fonts/hanken-grotesk.woff2?url';
+
+interface Props {
+    title: string;
+    description: string;
+}
+
+const { title, description } = Astro.props;
+const canonical = new URL(Astro.url.pathname, Astro.site);
+---
+
+<!doctype html>
+<html lang="fr">
+    <head>
+        <meta charset="utf-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <title>{title}</title>
+        <meta name="description" content={description} />
+        <link rel="canonical" href={canonical} />
+        <link rel="icon" type="image/svg+xml" href={`${import.meta.env.BASE_URL}/favicon.svg`} />
+        <link rel="preload" href={font} as="font" type="font/woff2" crossorigin />
+        <script is:inline>
+            // Posé avant le premier affichage, sinon la page clignoterait en clair. Sans choix, le téléphone décide.
+            {
+                let chosen = null;
+                try {
+                    chosen = localStorage.getItem('theme');
+                } catch {
+                    // Un navigateur peut interdire cette mémoire : le choix ne dure alors que la visite.
+                }
+                const system = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+                document.documentElement.dataset.theme = chosen === 'dark' || chosen === 'light' ? chosen : system;
+            }
+        </script>
+        <slot name="head" />
+    </head>
+    <body>
+        <slot />
+        <script>
+            import '../scenes/theme';
+        </script>
+    </body>
+</html>

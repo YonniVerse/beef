@@ -1,0 +1,29 @@
+.article {
+    max-width: calc(720px + 2 * var(--gutter));
+    margin-inline: auto;
+    padding: calc(var(--top) + 40px) var(--gutter) 96px;
+}
+
+.article h1 {
+    margin-bottom: 16px;
+    font-size: clamp(36px, 8vw, 56px);
+}
+
+.article h2 {
+    margin: 48px 0 12px;
+    font-size: 26px;
+}
+
+.article section p + p {
+    margin-top: 12px;
+}
+
+.article ul {
+    margin-top: 12px;
+    padding-left: 24px;
+    list-style: disc;
+}
+
+.article li + li {
+    margin-top: 8px;
+}
