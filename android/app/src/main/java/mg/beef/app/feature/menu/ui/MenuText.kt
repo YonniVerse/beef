@@ -33,12 +33,15 @@ fun ariary(amount: Long): String = stringResource(R.string.amount_ariary, format
 @Composable
 fun DishSize.text(): String = listOfNotNull(label, price?.let { ariary(it) }).joinToString()
 
+/** Chaque taille et son prix. Vide si on ne sait rien. */
+@Composable
+fun Dish.prices(): String = sizes.map { it.text() }.filter { it.isNotEmpty() }.joinToString(" ; ")
+
 /** Tailles et prix, puis étiquettes et remarque, sur une ligne de texte. */
 @Composable
 fun Dish.facts(): String {
-    val sizeTexts = sizes.map { it.text() }.filter { it.isNotEmpty() }.joinToString(" ; ")
     val tagTexts = tags.map { stringResource(it.label) }
-    return (listOf(sizeTexts) + tagTexts + note).filter { it.isNotEmpty() }.joinToString(". ")
+    return (listOf(prices()) + tagTexts + note).filter { it.isNotEmpty() }.joinToString(". ")
 }
 
 /** « Prix changé le 3 décembre 2026 » : un prix ancien se vérifie avant de commander. */

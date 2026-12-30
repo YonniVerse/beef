@@ -15,6 +15,11 @@ data class PlaceDraw(val slips: List<Place>) {
 /** [previousId] vient de sortir : il ne ressort pas tout de suite. Rend `null` s'il n'y a rien à tirer. */
 fun List<Place>.draw(previousId: String?, slipCount: Int, random: Random): PlaceDraw? {
     val winner = filter { it.id != previousId }.ifEmpty { this }.randomOrNull(random) ?: return null
+    return drawTo(winner, slipCount, random)
+}
+
+/** Le défilement qui mène à [winner], déjà choisi. */
+fun List<Place>.drawTo(winner: Place, slipCount: Int, random: Random): PlaceDraw {
     val slips = ArrayDeque(listOf(winner))
     while (slips.size < slipCount && size > 1) {
         // Deux fiches voisines identiques donneraient l'impression que le défilement s'est arrêté.

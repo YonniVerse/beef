@@ -54,6 +54,7 @@ fun PlaceMenu(
     tint: Color,
     list: LazyListState,
     edits: PlaceEdits,
+    forYou: ForYou,
     bottom: Dp,
     heading: @Composable () -> Unit,
     footer: @Composable (Modifier) -> Unit,
@@ -72,6 +73,7 @@ fun PlaceMenu(
                 MenuSearch(search, line)
             }
         }
+        if (query.isBlank()) forYouRows(forYou, line, edits.onDish)
         items(rows, key = { it.key }, contentType = { it::class }) { row ->
             when (row) {
                 is MenuRow.Item -> DishRow(row.dish, { edits.onDish(row.dish) }, line)

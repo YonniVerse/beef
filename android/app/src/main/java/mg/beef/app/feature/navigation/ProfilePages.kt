@@ -114,7 +114,12 @@ private fun ProfileEntry(key: ProfileKey, pages: MutableList<NavKey>, context: P
     val isSilent by alerts.isSilent.collectAsStateWithLifecycle()
     val actions = ProfileActions(
         onClose = { pages.closePage(key) },
-        identity = IdentityActions(viewModel::rename, viewModel::changePhoto, viewModel::removePhoto),
+        identity = IdentityActions(
+            viewModel::rename,
+            viewModel::changePhoto,
+            viewModel::removePhoto,
+            onOpenTastes = { pages.add(TastesKey) }
+        ),
         settings = SettingsActions(
             viewModel::switchTopic,
             viewModel::chooseTheme,

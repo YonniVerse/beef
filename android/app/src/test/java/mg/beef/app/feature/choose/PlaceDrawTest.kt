@@ -8,6 +8,7 @@ import mg.beef.app.feature.choose.domain.around
 import mg.beef.app.feature.choose.domain.askedBy
 import mg.beef.app.feature.choose.domain.candidatesOf
 import mg.beef.app.feature.choose.domain.draw
+import mg.beef.app.feature.choose.domain.drawTo
 import mg.beef.app.feature.place.domain.GeoPoint
 import mg.beef.app.feature.place.domain.Place
 import mg.beef.app.feature.place.domain.PlaceType
@@ -84,6 +85,18 @@ class PlaceDrawTest {
             assertEquals(SLIPS, draw.slips.size)
             assertTrue(draw.slips.zipWithNext().none { (left, right) -> left == right })
         }
+    }
+
+    @Test
+    fun `un gagnant déjà choisi finit le défilement, sans se répéter juste avant`() {
+        val winner = places[3]
+        repeat(50) { seed ->
+            val draw = places.drawTo(winner, SLIPS, Random(seed))
+            assertEquals(winner, draw.winner)
+            assertEquals(SLIPS, draw.slips.size)
+            assertTrue(draw.slips.zipWithNext().none { (left, right) -> left == right })
+        }
+        assertEquals(listOf(winner), listOf(winner).drawTo(winner, SLIPS, Random(0)).slips)
     }
 
     @Test

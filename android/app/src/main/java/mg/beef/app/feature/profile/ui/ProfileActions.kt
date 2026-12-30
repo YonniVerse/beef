@@ -15,11 +15,12 @@ class ProfileActions(
     val onOpenSettings: () -> Unit = { }
 )
 
-/** [onPhoto] reçoit la photo choisie et le carré à garder. */
+/** Ce que mon groupe voit de moi. [onPhoto] reçoit la photo choisie et le carré à garder. */
 class IdentityActions(
     val onRename: (PersonName) -> Unit,
     val onPhoto: (photoId: String, PhotoFrame) -> Unit,
-    val onRemovePhoto: () -> Unit
+    val onRemovePhoto: () -> Unit,
+    val onOpenTastes: () -> Unit = { }
 )
 
 class SettingsActions(

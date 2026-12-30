@@ -64,14 +64,14 @@ private fun PageHeader(title: String?, step: PageStep?, onClose: () -> Unit, tra
         verticalAlignment = Alignment.CenterVertically,
         modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 10.dp)
     ) {
-        if (step == null || step.number == 1) {
+        if (step == null || step.number == 1 || step.canStop) {
             RoundButton(R.drawable.ic_close, stringResource(R.string.close_action), onClose)
         } else {
             RoundButton(R.drawable.ic_arrow_left, stringResource(R.string.record_back), onClose)
         }
         Box(Modifier.weight(1f)) {
             // La même marge des deux côtés garde les traits au milieu de l'écran.
-            step?.let { StepBar(it, Modifier.padding(end = 60.dp)) }
+            step?.let { StepBar(it, Modifier.padding(end = if (trailing == null) 60.dp else 0.dp)) }
             title?.let {
                 Text(
                     text = it,
