@@ -16,7 +16,7 @@
     <string name="tastes_remove">Retirer</string>
     <string name="tastes_profile_detail">Ce que tu adores et ce que tu ne manges pas</string>
     <string name="draw_by_taste">Selon vos goûts</string>
-    <string name="draw_by_taste_reason">Ce qui vous plaît sort plus souvent.</string>
+    <string name="draw_by_taste_reason">Bêta. Ce qui vous plaît sort plus souvent.</string>
     <string name="draw_who">Qui vient ?</string>
     <string name="draw_unknown_self">On connaît mal tes goûts. Le jeu prend une minute.</string>
     <string name="draw_unknown_others">On connaît mal les goûts de %1$s. Le jeu prend une minute.</string>

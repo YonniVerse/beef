@@ -110,7 +110,7 @@ class BudgetPageTest {
         show()
         screen.type(AMOUNT, "")
         screen.tap(FIND)
-        assertShown("Vous avez combien ?")
+        assertShown("Vous avez combien ?", "Bêta")
 
         screen.tap(money("20 000"))
         screen.tap(FIND)

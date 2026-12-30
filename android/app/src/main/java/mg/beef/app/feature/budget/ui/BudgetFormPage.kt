@@ -16,12 +16,10 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.semantics.heading
-import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import mg.beef.app.R
 import mg.beef.app.core.ui.BeefButton
-import mg.beef.app.core.ui.BeefText
+import mg.beef.app.core.ui.BetaTitle
 import mg.beef.app.core.ui.ButtonState
 import mg.beef.app.core.ui.ChoiceChip
 import mg.beef.app.core.ui.PageFrame
@@ -55,8 +53,7 @@ fun BudgetFormPage(
         )
     }) {
         Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(horizontal = 20.dp)) {
-            val title = stringResource(R.string.budget_title)
-            Text(title, Modifier.semantics { heading() }, style = BeefText.screenTitle)
+            BetaTitle(stringResource(R.string.budget_title))
             AmountField(viewModel.amount, Modifier.padding(top = 18.dp))
             QuickAmountRow(ariary, viewModel::setAmount, Modifier.padding(top = 14.dp))
             BudgetChoices(uiState.form, viewModel::edit, Modifier.padding(top = 22.dp))
