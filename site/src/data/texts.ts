@@ -83,7 +83,7 @@ export const texts = {
             "Pour prouver un repas sur place ou à emporter, Beef utilise ta position ou une photo. En livraison, une photo suffit et ta position n'est pas envoyée.",
         ],
         sourceTitle: 'Le code',
-        source: 'Beef est fait à Diego Suarez, et son code est public.',
+        source: 'Beef est fait à Diego Suarez. Son code est libre, sous licence AGPL-3.0.',
         sourceLink: 'Lire le code sur GitHub',
     },
     footer: {
