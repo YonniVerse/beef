@@ -33,13 +33,12 @@ given yours, so nobody copies.
 
 ## How it started
 
-Two friends and I promised each other we'd go out to eat at least once a month. This year, it finally became a habit.
+Two friends and I promised each other we'd go out to eat at least once a month, and this year it became a habit.
 
-One evening, a friend said: why don't we rate the dishes? We loved the idea. Then came the very niche dream: to
+One day, while we were out, a friend said: why don't we rate the dishes? We loved the idea. Then came the very niche dream: to
 eat at every restaurant in Diego Suarez, our city in the north of Madagascar.
 
-I thought we could make an app for that, just for us. That's Beef. We still have a lot of restaurants to go, and Diego is the
-only city in the app for now.
+So I thought, why not make an app for it, one we'd use together? That's Beef. Diego is the only city it covers for now.
 
 ## An evening with Beef
 
