@@ -10,6 +10,7 @@ use App\Domain\Crews\Exceptions\CrewNotReady;
 use App\Domain\Notifications\Actions\NotifyMembers;
 use App\Domain\Notifications\Data\CrewEvent;
 use App\Domain\Notifications\Enums\NotificationType;
+use App\Domain\Outings\Enums\Answer;
 use App\Domain\Outings\Models\Outing;
 use App\Domain\Places\Models\Place;
 use Illuminate\Support\Facades\DB;
@@ -44,6 +45,8 @@ final class CreateOuting
             $outing = new Outing([...$details, 'id' => $outingId, 'crew_id' => $crew->id, 'author_id' => $author->id]);
             $this->checkUpcomingLimit->handle($outing);
             $outing->save();
+            // Qui propose vient, sauf s'il répond autre chose ensuite.
+            $outing->answers()->create(['user_id' => $author->id, 'answer' => Answer::Present]);
             $this->notifyMembers->handle(new CrewEvent(NotificationType::OutingProposed, $crew->id, $outing->id, $author->id));
 
             return $outing;

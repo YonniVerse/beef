@@ -14,7 +14,9 @@ import mg.beef.app.MainActivity
 import mg.beef.app.R
 
 private const val CHANNEL = "updates"
-private const val NOTICE_ID = 2
+
+/** 1 est aux commandes, 2 aux nouvelles du groupe : chacun efface au démarrage ce qui porte son numéro. */
+private const val NOTICE_ID = 3
 
 /** Android ferme l'app qu'il remplace et lui interdit de se rouvrir seule : cette notification la rouvre d'un appui. */
 class UpdatedReceiver : BroadcastReceiver() {

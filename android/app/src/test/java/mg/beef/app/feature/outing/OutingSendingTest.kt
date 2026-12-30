@@ -145,6 +145,15 @@ class OutingSendingTest {
     }
 
     @Test
+    fun `je viens à la sortie que je propose, sauf si je réponds autre chose`() {
+        val id = runBlocking { outings.propose(LATER, "p1") }
+        assertEquals(OutingAnswer.PRESENT, answerOf(id))
+
+        runBlocking { outings.answer(id, OutingAnswer.MAYBE) }
+        assertEquals(OutingAnswer.MAYBE, answerOf(id))
+    }
+
+    @Test
     fun `une sortie proposée puis annulée hors ligne ne prévient personne`() {
         val id = runBlocking { outings.propose(LATER, "p1") }
         assertEquals(USER_ID, planned().single { it.id == id }.authorId)

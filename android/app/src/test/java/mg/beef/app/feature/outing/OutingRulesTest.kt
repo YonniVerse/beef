@@ -79,6 +79,5 @@ class OutingRulesTest {
         assertTrue(outingOf("parti").canCancel(crew))
         assertTrue(outingOf("u1").isDue(Today))
         assertFalse(outingOf("u1").isDue(Today.minusDays(1)))
-        assertTrue("Rien n'est coché d'avance", outingOf("u1").answers.isEmpty())
     }
 }
