@@ -12,6 +12,7 @@
   <img src="https://img.shields.io/badge/Android-8%20ou%20plus-2c6a45?logo=android&logoColor=white" alt="Android 8 ou plus récent">
   <img src="https://img.shields.io/badge/Kotlin-Jetpack%20Compose-7a3b82?logo=kotlin&logoColor=white" alt="Kotlin et Jetpack Compose">
   <img src="https://img.shields.io/badge/Laravel-13-c93a1e?logo=laravel&logoColor=white" alt="Laravel 13">
+  <a href="LICENSE"><img src="https://img.shields.io/badge/licence-AGPL--3.0-23508e" alt="Licence AGPL-3.0"></a>
 </p>
 
 <p align="center">
@@ -130,3 +131,10 @@ de l'app et ce qui s'est passé. Pour du code, pars d'une branche, ajoute un tes
 - Police : [Hanken Grotesk](site/src/fonts/OFL.txt), sous licence OFL.
 - Photos de plats : Wikimedia Commons. Les auteurs et les licences sont dans [`photos.json`](site/src/data/photos.json). La pizza
   blanche des images ci-dessus est de David Berkowitz, sous licence [CC BY 2.0](https://creativecommons.org/licenses/by/2.0/).
+
+## Licence
+
+Beef est un logiciel libre, sous licence [AGPL-3.0](LICENSE). Tu peux l'utiliser, le modifier et le partager. Si tu distribues ta
+version ou si tu la proposes en ligne, tu dois donner son code sous la même licence.
+
+Le nom et le logo ne sont pas compris. [`NOTICE.md`](NOTICE.md) donne les détails et l'exception pour les bibliothèques Google.
