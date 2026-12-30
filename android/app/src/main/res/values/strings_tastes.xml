@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <string name="beta_label">Bêta</string>
     <string name="taste_cheese">le fromage</string>
     <string name="taste_pork">le porc</string>
     <string name="taste_beef">le zébu</string>

@@ -141,6 +141,7 @@ class TasteScreensTest {
         val lines = listOf("Tu adores", "Fruits de mer", "Tu n'en manges pas", "Porc")
         assertEquals(lines, screen.texts().filter { it in lines })
         assertFalse("Rien n'est noté bof", "Bof" in screen.texts())
+        assertTrue(screen.isShown("Bêta"))
         assertTrue(screen.isShown("Ton groupe les voit, pour choisir un lieu qui va à tout le monde."))
         screen.tap("Reprendre le jeu")
         assertEquals(1, gameCount)

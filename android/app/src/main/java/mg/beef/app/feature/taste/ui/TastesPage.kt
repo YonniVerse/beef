@@ -22,6 +22,7 @@ import androidx.compose.ui.unit.dp
 import mg.beef.app.R
 import mg.beef.app.core.ui.BeefButton
 import mg.beef.app.core.ui.BeefText
+import mg.beef.app.core.ui.BetaTitle
 import mg.beef.app.core.ui.BottomSheet
 import mg.beef.app.core.ui.ButtonStyle
 import mg.beef.app.core.ui.ColorPair
@@ -58,11 +59,7 @@ fun TastesPage(
                 .padding(bottom = 20.dp),
             verticalArrangement = Arrangement.spacedBy(8.dp)
         ) {
-            Text(
-                text = stringResource(R.string.tastes_title),
-                modifier = Modifier.semantics { heading() },
-                style = BeefText.screenTitle
-            )
+            BetaTitle(stringResource(R.string.tastes_title))
             Text(stringResource(R.string.tastes_shared), color = ColorPair.SECONDARY.foreground)
             if (answers?.isEmpty() == true) {
                 Text(stringResource(R.string.tastes_none), Modifier.padding(top = 20.dp), style = BeefText.action)
