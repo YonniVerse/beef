@@ -2,6 +2,18 @@
   "minimumVersionCode": 1,
   "releases": [
     {
+      "version": "1.5.0",
+      "versionCode": 7,
+      "date": "2026-12-30",
+      "changes": [
+        "Donnez votre budget : Beef vous trouve où manger, avec un plat pour chacun ou des pizzas à partager.",
+        "Chaque proposition dit pourquoi elle vous va. Pas envie ? « Pas ce soir », et une autre arrive.",
+        "Dis ce que tu adores et ce que tu ne manges pas avec le jeu des goûts, à changer quand tu veux dans ton profil.",
+        "Le tirage au hasard peut tenir compte des goûts de chacun.",
+        "La carte d'un lieu te montre d'abord les plats qui devraient te plaire."
+      ]
+    },
+    {
       "version": "1.4.0",
       "versionCode": 6,
       "date": "2026-12-30",
