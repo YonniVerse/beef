@@ -10,10 +10,40 @@
     padding: 84px var(--gutter) 40px;
 }
 
-.choose h2,
+.choose-head,
 .step p {
     width: 100%;
     max-width: 560px;
+}
+
+.amount {
+    display: flex;
+    align-items: baseline;
+    gap: 0.3em;
+    margin-top: 6px;
+    font-size: 22px;
+    font-weight: 650;
+}
+
+.amount b {
+    color: var(--red);
+    font-size: clamp(48px, 7.4vw, 104px);
+    font-weight: 750;
+    line-height: 1.05;
+    letter-spacing: -0.04em;
+    font-variant-numeric: tabular-nums;
+}
+
+.beta {
+    align-self: center;
+    padding: 3px 12px;
+    border-radius: 16px;
+    background: var(--paper);
+    font-size: 15px;
+}
+
+.animated .choose {
+    height: 280svh;
 }
 
 .steps {
@@ -26,10 +56,6 @@
     display: grid;
     gap: 22px;
     justify-items: center;
-}
-
-.reel {
-    display: none;
 }
 
 .animated .steps {
@@ -63,22 +89,6 @@
     box-shadow: none;
 }
 
-.animated .reel {
-    position: absolute;
-    inset: 10% 0 0;
-    display: block;
-    overflow: hidden;
-    background: #fff;
-    clip-path: inset(0 0 29%);
-}
-
-.animated .reel::after {
-    content: '';
-    position: absolute;
-    inset: 71% 0 0;
-    background: #fff;
-}
-
 @media (min-width: 900px) {
     .choose .stage {
         grid-template-columns: minmax(0, 560px) auto;
@@ -99,10 +109,14 @@
         grid-template-columns: repeat(3, 1fr);
     }
 
-    .choose h2 {
+    .choose-head {
         grid-column: 1 / -1;
         max-width: none;
         text-align: center;
+    }
+
+    .amount {
+        justify-content: center;
     }
 
     .step p {
@@ -115,10 +129,14 @@
         row-gap: 24px;
     }
 
-    .animated .choose h2 {
+    .animated .choose-head {
         grid-area: 1 / 1;
         align-self: end;
         text-align: left;
+    }
+
+    .animated .amount {
+        justify-content: flex-start;
     }
 
     .animated .choose .steps {

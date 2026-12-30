@@ -1,7 +1,18 @@
 import type { ImageMetadata } from 'astro';
 
 export type CaptureKey =
-    'carte' | 'favoris' | 'tirage' | 'tirage-bande' | 'repas' | 'menu-avant' | 'menu-apres' | 'plan';
+    | 'repas'
+    | 'repas-nuit'
+    | 'somme'
+    | 'somme-nuit'
+    | 'budget'
+    | 'budget-nuit'
+    | 'tirage'
+    | 'tirage-nuit'
+    | 'menu-avant'
+    | 'menu-apres'
+    | 'plan'
+    | 'plan-nuit';
 
 const files = import.meta.glob<{ default: ImageMetadata }>('../captures/*.webp', { eager: true });
 
@@ -12,7 +23,4 @@ export function findCapture(key: CaptureKey): ImageMetadata {
 }
 
 /** Repères dans la longue capture du menu, en part de sa hauteur. À remesurer si la capture change. */
-export const menuRows = { count: 12, first: 296 / 1332, height: 84 / 1332 };
-
-/** Dernière fiche de la bande du tirage : sa hauteur et sa place dans l'écran, en points sur un écran de 360. */
-export const drawSlip = { height: 380, top: 112 };
+export const menuRows = { count: 12, first: 684 / 2856, height: 180 / 2856 };

@@ -17,7 +17,7 @@ function measure(section: HTMLElement) {
     };
 }
 
-/** Le mur de plats se range dans l'écran du téléphone, puis la carte de Diego le recouvre. */
+/** Le mur de plats se range dans l'écran du téléphone, puis les notes d'un repas le recouvrent. */
 export const hero: Scene = (section) => {
     const wall = find(section, '[data-wall]');
     const inner = find(section, '[data-wall-inner]');

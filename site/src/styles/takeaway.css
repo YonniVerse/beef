@@ -1,5 +1,5 @@
 .takeaway {
-    background: #f6f4ef;
+    background: var(--sea);
 }
 
 .takeaway .stage {
@@ -22,7 +22,7 @@
 }
 
 .takeaway .stage {
-    background: #bfdfea;
+    background: var(--sea);
 }
 
 .pin {
@@ -58,7 +58,7 @@
     left: 50%;
     padding: 6px 14px;
     border-radius: 18px;
-    background: #fff;
+    background: var(--paper);
     font-weight: 650;
     white-space: nowrap;
     transform: translateX(-50%);
@@ -70,7 +70,7 @@
     max-width: 460px;
     padding: 22px 22px 20px;
     border-radius: 38px;
-    background: #fff;
+    background: var(--paper);
     box-shadow: 0 8px 26px #0000002b;
 }
 
@@ -103,47 +103,25 @@
     visibility: hidden;
 }
 
-.takeaway-phone {
-    position: relative;
-}
-
 .plan-credit {
     position: absolute;
     right: 10px;
     bottom: 8px;
     padding: 4px 10px;
     border-radius: 12px;
-    background: #fff;
+    background: var(--paper);
     font-size: 14px;
-}
-
-/* Sans épingle, l'endroit garde sa place entre le chrono et le téléphone. */
-@media (max-width: 899px) {
-    :root:not(.animated) .takeaway .stage {
-        gap: 180px;
-    }
-
-    :root:not(.animated) .plan {
-        --spot-y: 520px;
-    }
-}
-
-.animated .takeaway-phone {
-    position: absolute;
-    top: 58svh;
 }
 
 @media (min-width: 900px) {
     .takeaway .stage {
-        grid-template-columns: 460px auto;
-        align-items: center;
         align-content: center;
-        justify-content: space-between;
+        justify-items: start;
         padding: 90px max(var(--gutter), 7vw) 40px;
     }
 
     .plan {
-        --spot-x: 56vw;
+        --spot-x: 70vw;
         --spot-y: 56svh;
         --plan-width: max(2500px, 187vw);
     }
@@ -155,9 +133,8 @@
     .ticket h2 + p {
         font-size: 19px;
     }
+}
 
-    .animated .takeaway-phone {
-        position: relative;
-        top: auto;
-    }
+.animated .takeaway {
+    height: 180svh;
 }

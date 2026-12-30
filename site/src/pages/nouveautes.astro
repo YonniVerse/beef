@@ -1,42 +1,21 @@
 ---
-import '../styles/base.css';
-import '../styles/privacy.css';
-import '../styles/news.css';
-import font from '../fonts/hanken-grotesk.woff2?url';
 import { news } from '../data/news';
 import { formatReleaseDate, releases } from '../data/releases';
-
-const canonical = new URL(Astro.url.pathname, Astro.site);
+import Article from '../layouts/Article.astro';
 ---
 
-<!doctype html>
-<html lang="fr">
-    <head>
-        <meta charset="utf-8" />
-        <meta name="viewport" content="width=device-width, initial-scale=1" />
-        <title>{news.title}</title>
-        <meta name="description" content={news.description} />
-        <link rel="canonical" href={canonical} />
-        <link rel="icon" type="image/svg+xml" href={`${import.meta.env.BASE_URL}/favicon.svg`} />
-        <link rel="preload" href={font} as="font" type="font/woff2" crossorigin />
-    </head>
-    <body>
-        <main class="privacy news">
-            <a href={`${import.meta.env.BASE_URL}/`}>{news.back}</a>
-            <h1>{news.title}</h1>
-            {releases.map((release) => (
-                <section>
-                    <h2>
-                        {news.version} {release.version}
-                    </h2>
-                    <p>{formatReleaseDate(release.date)}</p>
-                    <ul>
-                        {release.changes.map((change) => (
-                            <li>{change}</li>
-                        ))}
-                    </ul>
-                </section>
-            ))}
-        </main>
-    </body>
-</html>
+<Article title={news.title} description={news.description} back={news.back}>
+    {releases.map((release) => (
+        <section>
+            <h2>
+                {news.version} {release.version}
+            </h2>
+            <p>{formatReleaseDate(release.date)}</p>
+            <ul>
+                {release.changes.map((change) => (
+                    <li>{change}</li>
+                ))}
+            </ul>
+        </section>
+    ))}
+</Article>

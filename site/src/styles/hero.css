@@ -83,11 +83,16 @@
 
 .hero-pitch {
     max-width: 17em;
-    margin: 14px auto 24px;
+    margin: 14px auto 10px;
     font-size: clamp(23px, 2.6vw, 34px);
     line-height: 1.2;
     font-weight: 600;
     text-wrap: balance;
+}
+
+.hero-more {
+    max-width: 22em;
+    margin: 0 auto 26px;
 }
 
 .hero-facts {
@@ -100,7 +105,7 @@
 }
 
 .animated .hero {
-    height: 250svh;
+    height: 190svh;
 }
 
 .animated .hero .phone {
@@ -143,7 +148,8 @@
         justify-content: flex-start;
     }
 
-    .hero-pitch {
+    .hero-pitch,
+    .hero-more {
         margin-inline: 0;
     }
 

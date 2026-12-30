@@ -5,21 +5,33 @@ import { findCapture, type CaptureKey } from '../data/captures';
 interface Props {
     name: CaptureKey;
     alt: string;
+    /** Le même écran en sombre. Sans lui, la capture sert aux deux thèmes. */
+    dark?: CaptureKey;
     class?: string;
 }
 
-const { name, alt, class: className } = Astro.props;
+const { name, alt, dark, class: className } = Astro.props;
+const versions = dark
+    ? [
+          { key: name, on: 'on-light' },
+          { key: dark, on: 'on-dark' },
+      ]
+    : [{ key: name, on: undefined }];
 ---
 
-<Picture
-    src={findCapture(name)}
-    alt={alt}
-    formats={['avif']}
-    fallbackFormat="webp"
-    quality={60}
-    widths={[360, 540, 720]}
-    sizes="(min-width: 900px) 340px, 270px"
-    loading="lazy"
-    decoding="async"
-    pictureAttributes={{ class: className }}
-/>
+<div class={className}>
+    {versions.map(({ key, on }) => (
+        <Picture
+            src={findCapture(key)}
+            alt={alt}
+            formats={['avif']}
+            fallbackFormat="webp"
+            quality={60}
+            widths={[360, 540, 720]}
+            sizes="(min-width: 900px) 340px, 270px"
+            loading="lazy"
+            decoding="async"
+            pictureAttributes={{ class: on }}
+        />
+    ))}
+</div>

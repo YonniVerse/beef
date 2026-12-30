@@ -2,17 +2,26 @@
 import { news } from '../data/news';
 import { photoCredits } from '../data/photos';
 import { privacy } from '../data/privacy';
+import { release } from '../data/release';
 import { texts } from '../data/texts';
 ---
 
 <footer class="footer">
     <p>{texts.footer.examples}</p>
-    <p>
-        <a href={`${import.meta.env.BASE_URL}/nouveautes/`}>{news.title}</a>
-    </p>
-    <p>
-        <a href={`${import.meta.env.BASE_URL}/confidentialite/`}>{privacy.title}</a>
-    </p>
+    <ul class="footer-links">
+        <li>
+            <a href={`${import.meta.env.BASE_URL}/nouveautes/`}>{news.title}</a>
+        </li>
+        <li>
+            <a href={`${import.meta.env.BASE_URL}/confidentialite/`}>{privacy.title}</a>
+        </li>
+        <li>
+            <a href={release.repository}>{texts.footer.source}</a>
+        </li>
+        <li>
+            <a href={`${release.repository}/blob/main/LICENSE`}>{texts.footer.license}</a>
+        </li>
+    </ul>
     <details>
         <summary>{texts.footer.credits}</summary>
         <p>{texts.footer.creditsNote}</p>

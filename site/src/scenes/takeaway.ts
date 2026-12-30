@@ -7,7 +7,7 @@ function formatClock(seconds: number): string {
     return `${pad(Math.floor(seconds / 60))}:${pad(seconds % 60)}`;
 }
 
-/** Le chrono tourne au restaurant, puis le plan glisse jusqu'à l'endroit où la bande a mangé. */
+/** Le chrono tourne au restaurant, puis le plan glisse jusqu'à l'endroit où le groupe a mangé. */
 export const takeaway: Scene = (section) => {
     const plan = find(section, '[data-plan]');
     const shop = find(section, '[data-shop]');
@@ -15,22 +15,19 @@ export const takeaway: Scene = (section) => {
     const clock = find(section, '[data-clock]');
     const waiting = find(section, '[data-waiting]');
     const served = find(section, '[data-served]');
-    const phone = find(section, '.takeaway-phone');
     const distanceX = spot.offsetLeft - shop.offsetLeft;
     const distanceY = spot.offsetTop + spot.offsetHeight - (shop.offsetTop + shop.offsetHeight);
 
     return followPin(section, (progress) => {
-        const elapsed = advance(progress, [0.02, 0.36]);
-        const travel = moveThrough(progress, [0.4, 0.64]);
-        const landing = settleIn(progress, [0.62, 0.72]);
+        const elapsed = advance(progress, [0.02, 0.46]);
+        const travel = moveThrough(progress, [0.5, 0.82]);
+        const landing = settleIn(progress, [0.8, 0.94]);
         const isServed = elapsed === 1;
         clock.textContent = formatClock(Math.round(elapsed * WAIT_IN_SECONDS));
         waiting.style.visibility = isServed ? 'hidden' : 'visible';
         served.style.visibility = isServed ? 'visible' : 'hidden';
         plan.style.transform = `translate(${distanceX * (1 - travel)}px, ${distanceY * (1 - travel)}px)`;
-        spot.style.opacity = `${advance(progress, [0.62, 0.65])}`;
+        spot.style.opacity = `${advance(progress, [0.8, 0.84])}`;
         spot.style.transform = `translateY(${-60 * (1 - landing)}px) scale(${between(0.9, 1, landing)})`;
-        const arrival = settleIn(progress, [0.78, 0.94]);
-        phone.style.transform = `translateY(${110 * (1 - arrival)}svh)`;
     });
 };

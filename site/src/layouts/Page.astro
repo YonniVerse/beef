@@ -1,55 +1,40 @@
 ---
-import '../styles/base.css';
 import '../styles/hero.css';
 import '../styles/menu.css';
 import '../styles/reveal.css';
-import '../styles/takeaway.css';
 import '../styles/choose.css';
+import '../styles/takeaway.css';
 import '../styles/memories.css';
 import '../styles/install.css';
-import font from '../fonts/hanken-grotesk.woff2?url';
 import Mark from '../components/Mark.astro';
+import ThemeButton from '../components/ThemeButton.astro';
 import { texts } from '../data/texts';
-
-const canonical = new URL(Astro.url.pathname, Astro.site);
+import Document from './Document.astro';
 ---
 
-<!doctype html>
-<html lang="fr">
-    <head>
-        <meta charset="utf-8" />
-        <meta name="viewport" content="width=device-width, initial-scale=1" />
-        <title>{texts.title}</title>
-        <meta name="description" content={texts.description} />
-        <meta name="theme-color" content="#1c100c" />
-        <link rel="canonical" href={canonical} />
-        <link rel="icon" type="image/svg+xml" href={`${import.meta.env.BASE_URL}/favicon.svg`} />
-        <link rel="preload" href={font} as="font" type="font/woff2" crossorigin />
-        <script is:inline>
-            // Posée avant le premier affichage, pour que les sections épinglées aient tout de suite leur hauteur.
-            if (!matchMedia('(prefers-reduced-motion: reduce)').matches)
-                document.documentElement.classList.add('animated');
-        </script>
-    </head>
-    <body>
-        <a class="skip" href="#contenu">
-            {texts.skip}
+<Document title={texts.title} description={texts.description}>
+    <script is:inline slot="head">
+        // Posée avant le premier affichage, pour que les sections épinglées aient tout de suite leur hauteur.
+        if (!matchMedia('(prefers-reduced-motion: reduce)').matches) document.documentElement.classList.add('animated');
+    </script>
+    <a class="skip" href="#contenu">
+        {texts.skip}
+    </a>
+    <header class="top">
+        <a class="top-brand" href="#accueil">
+            <Mark />
+            {texts.hero.name}
         </a>
-        <header class="top">
-            <a class="top-brand" href="#accueil">
-                <Mark />
-                {texts.hero.name}
-            </a>
-            <a class="top-download" href="#telecharger">
-                {texts.download}
-            </a>
-        </header>
-        <main id="contenu" tabindex="-1">
-            <slot />
-        </main>
-        <slot name="footer" />
-        <script>
-            import '../scenes/start';
-        </script>
-    </body>
-</html>
+        <a class="top-download" href="#telecharger">
+            {texts.download}
+        </a>
+        <ThemeButton />
+    </header>
+    <main id="contenu" tabindex="-1">
+        <slot />
+    </main>
+    <slot name="footer" />
+    <script>
+        import '../scenes/start';
+    </script>
+</Document>
