@@ -3,6 +3,7 @@ import '../styles/base.css';
 import '../styles/theme.css';
 import '../styles/top.css';
 import font from '../fonts/hanken-grotesk.woff2?url';
+import { pathTo } from '../data/paths';
 
 interface Props {
     title: string;
@@ -21,7 +22,7 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
         <title>{title}</title>
         <meta name="description" content={description} />
         <link rel="canonical" href={canonical} />
-        <link rel="icon" type="image/svg+xml" href={`${import.meta.env.BASE_URL}/favicon.svg`} />
+        <link rel="icon" type="image/svg+xml" href={pathTo('favicon.svg')} />
         <link rel="preload" href={font} as="font" type="font/woff2" crossorigin />
         <script is:inline>
             // Posé avant le premier affichage, sinon la page clignoterait en clair. Sans choix, le téléphone décide.

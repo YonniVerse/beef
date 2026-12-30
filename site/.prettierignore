@@ -1,4 +1,5 @@
 dist/
+dist-cloudflare/
 .astro/
 .cache/
 package-lock.json

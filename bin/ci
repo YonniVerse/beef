@@ -56,6 +56,7 @@ check_site() {
     step "Types du site (Astro)" site npm run types
     step "Style du site (ESLint, Prettier)" site npm run lint
     step "Construction du site" site npm run build
+    step "Construction du site pour Cloudflare" site npm run build:cloudflare
 }
 
 # L'historique passe par l'entrée standard : dans un worktree, le conteneur ne voit pas le dépôt Git et n'analyserait rien.
