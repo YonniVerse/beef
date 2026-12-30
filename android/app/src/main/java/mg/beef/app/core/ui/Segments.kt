@@ -42,11 +42,11 @@ val SegmentsShape = RoundedCornerShape(24.dp)
 private val PillInset = 2.dp
 private const val SHADOW_ALPHA = 0.14f
 
-/** [TABS] change ce que montre l'écran ; les autres répondent à une question. [ON_TINT] sert sur une page teintée. */
+/** [TABS] change ce que montre l'écran ; les autres répondent à une question. [LONG] sert à des réponses longues. */
 enum class SegmentStyle(val role: Role, val pillInset: Dp, val textMargin: Dp = 6.dp) {
     MAIN(Role.RadioButton, 0.dp),
     TABS(Role.Tab, PillInset),
-    ON_TINT(Role.RadioButton, PillInset, textMargin = 2.dp)
+    LONG(Role.RadioButton, 0.dp, textMargin = 2.dp)
 }
 
 private class SegmentColors(val track: Color, val text: Color, val pill: Color, val selectedText: Color)
@@ -141,11 +141,11 @@ private fun DrawScope.drawPill(position: Float, count: Int, color: Color, style:
 /** À trois réponses sur la largeur, un texte agrandi sans limite se couperait au milieu d'un mot. */
 @Composable
 private fun SegmentStyle.textStyle(): TextStyle =
-    if (this == SegmentStyle.ON_TINT) BeefText.day.copy(lineHeight = 1.2.em) else BeefText.label
+    if (this == SegmentStyle.LONG) BeefText.day.copy(lineHeight = 1.2.em) else BeefText.label
 
 @Composable
 private fun SegmentStyle.colors(): SegmentColors = when (this) {
-    SegmentStyle.MAIN -> SegmentColors(
+    SegmentStyle.MAIN, SegmentStyle.LONG -> SegmentColors(
         track = ColorPair.FIELD.background,
         text = ColorPair.FIELD.foreground,
         pill = ColorPair.SELECTED.background,
@@ -157,12 +157,5 @@ private fun SegmentStyle.colors(): SegmentColors = when (this) {
         text = ColorPair.SECONDARY_FIELD.foreground,
         pill = ColorPair.BODY.background,
         selectedText = ColorPair.BODY.foreground
-    )
-
-    SegmentStyle.ON_TINT -> SegmentColors(
-        track = TintedPage.selectedTab,
-        text = TintedPage.text,
-        pill = TintedPage.button,
-        selectedText = TintedPage.buttonText
     )
 }

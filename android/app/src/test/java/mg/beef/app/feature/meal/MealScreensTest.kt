@@ -89,6 +89,23 @@ class MealScreensTest {
         assertEquals(1, closeCount)
     }
 
+    @Test
+    fun `chacun rejoint sa note, et le verdict remplace la question`() {
+        val people = listOf(meal.people[0], MealPerson("ben", "Ben", true, "ana", listOf(reine)))
+        val ratings = listOf("ana" to 5, "ben" to 2).map { (id, score) ->
+            MealRating(id, mapOf("reine" to score), emptyMap())
+        }
+        screen.show { RevealScreen(meal.copy(people = people, ratings = ratings, isRevealed = true), crew, { }) { } }
+        assertTrue("Reine, c'était comment ?" in screen.spokenTexts())
+        assertTrue("Personne n'a de note avant l'appui", screen.isDescribed("Ana") && screen.isDescribed("Ben"))
+
+        screen.tap("Voir les notes")
+        screen.settle()
+
+        assertTrue("Reine : pas d'accord !" in screen.spokenTexts())
+        assertTrue(screen.boundsOf("Ben : 2 sur 5").right < screen.boundsOf("Ana : 5 sur 5").left)
+    }
+
     private fun rate(meal: Meal, start: RatingDraft = RatingDraft(), onSave: (RatingDraft) -> Unit = { }) =
         screen.show { RatingScreen(meal, RatingEntry(start, { }, onSave), onClose = { }) }
 

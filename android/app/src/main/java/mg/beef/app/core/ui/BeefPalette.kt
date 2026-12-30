@@ -52,9 +52,6 @@ object TintedPage {
     val button = Color.White
     val buttonText = Color(0xFF111113)
     val track = Color.White.copy(alpha = 0.22f)
-
-    /** Part de la barre gagnée par un repas, à la suite de la part blanche. */
-    val gained = Color(0xFFFFBCAA)
     val divider = Color.White.copy(alpha = 0.18f)
     val selectedTab = Color.White.copy(alpha = 0.18f)
     val emptyTile = Color.White.copy(alpha = 0.12f)

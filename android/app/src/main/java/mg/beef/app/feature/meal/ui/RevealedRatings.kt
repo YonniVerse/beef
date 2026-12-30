@@ -62,7 +62,7 @@ private fun PartTitle(title: Int) =
     Text(stringResource(title), Modifier.padding(top = 10.dp).semantics { heading() }, style = BeefText.cardTitle)
 
 @Composable
-private fun Verdict.text(): String = when (mood) {
+internal fun Verdict.text(): String = when (mood) {
     Mood.SPLIT -> stringResource(R.string.verdict_split, dish?.name.orEmpty())
     Mood.CLOSE -> stringResource(R.string.verdict_close)
     Mood.SAME -> stringResource(R.string.verdict_same)
