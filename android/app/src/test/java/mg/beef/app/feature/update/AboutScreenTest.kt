@@ -48,9 +48,15 @@ class AboutScreenTest {
         screen.tap("Confidentialité")
         screen.scrollTo("Code source")
         screen.tap("Code source")
+        screen.scrollTo("Licence AGPL-3.0")
+        screen.tap("Licence AGPL-3.0")
 
         assertEquals(
-            listOf("https://beefapp.pages.dev/confidentialite/", "https://github.com/YonniVerse/beef"),
+            listOf(
+                "https://beefapp.pages.dev/confidentialite/",
+                "https://github.com/YonniVerse/beef",
+                "https://github.com/YonniVerse/beef/blob/main/LICENSE"
+            ),
             opened
         )
     }

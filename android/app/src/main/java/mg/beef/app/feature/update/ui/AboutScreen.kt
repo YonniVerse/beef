@@ -35,6 +35,7 @@ private val Credits = listOf(
     Credit("OpenStreetMap", "ODbL", "https://www.openstreetmap.org/copyright"),
     Credit("Protomaps PMTiles", "BSD-3-Clause", "https://github.com/protomaps/PMTiles/blob/main/LICENSE"),
     Credit("Hanken Grotesk", "OFL-1.1", "https://scripts.sil.org/OFL"),
+    Credit("Noto Sans", "OFL-1.1", "https://scripts.sil.org/OFL"),
     Credit("MapLibre Android", "BSD-2-Clause", "https://github.com/maplibre/maplibre-native/blob/main/LICENSE"),
     Credit("Jetpack Compose", "Apache-2.0", "https://www.apache.org/licenses/LICENSE-2.0"),
     Credit("AndroidX", "Apache-2.0", "https://www.apache.org/licenses/LICENSE-2.0"),
@@ -92,6 +93,7 @@ private fun AboutContent(
         Section(stringResource(R.string.about_update)) { UpdateStatus(state, installation, install, onCheck) }
         News(state.releases.filter { it.versionCode <= state.installedVersionCode })
         AboutLinks(onOpenPhotoCredits)
+        BeefLicense()
         Section(stringResource(R.string.about_credits)) { Credits.forEach { CreditLine(it) } }
     }
 }
@@ -103,6 +105,16 @@ private fun AboutLinks(onOpenPhotoCredits: () -> Unit) {
         TextLink(stringResource(R.string.about_privacy), { uriHandler.openUri(PRIVACY_URL) })
         TextLink(stringResource(R.string.about_source), { uriHandler.openUri(SOURCE_URL) })
         TextLink(stringResource(R.string.about_photo_credits), onOpenPhotoCredits)
+    }
+}
+
+@Composable
+private fun BeefLicense() {
+    Section(stringResource(R.string.about_license)) {
+        val uriHandler = LocalUriHandler.current
+        Text(stringResource(R.string.about_license_body), style = BeefText.body)
+        TextLink(stringResource(R.string.about_license_link), { uriHandler.openUri(LICENSE_URL) })
+        Text(stringResource(R.string.about_copyright), color = ColorPair.SECONDARY.foreground)
     }
 }
 
@@ -130,3 +142,4 @@ private fun CreditLine(credit: Credit) {
 
 private const val PRIVACY_URL = "https://beefapp.pages.dev/confidentialite/"
 private const val SOURCE_URL = "https://github.com/YonniVerse/beef"
+private const val LICENSE_URL = "$SOURCE_URL/blob/main/LICENSE"
