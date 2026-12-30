@@ -1,140 +1,142 @@
 <p align="center">
-  <img src=".github/readme/bandeau.webp" alt="Beef, note tes restos entre amis. Trois écrans de l'application." width="100%">
+  <img src=".github/readme/bandeau.webp" alt="Beef, rate your restaurants with friends. Three screens of the app." width="100%">
 </p>
 
 <p align="center">
-  Une appli Android pour goûter toute la carte des restos de ta ville avec tes amis, plat par plat.
+  An Android app to taste every dish on your city's menus with your friends, one plate at a time.
 </p>
 
 <p align="center">
-  <a href="https://github.com/YonniVerse/beef/releases/latest"><img src="https://img.shields.io/github/v/release/YonniVerse/beef?label=version&color=c93a1e" alt="Dernière version"></a>
-  <a href="https://github.com/YonniVerse/beef/actions/workflows/ci.yml"><img src="https://github.com/YonniVerse/beef/actions/workflows/ci.yml/badge.svg?branch=main" alt="Contrôles"></a>
-  <img src="https://img.shields.io/badge/Android-8%20ou%20plus-2c6a45?logo=android&logoColor=white" alt="Android 8 ou plus récent">
-  <img src="https://img.shields.io/badge/Kotlin-Jetpack%20Compose-7a3b82?logo=kotlin&logoColor=white" alt="Kotlin et Jetpack Compose">
+  <a href="https://github.com/YonniVerse/beef/releases/latest"><img src="https://img.shields.io/github/v/release/YonniVerse/beef?label=version&color=c93a1e" alt="Latest version"></a>
+  <a href="https://github.com/YonniVerse/beef/actions/workflows/ci.yml"><img src="https://github.com/YonniVerse/beef/actions/workflows/ci.yml/badge.svg?branch=main" alt="CI status"></a>
+  <img src="https://img.shields.io/badge/Android-8%20or%20later-2c6a45?logo=android&logoColor=white" alt="Android 8 or later">
+  <img src="https://img.shields.io/badge/Kotlin-Jetpack%20Compose-7a3b82?logo=kotlin&logoColor=white" alt="Kotlin and Jetpack Compose">
   <img src="https://img.shields.io/badge/Laravel-13-c93a1e?logo=laravel&logoColor=white" alt="Laravel 13">
-  <a href="LICENSE"><img src="https://img.shields.io/badge/licence-AGPL--3.0-23508e" alt="Licence AGPL-3.0"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-AGPL--3.0-23508e" alt="AGPL-3.0 license"></a>
 </p>
 
 <p align="center">
-  <a href="https://github.com/YonniVerse/beef/releases/latest/download/beef.apk"><b>Télécharger l'APK</b></a>
+  <a href="https://github.com/YonniVerse/beef/releases/latest/download/beef.apk"><b>Download the APK</b></a>
   &nbsp;·&nbsp;
-  <a href="https://beefapp.pages.dev/">Site</a>
+  <a href="https://beefapp.pages.dev/">Website</a>
   &nbsp;·&nbsp;
-  <a href="https://beefapp.pages.dev/nouveautes/">Nouveautés</a>
+  <a href="https://beefapp.pages.dev/nouveautes/">What's new</a>
   &nbsp;·&nbsp;
-  <a href="#lancer-le-projet">Lancer le projet</a>
+  <a href="#run-the-project">Run the project</a>
 </p>
 
-## L'idée
+## The idea
 
-On retourne toujours dans les mêmes restos, et on y prend toujours la même chose. Beef garde la liste de ce que ton groupe a
-déjà goûté et de ce qu'il reste à essayer. Après chaque repas, chacun note ses plats dans son coin. Tu ne vois pas les notes
-des autres avant d'avoir donné la tienne, donc personne ne copie.
+We always go back to the same restaurants, and we always order the same thing. Beef keeps track of what your group has already
+tasted and what is left to try. After each meal, everyone rates their dishes on their own. You can't see the others' ratings
+until you've given yours, so nobody copies.
 
-La première ville est Diego Suarez, à Madagascar.
+The first city is Diego Suarez, in Madagascar. The app itself is in French for now, and
+[translations are welcome](https://github.com/YonniVerse/beef/issues/50).
 
-## À quoi ça ressemble
+## What it looks like
 
 <p align="center">
-  <img src=".github/readme/1-notes.webp" alt="Un repas noté par deux amis qui ne sont pas d'accord sur la pizza" width="32%">
-  <img src=".github/readme/2-budget.webp" alt="Une proposition pour 60 000 ariary : deux pizzas pour trois" width="32%">
-  <img src=".github/readme/3-lieu.webp" alt="La carte d'un resto, avec cinq plats goûtés sur huit" width="32%">
+  <img src=".github/readme/1-notes.webp" alt="A meal rated by two friends who disagree about the pizza" width="32%">
+  <img src=".github/readme/2-budget.webp" alt="A suggestion for 60,000 ariary: two pizzas for three people" width="32%">
+  <img src=".github/readme/3-lieu.webp" alt="A restaurant's menu, with five dishes tasted out of eight" width="32%">
 </p>
 <p align="center">
-  <img src=".github/readme/4-partage.webp" alt="Le choix des plats, avec une pizza partagée à deux" width="32%">
-  <img src=".github/readme/5-jeu.webp" alt="Le jeu des goûts, qui demande si tu aimes le fromage" width="32%">
-  <img src=".github/readme/6-tirage.webp" alt="Le tirage au hasard, qui a choisi un resto" width="32%">
+  <img src=".github/readme/4-partage.webp" alt="Choosing dishes, with one pizza shared by two people" width="32%">
+  <img src=".github/readme/5-jeu.webp" alt="The taste game, asking whether you like cheese" width="32%">
+  <img src=".github/readme/6-tirage.webp" alt="The random draw, which has picked a restaurant" width="32%">
 </p>
 
-<p align="center"><sub>Les restos, les plats et les personnes de ces images sont inventés.</sub></p>
+<p align="center"><sub>The restaurants, dishes and people in these images are made up.</sub></p>
 
-## Ce qu'on peut faire
+## What you can do
 
 | | |
 |---|---|
-| **Repas** | Choisir qui est à table, les plats de chacun et une photo. Un plat partagé ne compte qu'une fois. |
-| **Notes** | Noter chaque plat, puis comparer les avis : on voit tout de suite qui n'est pas d'accord. |
-| **Cartes des restos** | Suivre les plats goûtés sur toute la carte, avec les prix en ariary. |
-| **Budget** (bêta) | Donner une somme et recevoir un lieu, des plats et un total. « Pas ce soir » passe au suivant. |
-| **Goûts** (bêta) | Dire ce qu'on adore et ce qu'on ne mange pas. Les propositions en tiennent compte. |
-| **Tirage** | Laisser le hasard choisir parmi les favoris, les lieux autour de soi ou une sélection. |
-| **À emporter** | Lancer un chrono à la commande pour savoir combien de temps on attend. |
-| **Souvenirs** | Retrouver les photos des repas dans un album, et se fixer des objectifs à plusieurs. |
+| **Meals** | Pick who is at the table, what each person ate, and a photo. A shared dish only counts once. |
+| **Ratings** | Rate each dish, then compare: you see right away who disagrees. |
+| **Menus** | Follow the dishes you've tasted across the whole menu, with prices in ariary. |
+| **Budget** (beta) | Enter an amount and get a place, dishes and a total. "Pas ce soir" (not tonight) moves on to the next one. |
+| **Tastes** (beta) | Say what you love and what you don't eat. Suggestions take it into account. |
+| **Random draw** | Let chance choose among your favorites, places nearby or your own selection. |
+| **Takeaway** | Start a timer when you order to find out how long you wait. |
+| **Memories** | Find your meal photos in an album, and set goals together. |
 
-Un repas s'enregistre aussi sans connexion. Beef l'envoie quand le réseau revient.
+You can also record a meal offline. Beef sends it when the network comes back.
 
-## Installer
+## Install
 
-1. Télécharge [beef.apk](https://github.com/YonniVerse/beef/releases/latest/download/beef.apk) depuis ton téléphone. Il faut
-   Android 8 ou plus récent.
-2. Ouvre le fichier et autorise ton navigateur à installer des applications quand Android le demande.
-3. Connecte-toi avec ton compte Google, puis crée un groupe ou entre le code d'invitation d'un ami.
+1. Download [beef.apk](https://github.com/YonniVerse/beef/releases/latest/download/beef.apk) from your phone. You need Android 8
+   or later.
+2. Open the file and allow your browser to install apps when Android asks.
+3. Sign in with your Google account, then create a group or enter a friend's invitation code.
 
-L'app prévient quand une nouvelle version sort. La [page de confidentialité](https://beefapp.pages.dev/confidentialite/)
-dit ce que Beef garde et pourquoi.
+The app tells you when a new version is out. The [privacy page](https://beefapp.pages.dev/confidentialite/) (in French) explains
+what Beef keeps and why.
 
-## Comment c'est fait
+## How it's built
 
-| Partie | Outils |
+| Part | Tools |
 |---|---|
-| Application, [`android/`](android) | Kotlin, Jetpack Compose, Navigation 3, Room, WorkManager, MapLibre |
-| Serveur, [`backend/`](backend) | PHP 8.5, Laravel 13, PostgreSQL, administration en React et TypeScript |
-| Site, [`site/`](site) | Astro |
-| Mise en ligne | Render pour le serveur, Neon pour la base, Cloudinary pour les photos, GitHub Pages pour le site |
+| App, [`android/`](android) | Kotlin, Jetpack Compose, Navigation 3, Room, WorkManager, MapLibre |
+| Server, [`backend/`](backend) | PHP 8.5, Laravel 13, PostgreSQL, admin pages in React and TypeScript |
+| Website, [`site/`](site) | Astro |
+| Hosting | Render for the server, Neon for the database, Cloudinary for photos, Cloudflare Pages and GitHub Pages for the website |
 
-Quelques choix qui expliquent le code :
+A few choices that explain the code:
 
-- Le téléphone écrit d'abord dans sa propre base, puis une file d'envoi parle au serveur. L'app reste donc utilisable sans
-  réseau.
-- Le serveur décide de qui voit quoi. Une note cachée n'est jamais envoyée aux autres téléphones.
-- Les propositions de lieux et de plats se calculent sur le téléphone, sans service extérieur. Le code est dans
+- The phone writes to its own database first, then a queue talks to the server. The app stays usable without a network.
+- The server decides who sees what. A hidden rating is never sent to the other phones.
+- Place and dish suggestions are computed on the phone, without any outside service. The code is in
   [`feature/taste/domain`](android/app/src/main/java/mg/beef/app/feature/taste/domain).
-- Le plan de la ville est fourni avec l'app et s'affiche hors connexion.
+- The city map ships with the app and works offline.
 
-## Lancer le projet
+## Run the project
 
-Pour le serveur, il faut Git et Docker :
+For the server, you need Git and Docker:
 
 ```sh
 make setup
 ```
 
-La commande prépare la configuration, l'image et la base. Le serveur répond ensuite sur <http://localhost:18000/up>. Les
-sauvegardes et la mise en production sont expliquées dans [`backend/README.md`](backend/README.md).
+This prepares the configuration, the image and the database. The server then answers at <http://localhost:18000/up>. Backups and
+production are covered in [`backend/README.md`](backend/README.md) (in French).
 
-Pour l'application, il faut le SDK Android 37 et un JDK 21. Avec le serveur lancé et un téléphone branché :
+For the app, you need Android SDK 37 and JDK 21. With the server running and a phone plugged in:
 
 ```sh
 adb reverse tcp:18000 tcp:18000
 cd android && ./gradlew installDebug
 ```
 
-La connexion demande un identifiant client Google de type Web, à mettre dans `android/local.properties` sous le nom
-`beef.googleClientId`. Sans lui, l'app se compile mais personne ne peut se connecter.
+Signing in requires a Google client ID of type Web, set in `android/local.properties` as `beef.googleClientId`. Without it, the
+app compiles but nobody can sign in.
 
-Avant d'envoyer une modification :
+Before sending a change:
 
 ```sh
 make ci
 ```
 
-`bin/ci backend`, `bin/ci android`, `bin/ci site` et `bin/ci security` lancent une seule partie.
+`bin/ci backend`, `bin/ci android`, `bin/ci site` and `bin/ci security` each run a single part.
 
-## Participer
+## Contribute
 
-Un bug ou une idée : ouvre une [issue](https://github.com/YonniVerse/beef/issues) avec le modèle de ton téléphone, la version
-de l'app et ce qui s'est passé. Pour du code, pars d'une branche, ajoute un test et propose une demande de fusion vers `main`.
+Found a bug or have an idea? Open an [issue](https://github.com/YonniVerse/beef/issues) with your phone model, the app version and
+what happened. For code, start from a branch, add a test and open a pull request against `main`.
 
-## Crédits
+Issues and pull requests are in English. Older commits, code comments and the app's text are in French.
 
-- Lieux et plan : © les contributeurs d'[OpenStreetMap](https://www.openstreetmap.org/copyright), sous licence ODbL.
-- Police : [Hanken Grotesk](site/src/fonts/OFL.txt), sous licence OFL.
-- Photos de plats : Wikimedia Commons. Les auteurs et les licences sont dans [`photos.json`](site/src/data/photos.json). La pizza
-  blanche des images ci-dessus est de David Berkowitz, sous licence [CC BY 2.0](https://creativecommons.org/licenses/by/2.0/).
+## Credits
 
-## Licence
+- Places and map: © [OpenStreetMap](https://www.openstreetmap.org/copyright) contributors, under the ODbL.
+- Font: [Hanken Grotesk](site/src/fonts/OFL.txt), under the OFL.
+- Dish photos: Wikimedia Commons. Authors and licenses are listed in [`photos.json`](site/src/data/photos.json). The white pizza in
+  the images above is by David Berkowitz, under [CC BY 2.0](https://creativecommons.org/licenses/by/2.0/).
 
-Beef est un logiciel libre, sous licence [AGPL-3.0](LICENSE). Tu peux l'utiliser, le modifier et le partager. Si tu distribues ta
-version ou si tu la proposes en ligne, tu dois donner son code sous la même licence.
+## License
 
-Le nom et le logo ne sont pas compris. [`NOTICE.md`](NOTICE.md) donne les détails et l'exception pour les bibliothèques Google.
+Beef is free software, under the [AGPL-3.0](LICENSE) license. You can use it, change it and share it. If you distribute your version
+or offer it online, you must provide its code under the same license.
+
+The name and logo are not included. [`NOTICE.md`](NOTICE.md) (in French) has the details and the exception for Google libraries.
