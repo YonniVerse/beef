@@ -1,17 +1,29 @@
 <p align="center">
-  <picture>
-    <source media="(prefers-reduced-motion: reduce)" srcset=".github/readme/reveal-still.webp">
-    <img src=".github/readme/reveal.webp" alt="Beef, rate your restaurants with friends. Four friends sit around a pizza, then each face moves to its rating: one gives 5, two give 4, and Lova gives 2." width="100%">
-  </picture>
+  <img src=".github/readme/banner.webp" alt="Beef, rate your restaurants with friends. Three screens of the app." width="100%">
 </p>
 
 <p align="center">
-  <a href="https://github.com/YonniVerse/beef/releases/latest/download/beef.apk"><b>Download for Android</b></a>
-  &nbsp;&nbsp;·&nbsp;&nbsp;
+  An Android app to taste every dish on your city's menus with your friends, one plate at a time.
+</p>
+
+<p align="center">
+  <a href="https://github.com/YonniVerse/beef/releases/latest"><img src="https://img.shields.io/github/v/release/YonniVerse/beef?label=version&color=c93a1e" alt="Latest version"></a>
+  <a href="https://github.com/YonniVerse/beef/actions/workflows/ci.yml"><img src="https://github.com/YonniVerse/beef/actions/workflows/ci.yml/badge.svg?branch=main" alt="CI status"></a>
+  <img src="https://img.shields.io/badge/Android-8%20or%20later-2c6a45?logo=android&logoColor=white" alt="Android 8 or later">
+  <img src="https://img.shields.io/badge/Kotlin-Jetpack%20Compose-7a3b82?logo=kotlin&logoColor=white" alt="Kotlin and Jetpack Compose">
+  <img src="https://img.shields.io/badge/Laravel-13-c93a1e?logo=laravel&logoColor=white" alt="Laravel 13">
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-AGPL--3.0-23508e" alt="AGPL-3.0 license"></a>
+</p>
+
+<p align="center">
+  <a href="https://github.com/YonniVerse/beef/releases/latest/download/beef.apk"><b>Download the APK</b></a>
+  &nbsp;·&nbsp;
   <a href="https://beefapp.pages.dev/">Website</a>
-  &nbsp;&nbsp;·&nbsp;&nbsp;
+  &nbsp;·&nbsp;
   <a href="https://beefapp.pages.dev/nouveautes/">What's new</a>
-  &nbsp;&nbsp;·&nbsp;&nbsp;
+  &nbsp;·&nbsp;
+  <a href="#run-the-project">Run the project</a>
+  &nbsp;·&nbsp;
   <a href="CONTRIBUTING.md">Contribute</a>
 </p>
 
@@ -40,7 +52,11 @@ later.
 ### Then everyone finds out
 
 Each person rates in secret, and the faces go to their scores one by one. The person who disagrees most with you comes last.
-That's the animation at the top of this page.
+
+<picture>
+  <source media="(prefers-reduced-motion: reduce)" srcset=".github/readme/reveal-still.webp">
+  <img src=".github/readme/reveal.webp" alt="Four friends sit around a pizza, then each face moves to its rating: one gives 5, two give 4, and Lova gives 2." width="100%">
+</picture>
 
 ### There's always something left to taste
 
@@ -65,8 +81,6 @@ The app tells you when a new version is out. The [privacy page](https://beefapp.
 what Beef keeps and why.
 
 ## How it's built
-
-[![CI status](https://github.com/YonniVerse/beef/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/YonniVerse/beef/actions/workflows/ci.yml)
 
 | Part | Tools |
 |---|---|
@@ -127,8 +141,8 @@ You don't need to know the whole project. Two good places to start:
 
 - Places and map: © [OpenStreetMap](https://www.openstreetmap.org/copyright) contributors, under the ODbL.
 - Font: [Hanken Grotesk](site/src/fonts/OFL.txt), under the OFL.
-- Dish photos: Wikimedia Commons. Authors and licenses are listed in [`photos.json`](site/src/data/photos.json). The white pizza at
-  the top of this page is by David Berkowitz, under [CC BY 2.0](https://creativecommons.org/licenses/by/2.0/).
+- Dish photos: Wikimedia Commons. Authors and licenses are listed in [`photos.json`](site/src/data/photos.json). The white pizza in
+  the images above is by David Berkowitz, under [CC BY 2.0](https://creativecommons.org/licenses/by/2.0/).
 
 ## License
 
