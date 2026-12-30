@@ -27,16 +27,11 @@
   <a href="CONTRIBUTING.md">Contribute</a>
 </p>
 
-Two friends and I promised each other we'd go out to eat at least once a month, and this year it became a habit. One day, while
-we were out, a friend said: why don't we rate the dishes? We loved the idea. Then came the very niche dream: to do every
-restaurant in Diego Suarez, our city in the north of Madagascar. Not just eat there once, but try everything on the menu, rate
-it all and compare.
+Two friends and I promised each other we'd eat out at least once a month. One day, one of our friends said we should rate the
+dishes, then shared a very niche dream: try every menu of every restaurant in Diego Suarez, our city in Madagascar, and compare
+them all.
 
-So I thought, why not make an app for it, one we'd use together? That's Beef. It keeps track of what your group has tasted and
-what is left to try. After a meal, everyone rates their dishes on their own, and you only see the others' ratings once you've
-given yours, so nobody copies.
-
-Diego Suarez is the only city it covers for now.
+So I made us an app for it. Diego Suarez is the only city it covers for now.
 
 ## An evening with Beef
 
