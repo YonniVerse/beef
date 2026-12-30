@@ -1,0 +1,12 @@
+---
+import { missing } from '../data/missing';
+import { pathTo } from '../data/paths';
+import Article from '../layouts/Article.astro';
+---
+
+<Article title={missing.title} description={missing.description} back={missing.back}>
+    <p>{missing.body}</p>
+    <p>
+        <a href={pathTo('')}>{missing.back}</a>
+    </p>
+</Article>

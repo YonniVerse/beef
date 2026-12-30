@@ -1,5 +1,6 @@
 ---
 import { news } from '../data/news';
+import { pathTo } from '../data/paths';
 import { photoCredits } from '../data/photos';
 import { privacy } from '../data/privacy';
 import { release } from '../data/release';
@@ -10,10 +11,10 @@ import { texts } from '../data/texts';
     <p>{texts.footer.examples}</p>
     <ul class="footer-links">
         <li>
-            <a href={`${import.meta.env.BASE_URL}/nouveautes/`}>{news.title}</a>
+            <a href={pathTo('nouveautes/')}>{news.title}</a>
         </li>
         <li>
-            <a href={`${import.meta.env.BASE_URL}/confidentialite/`}>{privacy.title}</a>
+            <a href={pathTo('confidentialite/')}>{privacy.title}</a>
         </li>
         <li>
             <a href={release.repository}>{texts.footer.source}</a>

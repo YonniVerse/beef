@@ -8,6 +8,7 @@
   "scripts": {
     "dev": "astro dev",
     "build": "astro build",
+    "build:cloudflare": "astro build --site https://beefapp.pages.dev --base / --outDir dist-cloudflare",
     "preview": "astro preview",
     "types": "astro check",
     "lint": "eslint . && prettier --check ."
